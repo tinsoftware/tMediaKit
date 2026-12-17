@@ -1,0 +1,11 @@
+{
+  "name": "tmediakit-web",
+  "private": true,
+  "description": "tMediaKit – bản web (Cloudflare Worker): tmediakit.tinsoftware.net",
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -13,6 +13,13 @@ Bộ công cụ media nhẹ, dễ dùng cho **Windows** (macOS / Linux build t�
 - **Linux x86_64:** `tMediaKit-linux-x86_64.tar.gz` cùng trang (cần `libgtk2.0-0`, `ffmpeg`).
 - Hướng dẫn: [tiếng Việt](docs/huong-dan-su-dung.md) · [English](docs/user-guide.md).
 
+## Bản web
+
+[tmediakit.tinsoftware.net](https://tmediakit.tinsoftware.net) – công cụ chạy ngay trên trình duyệt (không tải file lên máy chủ):
+làm karaoke (canh lời bằng phím Space, xuất ASS / LRC), đổi LRC ↔ ASS, cắt nhạc, đổi định dạng ảnh. Mã nguồn ở `web/`
+(Cloudflare Worker – Workers Builds tự triển khai khi đẩy lên main; chạy thử: `node web/scripts/serve.mjs`, kiểm thử:
+`cd web && node --test test/*.test.js`).
+
 ## Bốn chế độ trong một cửa sổ
 
 | Chế độ | Làm gì | Mở được |

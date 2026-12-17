@@ -1,0 +1,16 @@
+// tMediaKit – bản web (SEO + công cụ chạy trên trình duyệt). Triển khai: Cloudflare Workers Builds nối repo tinsoftware/tMediaKit,
+// thư mục gốc web/, lệnh triển khai "npx wrangler deploy" (mỗi lần đẩy lên main). Tên Worker phải trùng Worker đã tạo trên Cloudflare.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "tmediakit",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "routes": [{ "pattern": "tmediakit.tinsoftware.net", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/en", "/en/*", "/api/*", "/privacy", "/terms", "/sitemap.xml", "/robots.txt", "/ads.txt",
+      "/lam-karaoke", "/lrc-sang-ass", "/cat-nhac", "/doi-dinh-dang-anh"]
+  },
+  "observability": { "enabled": true }
+}

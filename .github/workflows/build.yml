@@ -64,6 +64,7 @@ jobs:
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends python3-cairosvg python3-pil
           bash scripts/build-assets.sh
+          python3 scripts/gen_web_assets.py
       - uses: actions/upload-artifact@v4
         with:
           name: assets
@@ -75,11 +76,20 @@ jobs:
       - name: Commit tài nguyên mới vào main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          git add assets/tmk_assets.res assets/brand/tmk.ico assets/brand/tmk.icns tmk.ico
+          git add assets/tmk_assets.res assets/brand/tmk.ico assets/brand/tmk.icns tmk.ico web/public/favicon.svg web/public/icon-192.png web/public/og.png
           if git diff --cached --quiet; then echo "Tài nguyên không đổi"; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -q -m 'Dựng lại tài nguyên (logo, biểu tượng)'   # GITHUB_TOKEN không kích hoạt CI – không cần [skip ci] (thẻ đặt lên commit có [skip ci] sẽ không chạy CI)
           git push origin HEAD:main || echo "::warning::Không đẩy được tài nguyên lên main (main đã đổi) – lần chạy sau sẽ thử lại"
+
+  # bản web (Cloudflare Worker – web/): kiểm thử trang, sitemap, lõi karaoke JS. Triển khai do Cloudflare Workers Builds làm khi đẩy lên main.
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm thử bản web
+        working-directory: web
+        run: node --test test/*.test.js
 
   linux:
     needs: [version, assets]
@@ -281,9 +291,13 @@ jobs:
           $env:GH_TOKEN = $env:RELEASES_TOKEN
           $rel = 'tinsoftware/tMediaKit-releases'
           Write-Manifest $rel
-          gh release create $tag $zip tMediaKit-update.json --repo $rel --title "tMediaKit $tag" --notes-file notes.md --latest
-          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip tMediaKit-update.json --repo $rel --clobber }
-          if ($LASTEXITCODE -ne 0) { throw "Không đăng được lên $rel" }
+          $o = gh release create $tag $zip tMediaKit-update.json --repo $rel --title "tMediaKit $tag" --notes-file notes.md --latest 2>&1
+          if ($LASTEXITCODE -ne 0) { $o = gh release upload $tag $zip tMediaKit-update.json --repo $rel --clobber 2>&1 }
+          if ($LASTEXITCODE -ne 0) {
+            # thường gặp: token không có quyền Contents: Read and write với kho tinsoftware/tMediaKit-releases
+            Write-Output "::error::Không đăng được lên $rel (kiểm tra quyền của RELEASES_TOKEN với kho này): $($o -join ' ')"
+            throw "Không đăng được lên $rel"
+          }
           # README + hướng dẫn sử dụng trên kho công khai – chỉ ghi khi nội dung đổi
           $readme = "# tMediaKit – bản phát hành`n`nDựng video (tVid), làm karaoke (tKar), sửa audio (tAud), xem & sửa ảnh (tPix) – app máy tính của tinsoftware.`n`n" +
             "- **Tải bản mới nhất:** [Releases](https://github.com/$rel/releases/latest) → ``tMediaKit-win64.zip`` (Windows 10/11 64-bit, portable) hoặc ``tMediaKit-linux-x86_64.tar.gz```n" +

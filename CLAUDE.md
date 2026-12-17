@@ -58,6 +58,21 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
 - Luồng nền **không gọi ngược** vào giao diện: giao diện hỏi trạng thái theo bộ đếm giờ rồi vẽ lại (như `JobMgr.Version` của tVideoAuto).
 - Không giữ khóa trong lúc chờ mạng / tiến trình con.
 
+## Bản web (`web/`)
+
+- Cloudflare Worker **`tmediakit`** (JS thuần, không bước build) – `tmediakit.tinsoftware.net`; Workers Builds nối repo, thư mục gốc
+  `web/`, lệnh `npx wrangler deploy` (đẩy lên main là tự lên). Tên Worker trong `wrangler.jsonc` phải trùng Worker trên Cloudflare.
+- Mục đích: **SEO** + công cụ nhanh chạy trên trình duyệt (file người dùng không gửi lên máy chủ), dẫn về bản máy tính.
+  `src/page.js`: trang chủ + trang riêng từng công cụ (`TOOLS`: slug, nội dung vi / en, các bước, hỏi đáp – JSON-LD WebApplication,
+  FAQPage, HowTo, BreadcrumbList; canonical + hreflang vi / en / x-default), chữ giao diện công cụ `UI` (gửi cho JS qua
+  `<script type="application/json" id="tmk-ui">`). `src/worker.js`: định tuyến, sitemap, robots, ads.txt, `/privacy` `/terms` →
+  tinsoftware.net. `src/basic.js`: quản trị từ tVietCalendar › Quản trị › tMediaKit (`/api/site?id=tmk`) – chép từ tVideoAuto.
+- Công cụ: `public/js/kar.js` (làm karaoke), `conv.js` (LRC ↔ ASS), `cut.js` (cắt nhạc → WAV), `img.js` (ảnh). **`kar-core.js` là bản JS
+  của `tmk_karcore.pas` – sửa định dạng ASS / LRC thì sửa cả hai** (kiểm thử so với kết quả `--kar-convert` của CLI).
+- Thêm công cụ: một mục `TOOLS` + `toolBox()` + chữ trong `UI` + `public/js/<tên>.js` + slug vào `run_worker_first` trong
+  `wrangler.jsonc` + kiểm thử. Ảnh `og.png`, `icon-192.png`, `favicon.svg` do job CI `assets` sinh từ logo (`scripts/gen_web_assets.py`).
+- Chạy thử: `node web/scripts/serve.mjs` (Worker + file tĩnh, cổng 8787). Kiểm thử: `cd web && node --test test/*.test.js` (CI job `web`).
+
 ## Quy ước mã
 
 - Giao diện dựng bằng code (không .lfm); DPI: `S()`, cỡ chữ `FS()` – không viết số pixel trần.

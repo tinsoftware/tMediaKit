@@ -1,0 +1,342 @@
+// tMediaKit web – trang HTML dựng sẵn (SEO): trang chủ + trang riêng từng công cụ, tiếng Việt (/) và tiếng Anh (/en).
+// Công cụ chạy hoàn toàn trên trình duyệt (public/js/*.js) – file của người dùng không gửi lên máy chủ.
+// Khuôn theo web/src/page.js của tVideoAuto (thanh đầu, sáng / tối, phông hệ sinh thái, JSON-LD, Hỏi đáp, khu vực chèn <!--z:…-->).
+import { ic } from './icons.js';
+
+export const SITE = 'https://tmediakit.tinsoftware.net';
+export const INTRO_URL = 'https://tinsoftware.net/app/tmediakit';
+export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tmediakit';
+export const DOWNLOAD_URL = 'https://github.com/tinsoftware/tMediaKit-releases/releases/latest';
+
+/** công cụ: slug (giống nhau ở /vi và /en), biểu tượng, file JS, nội dung từng ngôn ngữ */
+export const TOOLS = [
+  {
+    slug: 'lam-karaoke', icon: 'mic-vocal', js: 'kar',
+    vi: {
+      name: 'Làm karaoke',
+      title: 'Làm karaoke online – canh lời theo nhạc, xuất ASS / LRC miễn phí | tMediaKit',
+      desc: 'Làm file karaoke ngay trên trình duyệt: mở nhạc, dán lời, gõ Space theo từng câu để canh lời, xem chữ chạy đổi màu và tải file ASS (Aegisub) hoặc LRC. Miễn phí, không tải nhạc lên máy chủ.',
+      h1: 'Làm karaoke online, canh lời theo nhạc',
+      lead: 'Mở bài hát, dán lời (mỗi câu một dòng), bấm Bắt đầu canh rồi gõ Space đúng lúc bắt đầu hát từng câu. Xem chữ chạy đổi màu ngay, rồi tải ASS hoặc LRC.',
+      steps: ['Bấm Chọn nhạc (MP3, M4A, FLAC, WAV hoặc video).', 'Dán lời vào ô bên trái – mỗi câu một dòng; hoặc Mở lời có sẵn (.lrc, .ass, .srt, .txt).', 'Bấm Bắt đầu canh, nghe nhạc và gõ Space khi bắt đầu hát mỗi câu. Esc để dừng.', 'Nghe lại phần xem trước; lệch đều thì bấm −0,1 s / +0,1 s.', 'Tải ASS (mở bằng Aegisub, ghép video) hoặc LRC nâng cao.'],
+      faq: [
+        ['File ASS karaoke dùng để làm gì?', 'ASS là định dạng phụ đề của Aegisub, có thẻ \\kf để chữ đổi màu theo từng chữ. Ghép ASS với nhạc và nền thành video MP4 karaoke bằng tMediaKit bản máy tính, ffmpeg hoặc phần mềm dựng video có hỗ trợ ASS.'],
+        ['Nhạc của tôi có bị tải lên mạng không?', 'Không. Trang này chạy hoàn toàn trên trình duyệt của bạn; nhạc và lời không rời khỏi máy.'],
+        ['Có tự canh lời được không?', 'Bản web canh bằng phím Space theo từng câu (chữ trong câu chia theo độ dài). tMediaKit bản máy tính có Tự canh lời từng chữ bằng nhận dạng giọng hát chạy ngay trên máy và xuất thẳng video MP4 karaoke.'],
+        ['Canh bị lệch đều cả bài thì sao?', 'Bấm −0,1 s hoặc +0,1 s vài lần để dời toàn bộ lời sớm / muộn hơn.'],
+      ],
+      cta: 'Bản máy tính tKar: tách giọng, tự canh lời từng chữ, đổi tông, xuất MP4 karaoke 2 dòng.',
+    },
+    en: {
+      name: 'Karaoke maker',
+      title: 'Online karaoke maker – sync lyrics to music, export ASS / LRC free | tMediaKit',
+      desc: 'Make karaoke files in your browser: open a song, paste lyrics, tap Space on each line to sync, preview the color-fill and download an ASS (Aegisub) or LRC file. Free, nothing is uploaded.',
+      h1: 'Online karaoke maker: sync lyrics to music',
+      lead: 'Open a song, paste the lyrics (one line each), press Start syncing and tap Space as each line starts. Watch the color-fill preview, then download ASS or LRC.',
+      steps: ['Click Choose music (MP3, M4A, FLAC, WAV or a video).', 'Paste lyrics on the left – one sung line per line; or Open existing lyrics (.lrc, .ass, .srt, .txt).', 'Click Start syncing, listen and press Space as each line starts. Esc stops.', 'Check the preview; if everything is early or late, use −0.1 s / +0.1 s.', 'Download ASS (Aegisub, video) or enhanced LRC.'],
+      faq: [
+        ['What is a karaoke ASS file for?', 'ASS is the Aegisub subtitle format; its \\kf tags fill the color word by word. Combine it with music and a background into an MP4 with tMediaKit for desktop, ffmpeg or any editor that reads ASS.'],
+        ['Is my music uploaded?', 'No. This page runs entirely in your browser; music and lyrics never leave your computer.'],
+        ['Can it sync automatically?', 'The web version syncs line by line with the Space key. tMediaKit for desktop auto-syncs each word with on-device speech recognition and exports a karaoke MP4.'],
+        ['Everything is a bit early or late?', 'Click −0.1 s or +0.1 s a few times to shift all lyrics.'],
+      ],
+      cta: 'tKar for desktop: vocal removal, word-by-word auto-sync, key change, two-line karaoke MP4 export.',
+    },
+  },
+  {
+    slug: 'lrc-sang-ass', icon: 'replace', js: 'conv',
+    vi: {
+      name: 'Đổi LRC sang ASS',
+      title: 'Đổi LRC sang ASS karaoke, ASS sang LRC online | tMediaKit',
+      desc: 'Chuyển lời bài hát LRC (cả LRC nâng cao từng chữ), SRT, ASS Aegisub sang ASS karaoke 2 dòng chữ đổi màu hoặc LRC nâng cao. Miễn phí, chạy trên trình duyệt.',
+      h1: 'Đổi LRC sang ASS karaoke (và ngược lại)',
+      lead: 'Dán hoặc mở file lời có thời gian (LRC, LRC nâng cao, SRT, ASS) – nhận ngay ASS karaoke 2 dòng xen kẽ, chữ đổi màu theo từng chữ, hoặc LRC nâng cao.',
+      steps: ['Mở file lời hoặc dán nội dung vào ô Nguồn.', 'Chọn định dạng nguồn (tự nhận theo đuôi file) và kết quả.', 'Bấm Chuyển đổi, xem kết quả rồi tải về.'],
+      faq: [
+        ['LRC nâng cao là gì?', 'LRC thường chỉ có mốc thời gian cho từng dòng; LRC nâng cao có thêm mốc <mm:ss.xx> trước từng chữ. Nếu chỉ có mốc dòng, công cụ chia thời gian cho từng chữ theo độ dài chữ.'],
+        ['ASS tạo ra mở bằng gì?', 'Aegisub (sửa tiếp), VLC / MPC-HC (xem kèm nhạc), ffmpeg hoặc tMediaKit để ghép thành video.'],
+        ['Có giữ được thời gian từng chữ từ Aegisub không?', 'Có. Thẻ \\k, \\kf, \\ko của Aegisub được đọc thành thời gian từng chữ.'],
+      ],
+      cta: 'Bản máy tính đọc thêm file karaoke KaraFun, Sayatoo và dựng video MP4 karaoke hoàn chỉnh.',
+    },
+    en: {
+      name: 'LRC to ASS',
+      title: 'Convert LRC to karaoke ASS, ASS to LRC online | tMediaKit',
+      desc: 'Convert LRC (including word-timed enhanced LRC), SRT and Aegisub ASS lyrics to a two-line color-fill karaoke ASS or enhanced LRC. Free, runs in your browser.',
+      h1: 'Convert LRC to karaoke ASS (and back)',
+      lead: 'Paste or open timed lyrics (LRC, enhanced LRC, SRT, ASS) and get a two-line karaoke ASS with word-by-word color fill, or an enhanced LRC.',
+      steps: ['Open a lyrics file or paste it into Source.', 'Pick the source format (detected from the file name) and the output.', 'Click Convert, check the result and download it.'],
+      faq: [
+        ['What is enhanced LRC?', 'Plain LRC has one timestamp per line; enhanced LRC adds a <mm:ss.xx> mark before each word. With line times only, word timing is split by word length.'],
+        ['What opens the ASS output?', 'Aegisub (to edit), VLC / MPC-HC (to watch with the music), ffmpeg or tMediaKit to render a video.'],
+        ['Is Aegisub word timing kept?', 'Yes. Aegisub \\k, \\kf and \\ko tags become word timing.'],
+      ],
+      cta: 'The desktop app also reads KaraFun and Sayatoo karaoke files and renders full karaoke MP4 videos.',
+    },
+  },
+  {
+    slug: 'cat-nhac', icon: 'scissors', js: 'cut',
+    vi: {
+      name: 'Cắt nhạc',
+      title: 'Cắt nhạc online, cắt MP3 làm nhạc chuông, fade – miễn phí | tMediaKit',
+      desc: 'Cắt nhạc MP3, M4A, WAV, FLAC ngay trên trình duyệt: kéo chọn đoạn trên dạng sóng, nghe thử, thêm fade vào / ra, tăng âm lượng và tải về. Không tải file lên máy chủ.',
+      h1: 'Cắt nhạc online, cắt MP3 làm nhạc chuông',
+      lead: 'Mở file nhạc, kéo chuột trên dạng sóng để chọn đoạn, nghe thử, thêm fade rồi tải đoạn đã cắt (WAV).',
+      steps: ['Bấm Chọn file nhạc (MP3, M4A, WAV, FLAC, OGG hoặc video).', 'Kéo chuột trên dạng sóng để chọn đoạn; ô Bắt đầu / Kết thúc để chỉnh chính xác.', 'Nghe thử đoạn chọn, chọn số giây fade vào / ra.', 'Bấm Tải đoạn đã cắt.'],
+      faq: [
+        ['Sao kết quả là WAV mà không phải MP3?', 'Trình duyệt mã hóa WAV nhanh và không mất chất lượng. Cần MP3, M4A, FLAC, OGG hay chuẩn hóa âm lượng, giảm ồn, cắt hàng loạt: dùng tAud trong tMediaKit bản máy tính.'],
+        ['Làm nhạc chuông iPhone?', 'Cắt đoạn dưới 30 giây, sau đó đổi sang M4R bằng tMediaKit bản máy tính hoặc ứng dụng GarageBand.'],
+        ['File có bị tải lên mạng không?', 'Không, mọi xử lý chạy trên trình duyệt của bạn.'],
+      ],
+      cta: 'tAud bản máy tính: cắt / ghép, chuẩn hóa -16 LUFS, giảm ồn, đổi tốc độ / tông, lưu MP3 / M4A / FLAC, chuyển hàng loạt.',
+    },
+    en: {
+      name: 'Audio cutter',
+      title: 'Cut audio online, trim MP3 for ringtones, fade – free | tMediaKit',
+      desc: 'Trim MP3, M4A, WAV and FLAC in your browser: drag on the waveform, preview, add fade in / out, boost volume and download. Nothing is uploaded.',
+      h1: 'Cut audio online, trim MP3 for ringtones',
+      lead: 'Open an audio file, drag on the waveform to select, preview, add fades and download the cut (WAV).',
+      steps: ['Click Choose audio file (MP3, M4A, WAV, FLAC, OGG or a video).', 'Drag on the waveform to select; fine-tune Start / End.', 'Preview the selection and choose fade-in / fade-out seconds.', 'Click Download cut.'],
+      faq: [
+        ['Why WAV and not MP3?', 'Browsers encode WAV quickly and losslessly. For MP3, M4A, FLAC, OGG, loudness normalization, noise reduction or batch work use tAud in tMediaKit for desktop.'],
+        ['iPhone ringtone?', 'Cut under 30 seconds, then convert to M4R with tMediaKit for desktop or GarageBand.'],
+        ['Is my file uploaded?', 'No, everything runs in your browser.'],
+      ],
+      cta: 'tAud for desktop: cut / join, -16 LUFS normalization, noise reduction, speed / pitch, MP3 / M4A / FLAC export, batch conversion.',
+    },
+  },
+  {
+    slug: 'doi-dinh-dang-anh', icon: 'image', js: 'img',
+    vi: {
+      name: 'Đổi định dạng ảnh',
+      title: 'Đổi định dạng ảnh JPG, PNG, WebP, đổi kích thước, xoay ảnh online | tMediaKit',
+      desc: 'Chuyển ảnh sang JPG, PNG, WebP, thu nhỏ kích thước, nén dung lượng, xoay ảnh – nhiều ảnh một lúc, ngay trên trình duyệt, không tải ảnh lên máy chủ.',
+      h1: 'Đổi định dạng & kích thước ảnh online',
+      lead: 'Chọn một hoặc nhiều ảnh, chọn định dạng (JPG, PNG, WebP), chất lượng, cạnh dài tối đa và hướng xoay – tải về từng ảnh hoặc tất cả.',
+      steps: ['Bấm Chọn ảnh (chọn được nhiều ảnh).', 'Chọn định dạng, chất lượng, kích thước và xoay.', 'Bấm Xử lý, xem dung lượng trước / sau rồi tải về.'],
+      faq: [
+        ['Có đổi được ảnh HEIC của iPhone không?', 'Trình duyệt Safari đọc được HEIC; Chrome / Edge thì chưa. tPix trong tMediaKit bản máy tính đọc HEIC, AVIF, RAW máy ảnh trên mọi máy.'],
+        ['WebP có nhẹ hơn JPG không?', 'Thường nhẹ hơn 25–35% với cùng chất lượng; hầu hết trình duyệt và mạng xã hội đã hỗ trợ WebP.'],
+        ['Ảnh có bị tải lên mạng không?', 'Không, ảnh được xử lý ngay trên máy bạn.'],
+      ],
+      cta: 'tPix bản máy tính: xem ảnh tức thì, cắt theo tỉ lệ, chỉnh màu, HEIC / RAW / AVIF, xử lý cả thư mục.',
+    },
+    en: {
+      name: 'Image converter',
+      title: 'Convert images to JPG, PNG, WebP, resize and rotate online | tMediaKit',
+      desc: 'Convert images to JPG, PNG or WebP, resize, compress and rotate – many at once, in your browser, without uploading.',
+      h1: 'Convert & resize images online',
+      lead: 'Pick one or more images, choose a format (JPG, PNG, WebP), quality, maximum long edge and rotation – download each image or all of them.',
+      steps: ['Click Choose images (multi-select).', 'Pick format, quality, size and rotation.', 'Click Process, compare sizes and download.'],
+      faq: [
+        ['Can it convert iPhone HEIC?', 'Safari can read HEIC; Chrome / Edge cannot yet. tPix in tMediaKit for desktop reads HEIC, AVIF and camera RAW on any computer.'],
+        ['Is WebP smaller than JPG?', 'Usually 25–35% smaller at the same quality; most browsers and social networks support it.'],
+        ['Are my images uploaded?', 'No, they are processed on your computer.'],
+      ],
+      cta: 'tPix for desktop: instant viewing, crop to ratio, color edits, HEIC / RAW / AVIF, whole-folder batches.',
+    },
+  },
+];
+export const SLUGS = TOOLS.map((x) => x.slug);
+
+export const T = {
+  vi: {
+    lang: 'vi', sub: 'Video · Karaoke · Audio · Ảnh',
+    title: 'tMediaKit – Công cụ làm karaoke, cắt nhạc, đổi ảnh online & phần mềm dựng video | tinsoftware',
+    desc: 'Làm karaoke, đổi LRC sang ASS, cắt nhạc, đổi định dạng ảnh ngay trên trình duyệt – miễn phí, không tải file lên. Tải tMediaKit cho Windows: dựng video, karaoke tự canh lời, sửa audio, xem & sửa ảnh.',
+    h1: 'Công cụ video, karaoke, audio, ảnh', lead: 'Các công cụ chạy ngay trên trình duyệt, miễn phí, file của bạn không rời khỏi máy. Cần làm nhiều hơn? Tải tMediaKit bản máy tính.',
+    toolsH: 'Công cụ online', open: 'Mở công cụ', howH: 'Cách dùng', faqH: 'Câu hỏi thường gặp',
+    deskH: 'tMediaKit bản máy tính (Windows)', deskBtn: 'Tải tMediaKit miễn phí', deskNote: 'Windows 10/11 64-bit, chạy luôn không cần cài.', about: 'Giới thiệu tMediaKit',
+    desk: ['tVid – dựng video: cắt ghép, chữ, phụ đề tự động, nhạc nền, khung TikTok 9:16, nhập EDL từ Premiere / DaVinci / Vegas.', 'tKar – karaoke: tách giọng, tự canh lời từng chữ, đổi tông, xuất MP4 karaoke.', 'tAud – audio: sửa trên dạng sóng, chuẩn hóa âm lượng, giảm ồn, đổi tốc độ / tông, chuyển hàng loạt.', 'tPix – ảnh: xem tức thì, cắt, xoay, chỉnh màu, HEIC / RAW, xử lý hàng loạt.'],
+    rights: 'Chỉ dùng nhạc, lời, hình ảnh bạn sở hữu hoặc được phép sử dụng.', local: 'Xử lý ngay trên trình duyệt – không tải file lên máy chủ.',
+    theme: 'Giao diện sáng / tối', langBtn: 'English', privacy: 'Quyền riêng tư', terms: 'Điều khoản', home: 'Tất cả công cụ',
+    faq: [
+      ['tMediaKit web có miễn phí không?', 'Có. Các công cụ trên trang này miễn phí, không cần tài khoản.'],
+      ['File của tôi có bị tải lên máy chủ không?', 'Không. Nhạc, lời, ảnh được xử lý ngay trên trình duyệt của bạn.'],
+      ['Bản web khác gì bản máy tính?', 'Bản web gồm các công cụ nhanh. Bản máy tính tMediaKit dựng video nhiều track, tự canh lời karaoke bằng AI, xuất video MP4, sửa audio nâng cao và xử lý ảnh hàng loạt.'],
+    ],
+  },
+  en: {
+    lang: 'en', sub: 'Video · Karaoke · Audio · Images',
+    title: 'tMediaKit – Online karaoke maker, audio cutter, image converter & desktop video editor | tinsoftware',
+    desc: 'Make karaoke, convert LRC to ASS, cut audio and convert images in your browser – free, nothing uploaded. Get tMediaKit for Windows: video editing, auto-synced karaoke, audio and image editing.',
+    h1: 'Video, karaoke, audio & image tools', lead: 'These tools run in your browser, free, and your files never leave your computer. Need more? Get tMediaKit for desktop.',
+    toolsH: 'Online tools', open: 'Open tool', howH: 'How to use', faqH: 'FAQ',
+    deskH: 'tMediaKit for desktop (Windows)', deskBtn: 'Download tMediaKit free', deskNote: 'Windows 10/11 64-bit, portable – no installer.', about: 'About tMediaKit',
+    desk: ['tVid – video: cut, text, auto subtitles, music, 9:16 TikTok frames, EDL import from Premiere / DaVinci / Vegas.', 'tKar – karaoke: vocal removal, word-by-word auto-sync, key change, karaoke MP4 export.', 'tAud – audio: waveform editing, loudness normalization, noise reduction, speed / pitch, batch conversion.', 'tPix – images: instant viewer, crop, rotate, color, HEIC / RAW, batch processing.'],
+    rights: 'Only use music, lyrics and images you own or have permission to use.', local: 'Runs in your browser – nothing is uploaded.',
+    theme: 'Light / dark', langBtn: 'Tiếng Việt', privacy: 'Privacy', terms: 'Terms', home: 'All tools',
+    faq: [
+      ['Is tMediaKit web free?', 'Yes. The tools on this site are free and need no account.'],
+      ['Are my files uploaded?', 'No. Music, lyrics and images are processed in your browser.'],
+      ['Web vs desktop?', 'The web has quick tools. tMediaKit for desktop adds multi-track video editing, AI karaoke auto-sync, MP4 export, advanced audio editing and batch image processing.'],
+    ],
+  },
+};
+
+/** chữ giao diện của từng công cụ (gửi cho JS trên trình duyệt qua <script type="application/json">) */
+export const UI = {
+  vi: {
+    music: 'Chọn nhạc', lyrics: 'Mở lời', pasteLyrics: 'Dán lời bài hát – mỗi câu một dòng', start: 'Bắt đầu canh (Space)', stop: 'Dừng canh (Esc)',
+    title: 'Tên bài', artist: 'Ca sĩ', dlAss: 'Tải ASS', dlLrc: 'Tải LRC', earlier: '−0,1 s', later: '+0,1 s',
+    needMusic: 'Chọn nhạc trước.', needLyrics: 'Dán lời trước (mỗi câu một dòng).', tapping: 'Gõ Space khi bắt đầu hát câu %1 / %2. Esc để dừng.',
+    synced: '%1 / %2 câu đã canh.', noTime: 'Lời chưa có thời gian – bấm Bắt đầu canh.',
+    source: 'Nguồn', result: 'Kết quả', openFile: 'Mở file', convert: 'Chuyển đổi', download: 'Tải về', srcFmt: 'Định dạng nguồn', outFmt: 'Kết quả', auto: 'Tự nhận', plain: 'Lời thường',
+    lines: '%1 dòng, %2 dòng có thời gian.', empty: 'Chưa có nội dung.',
+    audio: 'Chọn file nhạc', play: 'Nghe đoạn chọn', pause: 'Dừng', from: 'Bắt đầu (giây)', to: 'Kết thúc (giây)', fadeIn: 'Fade vào (giây)', fadeOut: 'Fade ra (giây)', norm: 'Tăng âm lượng tối đa',
+    cut: 'Tải đoạn đã cắt (WAV)', decoding: 'Đang đọc file…', badAudio: 'Trình duyệt không đọc được file này.', dragHint: 'Kéo chuột trên dạng sóng để chọn đoạn.',
+    images: 'Chọn ảnh', format: 'Định dạng', quality: 'Chất lượng', size: 'Cạnh dài tối đa', keep: 'Giữ nguyên', rotate: 'Xoay', process: 'Xử lý', dlAll: 'Tải tất cả', badImg: 'Không đọc được ảnh (HEIC cần Safari hoặc bản máy tính).',
+  },
+  en: {
+    music: 'Choose music', lyrics: 'Open lyrics', pasteLyrics: 'Paste lyrics – one sung line per line', start: 'Start syncing (Space)', stop: 'Stop syncing (Esc)',
+    title: 'Title', artist: 'Artist', dlAss: 'Download ASS', dlLrc: 'Download LRC', earlier: '−0.1 s', later: '+0.1 s',
+    needMusic: 'Choose music first.', needLyrics: 'Paste lyrics first (one line each).', tapping: 'Press Space as line %1 / %2 starts. Esc to stop.',
+    synced: '%1 / %2 lines synced.', noTime: 'Lyrics are not synced yet – click Start syncing.',
+    source: 'Source', result: 'Result', openFile: 'Open file', convert: 'Convert', download: 'Download', srcFmt: 'Source format', outFmt: 'Output', auto: 'Auto-detect', plain: 'Plain lyrics',
+    lines: '%1 lines, %2 timed.', empty: 'Nothing to convert.',
+    audio: 'Choose audio file', play: 'Play selection', pause: 'Stop', from: 'Start (s)', to: 'End (s)', fadeIn: 'Fade in (s)', fadeOut: 'Fade out (s)', norm: 'Maximize volume',
+    cut: 'Download cut (WAV)', decoding: 'Reading file…', badAudio: 'The browser cannot read this file.', dragHint: 'Drag on the waveform to select.',
+    images: 'Choose images', format: 'Format', quality: 'Quality', size: 'Max long edge', keep: 'Original', rotate: 'Rotate', process: 'Process', dlAll: 'Download all', badImg: 'Cannot read this image (HEIC needs Safari or the desktop app).',
+  },
+};
+
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const pathOf = (lang, slug) => (lang === 'en' ? '/en' : '') + (slug ? '/' + slug : '') || '/';
+export const abs = (lang, slug) => SITE + pathOf(lang, slug);
+const ldj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+
+const CSS = `:root{--c:#2563eb;--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#5b6474;--line:#dfe5ee;--ok:#3E8C66;--err:#c81e1e;--t:#F87171;--brand:#3d9bff;--sung:#d97706;color-scheme:light}
+:root[data-theme=dark]{--c:#60a5fa;--bg:#0b1220;--card:#121a2b;--ink:#e6ecf5;--muted:#9aa6b8;--line:#243049;--ok:#5fbf8f;--err:#f87171;--t:#FDE047;--sung:#FDE047;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.brand,.btn{font-family:"Chakra Petch","Exo 2",system-ui,sans-serif}a{color:var(--c)}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1040px;margin:0 auto;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.brand b{color:var(--t);font-size:22px}.brand i{font-style:normal;color:var(--brand);font-size:22px;font-weight:700}.brand small{display:block;color:var(--muted);font:12px "Exo 2",sans-serif}
+.eco-ics{display:flex;gap:6px}.eco-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+main{max-width:1040px;margin:0 auto;padding:0 18px 30px}h1{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:10px 0 8px}h1 .app b{color:var(--t)}h1 .app{color:var(--brand)}
+.lead{color:var(--muted);margin:0 0 18px;max-width:780px}.crumb{font-size:14px;color:var(--muted);margin-top:4px}.crumb a{text-decoration:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.box h2{display:flex;gap:8px;align-items:center;font-size:20px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}.card:hover{border-color:var(--c)}.card h3{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}.row label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}input[type=number]{width:110px}
+textarea{width:100%;min-height:260px;resize:vertical;font-size:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.lines{margin:0;padding:0 0 0 34px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;font-size:15px}.lines li{padding:3px 6px;cursor:pointer}.lines li.cur{background:color-mix(in srgb,var(--c) 15%,transparent)}.lines .t{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px}
+.kview{background:#0f172a;border-radius:14px;padding:22px 18px;min-height:130px;text-align:center;font:700 clamp(18px,3.2vw,30px) "Exo 2",sans-serif;color:#fff}.kview p{margin:6px 0}.kview .s{color:#FDE047}
+audio{width:100%;margin:8px 0}.msg{min-height:1.4em;color:var(--muted);margin:6px 0}.msg.err{color:var(--err)}
+canvas.wave{width:100%;height:160px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:crosshair;touch-action:none}
+.imgs{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.imgs li{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:13px;color:var(--muted)}.imgs img{width:100%;height:120px;object-fit:contain;background:var(--bg);border-radius:8px}
+.steps{padding-left:22px}.steps li{margin:4px 0}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}details p{color:var(--muted);margin:8px 0 0}
+.desk ul{padding-left:20px}.note{color:var(--muted);font-size:14px}.rights{color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
+footer{max-width:1040px;margin:0 auto;padding:20px 18px 40px;color:var(--muted);font-size:14px}footer a{color:var(--muted)}.zone{margin:16px 0}`;
+
+/** khung công cụ: các ô có id cố định – public/js/<tool>.js gắn xử lý */
+function toolBox(tool, u) {
+  switch (tool.js) {
+    case 'kar':
+      return `<div class="row"><label class="btn pri">${ic('music')}<span>${esc(u.music)}</span><input type="file" id="ka" accept="audio/*,video/*" hidden></label>
+<label class="btn">${ic('file-text')}<span>${esc(u.lyrics)}</span><input type="file" id="kl" accept=".lrc,.ass,.ssa,.srt,.txt" hidden></label>
+<input type="text" id="kti" placeholder="${esc(u.title)}" aria-label="${esc(u.title)}"><input type="text" id="kar" placeholder="${esc(u.artist)}" aria-label="${esc(u.artist)}"></div>
+<audio id="au" controls preload="auto"></audio>
+<div class="kview" id="kv" aria-live="off"><p id="kv1">&nbsp;</p><p id="kv2">&nbsp;</p></div>
+<div class="row"><button class="btn pri" id="ks" type="button">${ic('keyboard')}<span>${esc(u.start)}</span></button><button class="btn" id="kmn" type="button">${esc(u.earlier)}</button><button class="btn" id="kpl" type="button">${esc(u.later)}</button>
+<button class="btn ok" id="kxa" type="button">${ic('download')}<span>${esc(u.dlAss)}</span></button><button class="btn" id="kxl" type="button">${ic('download')}<span>${esc(u.dlLrc)}</span></button></div>
+<p class="msg" id="km" role="status"></p>
+<div class="two"><textarea id="kt" placeholder="${esc(u.pasteLyrics)}" aria-label="${esc(u.pasteLyrics)}"></textarea><ol class="lines" id="kli"></ol></div>`;
+    case 'conv':
+      return `<div class="row"><label class="btn">${ic('file-text')}<span>${esc(u.openFile)}</span><input type="file" id="cf" accept=".lrc,.ass,.ssa,.srt,.txt" hidden></label>
+<label class="f">${esc(u.srcFmt)}<select id="cs"><option value="">${esc(u.auto)}</option><option value="lrc">LRC</option><option value="ass">ASS / SSA</option><option value="srt">SRT</option><option value="txt">${esc(u.plain)}</option></select></label>
+<label class="f">${esc(u.outFmt)}<select id="co"><option value="ass">ASS karaoke</option><option value="lrc">LRC</option></select></label>
+<button class="btn pri" id="cg" type="button">${ic('replace')}<span>${esc(u.convert)}</span></button><button class="btn ok" id="cd" type="button" disabled>${ic('download')}<span>${esc(u.download)}</span></button></div>
+<p class="msg" id="cm" role="status"></p>
+<div class="two"><textarea id="ci" placeholder="${esc(u.source)}" aria-label="${esc(u.source)}"></textarea><textarea id="cr" placeholder="${esc(u.result)}" aria-label="${esc(u.result)}" readonly></textarea></div>`;
+    case 'cut':
+      return `<div class="row"><label class="btn pri">${ic('music')}<span>${esc(u.audio)}</span><input type="file" id="xf" accept="audio/*,video/*" hidden></label><span class="note" id="xn"></span></div>
+<canvas class="wave" id="xw" width="1000" height="160"></canvas>
+<div class="row"><label class="f">${esc(u.from)}<input type="number" id="xa" min="0" step="0.1" value="0"></label><label class="f">${esc(u.to)}<input type="number" id="xb" min="0" step="0.1" value="0"></label>
+<label class="f">${esc(u.fadeIn)}<input type="number" id="xi" min="0" max="20" step="0.5" value="0"></label><label class="f">${esc(u.fadeOut)}<input type="number" id="xo" min="0" max="20" step="0.5" value="2"></label>
+<label class="f"><span><input type="checkbox" id="xm"> ${esc(u.norm)}</span></label></div>
+<div class="row"><button class="btn" id="xp" type="button">${ic('play')}<span>${esc(u.play)}</span></button><button class="btn ok" id="xd" type="button" disabled>${ic('download')}<span>${esc(u.cut)}</span></button></div>
+<p class="msg" id="xmsg" role="status">${esc(u.dragHint)}</p>`;
+    case 'img':
+      return `<div class="row"><label class="btn pri">${ic('image')}<span>${esc(u.images)}</span><input type="file" id="if" accept="image/*" multiple hidden></label>
+<label class="f">${esc(u.format)}<select id="ifm"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
+<label class="f">${esc(u.quality)}<input type="number" id="iq" min="40" max="100" step="5" value="85"></label>
+<label class="f">${esc(u.size)}<select id="isz"><option value="0">${esc(u.keep)}</option><option>3840</option><option>2560</option><option selected>1920</option><option>1280</option><option>1080</option><option>800</option></select></label>
+<label class="f">${esc(u.rotate)}<select id="irt"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+<button class="btn ok" id="ig" type="button" disabled>${ic('wand-sparkles')}<span>${esc(u.process)}</span></button><button class="btn" id="ia" type="button" disabled>${ic('download')}<span>${esc(u.dlAll)}</span></button></div>
+<p class="msg" id="im" role="status"></p><ul class="imgs" id="il"></ul>`;
+  }
+  return '';
+}
+
+/** lang: vi | en · slug: '' (trang chủ) hoặc một TOOLS[].slug */
+export function renderPage(lang, slug = '') {
+  const t = T[lang] || T.vi;
+  const tool = TOOLS.find((x) => x.slug === slug) || null;
+  const tt = tool ? tool[t.lang] : null;
+  const intro = t.lang === 'en' ? INTRO_URL_EN : INTRO_URL;
+  const canon = abs(t.lang, slug);
+  const home = pathOf(t.lang, '');
+  const other = pathOf(t.lang === 'en' ? 'vi' : 'en', slug);
+  const title = tt ? tt.title : t.title;
+  const desc = tt ? tt.desc : t.desc;
+  const faq = tt ? [...tt.faq, ...t.faq.slice(1)] : t.faq;
+  const ld = [
+    {
+      '@context': 'https://schema.org', '@type': 'WebApplication', name: tt ? `tMediaKit – ${tt.name}` : 'tMediaKit Web', url: canon, description: desc,
+      applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', inLanguage: t.lang, isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: 'tinsoftware', url: 'https://tinsoftware.net' },
+    },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  if (tt) {
+    ld.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: tt.h1, step: tt.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
+    ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'tMediaKit', item: abs(t.lang, '') }, { '@type': 'ListItem', position: 2, name: tt.name, item: canon }] });
+  } else {
+    ld.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'tMediaKit', operatingSystem: 'Windows 10, Windows 11, Linux',
+      applicationCategory: 'MultimediaApplication', downloadUrl: DOWNLOAD_URL, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
+  }
+  const cards = TOOLS.map((x) => `<a class="card" href="${pathOf(t.lang, x.slug)}"${x.slug === slug ? ' aria-current="page"' : ''}><h3>${ic(x.icon)}${esc(x[t.lang].name)}</h3><p>${esc(x[t.lang].lead)}</p></a>`).join('');
+  const u = UI[t.lang];
+  const body = tt
+    ? `<nav class="crumb"><a href="${home}">tMediaKit</a> › <span>${esc(tt.name)}</span></nav><h1>${esc(tt.h1)}</h1><p class="lead">${esc(tt.lead)}</p><!--z:top-->
+<section class="box tool" id="tool">${toolBox(tool, u)}</section>
+<p class="rights">${ic('shield-check')}<span>${esc(t.local)} ${esc(t.rights)}</span></p>
+<section class="box"><h2>${ic('circle-help')}${esc(t.howH)}</h2><ol class="steps">${tt.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section><!--z:mid-->`
+    : `<h1><span class="app"><b>t</b>MediaKit</span> • ${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p><!--z:top-->
+<section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section><!--z:mid-->`;
+  const cta = tt ? tt.cta : '';
+  return `<!doctype html>
+<html lang="${t.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${abs('vi', slug)}"><link rel="alternate" hreflang="en" href="${abs('en', slug)}"><link rel="alternate" hreflang="x-default" href="${abs('vi', slug)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="tMediaKit"><meta property="og:locale" content="${t.lang === 'en' ? 'en_US' : 'vi_VN'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css">
+<script type="application/ld+json">${ldj(ld)}</script>
+<script>try{var m=localStorage.getItem('tmk-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=m}catch(e){}</script>
+<style>${CSS}</style></head><body>
+<header><a class="brand" href="${home}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>MediaKit</i><small>${esc(t.sub)}</small></span></a>
+<nav class="eco-ics"><a class="eco-ic" href="${other}" hreflang="${t.lang === 'en' ? 'vi' : 'en'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
+<main>${body}
+${tt ? `<section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section>` : ''}
+<section class="box faq" id="faq"><h2>${ic('circle-help')}${esc(t.faqH)}</h2>${faq.map(([q, a], i) => `<details${i === 0 && tt ? ' open' : ''}><summary><span>${esc(q)}</span>${ic('chevron-down')}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+<section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2>${cta ? `<p>${esc(cta)}</p>` : ''}<ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
+<div class="row"><a class="btn pri" href="${DOWNLOAD_URL}" rel="noopener">${ic('download')}<span>${esc(t.deskBtn)}</span></a><a class="btn" href="${intro}">${ic('info')}<span>${esc(t.about)}</span></a><span class="note">${esc(t.deskNote)}</span></div></section><!--z:foot--></main>
+<footer><a href="https://tinsoftware.net">tinsoftware</a> · <a href="${home}">${esc(t.home)}</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
+<script>(()=>{const th=document.getElementById('th'),S=${JSON.stringify(ic('sun'))},M=${JSON.stringify(ic('moon'))},set=()=>{th.innerHTML=document.documentElement.dataset.theme==='dark'?M:S};set();th.onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('tmk-theme',n)}catch(e){}set()}})()</script>
+${tool ? `<script type="application/json" id="tmk-ui">${ldj(u)}</script><script type="module" src="/js/${tool.js}.js"></script>` : ''}
+</body></html>`;
+}
+
+export function sitemap() {
+  const xs = ['', ...SLUGS].map((s) => {
+    const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${abs('vi', s)}"/><xhtml:link rel="alternate" hreflang="en" href="${abs('en', s)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${abs('vi', s)}"/>`;
+    return ['vi', 'en'].map((l) => `<url><loc>${abs(l, s)}</loc>${alt}<changefreq>weekly</changefreq><priority>${s ? '0.8' : '1.0'}</priority></url>`).join('');
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${xs.join('')}</urlset>\n`;
+}
