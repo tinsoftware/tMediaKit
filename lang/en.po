@@ -443,7 +443,7 @@ msgstr "Could not write: "
 
 #: src/tmk_cli.pas:42
 msgid "%d dòng, nhạc %s giây → %s"
-msgstr ""
+msgstr "%d lines, music %s s → %s"
 
 #: src/tmk_cli.pas:53 src/tmk_cli.pas:164
 msgid "Không đọc được project: %s (%s)"
@@ -471,11 +471,11 @@ msgstr "convert karaoke lyrics: reads word / line timing, writes two-line karaok
 
 #: src/tmk_cli.pas:138
 msgid "tạo project karaoke từ file lời (có thời gian) và file nhạc"
-msgstr ""
+msgstr "create a karaoke project from a (timed) lyrics file and a music file"
 
 #: src/tmk_cli.pas:140
 msgid "dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg"
-msgstr ""
+msgstr "render a karaoke video (MP4) or export the backing track (audio) with ffmpeg"
 
 #: src/tmk_cli.pas:142
 msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)"
@@ -503,7 +503,7 @@ msgstr "Needs 2 arguments: the source lyrics file and the output file."
 
 #: src/tmk_cli.pas:220
 msgid "Cần 3 tham số: file lời, file nhạc, file project."
-msgstr ""
+msgstr "Needs 3 arguments: lyrics file, music file, project file."
 
 #: src/tmk_cli.pas:225 src/tmk_cli.pas:237
 msgid "Cần 2 tham số: file project và file kết quả."
@@ -527,7 +527,7 @@ msgstr "Open project"
 
 #: src/tmk_kar.pas:135
 msgid "Lưu project (Ctrl+S)"
-msgstr ""
+msgstr "Save project (Ctrl+S)"
 
 #: src/tmk_kar.pas:137
 msgid "Tự canh lời"
@@ -555,7 +555,7 @@ msgstr "Export MP4"
 
 #: src/tmk_kar.pas:144
 msgid "Xuất beat"
-msgstr ""
+msgstr "Export backing track"
 
 #: src/tmk_kar.pas:145
 msgid "Lưu lời"
@@ -563,15 +563,15 @@ msgstr "Save lyrics"
 
 #: src/tmk_kar.pas:146
 msgid "Xuất hàng loạt…"
-msgstr ""
+msgstr "Batch export…"
 
 #: src/tmk_kar.pas:173
 msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng; [Nam] [Nữ] [Song ca] cho song ca) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
-msgstr ""
+msgstr "tKar · 1. Open music  2. Paste lyrics (one line each; [Male] [Female] [Duet] for duets) or Open lyrics  3. Auto-sync / Sync with Space  4. Export MP4"
 
 #: src/tmk_kar.pas:222
 msgid "Giọng ca"
-msgstr ""
+msgstr "Vocals"
 
 #: src/tmk_kar.pas:223 src/tmk_pix.pas:288
 msgid "Giữ nguyên"
@@ -579,11 +579,11 @@ msgstr "Original"
 
 #: src/tmk_kar.pas:223
 msgid "Khử giọng (lọc)"
-msgstr ""
+msgstr "Remove vocals (filter)"
 
 #: src/tmk_kar.pas:223
 msgid "Tách giọng AI (Demucs)"
-msgstr ""
+msgstr "AI vocal separation (Demucs)"
 
 #: src/tmk_kar.pas:224
 msgid "Tông"
@@ -591,7 +591,7 @@ msgstr "Key"
 
 #: src/tmk_kar.pas:237
 msgid "Đếm nhịp"
-msgstr ""
+msgstr "Countdown"
 
 #: src/tmk_kar.pas:242
 msgid "Tên bài"
@@ -607,15 +607,15 @@ msgstr "Background…"
 
 #: src/tmk_kar.pas:310
 msgid "Nghe câu"
-msgstr ""
+msgstr "Play line"
 
 #: src/tmk_kar.pas:311
 msgid "Nghe chậm ×0,75"
-msgstr ""
+msgstr "Play slow ×0.75"
 
 #: src/tmk_kar.pas:312
 msgid "Nghe lặp"
-msgstr ""
+msgstr "Loop line"
 
 #: src/tmk_kar.pas:313 src/tmk_ui.pas:166
 msgid "Dừng"
@@ -623,11 +623,11 @@ msgstr "Stop"
 
 #: src/tmk_kar.pas:316
 msgid "Canh bằng Space từng chữ"
-msgstr ""
+msgstr "Sync each word with Space"
 
 #: src/tmk_kar.pas:322
 msgid "Thời gian từng câu – bấm để sửa từng chữ bên dưới, bấm đúp để nghe"
-msgstr ""
+msgstr "Line timings – click to edit each word below, double-click to listen"
 
 #: src/tmk_kar.pas:459
 msgid "%d câu, đã canh %d"
@@ -635,7 +635,7 @@ msgstr "%d lines, %d synced"
 
 #: src/tmk_kar.pas:579 src/tmk_kar.pas:741
 msgid "Đang đọc dạng sóng"
-msgstr ""
+msgstr "Reading the waveform"
 
 #: src/tmk_kar.pas:638
 msgid "Nhạc / video"
@@ -651,15 +651,15 @@ msgstr "Could not read lyrics: "
 
 #: src/tmk_kar.pas:679
 msgid "File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?"
-msgstr ""
+msgstr "The MIDI file has no audio. Render the MIDI to audio (FluidSynth + GeneralUser GS soundfont – one-time download of about 35 MB) to use as karaoke music?"
 
 #: src/tmk_kar.pas:687
 msgid "Đang phát MIDI ra âm thanh"
-msgstr ""
+msgstr "Rendering MIDI to audio"
 
 #: src/tmk_kar.pas:723 src/tmk_kar.pas:760
 msgid "Project karaoke"
-msgstr ""
+msgstr "Karaoke project"
 
 #: src/tmk_kar.pas:729 src/tmk_vid.pas:742
 msgid "Không mở được project: "
@@ -703,7 +703,7 @@ msgstr "Lyrics synced: %d / %d words matched, the rest interpolated. Listen back
 
 #: src/tmk_kar.pas:903
 msgid "Đang canh từng chữ: gõ Space đúng lúc hát mỗi chữ (câu %d). Esc để dừng."
-msgstr ""
+msgstr "Syncing words: press Space as each word is sung (line %d). Esc to stop."
 
 #: src/tmk_kar.pas:905
 msgid "Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng."
@@ -711,7 +711,7 @@ msgstr "Syncing: press Space as line %d starts. Esc to stop."
 
 #: src/tmk_kar.pas:957
 msgid "Câu %d / %d · chữ %d. Esc để dừng."
-msgstr ""
+msgstr "Line %d / %d · word %d. Esc to stop."
 
 #: src/tmk_kar.pas:959
 msgid "Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng."
@@ -731,15 +731,15 @@ msgstr "Remove the background image and use a plain color?"
 
 #: src/tmk_kar.pas:1015
 msgid "Tách giọng AI cần Demucs (cài: pip install demucs). Máy chưa có – dùng Khử giọng (lọc) lần này?"
-msgstr ""
+msgstr "AI vocal separation needs Demucs (install: pip install demucs). It is not installed – use Remove vocals (filter) this time?"
 
 #: src/tmk_kar.pas:1024
 msgid "Đang tách giọng bằng AI (Demucs – có thể mất vài phút)"
-msgstr ""
+msgstr "Separating vocals with AI (Demucs – may take a few minutes)"
 
 #: src/tmk_kar.pas:1044
 msgid "Đã tách giọng. Bấm lại Xem thử / Xuất MP4 / Xuất beat để dùng bản beat AI."
-msgstr ""
+msgstr "Vocals separated. Click Preview / Export MP4 / Export backing track again to use the AI backing track."
 
 #: src/tmk_kar.pas:1083
 msgid "Đang dựng bản xem thử 20 giây"
@@ -771,15 +771,15 @@ msgstr "Open the containing folder?"
 
 #: src/tmk_kar.pas:1158
 msgid "Đang xuất beat"
-msgstr ""
+msgstr "Exporting backing track"
 
 #: src/tmk_kar.pas:1164
 msgid "Đã xuất beat: "
-msgstr ""
+msgstr "Backing track exported: "
 
 #: src/tmk_kar.pas:1166
 msgid "Không xuất được beat: "
-msgstr ""
+msgstr "Could not export the backing track: "
 
 #: src/tmk_kar.pas:1182
 msgid "ASS karaoke (Aegisub)"
@@ -799,27 +799,27 @@ msgstr "Lyrics saved: "
 
 #: src/tmk_kar.pas:1222
 msgid "Chọn thư mục chứa các project karaoke (.tmkk)"
-msgstr ""
+msgstr "Choose a folder of karaoke projects (.tmkk)"
 
 #: src/tmk_kar.pas:1240
 msgid "Thư mục không có project karaoke (.tmkk). Lưu project cho từng bài trước (nút Lưu project)."
-msgstr ""
+msgstr "The folder has no karaoke projects (.tmkk). Save a project for each song first (Save project button)."
 
 #: src/tmk_kar.pas:1246
 msgid "Đang xuất %d video karaoke"
-msgstr ""
+msgstr "Exporting %d karaoke videos"
 
 #: src/tmk_kar.pas:1284
 msgid "Xong %d video, lỗi %d:"
-msgstr ""
+msgstr "%d videos done, %d failed:"
 
 #: src/tmk_kar.pas:1286
 msgid "Xong %d video karaoke (cạnh từng file project)."
-msgstr ""
+msgstr "%d karaoke videos done (next to each project file)."
 
 #: src/tmk_karline.pas:253
 msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
-msgstr ""
+msgstr "Pick a synced line in the list to adjust each word's timing."
 
 #: src/tmk_main.pas:254 src/tmk_main.pas:255
 msgid "Kiểm tra bản mới"
@@ -1087,39 +1087,39 @@ msgstr "Could not download the model: "
 
 #: src/tmk_tools.pas:331
 msgid "Chưa có Demucs (tách giọng bằng AI). Cài bằng: pip install demucs – rồi mở lại app."
-msgstr ""
+msgstr "Demucs (AI vocal separation) is not installed. Install it with: pip install demucs – then reopen the app."
 
 #: src/tmk_tools.pas:338
 msgid "Demucs lỗi: "
-msgstr ""
+msgstr "Demucs error: "
 
 #: src/tmk_tools.pas:345
 msgid "Demucs không tạo được file beat."
-msgstr ""
+msgstr "Demucs did not produce a backing track."
 
 #: src/tmk_tools.pas:407
 msgid "Không tìm thấy gói FluidSynth cho Windows."
-msgstr ""
+msgstr "Could not find a FluidSynth package for Windows."
 
 #: src/tmk_tools.pas:422
 msgid "Gói FluidSynth tải về không có fluidsynth.exe."
-msgstr ""
+msgstr "The downloaded FluidSynth package has no fluidsynth.exe."
 
 #: src/tmk_tools.pas:426
 msgid "Cài FluidSynth bằng trình quản lý gói (VD: sudo apt install fluidsynth / brew install fluid-synth) rồi mở lại."
-msgstr ""
+msgstr "Install FluidSynth with your package manager (e.g. sudo apt install fluidsynth / brew install fluid-synth), then reopen."
 
 #: src/tmk_tools.pas:434
 msgid "Đang tải soundfont GeneralUser GS (khoảng 30 MB)…"
-msgstr ""
+msgstr "Downloading the GeneralUser GS soundfont (about 30 MB)…"
 
 #: src/tmk_tools.pas:442
 msgid "Chưa cài được FluidSynth / soundfont."
-msgstr ""
+msgstr "FluidSynth / soundfont could not be installed."
 
 #: src/tmk_tools.pas:454
 msgid "FluidSynth lỗi: "
-msgstr ""
+msgstr "FluidSynth error: "
 
 #: src/tmk_ui.pas:162
 msgid "&Có"

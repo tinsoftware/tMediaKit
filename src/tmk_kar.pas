@@ -291,7 +291,7 @@ begin
 
   // trình sửa câu (dưới)
   LineEd := TKarLineEdit.Create(Self);
-  LineEd.Parent := Right;
+  LineEd.Parent := RightP;
   LineEd.Align := alBottom;
   LineEd.Height := S(150);
   LineEd.BorderSpacing.Left := S(10);
@@ -301,7 +301,7 @@ begin
   LineEd.OnPlayWord := @LinePlayWord;
 
   EdBar := TPanel.Create(Self);
-  EdBar.Parent := Right;
+  EdBar.Parent := RightP;
   EdBar.Align := alBottom;
   EdBar.Height := S(44);
   EdBar.BevelOuter := bvNone;
@@ -317,14 +317,14 @@ begin
   ChkWordTap.SetBounds(S(560), S(10), S(240), S(24));
 
   lb := TLabel.Create(Self);
-  lb.Parent := Right;
+  lb.Parent := RightP;
   lb.Align := alTop;
   lb.Caption := '  ' + _('Thời gian từng câu – bấm để sửa từng chữ bên dưới, bấm đúp để nghe');
   lb.Font.Color := ClrMuted;
   lb.BorderSpacing.Top := S(8);
 
   List := TListBox.Create(Self);
-  List.Parent := Right;
+  List.Parent := RightP;
   List.Align := alClient;
   List.BorderSpacing.Around := S(10);
   List.Font.Name := UIFontBody;

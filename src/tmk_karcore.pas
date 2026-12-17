@@ -593,9 +593,9 @@ begin
   tag := LowerCase(Trim(Copy(Line, 2, p - 2)));
   if (tag = 'nam') or (tag = 'm') or (tag = 'male') then
     Result := ROLE_MALE
-  else if (tag = 'nữ') or (tag = 'nu') or (tag = 'f') or (tag = 'female') then
+  else if (tag = 'nữ') {noi18n} or (tag = 'nu') or (tag = 'f') or (tag = 'female') then
     Result := ROLE_FEMALE
-  else if (tag = 'song ca') or (tag = 'cả hai') or (tag = 'ca hai') or (tag = 'duet') or (tag = 'both') then
+  else if (tag = 'song ca') or (tag = 'cả hai') {noi18n} or (tag = 'ca hai') or (tag = 'duet') or (tag = 'both') then
     Result := ROLE_BOTH
   else if (tag = 'chung') or (tag = '-') then
     Result := ROLE_NONE;
@@ -607,7 +607,7 @@ function RoleTag(R: Integer): string;
 begin
   case R of
     ROLE_MALE: Result := '[Nam]';
-    ROLE_FEMALE: Result := '[Nữ]';
+    ROLE_FEMALE: Result := '[Nữ]';   {noi18n}
     ROLE_BOTH: Result := '[Song ca]';
   else
     Result := '[Chung]';
