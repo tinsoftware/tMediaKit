@@ -547,6 +547,10 @@ begin
   // kiểm thử / ảnh chụp: TMK_OPEN=tvid|tkar|taud|tpix mở sẵn chế độ đó
   if ModeOfKey(GetEnvironmentVariable('TMK_OPEN'), m) then
     OpenMode(m, '');
+  // tKit Link: "tMediaKit --mode tvid|tkar|taud|tpix" mở thẳng chế độ (cap "mode")
+  for i := 1 to ArgCount - 1 do
+    if (Arg(i) = '--mode') and ModeOfKey(Arg(i + 1), m) then
+      OpenMode(m, '');
   if ArgCount >= 1 then
   begin
     L := TStringList.Create;

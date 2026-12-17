@@ -37,6 +37,10 @@ node scripts/video/render.mjs scripts/video/stories/tviet-pwa.json --og        #
 - Lưu đệm theo nội dung ở `out/<id>/tts/` – sửa câu nào mới tốn credit câu đó. `VBEE_DRYRUN=1` = âm báo thay giọng để canh nhịp, không tốn credit; `--no-voice` bỏ tiếng; `--voice-required` dừng nếu Vbee lỗi.
 - Video có lời đọc dài hơn (~70–90 giây là hợp lý); câu thoại ngắn hơn chữ trên khung.
 
+## Nhạc nền tự tạo
+- `scripts/video/music/dan-gian-loop.mp3` – nhạc ngũ cung kiểu dân gian (tiếng gảy + trống nhẹ, 64 giây) do tinsoftware **tự tổng hợp** bằng `scripts/video/music/gen-dan-gian.py` – dùng tự do, không vướng bản quyền. Kịch bản: `"music": "../music/dan-gian-loop.mp3"`, `"musicVolume": 0.12` (tự nhỏ lại dưới giọng đọc).
+- **Video Shorts mặc định có tiếng**: giọng đọc (`say` từng cảnh + `voice`) và nhạc nền – video câm dễ bị lướt qua. Có sẵn: `cocho`, `coganh`, `cohum`, `conhao`, `co-dan-gian` (-9x16).
+
 ## Khung dọc 9:16 (Shorts, Reels, TikTok)
 - Kịch bản `"format": "9x16"` → 1080×1920: chữ trên, điện thoại dưới (CSS `VCSS` trong `templates.mjs`).
 - Dùng lại bản 16:9: `{ "extends": "tviet-pwa.json", "id": "…-9x16", "format": "9x16", "shotsDir": "../out/<id 16:9>/shots", "ttsDir": "../out/<id 16:9>/tts", "og": null }` – không chụp lại, không tốn thêm credit giọng đọc. Có sẵn `stories/tviet-pwa-9x16.json`.
@@ -58,6 +62,7 @@ node scripts/video/render.mjs scripts/video/stories/tviet-pwa.json --og        #
 - Ảnh chụp công cụ: dùng trang thật (`https://tvietcalendar.tinsoftware.net/<nhóm>/<tool>`, có dữ liệu trực tuyến) + `"eval": "document.querySelector('[data-hfull]')?.click()"` (phóng to, ẩn danh sách tiện ích). Kiểu xem: `[data-tpl=month|week|year|compact]`, đồng hồ `[data-tog=showClock]`.
 - `stories/tviet-gioi-thieu.json` – giới thiệu chung tVietCalendar (lịch, nhắc nhở, tiện ích, tin cập nhật, trò chơi, tKaraokeList, tThiLaiXe, đa thiết bị, đồng bộ), ~113 giây, giọng Tường Vy.
 - **Ảnh thu nhỏ tự tạo mỗi lần dựng video** (cả `--only=none --thumb` để làm riêng): 16:9 → 1280×720, 9:16 → 1080×1920 (Shorts; kịch bản `extends` thừa hưởng `thumb`). Không có `thumb` → lấy tiêu đề cảnh đầu + ảnh chụp đầu.
+- **Mã QR trên ảnh bìa**: thêm `"qr": "https://l.tinsoftware.net/<nhóm>/<tool>"` (link chữ thường) + `"qrLabel": "Quét để chơi"` vào `thumb`; cảnh `outro` cũng nhận `"qr"` (link sâu, mặc định trang chủ app).
 - **Ảnh thu nhỏ YouTube** (1280×720 JPEG): `"thumb": { "title": "…<br><em>…</em><br><span class=\"hl\">…</span>", "sub", "badge", "shots": ["bloc", { "shot": "bloc", "overlay": "home" }] }` + `--thumb` → `out/<id>/<id>-thumb.jpg`. Chữ lớn ≤ 3 dòng, nói đúng ("hơn 100", không "tất cả", "100%").
 - Lớp minh hoạ `overlay` có sẵn: `ios-open` (thanh địa chỉ Safari) · `ios-share` (nút Chia sẻ) · `ios-sheet` (Thêm vào MH chính) · `ios-add` (bấm Thêm) · `and-open` (thanh địa chỉ Chrome) · `and-menu` (⋮ → Cài đặt ứng dụng) · `and-dlg` (bấm Cài đặt) · `home` (biểu tượng app trên màn hình chính). Hình minh hoạ **chung chung** – không dùng logo/ảnh chụp giao diện hãng (Apple, Google).
 - Thêm loại cảnh / lớp minh hoạ mới: viết hàm trong `templates.mjs`, thêm vào `SCENES` hoặc `overlay()`; ghi lại ở bảng trên.
@@ -71,6 +76,7 @@ node scripts/video/render.mjs scripts/video/stories/tviet-pwa.json --og        #
 - Ảnh chụp app phải dùng bản build mới nhất (phông mặc định Chakra Petch + Exo 2, số lớn trên tờ lịch cũng là Chakra Petch) – build lại, chạy lại wrangler rồi mới `shots.mjs`.
 
 ## Có sẵn
+- `stories/tviet-3-0.json` (+ `-9x16` Shorts) – tVietCalendar 3.0 có gì mới (lịch nghỉ lễ, In lịch 12 mặt / ngôi sao / xoắn ốc, Ngày này năm xưa, Công giáo, tBox 100+, xổ số 3 nguồn, hệ sinh thái), chụp thẳng bản chính thức (`"base"`), ~75 giây giọng Tường Vy. Chân khung hình ghi tên miền ngắn (`APPS[app].url` = `L.tinsoftware.net`…).
 - `stories/tviet-pwa.json` – giới thiệu tVietCalendar + cách cài bản web (PWA) thành app trên iPhone (Safari) và Android (Chrome) + ảnh chia sẻ tVietCalendar.
 
 ## Link ngắn trong video / ảnh
