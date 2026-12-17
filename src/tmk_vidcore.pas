@@ -1,6 +1,9 @@
 { tMediaKit – tVid · lõi dựng video (không phụ thuộc LCL):
-  - Project: một track hình (clip video / ảnh nối tiếp, mỗi clip có điểm vào / ra, tốc độ, âm lượng), track chữ, track phụ đề,
-    một nhạc nền (lặp, âm lượng riêng); khung 16:9 / 9:16 / 1:1 / 4:5, nền mờ hoặc viền đen khi clip lệch tỉ lệ.
+  - Project: một track hình (clip video / ảnh nối tiếp, mỗi clip có điểm vào / ra, tốc độ, âm lượng, chuyển cảnh vào clip,
+    chỉnh sáng / tương phản / màu, xoay, lật, zoom chậm cho ảnh), track lớp phủ (logo, hình trong hình), track chữ (màu, nền,
+    hiệu ứng), track phụ đề, track âm thanh (lồng tiếng, hiệu ứng – đặt ở thời điểm bất kỳ, fade), một nhạc nền (lặp, âm lượng
+    riêng, fade, tự giảm khi có tiếng); khung 16:9 / 9:16 / 1:1 / 4:5, nền mờ hoặc viền đen khi clip lệch tỉ lệ;
+    độ phân giải 720p – 4K, 24 – 60 khung/giây; xuất MP4, GIF, MP3.
   - Lưu / mở project .tmkv (JSON); nhập EDL (CMX 3600 – Premiere, DaVinci Resolve, Vegas xuất được).
   - Dựng lệnh ffmpeg xuất video: mỗi clip cắt + đổi tốc độ + đưa về khung → nối (concat) → chữ & phụ đề (ASS) → trộn nhạc nền.
   - Phụ đề tự động: whisper.cpp trên tiếng của cả timeline → SRT → track phụ đề. }
@@ -22,8 +25,35 @@ type
     Speed: Double;         // 0.25 .. 4
     Vol: Double;           // 0 .. 2 (1 = giữ nguyên)
     HasAudio: Boolean;
+    Trans: string;         // chuyển cảnh từ clip trước vào clip này (tên xfade của ffmpeg; '' = cắt thẳng)
+    TransDur: Double;      // giây
+    Bright, Contrast, Sat: Double;   // eq: -1..1 (0), 0..3 (1), 0..3 (1)
+    Rotate: Integer;       // 0 / 90 / 180 / 270
+    FlipH: Boolean;
+    Zoom: Boolean;         // ảnh: zoom chậm (Ken Burns)
   end;
   TVidClips = array of TVidClip;
+
+  { âm thanh đặt trên timeline (lồng tiếng, hiệu ứng) }
+  TVidAudio = record
+    Src: string;
+    At: Double;            // bắt đầu trên timeline
+    InT, OutT: Double;     // đoạn dùng trong file
+    Vol: Double;
+    Fade: Boolean;         // fade vào / ra 0,5 giây
+  end;
+  TVidAudios = array of TVidAudio;
+
+  { lớp phủ: logo / ảnh / video nhỏ đè lên hình }
+  TVidOverlay = record
+    Src: string;
+    IsImage: Boolean;
+    T0, T1: Double;        // trên timeline
+    InT: Double;           // video: bắt đầu trong file
+    X, Y: Double;          // tâm, tỉ lệ 0..1 của khung
+    W: Double;             // bề rộng, tỉ lệ khung (1 = phủ hết bề ngang)
+  end;
+  TVidOverlays = array of TVidOverlay;
 
   TTextPos = (tpBottom, tpCenter, tpTop);
 
@@ -32,6 +62,9 @@ type
     T0, T1: Double;        // giây trên timeline
     Pos: TTextPos;
     Size: Integer;         // cỡ chữ ở khung cao 1080
+    Color: string;         // '#RRGGBB'
+    Box: Boolean;          // nền tối sau chữ
+    Anim: Integer;         // 0 không, 1 mờ dần, 2 bật lên
   end;
   TVidTexts = array of TVidText;
 
@@ -39,15 +72,40 @@ type
     Clips: TVidClips;
     Texts: TVidTexts;
     Subs: TVidTexts;
+    Overlays: TVidOverlays;
+    Audios: TVidAudios;
     Music: string;
     MusicVol: Double;
+    MusicFade: Boolean;    // nhạc nền fade vào 1 giây, fade ra 2 giây
+    Duck: Boolean;         // nhạc nền tự nhỏ lại khi có tiếng nói / âm thanh clip
     Aspect: string;        // '16:9' | '9:16' | '1:1' | '4:5'
     BlurBg: Boolean;
+    Res: Integer;          // cạnh ngắn của khung: 720 / 1080 / 1440 / 2160
+    Fps: Integer;          // 24 / 25 / 30 / 60
   end;
+
+  TExportFmt = (efMp4, efGif, efMp3, efWav16k);
 
 const
   ASPECTS: array[0..3] of string = ('16:9', '9:16', '1:1', '4:5');
   IMAGE_SEC = 4;           // ảnh thêm vào timeline dài mặc định 4 giây
+  { chuyển cảnh: tên xfade của ffmpeg }
+  TRANS_NAMES: array[0..11] of string = ('', 'fade', 'dissolve', 'fadeblack', 'fadewhite', 'slideleft', 'slideright',
+    'wipeleft', 'wipeup', 'circleopen', 'vertopen', 'pixelize');
+
+function NewClip: TVidClip;
+{ thời lượng chuyển cảnh thật vào clip Idx (0 nếu không có; không quá nửa clip trước / clip này) }
+function TransEff(const P: TVidProject; Idx: Integer): Double;
+{ chuỗi lọc hình riêng của clip (xoay, lật, màu) – dùng cả cho ảnh xem trước; '' nếu không có }
+function ClipVf(const C: TVidClip): string;
+procedure AddOverlay(var P: TVidProject; const O: TVidOverlay);
+procedure DeleteOverlay(var P: TVidProject; Idx: Integer);
+procedure AddAudio(var P: TVidProject; const A: TVidAudio);
+procedure DeleteAudio(var P: TVidProject; Idx: Integer);
+function AudioLen(const A: TVidAudio): Double;
+procedure OutSizeRes(const Aspect: string; Res: Integer; Small: Boolean; out W, H: Integer);
+function ExportArgsEx(const P: TVidProject; const Dst, AssFile, FontDir: string; Small, Gpu: Boolean; Fmt: TExportFmt;
+  FromT, Len: Double): TStringArray;
 
 function NewProject: TVidProject;
 function ClipLen(const C: TVidClip): Double;
@@ -101,6 +159,92 @@ begin
   Result.Aspect := '16:9';
   Result.MusicVol := 0.3;
   Result.BlurBg := True;
+  Result.MusicFade := True;
+  Result.Duck := True;
+  Result.Res := 1080;
+  Result.Fps := 30;
+end;
+
+function NewClip: TVidClip;
+begin
+  Result := Default(TVidClip);
+  Result.Speed := 1;
+  Result.Vol := 1;
+  Result.Contrast := 1;
+  Result.Sat := 1;
+  Result.TransDur := 0.8;
+end;
+
+function TransEff(const P: TVidProject; Idx: Integer): Double;
+begin
+  Result := 0;
+  if (Idx <= 0) or (Idx > High(P.Clips)) or (P.Clips[Idx].Trans = '') then
+    Exit;
+  Result := Min(Max(0.1, P.Clips[Idx].TransDur), Min(ClipLen(P.Clips[Idx - 1]), ClipLen(P.Clips[Idx])) / 2);
+  if Result < 0.1 then
+    Result := 0;
+end;
+
+function ClipVf(const C: TVidClip): string;
+
+  procedure Add(const F: string);
+  begin
+    if Result <> '' then
+      Result := Result + ',';
+    Result := Result + F;
+  end;
+
+begin
+  Result := '';
+  case C.Rotate of
+    90: Add('transpose=1');
+    180: Add('hflip,vflip');
+    270: Add('transpose=2');
+  end;
+  if C.FlipH then
+    Add('hflip');
+  if (Abs(C.Bright) > 0.001) or (Abs(C.Contrast - 1) > 0.001) or (Abs(C.Sat - 1) > 0.001) then
+    Add(Format('eq=brightness=%s:contrast=%s:saturation=%s', [FormatFloat('0.###', C.Bright, DotFS),
+      FormatFloat('0.###', C.Contrast, DotFS), FormatFloat('0.###', C.Sat, DotFS)]));
+end;
+
+procedure AddOverlay(var P: TVidProject; const O: TVidOverlay);
+begin
+  SetLength(P.Overlays, Length(P.Overlays) + 1);
+  P.Overlays[High(P.Overlays)] := O;
+end;
+
+procedure DeleteOverlay(var P: TVidProject; Idx: Integer);
+var
+  j: Integer;
+begin
+  if (Idx < 0) or (Idx > High(P.Overlays)) then
+    Exit;
+  for j := Idx to High(P.Overlays) - 1 do
+    P.Overlays[j] := P.Overlays[j + 1];
+  SetLength(P.Overlays, Length(P.Overlays) - 1);
+end;
+
+procedure AddAudio(var P: TVidProject; const A: TVidAudio);
+begin
+  SetLength(P.Audios, Length(P.Audios) + 1);
+  P.Audios[High(P.Audios)] := A;
+end;
+
+procedure DeleteAudio(var P: TVidProject; Idx: Integer);
+var
+  j: Integer;
+begin
+  if (Idx < 0) or (Idx > High(P.Audios)) then
+    Exit;
+  for j := Idx to High(P.Audios) - 1 do
+    P.Audios[j] := P.Audios[j + 1];
+  SetLength(P.Audios, Length(P.Audios) - 1);
+end;
+
+function AudioLen(const A: TVidAudio): Double;
+begin
+  Result := Max(0, A.OutT - A.InT);
 end;
 
 function ClipLen(const C: TVidClip): Double;
@@ -108,13 +252,16 @@ begin
   Result := Max(0, C.OutT - C.InT) / Max(0.01, C.Speed);
 end;
 
+{ clip i bắt đầu = clip trước bắt đầu + dài clip trước − chuyển cảnh vào clip i (hai clip chồng lên nhau trong lúc chuyển) }
 function ClipStart(const P: TVidProject; Idx: Integer): Double;
 var
   i: Integer;
 begin
   Result := 0;
-  for i := 0 to Min(Idx, Length(P.Clips)) - 1 do
-    Result := Result + ClipLen(P.Clips[i]);
+  for i := 1 to Min(Idx, High(P.Clips)) do
+    Result := Result + ClipLen(P.Clips[i - 1]) - TransEff(P, i);
+  if (Idx > High(P.Clips)) and (Length(P.Clips) > 0) then
+    Result := Result + ClipLen(P.Clips[High(P.Clips)]);
 end;
 
 function ProjDur(const P: TVidProject): Double;
@@ -128,18 +275,18 @@ var
   a, l: Double;
 begin
   SrcT := 0;
-  a := 0;
+  Result := -1;
   for i := 0 to High(P.Clips) do
   begin
+    a := ClipStart(P, i);
     l := ClipLen(P.Clips[i]);
+    // vùng chuyển cảnh thuộc clip sau
     if (T >= a) and (T < a + l) then
     begin
       SrcT := P.Clips[i].InT + (T - a) * P.Clips[i].Speed;
-      Exit(i);
+      Result := i;
     end;
-    a := a + l;
   end;
-  Result := -1;
 end;
 
 procedure AddClip(var P: TVidProject; const C: TVidClip);
@@ -166,6 +313,7 @@ begin
     P.Clips[j] := P.Clips[j - 1];
   P.Clips[i].OutT := st;
   c.InT := st;
+  c.Trans := '';
   P.Clips[i + 1] := c;
   Result := True;
 end;
@@ -202,6 +350,7 @@ begin
   Arr[High(Arr)].T1 := Max(T0 + 0.2, T1);
   Arr[High(Arr)].Pos := APos;
   Arr[High(Arr)].Size := 64;
+  Arr[High(Arr)].Color := '#FFFFFF';
 end;
 
 procedure DeleteText(var Arr: TVidTexts; Idx: Integer);
@@ -217,22 +366,31 @@ end;
 
 procedure OutSize(const Aspect: string; Small: Boolean; out W, H: Integer);
 begin
+  OutSizeRes(Aspect, 1080, Small, W, H);
+end;
+
+procedure OutSizeRes(const Aspect: string; Res: Integer; Small: Boolean; out W, H: Integer);
+begin
+  if Res < 240 then
+    Res := 1080;
   if Aspect = '9:16' then
   begin
-    W := 1080; H := 1920;
+    W := Res; H := Res * 16 div 9;
   end
   else if Aspect = '1:1' then
   begin
-    W := 1080; H := 1080;
+    W := Res; H := Res;
   end
   else if Aspect = '4:5' then
   begin
-    W := 1080; H := 1350;
+    W := Res; H := Res * 5 div 4;
   end
   else
   begin
-    W := 1920; H := 1080;
+    W := Res * 16 div 9; H := Res;
   end;
+  W := W - W mod 2;
+  H := H - H mod 2;
   if Small then
   begin
     W := W div 3 * 1;
@@ -258,6 +416,9 @@ begin
     o.Add('t1', A[i].T1);
     o.Add('pos', Ord(A[i].Pos));
     o.Add('size', A[i].Size);
+    o.Add('color', A[i].Color);
+    o.Add('box', A[i].Box);
+    o.Add('anim', A[i].Anim);
     Result.Add(o);
   end;
 end;
@@ -279,6 +440,9 @@ begin
     Result[i].T1 := o.Get('t1', 0.0);
     Result[i].Pos := TTextPos(EnsureRange(o.Get('pos', 0), 0, Ord(High(TTextPos))));
     Result[i].Size := o.Get('size', 64);
+    Result[i].Color := o.Get('color', '#FFFFFF');
+    Result[i].Box := o.Get('box', False);
+    Result[i].Anim := o.Get('anim', 0);
   end;
 end;
 
@@ -294,11 +458,15 @@ begin
   try
     root.Add('app', 'tMediaKit');   {noi18n}
     root.Add('kind', 'tvid');
-    root.Add('version', 1);
+    root.Add('version', 2);
     root.Add('aspect', P.Aspect);
     root.Add('blurBg', P.BlurBg);
+    root.Add('res', P.Res);
+    root.Add('fps', P.Fps);
     root.Add('music', P.Music);
     root.Add('musicVol', P.MusicVol);
+    root.Add('musicFade', P.MusicFade);
+    root.Add('duck', P.Duck);
     arr := TJSONArray.Create;
     for i := 0 to High(P.Clips) do
     begin
@@ -311,9 +479,45 @@ begin
       o.Add('speed', P.Clips[i].Speed);
       o.Add('vol', P.Clips[i].Vol);
       o.Add('audio', P.Clips[i].HasAudio);
+      o.Add('trans', P.Clips[i].Trans);
+      o.Add('transDur', P.Clips[i].TransDur);
+      o.Add('bright', P.Clips[i].Bright);
+      o.Add('contrast', P.Clips[i].Contrast);
+      o.Add('sat', P.Clips[i].Sat);
+      o.Add('rotate', P.Clips[i].Rotate);
+      o.Add('flipH', P.Clips[i].FlipH);
+      o.Add('zoom', P.Clips[i].Zoom);
       arr.Add(o);
     end;
     root.Add('clips', arr);
+    arr := TJSONArray.Create;
+    for i := 0 to High(P.Overlays) do
+    begin
+      o := TJSONObject.Create;
+      o.Add('src', P.Overlays[i].Src);
+      o.Add('image', P.Overlays[i].IsImage);
+      o.Add('t0', P.Overlays[i].T0);
+      o.Add('t1', P.Overlays[i].T1);
+      o.Add('in', P.Overlays[i].InT);
+      o.Add('x', P.Overlays[i].X);
+      o.Add('y', P.Overlays[i].Y);
+      o.Add('w', P.Overlays[i].W);
+      arr.Add(o);
+    end;
+    root.Add('overlays', arr);
+    arr := TJSONArray.Create;
+    for i := 0 to High(P.Audios) do
+    begin
+      o := TJSONObject.Create;
+      o.Add('src', P.Audios[i].Src);
+      o.Add('at', P.Audios[i].At);
+      o.Add('in', P.Audios[i].InT);
+      o.Add('out', P.Audios[i].OutT);
+      o.Add('vol', P.Audios[i].Vol);
+      o.Add('fade', P.Audios[i].Fade);
+      arr.Add(o);
+    end;
+    root.Add('audios', arr);
     root.Add('texts', TextsToJson(P.Texts));
     root.Add('subs', TextsToJson(P.Subs));
     sl.Text := root.FormatJSON;
@@ -337,6 +541,8 @@ var
   arr: TJSONArray;
   i: Integer;
   c: TVidClip;
+  ov: TVidOverlay;
+  au: TVidAudio;
 begin
   Result := False;
   Err := '';
@@ -355,14 +561,18 @@ begin
       root := TJSONObject(js);
       P.Aspect := root.Get('aspect', '16:9');
       P.BlurBg := root.Get('blurBg', True);
+      P.Res := root.Get('res', 1080);
+      P.Fps := root.Get('fps', 30);
       P.Music := root.Get('music', '');
       P.MusicVol := root.Get('musicVol', 0.3);
+      P.MusicFade := root.Get('musicFade', True);
+      P.Duck := root.Get('duck', True);
       arr := root.Find('clips', jtArray) as TJSONArray;
       if arr <> nil then
         for i := 0 to arr.Count - 1 do
         begin
           o := arr.Objects[i];
-          c := Default(TVidClip);
+          c := NewClip;
           c.Src := o.Get('src', '');
           c.IsImage := o.Get('image', False);
           c.SrcDur := o.Get('srcDur', 0.0);
@@ -371,7 +581,45 @@ begin
           c.Speed := o.Get('speed', 1.0);
           c.Vol := o.Get('vol', 1.0);
           c.HasAudio := o.Get('audio', True);
+          c.Trans := o.Get('trans', '');
+          c.TransDur := o.Get('transDur', 0.8);
+          c.Bright := o.Get('bright', 0.0);
+          c.Contrast := o.Get('contrast', 1.0);
+          c.Sat := o.Get('sat', 1.0);
+          c.Rotate := o.Get('rotate', 0);
+          c.FlipH := o.Get('flipH', False);
+          c.Zoom := o.Get('zoom', False);
           AddClip(P, c);
+        end;
+      arr := root.Find('overlays', jtArray) as TJSONArray;
+      if arr <> nil then
+        for i := 0 to arr.Count - 1 do
+        begin
+          o := arr.Objects[i];
+          ov := Default(TVidOverlay);
+          ov.Src := o.Get('src', '');
+          ov.IsImage := o.Get('image', True);
+          ov.T0 := o.Get('t0', 0.0);
+          ov.T1 := o.Get('t1', 3.0);
+          ov.InT := o.Get('in', 0.0);
+          ov.X := o.Get('x', 0.85);
+          ov.Y := o.Get('y', 0.15);
+          ov.W := o.Get('w', 0.2);
+          AddOverlay(P, ov);
+        end;
+      arr := root.Find('audios', jtArray) as TJSONArray;
+      if arr <> nil then
+        for i := 0 to arr.Count - 1 do
+        begin
+          o := arr.Objects[i];
+          au := Default(TVidAudio);
+          au.Src := o.Get('src', '');
+          au.At := o.Get('at', 0.0);
+          au.InT := o.Get('in', 0.0);
+          au.OutT := o.Get('out', 0.0);
+          au.Vol := o.Get('vol', 1.0);
+          au.Fade := o.Get('fade', False);
+          AddAudio(P, au);
         end;
       P.Texts := TextsFromJson(root.Find('texts', jtArray) as TJSONArray);
       P.Subs := TextsFromJson(root.Find('subs', jtArray) as TJSONArray);
@@ -450,7 +698,7 @@ begin
           Continue;   // chỉ lấy sự kiện hình
         tc1 := ExtractWord(k - 3, s, [' ', #9]);
         tc2 := ExtractWord(k - 2, s, [' ', #9]);
-        c := Default(TVidClip);
+        c := NewClip;
         c.InT := TcSec(tc1, Fps);
         c.OutT := TcSec(tc2, Fps);
         c.Speed := 1;
@@ -495,6 +743,17 @@ begin
   Result := StringReplace(Result, #10, '\N', [rfReplaceAll]);
 end;
 
+{ '#RRGGBB' → '&HBBGGRR&' (màu ASS) }
+function AssColor(const Hex: string): string;
+var
+  h: string;
+begin
+  h := UpperCase(StringReplace(Trim(Hex), '#', '', []));
+  if Length(h) <> 6 then
+    h := 'FFFFFF';
+  Result := '&H' + Copy(h, 5, 2) + Copy(h, 3, 2) + Copy(h, 1, 2) + '&';
+end;
+
 function SaveTextsAss(const FN: string; const P: TVidProject; W, H: Integer): Boolean;
 const
   AN: array[TTextPos] of Integer = (2, 5, 8);
@@ -502,6 +761,7 @@ var
   sl: TStringList;
   i, fs: Integer;
   k: Double;
+  tag, st: string;
 begin
   k := H / 1080;
   sl := TStringList.Create;
@@ -521,6 +781,9 @@ begin
     // phụ đề: chữ trắng trên dải nền mờ (BorderStyle 3)
     sl.Add(Format('Style: Sub,Exo 2,%d,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1',
       [Round(52 * k), Max(4, Round(10 * k)), Round(80 * k), Round(80 * k), Round(60 * k)]));
+    // chữ có nền (BorderStyle 3 – hộp tối sau chữ)
+    sl.Add(Format('Style: TxtBox,Exo 2,%d,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1',
+      [Round(64 * k), Max(4, Round(12 * k)), Round(60 * k), Round(60 * k), Round(80 * k)]));
     sl.Add('');
     sl.Add('[Events]');
     sl.Add('Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text');
@@ -529,8 +792,14 @@ begin
     for i := 0 to High(P.Texts) do
     begin
       fs := Round(Max(16, P.Texts[i].Size) * k);
-      sl.Add(Format('Dialogue: 1,%s,%s,Txt,,0,0,0,,{\an%d\fs%d}%s', [AssTime(P.Texts[i].T0), AssTime(P.Texts[i].T1),
-        AN[P.Texts[i].Pos], fs, AssText(P.Texts[i].Text)]));
+      tag := Format('\an%d\fs%d\1c%s', [AN[P.Texts[i].Pos], fs, AssColor(P.Texts[i].Color)]);
+      case P.Texts[i].Anim of
+        1: tag := tag + '\fad(300,300)';
+        2: tag := tag + '\fad(150,200)\fscx40\fscy40\t(0,250,\fscx100\fscy100)';
+      end;
+      if P.Texts[i].Box then st := 'TxtBox' else st := 'Txt';
+      sl.Add(Format('Dialogue: 1,%s,%s,%s,,0,0,0,,{%s}%s', [AssTime(P.Texts[i].T0), AssTime(P.Texts[i].T1), st, tag,
+        AssText(P.Texts[i].Text)]));
     end;
     try
       sl.SaveToFile(FN);
@@ -563,12 +832,25 @@ end;
 
 function ExportArgs(const P: TVidProject; const Dst, AssFile, FontDir: string; Small, Gpu, AudioOnly: Boolean;
   FromT, Len: Double): TStringArray;
+begin
+  if AudioOnly then
+    Result := ExportArgsEx(P, Dst, AssFile, FontDir, Small, Gpu, efWav16k, FromT, Len)
+  else
+    Result := ExportArgsEx(P, Dst, AssFile, FontDir, Small, Gpu, efMp4, FromT, Len);
+end;
+
+function ExportArgsEx(const P: TVidProject; const Dst, AssFile, FontDir: string; Small, Gpu: Boolean; Fmt: TExportFmt;
+  FromT, Len: Double): TStringArray;
+const
+  AFMT = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
 var
   a: TStringList;
-  fc, v, au, cat: string;
-  i, w, h, nIn, mi: Integer;
+  fc, v, au, accV, accA, cvf, lbl: string;
+  i, w, h, mi, fps, k, ow: Integer;
   c: TVidClip;
-  total, l: Double;
+  total, l, eff, d: Double;
+  wantV: Boolean;
+  ovIn, auIn: array of Integer;
 
   procedure Add2(const X, Y: string);
   begin
@@ -576,114 +858,245 @@ var
     a.Add(Y);
   end;
 
+  procedure AddF(const S: string);
+  begin
+    if fc <> '' then
+      fc := fc + ';';
+    fc := fc + S;
+  end;
+
 begin
-  OutSize(P.Aspect, Small, w, h);
+  OutSizeRes(P.Aspect, P.Res, Small, w, h);
+  fps := P.Fps;
+  if fps <= 0 then
+    fps := 30;
+  if Small then
+    fps := Min(fps, 30);
   total := ProjDur(P);
+  wantV := Fmt in [efMp4, efGif];
   a := TStringList.Create;
   try
-    // đầu vào: mỗi clip một input (ảnh: lặp 1 khung trong thời lượng của clip)
+    // ── đầu vào: clip, nhạc, âm thanh, lớp phủ
     for i := 0 to High(P.Clips) do
     begin
       c := P.Clips[i];
       if c.IsImage then
       begin
         Add2('-loop', '1');
-        Add2('-framerate', '30');
+        Add2('-framerate', IntToStr(fps));
         Add2('-t', N(ClipLen(c)));
       end;
       Add2('-i', c.Src);
     end;
-    nIn := Length(P.Clips);
+    k := Length(P.Clips);
     mi := -1;
-    if (P.Music <> '') and FileExists(P.Music) then
+    if (P.Music <> '') and FileExists(P.Music) and (Fmt <> efWav16k) then
     begin
       Add2('-stream_loop', '-1');
       Add2('-i', P.Music);
-      mi := nIn;
+      mi := k;
+      Inc(k);
     end;
+    SetLength(auIn, Length(P.Audios));
+    for i := 0 to High(P.Audios) do
+    begin
+      Add2('-i', P.Audios[i].Src);
+      auIn[i] := k;
+      Inc(k);
+    end;
+    SetLength(ovIn, Length(P.Overlays));
+    for i := 0 to High(P.Overlays) do
+    begin
+      ovIn[i] := -1;
+      if not wantV then
+        Continue;
+      if P.Overlays[i].IsImage then
+      begin
+        Add2('-loop', '1');
+        Add2('-framerate', IntToStr(fps));
+        Add2('-t', N(Max(0.1, P.Overlays[i].T1)));
+      end;
+      Add2('-i', P.Overlays[i].Src);
+      ovIn[i] := k;
+      Inc(k);
+    end;
+
+    // ── từng clip: hình về khung chung, tiếng về 48 kHz stereo
     fc := '';
-    cat := '';
     for i := 0 to High(P.Clips) do
     begin
       c := P.Clips[i];
       l := ClipLen(c);
-      if not AudioOnly then
+      if wantV then
       begin
         if c.IsImage then
           v := Format('[%d:v]setpts=PTS-STARTPTS', [i])
         else
           v := Format('[%d:v]trim=start=%s:end=%s,setpts=(PTS-STARTPTS)/%s', [i, N(c.InT), N(c.OutT), N(c.Speed)]);
+        cvf := ClipVf(c);
+        if cvf <> '' then
+          v := v + ',' + cvf;
         if P.BlurBg then
           v := v + Format(',split[s%da][s%db];[s%da]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,boxblur=20:2[s%dbg];' +
             '[s%db]scale=%d:%d:force_original_aspect_ratio=decrease[s%dfg];[s%dbg][s%dfg]overlay=(W-w)/2:(H-h)/2',
             [i, i, i, w, h, w, h, i, i, w, h, i, i, i])
         else
           v := v + Format(',scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black', [w, h, w, h]);
-        v := v + Format(',fps=30,format=yuv420p,setsar=1[v%d];', [i]);
-        fc := fc + v;
-        cat := cat + Format('[v%d]', [i]);
+        // ảnh: zoom chậm 1 → 1,15 suốt thời lượng clip (phóng 2× trước cho mịn)
+        if c.IsImage and c.Zoom then
+          v := v + Format(',scale=%d:%d,zoompan=z=''1+0.15*on/%d'':x=''iw/2-(iw/zoom/2)'':y=''ih/2-(ih/zoom/2)'':d=1:s=%dx%d:fps=%d',
+            [w * 2, h * 2, Max(1, Round(l * fps)), w, h, fps]);
+        v := v + Format(',fps=%d,format=yuv420p,setsar=1,settb=AVTB[v%d]', [fps, i]);
+        AddF(v);
       end;
       if c.HasAudio and not c.IsImage then
-        au := Format('[%d:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,volume=%s,aresample=48000,' +
-          'aformat=sample_fmts=fltp:channel_layouts=stereo[a%d];', [i, N(c.InT), N(c.OutT), AtempoOf(c.Speed), N(c.Vol), i])
+        au := Format('[%d:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,volume=%s,%s[a%d]',
+          [i, N(c.InT), N(c.OutT), AtempoOf(c.Speed), N(c.Vol), AFMT, i])
       else
-        au := Format('anullsrc=r=48000:cl=stereo,atrim=duration=%s,aformat=sample_fmts=fltp:channel_layouts=stereo[a%d];', [N(l), i]);
-      fc := fc + au;
-      cat := cat + Format('[a%d]', [i]);
+        au := Format('anullsrc=r=48000:cl=stereo,atrim=duration=%s,aformat=sample_fmts=fltp:channel_layouts=stereo[a%d]', [N(l), i]);
+      AddF(au);
     end;
-    if AudioOnly then
-      fc := fc + cat + Format('concat=n=%d:v=0:a=1[ca]', [nIn])
-    else
-      fc := fc + cat + Format('concat=n=%d:v=1:a=1[cv][ca]', [nIn]);
-    if not AudioOnly then
+
+    // ── nối: chuyển cảnh = xfade (hình) + acrossfade (tiếng); không chuyển cảnh = concat
+    accV := 'v0';
+    accA := 'a0';
+    for i := 1 to High(P.Clips) do
     begin
-      if AssFile <> '' then
+      eff := TransEff(P, i);
+      if eff > 0 then
       begin
-        fc := fc + ';[cv]ass=filename=' + AssFile;
-        if FontDir <> '' then
-          fc := fc + ':fontsdir=' + FontDir;
-        fc := fc + '[vout]';
+        if wantV then
+          AddF(Format('[%s][v%d]xfade=transition=%s:duration=%s:offset=%s[xv%d]', [accV, i, P.Clips[i].Trans, N(eff),
+            N(ClipStart(P, i)), i]));
+        AddF(Format('[%s][a%d]acrossfade=d=%s[xa%d]', [accA, i, N(eff), i]));
       end
       else
-        fc := fc + ';[cv]null[vout]';
+      begin
+        if wantV then
+          AddF(Format('[%s][v%d]concat=n=2:v=1:a=0[xv%d]', [accV, i, i]));
+        AddF(Format('[%s][a%d]concat=n=2:v=0:a=1[xa%d]', [accA, i, i]));
+      end;
+      accV := Format('xv%d', [i]);
+      accA := Format('xa%d', [i]);
     end;
-    if (mi >= 0) and not AudioOnly then
-      fc := fc + Format(';[%d:a]volume=%s,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=duration=%s[m];' +
-        '[ca][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]', [mi, N(P.MusicVol), N(total)])
+
+    // ── hình: lớp phủ → chữ / phụ đề
+    if wantV then
+    begin
+      for i := 0 to High(P.Overlays) do
+      begin
+        ow := Max(16, Round(w * EnsureRange(P.Overlays[i].W, 0.02, 1)));
+        ow := ow - ow mod 2;
+        if P.Overlays[i].IsImage then
+          v := Format('[%d:v]scale=%d:-2,format=rgba[ov%d]', [ovIn[i], ow, i])
+        else
+          v := Format('[%d:v]trim=start=%s:duration=%s,setpts=PTS-STARTPTS+%s/TB,scale=%d:-2,format=rgba[ov%d]',
+            [ovIn[i], N(P.Overlays[i].InT), N(Max(0.1, P.Overlays[i].T1 - P.Overlays[i].T0)), N(P.Overlays[i].T0), ow, i]);
+        AddF(v);
+        AddF(Format('[%s][ov%d]overlay=x=''main_w*%s-overlay_w/2'':y=''main_h*%s-overlay_h/2'':enable=''between(t,%s,%s)'':eof_action=pass[ox%d]',
+          [accV, i, N(P.Overlays[i].X), N(P.Overlays[i].Y), N(P.Overlays[i].T0), N(P.Overlays[i].T1), i]));
+        accV := Format('ox%d', [i]);
+      end;
+      if AssFile <> '' then
+      begin
+        lbl := '[' + accV + ']ass=filename=' + AssFile;
+        if FontDir <> '' then
+          lbl := lbl + ':fontsdir=' + FontDir;
+        AddF(lbl + '[vout]');
+      end
+      else
+        AddF('[' + accV + ']null[vout]');
+      if Fmt = efGif then
+        AddF(Format('[vout]fps=12,scale=%d:-2:flags=lanczos,split[g1][g2];[g1]palettegen[gp];[g2][gp]paletteuse[gout]',
+          [Min(640, w)]));
+    end;
+
+    // ── tiếng: tiếng clip + track âm thanh = "lời"; nhạc nền trộn sau (tự nhỏ lại khi có lời nếu Duck)
+    lbl := accA;
+    if Length(P.Audios) > 0 then
+    begin
+      v := '[' + accA + ']';
+      for i := 0 to High(P.Audios) do
+      begin
+        d := AudioLen(P.Audios[i]);
+        au := Format('[%d:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,volume=%s', [auIn[i], N(P.Audios[i].InT),
+          N(P.Audios[i].OutT), N(P.Audios[i].Vol)]);
+        if P.Audios[i].Fade and (d > 1.2) then
+          au := au + Format(',afade=t=in:d=0.5,afade=t=out:st=%s:d=0.5', [N(d - 0.5)]);
+        au := au + Format(',adelay=delays=%d:all=1,%s[au%d]', [Round(P.Audios[i].At * 1000), AFMT, i]);
+        AddF(au);
+        v := v + Format('[au%d]', [i]);
+      end;
+      AddF(v + Format('amix=inputs=%d:duration=first:dropout_transition=0:normalize=0[voice]', [Length(P.Audios) + 1]));
+      lbl := 'voice';
+    end;
+    if mi >= 0 then
+    begin
+      au := Format('[%d:a]volume=%s,%s,atrim=duration=%s', [mi, N(P.MusicVol), AFMT, N(total)]);
+      if P.MusicFade and (total > 4) then
+        au := au + Format(',afade=t=in:d=1,afade=t=out:st=%s:d=2', [N(total - 2)]);
+      AddF(au + '[m]');
+      if P.Duck then
+      begin
+        AddF(Format('[%s]asplit=2[vo1][vo2]', [lbl]));
+        AddF('[m][vo2]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md]');
+        AddF('[vo1][md]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]');
+      end
+      else
+        AddF(Format('[%s][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]', [lbl]));
+    end
     else
-      fc := fc + ';[ca]anull[aout]';
+      AddF(Format('[%s]anull[aout]', [lbl]));
+
     Add2('-filter_complex', fc);
-    if not AudioOnly then
-      Add2('-map', '[vout]');
-    Add2('-map', '[aout]');
+    case Fmt of
+      efMp4:
+        begin
+          Add2('-map', '[vout]');
+          Add2('-map', '[aout]');
+        end;
+      efGif: Add2('-map', '[gout]');
+    else
+      Add2('-map', '[aout]');
+    end;
     if FromT > 0 then
       Add2('-ss', N(FromT));
     if Len > 0 then
       Add2('-t', N(Len));
-    if AudioOnly then
-    begin
-      Add2('-ac', '1');
-      Add2('-ar', '16000');
-      Add2('-c:a', 'pcm_s16le');
-    end
+    case Fmt of
+      efWav16k:
+        begin
+          Add2('-ac', '1');
+          Add2('-ar', '16000');
+          Add2('-c:a', 'pcm_s16le');
+        end;
+      efMp3:
+        begin
+          Add2('-c:a', 'libmp3lame');
+          Add2('-q:a', '2');
+        end;
+      efGif:
+        Add2('-loop', '0');
     else
-    begin
-      if Gpu then
       begin
-        Add2('-c:v', 'h264_nvenc');
-        Add2('-preset', 'p5');
-        Add2('-cq', '23');
-      end
-      else
-      begin
-        Add2('-c:v', 'libx264');
-        if Small then Add2('-preset', 'ultrafast') else Add2('-preset', 'veryfast');
-        Add2('-crf', '21');
+        if Gpu then
+        begin
+          Add2('-c:v', 'h264_nvenc');
+          Add2('-preset', 'p5');
+          Add2('-cq', '23');
+        end
+        else
+        begin
+          Add2('-c:v', 'libx264');
+          if Small then Add2('-preset', 'ultrafast') else Add2('-preset', 'veryfast');
+          Add2('-crf', '21');
+        end;
+        Add2('-r', IntToStr(fps));
+        Add2('-pix_fmt', 'yuv420p');
+        Add2('-c:a', 'aac');
+        Add2('-b:a', '192k');
+        Add2('-movflags', '+faststart');
       end;
-      Add2('-pix_fmt', 'yuv420p');
-      Add2('-c:a', 'aac');
-      Add2('-b:a', '192k');
-      Add2('-movflags', '+faststart');
     end;
     a.Add(Dst);
     SetLength(Result, a.Count);
