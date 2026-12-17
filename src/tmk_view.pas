@@ -131,6 +131,10 @@ var
 begin
   inherited Create(AOwner);
   FMode := AMode;
+  // gắn vào cửa sổ chính ngay (ẩn) trước khi dựng nút: FitWidth / TextWidth cần Canvas – control chưa có cửa sổ cha thì lỗi
+  Visible := False;
+  if AOwner is TWinControl then
+    Parent := TWinControl(AOwner);
   BevelOuter := bvNone;
   Color := ClrBg;
 

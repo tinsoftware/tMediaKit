@@ -1,9 +1,14 @@
 { tMediaKit – tVid · Dựng video.
-  - Timeline: hàng clip (video / ảnh nối tiếp), hàng chữ, hàng phụ đề, hàng nhạc nền; bấm để đặt đầu đọc, lăn chuột để phóng to.
-  - Khung xem trước: khung hình tại đầu đọc (ffmpeg) + chữ / phụ đề vẽ đè gần đúng; "Xem thử" dựng 8 giây thật rồi phát.
-  - Thao tác: thêm clip, tách tại đầu đọc (S), xóa (Delete), đổi chỗ, tốc độ, âm lượng clip, chữ, phụ đề tự động
-    (whisper.cpp), nhạc nền, khung 16:9 / 9:16 / 1:1 / 4:5 có nền mờ; lưu / mở project .tmkv, nhập EDL; xuất MP4 (GPU NVENC
-    nếu chọn, lỗi thì đề nghị xuất lại bằng CPU). }
+  - Timeline: hàng clip (video / ảnh nối tiếp, dấu chuyển cảnh), hàng lớp phủ (logo, hình trong hình), hàng chữ, hàng phụ đề,
+    hàng âm thanh (lồng tiếng, hiệu ứng + nhạc nền). Bấm đặt đầu đọc / chọn mục, kéo mép clip để cắt đầu / đuôi, kéo chữ /
+    lớp phủ / âm thanh để dời, kéo mép để đổi độ dài; lăn chuột phóng to.
+  - Thanh tùy chọn 2 hàng: hàng trên cho cả project (khung, nền mờ, độ phân giải, FPS, nhạc nền), hàng dưới theo mục đang chọn
+    (clip: tốc độ, âm lượng, chuyển cảnh, sáng, tương phản, màu, xoay, lật, zoom ảnh · chữ: vị trí, cỡ, màu, nền, hiệu ứng ·
+    lớp phủ: vị trí, cỡ · âm thanh: âm lượng, fade).
+  - Khung xem trước: khung hình tại đầu đọc (ffmpeg, có màu / xoay của clip) + lớp phủ + chữ / phụ đề vẽ đè gần đúng;
+    "Xem thử" dựng 8 giây thật rồi phát.
+  - Mở / lưu project .tmkv, nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut (tmk_vidimport);
+    phụ đề tự động (whisper.cpp); xuất MP4 (GPU NVENC nếu chọn), GIF, MP3. }
 unit tmk_vid;
 
 {$mode objfpc}{$H+}
@@ -17,7 +22,8 @@ uses
 type
   PVidProject = ^TVidProject;
 
-  TTlHit = (thNone, thClip, thText, thSub);
+  TTlHit = (thNone, thClip, thText, thSub, thOverlay, thAudio);
+  TTlDrag = (tdNone, tdClipIn, tdClipOut, tdMove, tdT0, tdT1);
 
   { TTimeline }
 
@@ -29,62 +35,86 @@ type
     FSelIdx: Integer;
     FPxPerSec: Double;
     FViewA: Double;
-    FOnChange, FOnEdit: TNotifyEvent;
+    FDrag: TTlDrag;
+    FDragX: Integer;
+    FOrigA, FOrigB, FOrigC: Double;
+    FMoved: Boolean;
+    FOnChange, FOnEdit, FOnEdited: TNotifyEvent;
     function XOf(T: Double): Integer;
     function TOf(X: Integer): Double;
     procedure Fit;
+    procedure RowY(K: TTlHit; out Y0, Y1: Integer);
+    function RowAt(Y: Integer): TTlHit;
+    procedure ItemSpan(K: TTlHit; I: Integer; out T0, T1: Double);
+    function ItemCount(K: TTlHit): Integer;
   protected
     procedure Paint; override;
     procedure Resize; override;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure DblClick; override;
     function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
   public
     constructor Create(AOwner: TComponent); override;
     procedure Changed;
     procedure SetHead(T: Double);
+    procedure Select(K: TTlHit; I: Integer);
     property Proj: PVidProject read FProj write FProj;
     property Head: Double read FHead;
     property SelKind: TTlHit read FSelKind;
     property SelIdx: Integer read FSelIdx;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnEdit: TNotifyEvent read FOnEdit write FOnEdit;
+    { đã kéo xong (cắt clip / dời / đổi độ dài) }
+    property OnEdited: TNotifyEvent read FOnEdited write FOnEdited;
   end;
 
   { TVidView }
 
   TVidView = class(TModeView)
   private
-    Opts: TPanel;
+    Opts, PnlClip, PnlText, PnlOver, PnlAudio, PnlNone: TPanel;
     Prev: TPaintBox;
     Tl: TTimeline;
-    CbAspect, CbSpeed, CbVol, CbMusic, CbTextPos: TComboBox;
-    ChkBlur, ChkGpu: TCheckBox;
+    CbAspect, CbRes, CbFps, CbMusic: TComboBox;
+    CbSpeed, CbVol, CbTrans, CbTransDur, CbBright, CbContrast, CbSat, CbRotate: TComboBox;
+    CbTextPos, CbTextSize, CbTextColor, CbTextAnim: TComboBox;
+    CbOverPos, CbOverSize: TComboBox;
+    CbAudVol: TComboBox;
+    ChkBlur, ChkGpu, ChkMusicFade, ChkDuck, ChkFlip, ChkZoom, ChkTextBox, ChkAudFade: TCheckBox;
     FProj: TVidProject;
     FProjFile: string;
     FPic: TPicture;
+    FOverPics: TStringList;    // ảnh lớp phủ đã nạp (vẽ xem trước)
     FFrameTimer: TTimer;
     FPending: TStringList;     // file chờ thêm (sau khi tải ffmpeg)
     FLock: Boolean;
     FSubsTmp: TVidTexts;
-    FOut, FPreview: string;
+    FOut, FPreview, FImportFile: string;
     FGpuUsed: Boolean;
+    FFmt: TExportFmt;
     procedure BuildOpts;
-    function OptCombo(const Cap: string; var X: Integer; W: Integer; const Items: array of string): TComboBox;
+    function MkPanel(ATop: Integer): TPanel;
+    function OptCombo(AParent: TPanel; const Cap: string; var X: Integer; W: Integer; const Items: array of string): TComboBox;
+    function OptCheck(AParent: TPanel; const Cap: string; var X: Integer; W: Integer): TCheckBox;
     procedure Changed;
     procedure SyncOpts;
     procedure TlChange(Sender: TObject);
     procedure TlEdit(Sender: TObject);
+    procedure TlEdited(Sender: TObject);
     procedure FrameTick(Sender: TObject);
     procedure PaintPrev(Sender: TObject);
     procedure OptChange(Sender: TObject);
+    procedure SelChange(Sender: TObject);
     procedure AddFiles(Files: TStrings);
     procedure AddPending(Sender: TObject);
     procedure AddClipClick(Sender: TObject);
     procedure OpenProjClick(Sender: TObject);
     procedure SaveProjClick(Sender: TObject);
-    procedure EdlClick(Sender: TObject);
-    procedure LoadEdl(const FN: string);
+    procedure ImportClick(Sender: TObject);
+    procedure LoadImport(const FN: string);
+    procedure ImportAfterFF(Sender: TObject);
     procedure SplitClick(Sender: TObject);
     procedure DeleteClick(Sender: TObject);
     procedure LeftClick(Sender: TObject);
@@ -95,14 +125,19 @@ type
     procedure SubsAfterWhisper(Sender: TObject);
     procedure SubsWork;
     procedure SubsDone(Ok: Boolean; const Err: string);
+    procedure OverlayClick(Sender: TObject);
+    procedure AddOverlayFile(const FN: string);
+    procedure AddPendingOverlay(Sender: TObject);
+    procedure AudioClick(Sender: TObject);
     procedure MusicClick(Sender: TObject);
     procedure PreviewClick(Sender: TObject);
     procedure PreviewDone(Ok: Boolean; const Err: string);
     procedure ExportClick(Sender: TObject);
     procedure StartExport;
     procedure ExportDone(Ok: Boolean; const Err: string);
-    function MakeArgs(const Dst: string; Small, Gpu: Boolean; FromT, Len: Double): TStringArray;
+    function MakeArgs(const Dst: string; Small, Gpu: Boolean; Fmt: TExportFmt; FromT, Len: Double): TStringArray;
     function NeedClips: Boolean;
+    function OverPic(const FN: string): TPicture;
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -115,13 +150,27 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport;
 
 const
   SPEEDS: array[0..6] of Double = (0.25, 0.5, 0.75, 1, 1.25, 1.5, 2);
   VOLS: array[0..4] of Double = (0, 0.5, 1, 1.5, 2);
   MUSICVOLS: array[0..5] of Double = (0.1, 0.2, 0.3, 0.5, 0.8, 1);
+  RESS: array[0..3] of Integer = (720, 1080, 1440, 2160);
+  FPSS: array[0..3] of Integer = (24, 25, 30, 60);
+  TRANSDURS: array[0..5] of Double = (0.3, 0.5, 0.8, 1, 1.5, 2);
+  BRIGHTS: array[0..6] of Double = (-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3);
+  CONTRASTS: array[0..5] of Double = (0.7, 0.85, 1, 1.15, 1.3, 1.5);
+  SATS: array[0..5] of Double = (0, 0.5, 1, 1.3, 1.6, 2);
+  ROTATES: array[0..3] of Integer = (0, 90, 180, 270);
+  TEXTSIZES: array[0..5] of Integer = (40, 52, 64, 80, 100, 130);
+  TEXTCOLORS: array[0..5] of string = ('#FFFFFF', '#FDE047', '#F87171', '#4ADE80', '#60A5FA', '#000000');
+  OVERSIZES: array[0..6] of Double = (0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 1);
+  // vị trí lớp phủ (tâm): trên trái · trên phải · dưới trái · dưới phải · giữa
+  OVERXS: array[0..4] of Double = (0.15, 0.85, 0.15, 0.85, 0.5);
+  OVERYS: array[0..4] of Double = (0.15, 0.15, 0.85, 0.85, 0.5);
   ROW_RULER = 22;
+  EDGE = 6;
 
 { TTimeline }
 
@@ -151,14 +200,104 @@ begin
   Fit;
 end;
 
+procedure TTimeline.RowY(K: TTlHit; out Y0, Y1: Integer);
+begin
+  Y0 := S(ROW_RULER + 6);
+  case K of
+    thClip: Y1 := Y0 + S(54);
+    thOverlay:
+      begin
+        Y0 := Y0 + S(58);
+        Y1 := Y0 + S(22);
+      end;
+    thText:
+      begin
+        Y0 := Y0 + S(84);
+        Y1 := Y0 + S(24);
+      end;
+    thSub:
+      begin
+        Y0 := Y0 + S(112);
+        Y1 := Y0 + S(22);
+      end;
+    thAudio:
+      begin
+        Y0 := Y0 + S(138);
+        Y1 := Y0 + S(22);
+      end;
+  else
+    Y1 := Y0;
+  end;
+end;
+
+function TTimeline.RowAt(Y: Integer): TTlHit;
+var
+  k: TTlHit;
+  a, b: Integer;
+begin
+  Result := thNone;
+  for k := thClip to thAudio do
+  begin
+    RowY(k, a, b);
+    if (Y >= a - S(2)) and (Y < b + S(2)) then
+      Exit(k);
+  end;
+end;
+
+function TTimeline.ItemCount(K: TTlHit): Integer;
+begin
+  case K of
+    thClip: Result := Length(FProj^.Clips);
+    thText: Result := Length(FProj^.Texts);
+    thSub: Result := Length(FProj^.Subs);
+    thOverlay: Result := Length(FProj^.Overlays);
+    thAudio: Result := Length(FProj^.Audios);
+  else
+    Result := 0;
+  end;
+end;
+
+procedure TTimeline.ItemSpan(K: TTlHit; I: Integer; out T0, T1: Double);
+begin
+  T0 := 0;
+  T1 := 0;
+  case K of
+    thClip:
+      begin
+        T0 := ClipStart(FProj^, I);
+        T1 := T0 + ClipLen(FProj^.Clips[I]);
+      end;
+    thText:
+      begin
+        T0 := FProj^.Texts[I].T0;
+        T1 := FProj^.Texts[I].T1;
+      end;
+    thSub:
+      begin
+        T0 := FProj^.Subs[I].T0;
+        T1 := FProj^.Subs[I].T1;
+      end;
+    thOverlay:
+      begin
+        T0 := FProj^.Overlays[I].T0;
+        T1 := FProj^.Overlays[I].T1;
+      end;
+    thAudio:
+      begin
+        T0 := FProj^.Audios[I].At;
+        T1 := T0 + AudioLen(FProj^.Audios[I]);
+      end;
+  end;
+end;
+
 procedure TTimeline.Changed;
 begin
   if FProj <> nil then
   begin
-    if (FSelKind = thClip) and (FSelIdx > High(FProj^.Clips)) then FSelKind := thNone;
-    if (FSelKind = thText) and (FSelIdx > High(FProj^.Texts)) then FSelKind := thNone;
-    if (FSelKind = thSub) and (FSelIdx > High(FProj^.Subs)) then FSelKind := thNone;
-    if FSelKind = thNone then FSelIdx := -1;
+    if (FSelKind <> thNone) and (FSelIdx >= ItemCount(FSelKind)) then
+      FSelKind := thNone;
+    if FSelKind = thNone then
+      FSelIdx := -1;
   end;
   Fit;
   Invalidate;
@@ -168,7 +307,18 @@ procedure TTimeline.SetHead(T: Double);
 begin
   if FProj = nil then
     Exit;
-  FHead := EnsureRange(T, 0, ProjDur(FProj^));
+  FHead := EnsureRange(T, 0, Max(ProjDur(FProj^), 0));
+  Invalidate;
+  if Assigned(FOnChange) then
+    FOnChange(Self);
+end;
+
+procedure TTimeline.Select(K: TTlHit; I: Integer);
+begin
+  FSelKind := K;
+  FSelIdx := I;
+  if K = thNone then
+    FSelIdx := -1;
   Invalidate;
   if Assigned(FOnChange) then
     FOnChange(Self);
@@ -186,11 +336,12 @@ end;
 
 procedure TTimeline.Paint;
 var
-  c: TCanvas;
-  i, x0, x1, rv0, rv1, rt0, rt1, rs0, rs1, rm0, rm1: Integer;
-  t, stp, a: Double;
+  cv: TCanvas;
+  i, x0, x1, y0, y1, tw: Integer;
+  t, stp, a, b: Double;
   lbl: string;
   ts: TTextStyle;
+  k: TTlHit;
 
   procedure Box(XA, XB, YA, YB: Integer; Fill, Line: TColor; const Txt: string; Sel: Boolean);
   var
@@ -198,157 +349,333 @@ var
   begin
     if XB <= XA then
       XB := XA + 2;
-    c.Brush.Color := Fill;
+    cv.Brush.Color := Fill;
     if Sel then
     begin
-      c.Pen.Color := ClrInk;
-      c.Pen.Width := 2;
+      cv.Pen.Color := ClrInk;
+      cv.Pen.Width := 2;
     end
     else
     begin
-      c.Pen.Color := Line;
-      c.Pen.Width := 1;
+      cv.Pen.Color := Line;
+      cv.Pen.Width := 1;
     end;
-    c.RoundRect(XA, YA, XB, YB, S(8), S(8));
-    c.Pen.Width := 1;
+    cv.RoundRect(XA, YA, XB, YB, S(8), S(8));
+    cv.Pen.Width := 1;
     r := Types.Rect(XA + S(6), YA + S(3), XB - S(4), YB - S(3));
-    c.Brush.Style := bsClear;
-    c.TextRect(r, r.Left, r.Top, Txt, ts);
-    c.Brush.Style := bsSolid;
+    cv.Brush.Style := bsClear;
+    cv.TextRect(r, r.Left, r.Top, Txt, ts);
+    cv.Brush.Style := bsSolid;
+  end;
+
+  procedure RowLabel(K2: TTlHit; const Txt: string);
+  var
+    ya, yb: Integer;
+  begin
+    RowY(K2, ya, yb);
+    cv.Font.Color := ClrMuted;
+    cv.Brush.Style := bsClear;
+    cv.TextOut(S(14), ya + (yb - ya - cv.TextHeight('Ag')) div 2, Txt);
+    cv.Brush.Style := bsSolid;
   end;
 
 begin
-  c := Canvas;
-  c.Brush.Color := clWhite;
-  c.FillRect(ClientRect);
-  c.Font.Name := UIFontBody;
-  c.Font.Size := FS(7);
-  ts := c.TextStyle;
+  cv := Canvas;
+  cv.Brush.Color := clWhite;
+  cv.FillRect(ClientRect);
+  cv.Font.Name := UIFontBody;
+  cv.Font.Size := FS(7);
+  ts := cv.TextStyle;
   ts.Clipping := True;
   ts.SingleLine := True;
   ts.EndEllipsis := True;
-  rv0 := S(ROW_RULER + 6);
-  rv1 := rv0 + S(58);
-  rt0 := rv1 + S(6);
-  rt1 := rt0 + S(26);
-  rs0 := rt1 + S(4);
-  rs1 := rs0 + S(24);
-  rm0 := rs1 + S(4);
-  rm1 := rm0 + S(14);
+  // nền các hàng
+  for k := thClip to thAudio do
+  begin
+    RowY(k, y0, y1);
+    cv.Brush.Color := HexToColor('#F8FAFC');
+    cv.FillRect(Types.Rect(0, y0, Width, y1));
+  end;
   // thước
-  c.Brush.Color := ClrSoft;
-  c.FillRect(Types.Rect(0, 0, Width, S(ROW_RULER)));
-  c.Font.Color := ClrMuted;
+  cv.Brush.Color := ClrSoft;
+  cv.FillRect(Types.Rect(0, 0, Width, S(ROW_RULER)));
+  cv.Font.Color := ClrMuted;
   stp := 1;
   while stp * FPxPerSec < S(70) do
     if stp < 5 then stp := stp * 2 else if stp < 30 then stp := stp * 3 else stp := stp * 2;
   t := Ceil(FViewA / stp) * stp;
-  c.Pen.Color := ClrLine;
+  cv.Pen.Color := ClrLine;
   while XOf(t) < Width do
   begin
-    c.Line(XOf(t), S(ROW_RULER) - S(5), XOf(t), Height);
-    c.Brush.Style := bsClear;
-    c.TextOut(XOf(t) + S(3), S(4), TimeStr(t));
-    c.Brush.Style := bsSolid;
+    cv.Line(XOf(t), S(ROW_RULER) - S(5), XOf(t), Height);
+    cv.Brush.Style := bsClear;
+    cv.TextOut(XOf(t) + S(3), S(4), TimeStr(t));
+    cv.Brush.Style := bsSolid;
     t := t + stp;
   end;
   if FProj = nil then
     Exit;
+  // tên hàng (mờ) khi hàng trống
+  if Length(FProj^.Overlays) = 0 then RowLabel(thOverlay, _('Lớp phủ (logo, hình trong hình)'));
+  if Length(FProj^.Texts) = 0 then RowLabel(thText, _('Chữ'));
+  if Length(FProj^.Subs) = 0 then RowLabel(thSub, _('Phụ đề'));
+  if (Length(FProj^.Audios) = 0) and (FProj^.Music = '') then RowLabel(thAudio, _('Âm thanh & nhạc nền'));
   // clip
-  a := 0;
-  c.Font.Color := ClrInk;
+  cv.Font.Color := ClrInk;
+  RowY(thClip, y0, y1);
   for i := 0 to High(FProj^.Clips) do
   begin
+    ItemSpan(thClip, i, a, b);
     x0 := XOf(a);
-    a := a + ClipLen(FProj^.Clips[i]);
-    x1 := XOf(a);
+    x1 := XOf(b);
+    lbl := ExtractFileName(FProj^.Clips[i].Src);
+    if FProj^.Clips[i].Speed <> 1 then
+      lbl := lbl + ' ×' + FNum(FProj^.Clips[i].Speed);
     if FProj^.Clips[i].IsImage then
-      Box(x0 + 1, x1 - 1, rv0, rv1, HexToColor('#DCFCE7'), HexToColor('#86EFAC'),
-        ExtractFileName(FProj^.Clips[i].Src), (FSelKind = thClip) and (FSelIdx = i))
+      Box(x0 + 1, x1 - 1, y0, y1, HexToColor('#DCFCE7'), HexToColor('#86EFAC'), lbl, (FSelKind = thClip) and (FSelIdx = i))
     else
+      Box(x0 + 1, x1 - 1, y0, y1, HexToColor('#DBEAFE'), HexToColor('#93C5FD'), lbl, (FSelKind = thClip) and (FSelIdx = i));
+    // chuyển cảnh: dải chéo ở vùng chồng với clip trước
+    if TransEff(FProj^, i) > 0 then
     begin
-      lbl := ExtractFileName(FProj^.Clips[i].Src);
-      if FProj^.Clips[i].Speed <> 1 then
-        lbl := lbl + ' ×' + FNum(FProj^.Clips[i].Speed);
-      Box(x0 + 1, x1 - 1, rv0, rv1, HexToColor('#DBEAFE'), HexToColor('#93C5FD'), lbl, (FSelKind = thClip) and (FSelIdx = i));
+      tw := Max(S(6), XOf(a + TransEff(FProj^, i)) - x0);
+      cv.Brush.Color := HexToColor('#FDE68A');
+      cv.Pen.Color := HexToColor('#D97706');
+      cv.Polygon([Point(x0, y1 - S(4)), Point(x0 + tw, y0 + S(4)), Point(x0 + tw, y1 - S(4))]);
     end;
   end;
   if Length(FProj^.Clips) = 0 then
   begin
-    c.Font.Color := ClrMuted;
-    c.Brush.Style := bsClear;
-    c.TextOut(S(16), rv0 + S(20), _('Kéo thả video / ảnh vào đây hoặc bấm Thêm clip'));
-    c.Brush.Style := bsSolid;
+    cv.Font.Color := ClrMuted;
+    cv.Brush.Style := bsClear;
+    cv.TextOut(S(16), y0 + S(18), _('Kéo thả video / ảnh vào đây hoặc bấm Thêm clip'));
+    cv.Brush.Style := bsSolid;
   end;
+  cv.Font.Color := ClrInk;
+  // lớp phủ
+  RowY(thOverlay, y0, y1);
+  for i := 0 to High(FProj^.Overlays) do
+    Box(XOf(FProj^.Overlays[i].T0), XOf(FProj^.Overlays[i].T1), y0, y1, HexToColor('#E0E7FF'), HexToColor('#A5B4FC'),
+      ExtractFileName(FProj^.Overlays[i].Src), (FSelKind = thOverlay) and (FSelIdx = i));
   // chữ + phụ đề
+  RowY(thText, y0, y1);
   for i := 0 to High(FProj^.Texts) do
-    Box(XOf(FProj^.Texts[i].T0), XOf(FProj^.Texts[i].T1), rt0, rt1, HexToColor('#FEF3C7'), HexToColor('#FCD34D'),
+    Box(XOf(FProj^.Texts[i].T0), XOf(FProj^.Texts[i].T1), y0, y1, HexToColor('#FEF3C7'), HexToColor('#FCD34D'),
       FProj^.Texts[i].Text, (FSelKind = thText) and (FSelIdx = i));
+  RowY(thSub, y0, y1);
   for i := 0 to High(FProj^.Subs) do
-    Box(XOf(FProj^.Subs[i].T0), XOf(FProj^.Subs[i].T1), rs0, rs1, HexToColor('#F3E8FF'), HexToColor('#D8B4FE'),
+    Box(XOf(FProj^.Subs[i].T0), XOf(FProj^.Subs[i].T1), y0, y1, HexToColor('#F3E8FF'), HexToColor('#D8B4FE'),
       FProj^.Subs[i].Text, (FSelKind = thSub) and (FSelIdx = i));
-  // nhạc nền
+  // âm thanh: nhạc nền (dải mảnh dưới đáy) + các đoạn âm thanh
+  RowY(thAudio, y0, y1);
   if FProj^.Music <> '' then
-    Box(XOf(0), XOf(ProjDur(FProj^)), rm0, rm1, HexToColor('#FCE7F3'), HexToColor('#F9A8D4'), '', False);
+  begin
+    cv.Brush.Color := HexToColor('#FBCFE8');
+    cv.FillRect(Types.Rect(XOf(0), y1 - S(5), XOf(ProjDur(FProj^)), y1));
+  end;
+  for i := 0 to High(FProj^.Audios) do
+  begin
+    ItemSpan(thAudio, i, a, b);
+    Box(XOf(a), XOf(b), y0, y1 - S(6), HexToColor('#FCE7F3'), HexToColor('#F9A8D4'), ExtractFileName(FProj^.Audios[i].Src),
+      (FSelKind = thAudio) and (FSelIdx = i));
+  end;
   // đầu đọc
-  c.Pen.Color := ClrDanger;
-  c.Pen.Width := 2;
+  cv.Pen.Color := ClrDanger;
+  cv.Pen.Width := 2;
   x0 := XOf(FHead);
-  c.Line(x0, 0, x0, Height);
-  c.Pen.Width := 1;
+  cv.Line(x0, 0, x0, Height);
+  cv.Pen.Width := 1;
 end;
 
 procedure TTimeline.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  t, st: Double;
-  i, rv0, rv1, rt0, rt1, rs0, rs1: Integer;
+  t, a, b, st: Double;
+  i: Integer;
+  k: TTlHit;
 begin
   inherited MouseDown(Button, Shift, X, Y);
   if (FProj = nil) or (Button <> mbLeft) then
     Exit;
-  rv0 := S(ROW_RULER + 6);
-  rv1 := rv0 + S(58);
-  rt0 := rv1 + S(6);
-  rt1 := rt0 + S(26);
-  rs0 := rt1 + S(4);
-  rs1 := rs0 + S(24);
   t := TOf(X);
+  FDrag := tdNone;
+  FMoved := False;
+  FDragX := X;
+  k := RowAt(Y);
   FSelKind := thNone;
   FSelIdx := -1;
-  if (Y >= rv0) and (Y < rv1) then
+  if k = thClip then
   begin
-    i := ClipAt(FProj^, t, st);
-    if i >= 0 then
+    // mép clip: kéo để cắt đầu / đuôi
+    for i := 0 to High(FProj^.Clips) do
     begin
-      FSelKind := thClip;
-      FSelIdx := i;
+      ItemSpan(thClip, i, a, b);
+      if Abs(X - XOf(b)) <= S(EDGE) then
+      begin
+        FSelKind := thClip;
+        FSelIdx := i;
+        FDrag := tdClipOut;
+      end
+      else if (Abs(X - XOf(a)) <= S(EDGE)) and (FDrag = tdNone) then
+      begin
+        FSelKind := thClip;
+        FSelIdx := i;
+        FDrag := tdClipIn;
+      end;
+    end;
+    if FDrag = tdNone then
+    begin
+      i := ClipAt(FProj^, t, st);
+      if i >= 0 then
+      begin
+        FSelKind := thClip;
+        FSelIdx := i;
+      end;
+    end
+    else
+    begin
+      FOrigA := FProj^.Clips[FSelIdx].InT;
+      FOrigB := FProj^.Clips[FSelIdx].OutT;
     end;
   end
-  else if (Y >= rt0) and (Y < rt1) then
+  else if k <> thNone then
   begin
-    for i := 0 to High(FProj^.Texts) do
-      if (t >= FProj^.Texts[i].T0) and (t <= FProj^.Texts[i].T1) then
+    for i := 0 to ItemCount(k) - 1 do
+    begin
+      ItemSpan(k, i, a, b);
+      if (X >= XOf(a) - S(EDGE)) and (X <= XOf(b) + S(EDGE)) then
       begin
-        FSelKind := thText;
+        FSelKind := k;
         FSelIdx := i;
+        if Abs(X - XOf(a)) <= S(EDGE) then
+          FDrag := tdT0
+        else if Abs(X - XOf(b)) <= S(EDGE) then
+          FDrag := tdT1
+        else
+          FDrag := tdMove;
+        FOrigA := a;
+        FOrigB := b;
+        if k = thAudio then
+          FOrigC := FProj^.Audios[i].InT;
       end;
-  end
-  else if (Y >= rs0) and (Y < rs1) then
+    end;
+  end;
+  if FSelKind = thNone then
+    FDrag := tdNone;
+  SetHead(t);
+end;
+
+procedure TTimeline.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  dt, a, b: Double;
+  i: Integer;
+  c: ^TVidClip;
+  k: TTlHit;
+begin
+  inherited MouseMove(Shift, X, Y);
+  if FProj = nil then
+    Exit;
+  if (FDrag = tdNone) or not (ssLeft in Shift) then
   begin
-    for i := 0 to High(FProj^.Subs) do
-      if (t >= FProj^.Subs[i].T0) and (t <= FProj^.Subs[i].T1) then
+    // con trỏ ↔ ở mép có thể kéo
+    k := RowAt(Y);
+    Cursor := crDefault;
+    if k <> thNone then
+      for i := 0 to ItemCount(k) - 1 do
       begin
-        FSelKind := thSub;
-        FSelIdx := i;
+        ItemSpan(k, i, a, b);
+        if (Abs(X - XOf(a)) <= S(EDGE)) or (Abs(X - XOf(b)) <= S(EDGE)) then
+          Cursor := crSizeWE;
+      end;
+    Exit;
+  end;
+  if Abs(X - FDragX) < 2 then
+    Exit;
+  FMoved := True;
+  dt := (X - FDragX) / Max(0.001, FPxPerSec);
+  i := FSelIdx;
+  case FSelKind of
+    thClip:
+      begin
+        c := @FProj^.Clips[i];
+        if c^.IsImage then
+        begin
+          // ảnh: kéo mép nào cũng là đổi thời lượng hiển thị
+          if FDrag = tdClipOut then
+            c^.OutT := Max(0.2, FOrigB + dt)
+          else
+            c^.OutT := Max(0.2, FOrigB - dt);
+        end
+        else if FDrag = tdClipOut then
+        begin
+          c^.OutT := FOrigB + dt * c^.Speed;
+          if c^.SrcDur > 0 then
+            c^.OutT := Min(c^.OutT, c^.SrcDur);
+          c^.OutT := Max(c^.InT + 0.1, c^.OutT);
+        end
+        else if FDrag = tdClipIn then
+          c^.InT := EnsureRange(FOrigA + dt * c^.Speed, 0, c^.OutT - 0.1);
+      end;
+    thText, thSub, thOverlay:
+      begin
+        a := FOrigA;
+        b := FOrigB;
+        case FDrag of
+          tdMove:
+            begin
+              dt := Max(dt, -a);
+              a := a + dt;
+              b := b + dt;
+            end;
+          tdT0: a := EnsureRange(a + dt, 0, b - 0.2);
+          tdT1: b := Max(a + 0.2, b + dt);
+        end;
+        case FSelKind of
+          thText:
+            begin
+              FProj^.Texts[i].T0 := a;
+              FProj^.Texts[i].T1 := b;
+            end;
+          thSub:
+            begin
+              FProj^.Subs[i].T0 := a;
+              FProj^.Subs[i].T1 := b;
+            end;
+          thOverlay:
+            begin
+              FProj^.Overlays[i].T0 := a;
+              FProj^.Overlays[i].T1 := b;
+            end;
+        end;
+      end;
+    thAudio:
+      case FDrag of
+        tdMove: FProj^.Audios[i].At := Max(0, FOrigA + dt);
+        tdT0:
+          begin
+            // cắt đầu đoạn âm thanh: dời điểm vào trong file, giữ chỗ kết thúc
+            dt := EnsureRange(dt, -FOrigC, (FOrigB - FOrigA) - 0.2);
+            FProj^.Audios[i].At := FOrigA + dt;
+            FProj^.Audios[i].InT := FOrigC + dt;
+          end;
+        tdT1: FProj^.Audios[i].OutT := Max(FProj^.Audios[i].InT + 0.2, FOrigC + (FOrigB - FOrigA) + dt);
       end;
   end;
-  SetHead(t);
+  Invalidate;
+end;
+
+procedure TTimeline.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  inherited MouseUp(Button, Shift, X, Y);
+  if (FDrag <> tdNone) and FMoved and Assigned(FOnEdited) then
+    FOnEdited(Self);
+  FDrag := tdNone;
+  FMoved := False;
 end;
 
 procedure TTimeline.DblClick;
 begin
   inherited DblClick;
-  if (FSelKind in [thText, thSub]) and Assigned(FOnEdit) then
+  if (FSelKind in [thText, thSub, thOverlay]) and Assigned(FOnEdit) then
     FOnEdit(Self);
 end;
 
@@ -374,11 +701,13 @@ begin
   FProj := NewProject;
   FPic := TPicture.Create;
   FPending := TStringList.Create;
+  FOverPics := TStringList.Create;
+  FOverPics.OwnsObjects := True;
 
   AddBtn(_('Thêm clip'), 'plus', bkPrimary, @AddClipClick);
   AddBtn(_('Mở project'), 'folder-open', bkLight, @OpenProjClick, True);
-  AddBtn(_('Lưu project'), 'save', bkLight, @SaveProjClick, True);
-  AddBtn(_('Nhập EDL (Premiere, DaVinci, Vegas)'), 'file-down', bkLight, @EdlClick, True);
+  AddBtn(_('Lưu project (Ctrl+S)'), 'save', bkLight, @SaveProjClick, True);
+  AddBtn(_('Nhập project (Premiere, DaVinci, Final Cut, CapCut, OTIO, EDL)'), 'file-down', bkLight, @ImportClick, True);
   AddGap;
   AddBtn(_('Tách (S)'), 'scissors', bkLight, @SplitClick);
   AddBtn(_('Xóa (Delete)'), 'trash-2', bkLight, @DeleteClick, True);
@@ -386,21 +715,24 @@ begin
   AddBtn(_('Đưa clip sang phải'), 'arrow-right', bkLight, @RightClick, True);
   AddGap;
   AddBtn(_('Chữ'), 'text-cursor-input', bkLight, @TextClick);
-  AddBtn(_('Phụ đề tự động'), 'wand-sparkles', bkLight, @SubsClick);
-  AddBtn(_('Nhạc nền'), 'radio', bkLight, @MusicClick);
+  AddBtn(_('Lớp phủ'), 'layers', bkLight, @OverlayClick);
+  AddBtn(_('Âm thanh'), 'audio-waveform', bkLight, @AudioClick);
+  AddBtn(_('Phụ đề tự động'), 'wand-sparkles', bkLight, @SubsClick, True);
+  AddBtn(_('Nhạc nền'), 'radio', bkLight, @MusicClick, True);
   AddGap;
   AddBtn(_('Xem thử'), 'play', bkLight, @PreviewClick);
-  AddBtn(_('Xuất MP4'), 'download', bkOk, @ExportClick);
+  AddBtn(_('Xuất'), 'download', bkOk, @ExportClick);
 
   BuildOpts;
 
   Tl := TTimeline.Create(Self);
   Tl.Parent := Work;
   Tl.Align := alBottom;
-  Tl.Height := S(190);
+  Tl.Height := S(200);
   Tl.Proj := @FProj;
   Tl.OnChange := @TlChange;
   Tl.OnEdit := @TlEdit;
+  Tl.OnEdited := @TlEdited;
 
   Prev := TPaintBox.Create(Self);
   Prev.Parent := Work;
@@ -412,122 +744,359 @@ begin
   FFrameTimer.Interval := 220;
   FFrameTimer.OnTimer := @FrameTick;
   SyncOpts;
-  SetStatus(_('tVid · Thêm clip hoặc kéo thả video / ảnh. Bấm timeline đặt đầu đọc, S tách, Delete xóa, Space phát thử, lăn chuột phóng to.'));
+  SetStatus(_('tVid · Thêm clip hoặc kéo thả video / ảnh / nhạc. Bấm timeline đặt đầu đọc, kéo mép clip để cắt, S tách, Delete xóa, lăn chuột phóng to.'));
 end;
 
 destructor TVidView.Destroy;
 begin
   FPic.Free;
   FPending.Free;
+  FOverPics.Free;
   inherited Destroy;
 end;
 
-function TVidView.OptCombo(const Cap: string; var X: Integer; W: Integer; const Items: array of string): TComboBox;
+function TVidView.MkPanel(ATop: Integer): TPanel;
+begin
+  Result := TPanel.Create(Self);
+  Result.Parent := Opts;
+  Result.BevelOuter := bvNone;
+  Result.Color := ClrBg;
+  Result.SetBounds(0, ATop, S(2400), S(44));
+end;
+
+function TVidView.OptCombo(AParent: TPanel; const Cap: string; var X: Integer; W: Integer; const Items: array of string): TComboBox;
 var
   l: TLabel;
   s_: string;
 begin
   l := TLabel.Create(Self);
-  l.Parent := Opts;
+  l.Parent := AParent;
   l.Caption := Cap;
   l.Font.Color := ClrText;
   l.Left := X;
-  l.Top := S(17);
-  X := X + l.Canvas.TextWidth(Cap) + S(8);
+  l.Top := S(13);
+  X := X + l.Canvas.TextWidth(Cap) + S(6);
   Result := TComboBox.Create(Self);
-  Result.Parent := Opts;
+  Result.Parent := AParent;
   Result.Style := csDropDownList;
   for s_ in Items do
     Result.Items.Add(s_);
-  Result.SetBounds(X, S(11), W, S(28));
-  Result.OnChange := @OptChange;
-  X := X + W + S(16);
+  Result.SetBounds(X, S(7), W, S(28));
+  Result.OnChange := @SelChange;
+  X := X + W + S(12);
+end;
+
+function TVidView.OptCheck(AParent: TPanel; const Cap: string; var X: Integer; W: Integer): TCheckBox;
+begin
+  Result := TCheckBox.Create(Self);
+  Result.Parent := AParent;
+  Result.Caption := Cap;
+  Result.SetBounds(X, S(10), W, S(24));
+  Result.OnChange := @SelChange;
+  X := X + W + S(8);
 end;
 
 procedure TVidView.BuildOpts;
 var
   x: Integer;
+  row: TPanel;
+  l: TLabel;
+  tr: array of string;
 begin
   Opts := TPanel.Create(Self);
   Opts.Parent := Work;
   Opts.Align := alTop;
-  Opts.Height := S(50);
+  Opts.Height := S(90);
   Opts.BevelOuter := bvNone;
   Opts.Color := ClrBg;
+
+  // hàng 1 – cả project
+  row := MkPanel(0);
   x := S(12);
-  CbAspect := OptCombo(_('Khung'), x, S(80), ASPECTS);
-  ChkBlur := TCheckBox.Create(Self);
-  ChkBlur.Parent := Opts;
-  ChkBlur.Caption := _('Nền mờ');
-  ChkBlur.SetBounds(x, S(14), S(90), S(24));
+  CbAspect := OptCombo(row, _('Khung'), x, S(76), ASPECTS);
+  CbAspect.OnChange := @OptChange;
+  ChkBlur := OptCheck(row, _('Nền mờ'), x, S(86));
   ChkBlur.OnChange := @OptChange;
-  x := x + S(100);
-  CbSpeed := OptCombo(_('Tốc độ clip'), x, S(76), ['×0.25', '×0.5', '×0.75', '×1', '×1.25', '×1.5', '×2']);
-  CbVol := OptCombo(_('Âm lượng clip'), x, S(76), ['0%', '50%', '100%', '150%', '200%']);
-  CbMusic := OptCombo(_('Nhạc nền'), x, S(76), ['10%', '20%', '30%', '50%', '80%', '100%']);
-  CbTextPos := OptCombo(_('Chữ mới ở'), x, S(90), [_('dưới'), _('giữa'), _('trên')]);
-  CbTextPos.OnChange := nil;
-  CbTextPos.ItemIndex := 0;
-  ChkGpu := TCheckBox.Create(Self);
-  ChkGpu.Parent := Opts;
-  ChkGpu.Caption := _('Xuất bằng GPU (NVIDIA)');
-  ChkGpu.SetBounds(x, S(14), S(200), S(24));
+  CbRes := OptCombo(row, _('Chất lượng'), x, S(80), ['720p', '1080p', '1440p (2K)', '2160p (4K)']);   {noi18n}
+  CbRes.OnChange := @OptChange;
+  CbFps := OptCombo(row, 'FPS', x, S(56), ['24', '25', '30', '60']);   {noi18n}
+  CbFps.OnChange := @OptChange;
+  CbMusic := OptCombo(row, _('Nhạc nền'), x, S(68), ['10%', '20%', '30%', '50%', '80%', '100%']);   {noi18n}
+  CbMusic.OnChange := @OptChange;
+  ChkMusicFade := OptCheck(row, _('Fade nhạc'), x, S(96));
+  ChkMusicFade.OnChange := @OptChange;
+  ChkDuck := OptCheck(row, _('Nhỏ nhạc khi có tiếng'), x, S(170));
+  ChkDuck.OnChange := @OptChange;
+  ChkGpu := OptCheck(row, _('Xuất bằng GPU (NVIDIA)'), x, S(190));
+  ChkGpu.OnChange := nil;
+
+  // hàng 2 – theo mục đang chọn
+  PnlNone := MkPanel(S(44));
+  l := TLabel.Create(Self);
+  l.Parent := PnlNone;
+  l.Font.Color := ClrMuted;
+  l.Caption := _('Bấm chọn một clip, chữ, lớp phủ hoặc âm thanh trên timeline để chỉnh.');
+  l.SetBounds(S(12), S(13), S(900), S(20));
+
+  PnlClip := MkPanel(S(44));
+  x := S(12);
+  CbSpeed := OptCombo(PnlClip, _('Tốc độ'), x, S(70), ['×0.25', '×0.5', '×0.75', '×1', '×1.25', '×1.5', '×2']);   {noi18n}
+  CbVol := OptCombo(PnlClip, _('Âm lượng'), x, S(70), ['0%', '50%', '100%', '150%', '200%']);   {noi18n}
+  SetLength(tr, Length(TRANS_NAMES));
+  tr[0] := _('Không');
+  tr[1] := _('Mờ dần');
+  tr[2] := _('Hòa tan');
+  tr[3] := _('Qua màu đen');
+  tr[4] := _('Qua màu trắng');
+  tr[5] := _('Trượt trái');
+  tr[6] := _('Trượt phải');
+  tr[7] := _('Quét ngang');
+  tr[8] := _('Quét lên');
+  tr[9] := _('Mở tròn');
+  tr[10] := _('Mở giữa');
+  tr[11] := _('Ô vuông');
+  CbTrans := OptCombo(PnlClip, _('Chuyển cảnh vào'), x, S(120), tr);
+  CbTransDur := OptCombo(PnlClip, '', x, S(64), ['0,3 s', '0,5 s', '0,8 s', '1 s', '1,5 s', '2 s']);   {noi18n}
+  CbBright := OptCombo(PnlClip, _('Sáng'), x, S(64), ['-30', '-20', '-10', '0', '+10', '+20', '+30']);   {noi18n}
+  CbContrast := OptCombo(PnlClip, _('Tương phản'), x, S(70), ['70%', '85%', '100%', '115%', '130%', '150%']);   {noi18n}
+  CbSat := OptCombo(PnlClip, _('Màu'), x, S(70), ['0%', '50%', '100%', '130%', '160%', '200%']);   {noi18n}
+  CbRotate := OptCombo(PnlClip, _('Xoay'), x, S(64), ['0°', '90°', '180°', '270°']);   {noi18n}
+  ChkFlip := OptCheck(PnlClip, _('Lật ngang'), x, S(96));
+  ChkZoom := OptCheck(PnlClip, _('Zoom chậm (ảnh)'), x, S(150));
+
+  PnlText := MkPanel(S(44));
+  x := S(12);
+  CbTextPos := OptCombo(PnlText, _('Vị trí'), x, S(80), [_('dưới'), _('giữa'), _('trên')]);
+  CbTextSize := OptCombo(PnlText, _('Cỡ'), x, S(64), ['40', '52', '64', '80', '100', '130']);   {noi18n}
+  CbTextColor := OptCombo(PnlText, _('Màu chữ'), x, S(100), [_('Trắng'), _('Vàng'), _('Đỏ'), _('Xanh lá'), _('Xanh dương'), _('Đen')]);
+  ChkTextBox := OptCheck(PnlText, _('Nền chữ'), x, S(90));
+  CbTextAnim := OptCombo(PnlText, _('Hiệu ứng'), x, S(100), [_('Không'), _('Mờ dần'), _('Bật lên')]);
+  l := TLabel.Create(Self);
+  l.Parent := PnlText;
+  l.Font.Color := ClrMuted;
+  l.Caption := _('Bấm đúp vào chữ trên timeline để sửa nội dung.');
+  l.SetBounds(x, S(13), S(400), S(20));
+
+  PnlOver := MkPanel(S(44));
+  x := S(12);
+  CbOverPos := OptCombo(PnlOver, _('Vị trí'), x, S(120), [_('Trên trái'), _('Trên phải'), _('Dưới trái'), _('Dưới phải'), _('Giữa')]);
+  CbOverSize := OptCombo(PnlOver, _('Cỡ'), x, S(80), ['10%', '15%', '20%', '30%', '40%', '50%', '100%']);   {noi18n}
+  l := TLabel.Create(Self);
+  l.Parent := PnlOver;
+  l.Font.Color := ClrMuted;
+  l.Caption := _('Kéo lớp phủ trên timeline để dời, kéo mép để đổi thời gian hiện.');
+  l.SetBounds(x, S(13), S(500), S(20));
+
+  PnlAudio := MkPanel(S(44));
+  x := S(12);
+  CbAudVol := OptCombo(PnlAudio, _('Âm lượng'), x, S(70), ['0%', '50%', '100%', '150%', '200%']);   {noi18n}
+  ChkAudFade := OptCheck(PnlAudio, _('Fade vào / ra'), x, S(130));
+  l := TLabel.Create(Self);
+  l.Parent := PnlAudio;
+  l.Font.Color := ClrMuted;
+  l.Caption := _('Kéo đoạn âm thanh để dời, kéo mép để cắt đầu / đuôi.');
+  l.SetBounds(x, S(13), S(500), S(20));
 end;
 
-{ đưa giá trị project / clip đang chọn lên các ô chọn }
+{ đưa giá trị project / mục đang chọn lên các ô chọn; hiện đúng hàng tùy chọn của mục }
 procedure TVidView.SyncOpts;
 var
   i, c: Integer;
+  k: TTlHit;
 begin
   FLock := True;
   try
     CbAspect.ItemIndex := Max(0, CbAspect.Items.IndexOf(FProj.Aspect));
     ChkBlur.Checked := FProj.BlurBg;
+    CbRes.ItemIndex := 1;
+    for i := 0 to High(RESS) do
+      if RESS[i] = FProj.Res then
+        CbRes.ItemIndex := i;
+    CbFps.ItemIndex := 2;
+    for i := 0 to High(FPSS) do
+      if FPSS[i] = FProj.Fps then
+        CbFps.ItemIndex := i;
+    CbMusic.ItemIndex := 2;
     for i := 0 to High(MUSICVOLS) do
       if Abs(MUSICVOLS[i] - FProj.MusicVol) < 0.01 then
         CbMusic.ItemIndex := i;
-    c := -1;
-    if Tl.SelKind = thClip then
-      c := Tl.SelIdx;
-    CbSpeed.Enabled := c >= 0;
-    CbVol.Enabled := c >= 0;
-    CbSpeed.ItemIndex := 3;
-    CbVol.ItemIndex := 2;
-    if c >= 0 then
-    begin
-      for i := 0 to High(SPEEDS) do
-        if Abs(SPEEDS[i] - FProj.Clips[c].Speed) < 0.01 then
-          CbSpeed.ItemIndex := i;
-      for i := 0 to High(VOLS) do
-        if Abs(VOLS[i] - FProj.Clips[c].Vol) < 0.01 then
-          CbVol.ItemIndex := i;
+    ChkMusicFade.Checked := FProj.MusicFade;
+    ChkDuck.Checked := FProj.Duck;
+    k := Tl.SelKind;
+    c := Tl.SelIdx;
+    PnlNone.Visible := k = thNone;
+    PnlClip.Visible := k = thClip;
+    PnlText.Visible := k in [thText, thSub];
+    PnlOver.Visible := k = thOverlay;
+    PnlAudio.Visible := k = thAudio;
+    case k of
+      thClip:
+        with FProj.Clips[c] do
+        begin
+          CbSpeed.ItemIndex := 3;
+          for i := 0 to High(SPEEDS) do
+            if Abs(SPEEDS[i] - Speed) < 0.01 then
+              CbSpeed.ItemIndex := i;
+          CbVol.ItemIndex := 2;
+          for i := 0 to High(VOLS) do
+            if Abs(VOLS[i] - Vol) < 0.01 then
+              CbVol.ItemIndex := i;
+          CbTrans.ItemIndex := 0;
+          for i := 0 to High(TRANS_NAMES) do
+            if TRANS_NAMES[i] = Trans then
+              CbTrans.ItemIndex := i;
+          CbTrans.Enabled := c > 0;
+          CbTransDur.Enabled := (c > 0) and (Trans <> '');
+          CbTransDur.ItemIndex := 2;
+          for i := 0 to High(TRANSDURS) do
+            if Abs(TRANSDURS[i] - TransDur) < 0.01 then
+              CbTransDur.ItemIndex := i;
+          CbBright.ItemIndex := 3;
+          for i := 0 to High(BRIGHTS) do
+            if Abs(BRIGHTS[i] - Bright) < 0.01 then
+              CbBright.ItemIndex := i;
+          CbContrast.ItemIndex := 2;
+          for i := 0 to High(CONTRASTS) do
+            if Abs(CONTRASTS[i] - Contrast) < 0.01 then
+              CbContrast.ItemIndex := i;
+          CbSat.ItemIndex := 2;
+          for i := 0 to High(SATS) do
+            if Abs(SATS[i] - Sat) < 0.01 then
+              CbSat.ItemIndex := i;
+          CbRotate.ItemIndex := 0;
+          for i := 0 to High(ROTATES) do
+            if ROTATES[i] = Rotate then
+              CbRotate.ItemIndex := i;
+          ChkFlip.Checked := FlipH;
+          ChkZoom.Checked := Zoom;
+          ChkZoom.Enabled := IsImage;
+          CbVol.Enabled := HasAudio and not IsImage;
+        end;
+      thText, thSub:
+        begin
+          if k = thText then
+            with FProj.Texts[c] do
+            begin
+              CbTextPos.ItemIndex := Ord(Pos);
+              CbTextSize.ItemIndex := 2;
+              for i := 0 to High(TEXTSIZES) do
+                if TEXTSIZES[i] = Size then
+                  CbTextSize.ItemIndex := i;
+              CbTextColor.ItemIndex := 0;
+              for i := 0 to High(TEXTCOLORS) do
+                if SameText(TEXTCOLORS[i], Color) then
+                  CbTextColor.ItemIndex := i;
+              ChkTextBox.Checked := Box;
+              CbTextAnim.ItemIndex := EnsureRange(Anim, 0, 2);
+            end;
+          // phụ đề dùng kiểu chung – chỉ sửa nội dung (bấm đúp)
+          CbTextPos.Enabled := k = thText;
+          CbTextSize.Enabled := k = thText;
+          CbTextColor.Enabled := k = thText;
+          ChkTextBox.Enabled := k = thText;
+          CbTextAnim.Enabled := k = thText;
+        end;
+      thOverlay:
+        with FProj.Overlays[c] do
+        begin
+          CbOverPos.ItemIndex := -1;
+          for i := 0 to High(OVERXS) do
+            if (Abs(OVERXS[i] - X) < 0.02) and (Abs(OVERYS[i] - Y) < 0.02) then
+              CbOverPos.ItemIndex := i;
+          CbOverSize.ItemIndex := 2;
+          for i := 0 to High(OVERSIZES) do
+            if Abs(OVERSIZES[i] - W) < 0.01 then
+              CbOverSize.ItemIndex := i;
+        end;
+      thAudio:
+        with FProj.Audios[c] do
+        begin
+          CbAudVol.ItemIndex := 2;
+          for i := 0 to High(VOLS) do
+            if Abs(VOLS[i] - Vol) < 0.01 then
+              CbAudVol.ItemIndex := i;
+          ChkAudFade.Checked := Fade;
+        end;
     end;
   finally
     FLock := False;
   end;
 end;
 
+{ tùy chọn của cả project }
 procedure TVidView.OptChange(Sender: TObject);
-var
-  c: Integer;
 begin
   if FLock then
     Exit;
   FProj.Aspect := ASPECTS[Max(0, CbAspect.ItemIndex)];
   FProj.BlurBg := ChkBlur.Checked;
+  FProj.Res := RESS[Max(0, CbRes.ItemIndex)];
+  FProj.Fps := FPSS[Max(0, CbFps.ItemIndex)];
   FProj.MusicVol := MUSICVOLS[Max(0, CbMusic.ItemIndex)];
-  if Tl.SelKind = thClip then
-  begin
-    c := Tl.SelIdx;
-    if FProj.Clips[c].IsImage then
-    begin
-      // ảnh: tốc độ đổi thời lượng hiển thị
-      if Sender = CbSpeed then
-        FProj.Clips[c].OutT := IMAGE_SEC / SPEEDS[Max(0, CbSpeed.ItemIndex)];
-    end
-    else
-      FProj.Clips[c].Speed := SPEEDS[Max(0, CbSpeed.ItemIndex)];
-    FProj.Clips[c].Vol := VOLS[Max(0, CbVol.ItemIndex)];
+  FProj.MusicFade := ChkMusicFade.Checked;
+  FProj.Duck := ChkDuck.Checked;
+  Changed;
+end;
+
+{ tùy chọn của mục đang chọn }
+procedure TVidView.SelChange(Sender: TObject);
+var
+  c, p: Integer;
+begin
+  if FLock then
+    Exit;
+  c := Tl.SelIdx;
+  case Tl.SelKind of
+    thClip:
+      with FProj.Clips[c] do
+      begin
+        if IsImage then
+        begin
+          // ảnh: tốc độ đổi thời lượng hiển thị
+          if Sender = CbSpeed then
+            OutT := IMAGE_SEC / SPEEDS[Max(0, CbSpeed.ItemIndex)];
+        end
+        else
+          Speed := SPEEDS[Max(0, CbSpeed.ItemIndex)];
+        Vol := VOLS[Max(0, CbVol.ItemIndex)];
+        Trans := TRANS_NAMES[Max(0, CbTrans.ItemIndex)];
+        TransDur := TRANSDURS[Max(0, CbTransDur.ItemIndex)];
+        Bright := BRIGHTS[Max(0, CbBright.ItemIndex)];
+        Contrast := CONTRASTS[Max(0, CbContrast.ItemIndex)];
+        Sat := SATS[Max(0, CbSat.ItemIndex)];
+        Rotate := ROTATES[Max(0, CbRotate.ItemIndex)];
+        FlipH := ChkFlip.Checked;
+        Zoom := ChkZoom.Checked and IsImage;
+        CbTransDur.Enabled := (c > 0) and (Trans <> '');
+      end;
+    thText:
+      with FProj.Texts[c] do
+      begin
+        Pos := TTextPos(Max(0, CbTextPos.ItemIndex));
+        Size := TEXTSIZES[Max(0, CbTextSize.ItemIndex)];
+        Color := TEXTCOLORS[Max(0, CbTextColor.ItemIndex)];
+        Box := ChkTextBox.Checked;
+        Anim := Max(0, CbTextAnim.ItemIndex);
+      end;
+    thOverlay:
+      with FProj.Overlays[c] do
+      begin
+        p := CbOverPos.ItemIndex;
+        if p >= 0 then
+        begin
+          X := OVERXS[p];
+          Y := OVERYS[p];
+        end;
+        W := OVERSIZES[Max(0, CbOverSize.ItemIndex)];
+      end;
+    thAudio:
+      with FProj.Audios[c] do
+      begin
+        Vol := VOLS[Max(0, CbAudVol.ItemIndex)];
+        Fade := ChkAudFade.Checked;
+      end;
+  else
+    Exit;
   end;
   Changed;
 end;
@@ -538,6 +1107,7 @@ begin
   Tl.Changed;
   FFrameTimer.Enabled := False;
   FFrameTimer.Enabled := True;
+  Prev.Invalidate;
 end;
 
 procedure TVidView.TlChange(Sender: TObject);
@@ -546,6 +1116,13 @@ begin
   SetStatus(Format(_('%d clip · dài %s · đầu đọc %s'), [Length(FProj.Clips), TimeStr(ProjDur(FProj)), TimeStr(Tl.Head)]));
   FFrameTimer.Enabled := False;
   FFrameTimer.Enabled := True;
+  Prev.Invalidate;
+end;
+
+procedure TVidView.TlEdited(Sender: TObject);
+begin
+  Changed;
+  SyncOpts;
 end;
 
 procedure TVidView.FrameTick(Sender: TObject);
@@ -566,7 +1143,8 @@ begin
   try
     if FProj.Clips[i].IsImage then
       st := 0;
-    if GrabFrame(FProj.Clips[i].Src, st, '', 960, 540, png, err) then
+    // màu / xoay / lật của clip – xem trước đúng như khi xuất
+    if GrabFrame(FProj.Clips[i].Src, st, ClipVf(FProj.Clips[i]), 960, 540, png, err) then
       FPic.LoadFromFile(png)
     else
       FPic.Clear;
@@ -577,25 +1155,45 @@ begin
   Prev.Invalidate;
 end;
 
+function TVidView.OverPic(const FN: string): TPicture;
+var
+  i: Integer;
+  p: TPicture;
+begin
+  i := FOverPics.IndexOf(FN);
+  if i >= 0 then
+    Exit(TPicture(FOverPics.Objects[i]));
+  p := TPicture.Create;
+  try
+    p.LoadFromFile(FN);
+  except
+    p.Clear;
+  end;
+  FOverPics.AddObject(FN, p);
+  Result := p;
+end;
+
 procedure TVidView.PaintPrev(Sender: TObject);
 var
-  c: TCanvas;
-  w, h, fw, fh, bw, bh, i, y: Integer;
+  cv: TCanvas;
+  w, h, fw, fh, bw, bh, i, y, ow, oh, rw, rh: Integer;
   k: Double;
-  ow, oh: Integer;
   r, fr: TRect;
   ts: TTextStyle;
   t: Double;
+  op: TPicture;
 
-  procedure DrawTxt(const Txt: string; APos: TTextPos; Size: Integer; Sub: Boolean);
+  procedure DrawTxt(const Txt: string; APos: TTextPos; Size: Integer; Sub, Boxed: Boolean; Clr: TColor);
   var
     rr: TRect;
-    th: Integer;
+    th, tw: Integer;
   begin
-    c.Font.Name := UIFontBody;
-    c.Font.Style := [fsBold];
-    c.Font.Height := -Max(8, Round(Size * fh / 1080));
-    th := c.TextHeight('Ag') * (1 + WordCount(Txt, [#10]) - 1);
+    cv.Font.Name := UIFontBody;
+    cv.Font.Style := [fsBold];
+    cv.Font.Height := -Max(8, Round(Size * fh / 1080));
+    th := cv.TextHeight('Ag') * WordCount(Txt, [#10]);
+    if th = 0 then
+      th := cv.TextHeight('Ag');
     case APos of
       tpTop: y := fr.Top + Round(fh * 0.06);
       tpCenter: y := fr.Top + (fh - th) div 2;
@@ -603,31 +1201,32 @@ var
       y := fr.Bottom - th - Round(fh * 0.07);
     end;
     rr := Types.Rect(fr.Left + S(8), y, fr.Right - S(8), y + th + S(4));
-    if Sub then
+    if Sub or Boxed then
     begin
-      c.Brush.Color := clBlack;
-      c.FillRect(Types.Rect((fr.Left + fr.Right) div 2 - c.TextWidth(Txt) div 2 - S(6), y - S(2),
-        (fr.Left + fr.Right) div 2 + c.TextWidth(Txt) div 2 + S(6), y + th + S(2)));
+      tw := cv.TextWidth(Txt);
+      cv.Brush.Color := clBlack;
+      cv.FillRect(Types.Rect((fr.Left + fr.Right) div 2 - tw div 2 - S(6), y - S(2), (fr.Left + fr.Right) div 2 + tw div 2 + S(6),
+        y + th + S(2)));
     end;
-    c.Brush.Style := bsClear;
-    c.Font.Color := clWhite;
-    c.TextRect(rr, rr.Left, rr.Top, Txt, ts);
-    c.Brush.Style := bsSolid;
+    cv.Brush.Style := bsClear;
+    cv.Font.Color := Clr;
+    cv.TextRect(rr, rr.Left, rr.Top, Txt, ts);
+    cv.Brush.Style := bsSolid;
   end;
 
 begin
-  c := Prev.Canvas;
+  cv := Prev.Canvas;
   bw := Prev.Width;
   bh := Prev.Height;
-  c.Brush.Color := HexToColor('#1E293B');
-  c.FillRect(Types.Rect(0, 0, bw, bh));
+  cv.Brush.Color := HexToColor('#1E293B');
+  cv.FillRect(Types.Rect(0, 0, bw, bh));
   OutSize(FProj.Aspect, False, ow, oh);
   k := Min((bw - S(24)) / ow, (bh - S(24)) / oh);
   fw := Round(ow * k);
   fh := Round(oh * k);
   fr := Types.Rect((bw - fw) div 2, (bh - fh) div 2, (bw - fw) div 2 + fw, (bh - fh) div 2 + fh);
-  c.Brush.Color := clBlack;
-  c.FillRect(fr);
+  cv.Brush.Color := clBlack;
+  cv.FillRect(fr);
   if (FPic.Graphic <> nil) and not FPic.Graphic.Empty then
   begin
     w := FPic.Width;
@@ -635,20 +1234,53 @@ begin
     k := Min(fw / Max(1, w), fh / Max(1, h));
     r := Types.Rect(0, 0, Round(w * k), Round(h * k));
     Types.OffsetRect(r, fr.Left + (fw - r.Right) div 2, fr.Top + (fh - r.Bottom) div 2);
-    c.StretchDraw(r, FPic.Graphic);
+    cv.StretchDraw(r, FPic.Graphic);
   end;
-  ts := c.TextStyle;
+  t := Tl.Head;
+  // lớp phủ: ảnh vẽ thật, video vẽ khung có tên
+  for i := 0 to High(FProj.Overlays) do
+    with FProj.Overlays[i] do
+      if (t >= T0) and (t < T1) then
+      begin
+        rw := Max(8, Round(fw * W));
+        rh := rw * 9 div 16;
+        op := nil;
+        if IsImage and FileExists(Src) then
+        begin
+          op := OverPic(Src);
+          if (op.Graphic <> nil) and not op.Graphic.Empty and (op.Width > 0) then
+            rh := Round(rw * op.Height / op.Width)
+          else
+            op := nil;
+        end;
+        r := Types.Rect(0, 0, rw, rh);
+        Types.OffsetRect(r, fr.Left + Round(fw * X) - rw div 2, fr.Top + Round(fh * Y) - rh div 2);
+        if op <> nil then
+          cv.StretchDraw(r, op.Graphic)
+        else
+        begin
+          cv.Brush.Color := HexToColor('#334155');
+          cv.Pen.Color := HexToColor('#A5B4FC');
+          cv.Rectangle(r);
+          cv.Font.Color := clWhite;
+          cv.Font.Height := -S(11);
+          cv.Brush.Style := bsClear;
+          cv.TextOut(r.Left + S(4), r.Top + S(4), ExtractFileName(Src));
+          cv.Brush.Style := bsSolid;
+        end;
+      end;
+  ts := cv.TextStyle;
   ts.Alignment := taCenter;
   ts.Wordbreak := True;
   ts.SingleLine := False;
   ts.Clipping := False;
-  t := Tl.Head;
   for i := 0 to High(FProj.Subs) do
     if (t >= FProj.Subs[i].T0) and (t < FProj.Subs[i].T1) then
-      DrawTxt(FProj.Subs[i].Text, tpBottom, 52, True);
+      DrawTxt(FProj.Subs[i].Text, tpBottom, 52, True, False, clWhite);
   for i := 0 to High(FProj.Texts) do
     if (t >= FProj.Texts[i].T0) and (t < FProj.Texts[i].T1) then
-      DrawTxt(FProj.Texts[i].Text, FProj.Texts[i].Pos, FProj.Texts[i].Size, False);
+      DrawTxt(FProj.Texts[i].Text, FProj.Texts[i].Pos, FProj.Texts[i].Size, False, FProj.Texts[i].Box,
+        HexToColor(IfThen(FProj.Texts[i].Color = '', '#FFFFFF', FProj.Texts[i].Color)));
 end;
 
 function TVidView.NeedClips: Boolean;
@@ -782,7 +1414,7 @@ var
   e, err: string;
   p: TVidProject;
 begin
-  if not FileExists(FN) then
+  if not (FileExists(FN) or DirectoryExists(FN)) then
     Exit;
   e := LowerCase(ExtractFileExt(FN));
   if e = '.tmkv' then
@@ -796,14 +1428,14 @@ begin
     end;
     FProj := p;
     FProjFile := FN;
-    FDirty := False;
+    Tl.Select(thNone, -1);
     SyncOpts;
     Changed;
     FDirty := False;
     Tl.SetHead(0);
   end
-  else if e = '.edl' then
-    LoadEdl(FN)
+  else if IsImportable(FN) then
+    LoadImport(FN)
   else
   begin
     FPending.Clear;
@@ -841,46 +1473,67 @@ begin
     Fail(_('Không ghi được: ') + fn);
 end;
 
-procedure TVidView.EdlClick(Sender: TObject);
+procedure TVidView.ImportClick(Sender: TObject);
 var
   fn: string;
 begin
-  if AskOpen('EDL (CMX 3600)|*.edl', fn) then   {noi18n}
-    LoadEdl(fn);
+  if AskOpen(_('Project phần mềm khác') + '|*.xml;*.fcpxml;*.otio;*.edl;draft_content.json;draft_info.json|' +
+    'Premiere / DaVinci (FCP 7 XML)|*.xml|Final Cut Pro (FCPXML)|*.fcpxml|OpenTimelineIO|*.otio|EDL (CMX 3600)|*.edl|' +   {noi18n}
+    'CapCut (draft_content.json)|draft_content.json;draft_info.json|' + _('Mọi file') + '|*.*', fn) then   {noi18n}
+    LoadImport(fn);
 end;
 
-procedure TVidView.LoadEdl(const FN: string);
+procedure TVidView.LoadImport(const FN: string);
+begin
+  if not CanLeave then
+    Exit;
+  FImportFile := FN;
+  // cần ffprobe để biết clip có tiếng / dài bao nhiêu
+  NeedFF(@ImportAfterFF);
+end;
+
+procedure TVidView.ImportAfterFF(Sender: TObject);
 var
-  fps, missing: string;
+  fps, missing, notes, err: string;
   p: TVidProject;
   i: Integer;
   minf: TMediaInfo;
+  f: Double;
 begin
-  fps := '25';
-  if not AskText(_('Nhập EDL'), _('Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):'), fps) then
-    Exit;
-  if not ImportEdl(FN, StrToFloatDef(StringReplace(fps, ',', '.', []), 25, DotFS), p, missing) then
+  f := 25;
+  if SameText(ExtractFileExt(FImportFile), '.edl') then
   begin
-    Fail(_('EDL không có clip hình nào.'));
+    fps := '25';
+    if not AskText(_('Nhập EDL'), _('Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):'), fps) then
+      Exit;
+    f := StrToFloatDef(StringReplace(fps, ',', '.', []), 25, DotFS);
+  end;
+  if not ImportProject(FImportFile, f, p, missing, notes, err) then
+  begin
+    if err = 'CapCut' then   {noi18n}
+      Fail(_('Không đọc được project CapCut. CapCut bản mới mã hóa file project – hãy dùng bản CapCut cũ hơn, hoặc xuất XML từ CapCut / DaVinci rồi nhập.'))
+    else
+      Fail(_('Project không có clip hình nào đọc được.') + IfThen(err <> '', LineEnding + err, ''));
     Exit;
   end;
-  if FFmpegReady then
-    for i := 0 to High(p.Clips) do
-      if FileExists(p.Clips[i].Src) then
-      begin
-        minf := Probe(p.Clips[i].Src);
-        p.Clips[i].HasAudio := minf.HasAudio;
-        p.Clips[i].SrcDur := minf.Duration;
-      end;
+  for i := 0 to High(p.Clips) do
+    if (not p.Clips[i].IsImage) and FileExists(p.Clips[i].Src) then
+    begin
+      minf := Probe(p.Clips[i].Src);
+      p.Clips[i].HasAudio := minf.HasAudio;
+      p.Clips[i].SrcDur := minf.Duration;
+    end;
   FProj := p;
   FProjFile := '';
+  Tl.Select(thNone, -1);
   SyncOpts;
   Changed;
   Tl.SetHead(0);
   if missing <> '' then
-    Info(_('Đã nhập EDL. Không tìm thấy các file nguồn sau (đặt cạnh file EDL rồi nhập lại):') + LineEnding + missing)
+    Info(_('Đã nhập project. Không tìm thấy các file nguồn sau (đặt cạnh file project rồi nhập lại):') + LineEnding + missing)
   else
-    Info(Format(_('Đã nhập %d clip từ EDL. Hiệu ứng, chuyển cảnh và chữ của phần mềm gốc không chuyển sang.'), [Length(p.Clips)]));
+    Info(Format(_('Đã nhập %d clip, %d lớp phủ, %d âm thanh, %d chữ. Hiệu ứng màu, keyframe, mặt nạ của phần mềm gốc không chuyển sang.'),
+      [Length(p.Clips), Length(p.Overlays), Length(p.Audios), Length(p.Texts)]));
 end;
 
 { ───────── sửa ───────── }
@@ -901,10 +1554,13 @@ begin
     thClip: DeleteClip(FProj, Tl.SelIdx);
     thText: DeleteText(FProj.Texts, Tl.SelIdx);
     thSub: DeleteText(FProj.Subs, Tl.SelIdx);
+    thOverlay: DeleteOverlay(FProj, Tl.SelIdx);
+    thAudio: DeleteAudio(FProj, Tl.SelIdx);
   else
-    Info(_('Bấm chọn một clip, chữ hoặc phụ đề trên timeline trước.'));
+    Info(_('Bấm chọn một clip, chữ, lớp phủ, âm thanh hoặc phụ đề trên timeline trước.'));
     Exit;
   end;
+  Tl.Select(thNone, -1);
   Changed;
   TlChange(nil);
 end;
@@ -914,7 +1570,8 @@ begin
   if (Tl.SelKind = thClip) and (Tl.SelIdx > 0) then
   begin
     MoveClip(FProj, Tl.SelIdx, -1);
-    Tl.SetHead(ClipStart(FProj, Tl.SelIdx - 1));
+    Tl.Select(thClip, Tl.SelIdx - 1);
+    Tl.SetHead(ClipStart(FProj, Tl.SelIdx));
     Changed;
   end;
 end;
@@ -924,7 +1581,8 @@ begin
   if (Tl.SelKind = thClip) and (Tl.SelIdx < High(FProj.Clips)) then
   begin
     MoveClip(FProj, Tl.SelIdx, 1);
-    Tl.SetHead(ClipStart(FProj, Tl.SelIdx + 1));
+    Tl.Select(thClip, Tl.SelIdx + 1);
+    Tl.SetHead(ClipStart(FProj, Tl.SelIdx));
     Changed;
   end;
 end;
@@ -943,14 +1601,16 @@ begin
   if not AskText(_('Thêm chữ'), _('Hiện trong bao nhiêu giây?'), dur) then
     Exit;
   d := StrToFloatDef(StringReplace(dur, ',', '.', []), 3, DotFS);
-  AddText(FProj.Texts, Trim(txt), Tl.Head, Tl.Head + Max(0.3, d), TTextPos(Max(0, CbTextPos.ItemIndex)));
+  AddText(FProj.Texts, Trim(txt), Tl.Head, Tl.Head + Max(0.3, d), tpBottom);
   Changed;
+  Tl.Select(thText, High(FProj.Texts));
 end;
 
 procedure TVidView.TlEdit(Sender: TObject);
 var
   txt: string;
   i: Integer;
+  d: Double;
 begin
   i := Tl.SelIdx;
   if Tl.SelKind = thText then
@@ -959,7 +1619,10 @@ begin
     if AskText(_('Sửa chữ'), _('Nội dung (để trống = xóa):'), txt) then
     begin
       if Trim(txt) = '' then
-        DeleteText(FProj.Texts, i)
+      begin
+        DeleteText(FProj.Texts, i);
+        Tl.Select(thNone, -1);
+      end
       else
         FProj.Texts[i].Text := Trim(txt);
       Changed;
@@ -971,11 +1634,95 @@ begin
     if AskText(_('Sửa phụ đề'), _('Nội dung (để trống = xóa):'), txt) then
     begin
       if Trim(txt) = '' then
-        DeleteText(FProj.Subs, i)
+      begin
+        DeleteText(FProj.Subs, i);
+        Tl.Select(thNone, -1);
+      end
       else
         FProj.Subs[i].Text := Trim(txt);
       Changed;
     end;
+  end
+  else if Tl.SelKind = thOverlay then
+  begin
+    txt := FormatFloat('0.#', FProj.Overlays[i].T1 - FProj.Overlays[i].T0, DotFS);
+    if AskText(_('Lớp phủ'), _('Hiện trong bao nhiêu giây?'), txt) then
+    begin
+      d := StrToFloatDef(StringReplace(txt, ',', '.', []), 3, DotFS);
+      FProj.Overlays[i].T1 := FProj.Overlays[i].T0 + Max(0.2, d);
+      Changed;
+    end;
+  end;
+end;
+
+{ ───────── lớp phủ / âm thanh ───────── }
+
+procedure TVidView.OverlayClick(Sender: TObject);
+var
+  fn: string;
+begin
+  if not NeedClips then
+    Exit;
+  if AskOpen(_('Logo / ảnh / video') + '|*.png;*.jpg;*.jpeg;*.webp;*.gif;*.mp4;*.mov;*.mkv;*.webm|' + _('Mọi file') + '|*.*', fn) then
+  begin
+    FPending.Clear;
+    FPending.Add(fn);
+    NeedFF(@AddPendingOverlay);
+  end;
+end;
+
+procedure TVidView.AddPendingOverlay(Sender: TObject);
+begin
+  if FPending.Count > 0 then
+    AddOverlayFile(FPending[0]);
+  FPending.Clear;
+end;
+
+procedure TVidView.AddOverlayFile(const FN: string);
+var
+  o: TVidOverlay;
+  minf: TMediaInfo;
+begin
+  o := Default(TVidOverlay);
+  o.Src := ExpandFileName(FN);
+  o.IsImage := FileKindOf(FN) = fkImage;
+  o.T0 := Tl.Head;
+  if o.IsImage then
+  begin
+    // logo: góc phải trên, hiện tới hết video
+    o.T1 := Max(o.T0 + 1, ProjDur(FProj));
+    o.X := OVERXS[1];
+    o.Y := OVERYS[1];
+    o.W := 0.15;
+  end
+  else
+  begin
+    // hình trong hình: góc phải dưới
+    minf := Probe(o.Src);
+    if (not minf.HasVideo) or (minf.Duration <= 0) then
+    begin
+      Fail(_('Không dùng được các file sau:') + LineEnding + ExtractFileName(FN));
+      Exit;
+    end;
+    o.T1 := o.T0 + minf.Duration;
+    o.X := OVERXS[3];
+    o.Y := OVERYS[3];
+    o.W := 0.3;
+  end;
+  AddOverlay(FProj, o);
+  Changed;
+  Tl.Select(thOverlay, High(FProj.Overlays));
+end;
+
+procedure TVidView.AudioClick(Sender: TObject);
+var
+  fn: string;
+begin
+  if AskOpen(_('Âm thanh') + '|*.mp3;*.m4a;*.wav;*.flac;*.ogg;*.opus;*.aac|' + _('Mọi file') + '|*.*', fn) then
+  begin
+    FPending.Clear;
+    FPending.Add(fn);
+    NeedFF(@AddPending);
   end;
 end;
 
@@ -1009,7 +1756,7 @@ begin
   base := TempName('');
   wav := base + '.wav';
   try
-    if not FFRun(ExportArgs(FProj, wav, '', '', False, False, True, 0, 0), err) then
+    if not FFRun(ExportArgsEx(FProj, wav, '', '', False, False, efWav16k, 0, 0), err) then
       raise Exception.Create(_('Không tách được tiếng: ') + err);
     mi := WhisperModelAny;
     if mi < 0 then
@@ -1057,15 +1804,15 @@ end;
 
 { ───────── xem thử / xuất ───────── }
 
-function TVidView.MakeArgs(const Dst: string; Small, Gpu: Boolean; FromT, Len: Double): TStringArray;
+function TVidView.MakeArgs(const Dst: string; Small, Gpu: Boolean; Fmt: TExportFmt; FromT, Len: Double): TStringArray;
 var
   ass, fontF: string;
   w, h: Integer;
 begin
   ass := '';
-  if (Length(FProj.Texts) > 0) or (Length(FProj.Subs) > 0) then
+  if (Fmt in [efMp4, efGif]) and ((Length(FProj.Texts) > 0) or (Length(FProj.Subs) > 0)) then
   begin
-    OutSize(FProj.Aspect, Small, w, h);
+    OutSizeRes(FProj.Aspect, FProj.Res, Small, w, h);
     ass := TempName('.ass');
     SaveTextsAss(ass, FProj, w, h);
     ass := FilterPath(ass);
@@ -1073,7 +1820,7 @@ begin
   fontF := AssetFile(ResFontBodyBold, 'Exo2-Bold.ttf');   {noi18n}
   if fontF <> '' then
     fontF := FilterPath(ExtractFileDir(fontF));
-  Result := ExportArgs(FProj, Dst, ass, fontF, Small, Gpu, False, FromT, Len);
+  Result := ExportArgsEx(FProj, Dst, ass, fontF, Small, Gpu, Fmt, FromT, Len);
 end;
 
 procedure TVidView.PreviewClick(Sender: TObject);
@@ -1090,7 +1837,7 @@ begin
   StopPlay;
   t := Min(Tl.Head, Max(0, ProjDur(FProj) - 1));
   FPreview := TempName('.mp4');
-  RunFF(MakeArgs(FPreview, True, False, t, 8), t + 8, _('Đang dựng bản xem thử 8 giây'), @PreviewDone);
+  RunFF(MakeArgs(FPreview, True, False, efMp4, t, 8), t + 8, _('Đang dựng bản xem thử 8 giây'), @PreviewDone);
 end;
 
 procedure TVidView.PreviewDone(Ok: Boolean; const Err: string);
@@ -1108,7 +1855,7 @@ end;
 
 procedure TVidView.ExportClick(Sender: TObject);
 var
-  fn, def: string;
+  fn, def, e: string;
 begin
   if not NeedClips then
     Exit;
@@ -1121,18 +1868,25 @@ begin
     def := ChangeFileExt(FProjFile, '.mp4')
   else
     def := ChangeFileExt(FProj.Clips[0].Src, '') + ' (tVid).mp4';
-  if not AskSave(def, 'MP4|*.mp4', fn) then   {noi18n}
+  if not AskSave(def, _('Video MP4') + '|*.mp4|' + _('Ảnh động GIF') + '|*.gif|' + _('Âm thanh MP3') + '|*.mp3', fn) then
     Exit;
   if ExtractFileExt(fn) = '' then
     fn := fn + '.mp4';
+  e := LowerCase(ExtractFileExt(fn));
+  if e = '.gif' then
+    FFmt := efGif
+  else if e = '.mp3' then
+    FFmt := efMp3
+  else
+    FFmt := efMp4;
   FOut := fn;
-  FGpuUsed := ChkGpu.Checked;
+  FGpuUsed := ChkGpu.Checked and (FFmt = efMp4);
   StartExport;
 end;
 
 procedure TVidView.StartExport;
 begin
-  RunFF(MakeArgs(FOut, False, FGpuUsed, 0, 0), ProjDur(FProj), _('Đang xuất video'), @ExportDone);
+  RunFF(MakeArgs(FOut, False, FGpuUsed, FFmt, 0, 0), ProjDur(FProj), _('Đang xuất video'), @ExportDone);
 end;
 
 procedure TVidView.ExportDone(Ok: Boolean; const Err: string);

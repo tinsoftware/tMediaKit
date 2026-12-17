@@ -83,6 +83,7 @@ type
     procedure AskRelaunch;
     procedure PromoHide(Sender: TObject);
     procedure LayoutStatus(Sender: TObject);
+    procedure AppException(Sender: TObject; E: Exception);
   public
     constructor Create(AOwner: TComponent); override;
   end;
@@ -256,6 +257,7 @@ begin
   AllowDropFiles := True;
   OnDropFiles := @FormDropFiles;
   OnShow := @FormShowFirst;
+  Application.OnException := @AppException;
   KeyPreview := True;
   OnKeyDown := @FormKey;
   OnCloseQuery := @FormCloseQuery;
@@ -535,12 +537,16 @@ procedure TMainForm.FormShowFirst(Sender: TObject);
 var
   L: TStringList;
   i: Integer;
+  m: TMode;
 begin
   OnShow := nil;
   CleanTemp;
   // tự kiểm tra bản mới khi mở app – tối đa 1 lần / ngày, im lặng nếu lỗi mạng
-  if UpdateCheckDue then
+  if UpdateCheckDue and (GetEnvironmentVariable('TMK_OPEN') = '') then
     StartCheck(True);
+  // kiểm thử / ảnh chụp: TMK_OPEN=tvid|tkar|taud|tpix mở sẵn chế độ đó
+  if ModeOfKey(GetEnvironmentVariable('TMK_OPEN'), m) then
+    OpenMode(m, '');
   if ArgCount >= 1 then
   begin
     L := TStringList.Create;
@@ -749,6 +755,39 @@ begin
   ShowSettings(Self, SP_GENERAL, @CheckClick, @RelaunchApp);
   Promo.Visible := not CfgPromoHidden;
   LayoutStatus(nil);
+end;
+
+{ lỗi chưa bắt: ghi DataDir/crash.log (lớp lỗi, nội dung, vị trí – có số dòng) rồi báo người dùng; không thoát app }
+procedure TMainForm.AppException(Sender: TObject; E: Exception);
+var
+  sl: TStringList;
+  fn, txt: string;
+  i: Integer;
+  fr: PCodePointer;
+begin
+  txt := FormatDateTime('yyyy-mm-dd hh:nn:ss', Now) + ' ' + AppName + ' ' + AppVersion + LineEnding +
+    E.ClassName + ': ' + E.Message + LineEnding + BackTraceStrFunc(ExceptAddr) + LineEnding;
+  fr := ExceptFrames;
+  for i := 0 to ExceptFrameCount - 1 do
+    txt := txt + BackTraceStrFunc(fr[i]) + LineEnding;
+  fn := IncludeTrailingPathDelimiter(DataDir) + 'crash.log';
+  sl := TStringList.Create;
+  try
+    try
+      ForceDirectories(DataDir);
+      if FileExists(fn) then
+        sl.LoadFromFile(fn);
+      sl.Add(txt);
+      while sl.Count > 400 do
+        sl.Delete(0);
+      sl.SaveToFile(fn);
+    except
+    end;
+  finally
+    sl.Free;
+  end;
+  MessageDlg(AppName, _('Có lỗi xảy ra: ') + E.Message + LineEnding + LineEnding +
+    _('Chi tiết đã ghi vào: ') + fn + LineEnding + _('Gửi file này cho tinsoftware để sửa nhanh.'), mtError, [mbOK], 0);
 end;
 
 procedure TMainForm.PromoHide(Sender: TObject);

@@ -370,21 +370,32 @@ jobs:
           $o
           if (-not ($o -match '^tkar\t.*bài hát\.kar')) { throw 'Không nhận .kar (hoặc hỏng tên file có dấu)' }
           if (-not ($o -match '^tpix\t.*ảnh\.heic')) { throw 'Không nhận .heic' }
-      - name: Chụp ảnh giao diện
-        continue-on-error: true
+      - name: Chụp ảnh giao diện (màn hình chính + 4 chế độ – lỗi thì ghi crash.log và CI báo đỏ)
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory -Force shots | Out-Null
           $env:TMK_DATA = "$PWD\out\data"
-          $p = Start-Process ./bin/tMediaKit.exe -PassThru
-          Start-Sleep -Seconds 8
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $bmp.Save("shots/home.png", [System.Drawing.Imaging.ImageFormat]::Png)
-          $g.Dispose(); $bmp.Dispose()
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          foreach ($m in @('', 'tvid', 'tkar', 'taud', 'tpix')) {
+            $env:TMK_OPEN = $m
+            $p = Start-Process ./bin/tMediaKit.exe -PassThru
+            Start-Sleep -Seconds 7
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $name = if ($m) { $m } else { 'home' }
+            $bmp.Save("shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            if ($p.HasExited) { Write-Host "::error::tMediaKit thoát khi mở '$name' (mã $($p.ExitCode))" }
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 1
+          }
+          $env:TMK_OPEN = ''
+          if (Test-Path out/data/crash.log) {
+            $c = (Get-Content out/data/crash.log -Raw) -replace "`r?`n", ' | '
+            Write-Host "::error::crash.log: $c"
+            exit 1
+          }
       - name: Đóng gói portable
         run: |
           New-Item -ItemType Directory -Force pkg | Out-Null
