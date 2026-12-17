@@ -15,7 +15,7 @@ function RunCli: Integer;
 implementation
 
 uses
-  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_karproj, tmk_media, tmk_tools;
+  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools;
 
 function KarProject(const Lyr, Audio, Dst: string): Integer;
 var
@@ -120,7 +120,7 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render');
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render');
 end;
 
 procedure Usage;
@@ -138,32 +138,122 @@ begin
   WriteLn('      ', _('tạo project karaoke từ file lời (có thời gian) và file nhạc'));
   WriteLn('  tMediaKit-cli --kar-render <project.tmkk> <kết quả.mp4|mp3|m4a|wav>');   {noi18n}
   WriteLn('      ', _('dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg'));
+  WriteLn('  tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <kết quả.tmkv>');   {noi18n}
+  WriteLn('      ', _('nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut thành project tVid'));
+  WriteLn('  tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>');   {noi18n}
+  WriteLn('      ', _('dựng project tVid (hoặc project nhập được) thành video MP4, GIF hoặc âm thanh MP3'));
   WriteLn('  tMediaKit-cli --vid-args <project.tmkv|edl> <kết quả.mp4>');   {noi18n}
   WriteLn('      ', _('in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)'));
   WriteLn;
   WriteLn(_('Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ.'));
 end;
 
+{ project tVid (.tmkv) hoặc project nhập được (XML, FCPXML, OTIO, EDL, CapCut) }
+function LoadAnyVid(const Src: string; out P: TVidProject): Boolean;
+var
+  err, missing, notes: string;
+begin
+  if IsImportable(Src) then
+  begin
+    Result := ImportProject(Src, 25, P, missing, notes, err);
+    if not Result then
+      WriteLn(StdErr, Format(_('Không nhập được project: %s (%s)'), [Src, err]))
+    else if missing <> '' then
+      WriteLn(StdErr, _('Không tìm thấy file nguồn:') + ' ' + StringReplace(Trim(missing), LineEnding, ', ', [rfReplaceAll]));
+  end
+  else
+  begin
+    Result := LoadProject(Src, P, err);
+    if not Result then
+      WriteLn(StdErr, Format(_('Không đọc được project: %s (%s)'), [Src, err]));
+  end;
+end;
+
+procedure ProbeClips(var P: TVidProject);
+var
+  i: Integer;
+  m: TMediaInfo;
+begin
+  if FFmpegExe = '' then
+    Exit;
+  for i := 0 to High(P.Clips) do
+    if (not P.Clips[i].IsImage) and FileExists(P.Clips[i].Src) then
+    begin
+      m := Probe(P.Clips[i].Src);
+      P.Clips[i].HasAudio := m.HasAudio;
+      P.Clips[i].SrcDur := m.Duration;
+    end;
+end;
+
+function VidImport(const Src, Dst: string): Integer;
+var
+  p: TVidProject;
+begin
+  if not LoadAnyVid(Src, p) then
+    Exit(1);
+  ProbeClips(p);
+  if not SaveProject(Dst, p) then
+  begin
+    WriteLn(StdErr, _('Không ghi được: ') + Dst);
+    Exit(1);
+  end;
+  WriteLn(Format(_('%d clip, %d lớp phủ, %d âm thanh, %d chữ, dài %s giây → %s'), [Length(p.Clips), Length(p.Overlays),
+    Length(p.Audios), Length(p.Texts), FormatFloat('0.0', ProjDur(p), DotFS), Dst]));
+  Result := 0;
+end;
+
+function VidRender(const Src, Dst: string): Integer;
+var
+  p: TVidProject;
+  e, ass, err: string;
+  fmt: TExportFmt;
+  w, h: Integer;
+begin
+  if not LoadAnyVid(Src, p) then
+    Exit(1);
+  if FFmpegExe = '' then
+  begin
+    WriteLn(StdErr, _('Chưa có ffmpeg.'));
+    Exit(1);
+  end;
+  ProbeClips(p);
+  e := LowerCase(ExtractFileExt(Dst));
+  if e = '.gif' then fmt := efGif
+  else if (e = '.mp3') or (e = '.m4a') or (e = '.wav') then fmt := efMp3
+  else fmt := efMp4;
+  ass := '';
+  if (fmt <> efMp3) and ((Length(p.Texts) > 0) or (Length(p.Subs) > 0)) then
+  begin
+    OutSizeRes(p.Aspect, p.Res, False, w, h);
+    ass := TempName('.ass');
+    SaveTextsAss(ass, p, w, h);
+  end;
+  try
+    if ass <> '' then
+      e := FilterPath(ass)
+    else
+      e := '';
+    if not FFRun(ExportArgsEx(p, Dst, e, '', False, False, fmt, 0, 0), err) then
+    begin
+      WriteLn(StdErr, err);
+      Exit(1);
+    end;
+  finally
+    if ass <> '' then
+      DeleteFile(ass);
+  end;
+  WriteLn(Dst);
+  Result := 0;
+end;
+
 function VidArgs(const Src, Dst: string): Integer;
 var
   p: TVidProject;
-  err, missing: string;
   a: TStringArray;
   i: Integer;
 begin
-  if SameText(ExtractFileExt(Src), '.edl') then
-  begin
-    if not ImportEdl(Src, 25, p, missing) then
-    begin
-      WriteLn(StdErr, _('EDL không có clip hình nào.'));
-      Exit(1);
-    end;
-  end
-  else if not LoadProject(Src, p, err) then
-  begin
-    WriteLn(StdErr, Format(_('Không đọc được project: %s (%s)'), [Src, err]));
+  if not LoadAnyVid(Src, p) then
     Exit(1);
-  end;
   a := ExportArgs(p, Dst, '', '', False, False, False, 0, 0);
   Write('ffmpeg');   {noi18n}
   for i := 0 to High(a) do
@@ -229,6 +319,18 @@ begin
       Result := KarProject(Arg(2), Arg(3), Arg(4))
     else
       Result := KarRender(Arg(2), Arg(3));
+  end
+  else if (a = '--vid-import') or (a = '--vid-render') then
+  begin
+    if ArgCount < 3 then
+    begin
+      WriteLn(StdErr, _('Cần 2 tham số: file project và file kết quả.'));
+      Exit(2);
+    end;
+    if a = '--vid-import' then
+      Result := VidImport(Arg(2), Arg(3))
+    else
+      Result := VidRender(Arg(2), Arg(3));
   end
   else if a = '--vid-args' then
   begin

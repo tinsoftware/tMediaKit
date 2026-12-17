@@ -437,7 +437,7 @@ msgstr "Only use videos, music, lyrics and images you own or have permission to 
 msgid "Không đọc được lời: %s (%s)"
 msgstr "Could not read lyrics: %s (%s)"
 
-#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_kar.pas:808 src/tmk_kar.pas:1241
+#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_cli.pas:197 src/tmk_kar.pas:808
 msgid "Không ghi được: "
 msgstr "Could not write: "
 
@@ -445,11 +445,11 @@ msgstr "Could not write: "
 msgid "%d dòng, nhạc %s giây → %s"
 msgstr "%d lines, music %s s → %s"
 
-#: src/tmk_cli.pas:53 src/tmk_cli.pas:164
+#: src/tmk_cli.pas:53 src/tmk_cli.pas:168
 msgid "Không đọc được project: %s (%s)"
 msgstr "Could not read project: %s (%s)"
 
-#: src/tmk_cli.pas:58 src/tmk_media.pas:146 src/tmk_media.pas:487
+#: src/tmk_cli.pas:58 src/tmk_cli.pas:216 src/tmk_media.pas:146 src/tmk_media.pas:487
 msgid "Chưa có ffmpeg."
 msgstr "ffmpeg is not installed."
 
@@ -478,38 +478,54 @@ msgid "dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg"
 msgstr "render a karaoke video (MP4) or export the backing track (audio) with ffmpeg"
 
 #: src/tmk_cli.pas:142
+msgid "nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut thành project tVid"
+msgstr ""
+
+#: src/tmk_cli.pas:144
+msgid "dựng project tVid (hoặc project nhập được) thành video MP4, GIF hoặc âm thanh MP3"
+msgstr ""
+
+#: src/tmk_cli.pas:146
 msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)"
 msgstr "print the ffmpeg command tVid uses to export a project (for checks or servers)"
 
-#: src/tmk_cli.pas:144
+#: src/tmk_cli.pas:148
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr "Open a file in the app: tMediaKit <file> – the right mode is picked automatically."
 
-#: src/tmk_cli.pas:158 src/tmk_vid.pas:864
-msgid "EDL không có clip hình nào."
-msgstr "The EDL has no video clips."
+#: src/tmk_cli.pas:160
+msgid "Không nhập được project: %s (%s)"
+msgstr ""
 
-#: src/tmk_cli.pas:172
+#: src/tmk_cli.pas:162
+msgid "Không tìm thấy file nguồn:"
+msgstr ""
+
+#: src/tmk_cli.pas:200
+msgid "%d clip, %d lớp phủ, %d âm thanh, %d chữ, dài %s giây → %s"
+msgstr ""
+
+#: src/tmk_cli.pas:262
 msgid "%d clip, dài %s giây"
 msgstr "%d clips, %s seconds long"
 
-#: src/tmk_cli.pas:195
+#: src/tmk_cli.pas:285
 msgid "Thiếu đường dẫn file sau --detect."
 msgstr "Missing file path after --detect."
 
-#: src/tmk_cli.pas:211
+#: src/tmk_cli.pas:301
 msgid "Cần 2 tham số: file lời nguồn và file kết quả."
 msgstr "Needs 2 arguments: the source lyrics file and the output file."
 
-#: src/tmk_cli.pas:220
+#: src/tmk_cli.pas:310
 msgid "Cần 3 tham số: file lời, file nhạc, file project."
 msgstr "Needs 3 arguments: lyrics file, music file, project file."
 
-#: src/tmk_cli.pas:225 src/tmk_cli.pas:237
+#: src/tmk_cli.pas:315 src/tmk_cli.pas:327 src/tmk_cli.pas:339
 msgid "Cần 2 tham số: file project và file kết quả."
 msgstr "Needs 2 arguments: the project file and the output file."
 
-#: src/tmk_cli.pas:244
+#: src/tmk_cli.pas:346
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr "Unknown argument: %s (see --help)"
 
@@ -1820,6 +1836,10 @@ msgstr "Import EDL"
 #: src/tmk_vid.pas:860
 msgid "Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):"
 msgstr "Frame rate of the original timeline (e.g. 25, 30, 29.97, 24):"
+
+#: src/tmk_vid.pas:864
+msgid "EDL không có clip hình nào."
+msgstr "The EDL has no video clips."
 
 #: src/tmk_vid.pas:881
 msgid "Đã nhập EDL. Không tìm thấy các file nguồn sau (đặt cạnh file EDL rồi nhập lại):"

@@ -219,6 +219,79 @@ jobs:
           bash -c "$(sed 's/^ffmpeg/ffmpeg -y -hide_banner -loglevel error/' out/vid.cmd)"
           d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/vid.mp4); echo "thời lượng $d"
           awk -v d="$d" 'BEGIN{exit !(d>3.2 && d<3.8)}'
+          export TMK_LANG=vi   # các dòng kiểm tra bên dưới so chữ tiếng Việt
+          # tVid đầy đủ: chuyển cảnh, xoay / màu, zoom ảnh, lớp phủ logo + hình trong hình, track âm thanh, nhạc nền tự giảm, chữ
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=red:s=200x100:d=1" -frames:v 1 -y out/mau/logo.png
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=f=300:d=3" -y out/mau/voice.wav
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=f=500:d=20" -y out/mau/music.mp3
+          M=$PWD/out/mau
+          cat > out/full.tmkv <<JSON
+          {"app":"tMediaKit","kind":"tvid","version":2,"aspect":"16:9","res":720,"fps":30,"music":"$M/music.mp3","musicVol":0.3,
+           "clips":[{"src":"$M/clip.mp4","in":1,"out":3,"speed":1,"vol":1,"audio":true},
+            {"src":"$M/clip.mp4","in":4,"out":5.48,"speed":1,"vol":1,"audio":true,"trans":"fade","transDur":0.5,"rotate":90,"bright":0.1,"sat":1.3},
+            {"src":"$M/logo.png","image":true,"in":0,"out":2,"zoom":true,"trans":"slideleft","transDur":0.5},
+            {"src":"$M/clip.mp4","in":0,"out":1.5,"speed":2,"vol":1,"audio":true,"flipH":true}],
+           "overlays":[{"src":"$M/logo.png","image":true,"t0":0.5,"t1":3,"x":0.85,"y":0.15,"w":0.2},
+            {"src":"$M/clip.mp4","image":false,"t0":1,"t1":2.5,"in":2,"x":0.2,"y":0.8,"w":0.3}],
+           "audios":[{"src":"$M/voice.wav","at":1,"in":0,"out":2,"vol":1,"fade":true}],
+           "texts":[{"text":"Xin chào","t0":0.2,"t1":2,"pos":0,"size":64,"color":"#FDE047","box":true,"anim":2}]}
+          JSON
+          ./bin/tMediaKit-cli --vid-render out/full.tmkv out/full.mp4
+          d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/full.mp4); echo "tVid đầy đủ $d s"
+          awk -v d="$d" 'BEGIN{exit !(d>5.0 && d<5.6)}'   # 2 + 1,48 + 2 + 0,75 − 2 × 0,5 chuyển cảnh
+          ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 out/full.mp4 | grep -q '1280,720'
+          ./bin/tMediaKit-cli --vid-render out/full.tmkv out/full.gif && test -s out/full.gif
+          ./bin/tMediaKit-cli --vid-render out/full.tmkv out/full.mp3 && test -s out/full.mp3
+          # nhập project: FCP 7 XML (Premiere / DaVinci) – 2 clip + chuyển cảnh, track 2 = logo, nhạc riêng
+          cat > out/mau/seq.xml <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <xmeml version="4"><sequence><name>thu</name><rate><timebase>25</timebase><ntsc>FALSE</ntsc></rate><media>
+          <video>
+           <track>
+            <clipitem id="c1"><start>0</start><end>50</end><in>25</in><out>75</out><file id="f1"><pathurl>clip.mp4</pathurl></file></clipitem>
+            <transitionitem><start>40</start><end>60</end><effect><name>Cross Dissolve</name></effect></transitionitem>
+            <clipitem id="c2"><start>50</start><end>100</end><in>100</in><out>150</out><file id="f1"/></clipitem>
+           </track>
+           <track><clipitem id="c3"><start>10</start><end>60</end><in>0</in><out>50</out><file id="f2"><pathurl>logo.png</pathurl></file></clipitem></track>
+          </video>
+          <audio><track><clipitem id="a1"><start>0</start><end>100</end><in>0</in><out>100</out><file id="f3"><pathurl>music.mp3</pathurl></file></clipitem></track></audio>
+          </media></sequence></xmeml>
+          XML
+          ./bin/tMediaKit-cli --vid-import out/mau/seq.xml out/seq.tmkv | tee out/seq.txt
+          grep -q '^2 clip, 1 lớp phủ, 1 âm thanh' out/seq.txt
+          grep -q '"trans" : "dissolve"' out/seq.tmkv
+          # OpenTimelineIO
+          cat > out/mau/t.otio <<'OTIO'
+          {"OTIO_SCHEMA":"Timeline.1","name":"t","tracks":{"OTIO_SCHEMA":"Stack.1","children":[
+           {"OTIO_SCHEMA":"Track.1","kind":"Video","children":[
+            {"OTIO_SCHEMA":"Clip.1","source_range":{"start_time":{"value":25,"rate":25},"duration":{"value":50,"rate":25}},"media_reference":{"OTIO_SCHEMA":"ExternalReference.1","target_url":"clip.mp4"}},
+            {"OTIO_SCHEMA":"Gap.1","source_range":{"start_time":{"value":0,"rate":25},"duration":{"value":25,"rate":25}}},
+            {"OTIO_SCHEMA":"Clip.1","source_range":{"start_time":{"value":0,"rate":25},"duration":{"value":25,"rate":25}},"media_reference":{"OTIO_SCHEMA":"ExternalReference.1","target_url":"clip.mp4"}}]},
+           {"OTIO_SCHEMA":"Track.1","kind":"Audio","children":[
+            {"OTIO_SCHEMA":"Clip.1","source_range":{"start_time":{"value":0,"rate":25},"duration":{"value":75,"rate":25}},"media_reference":{"OTIO_SCHEMA":"ExternalReference.1","target_url":"voice.wav"}}]}]}}
+          OTIO
+          ./bin/tMediaKit-cli --vid-import out/mau/t.otio out/otio.tmkv | tee out/otio.txt
+          grep -q '^2 clip, 0 lớp phủ, 1 âm thanh' out/otio.txt
+          # CapCut (draft_content.json chưa mã hóa)
+          mkdir -p out/mau/cc
+          cp out/mau/clip.mp4 out/mau/logo.png out/mau/cc/
+          cat > out/mau/cc/draft_content.json <<'CC'
+          {"materials":{"videos":[{"id":"v1","path":"##_draftpath_placeholder_ABC_##/clip.mp4","type":"video","duration":6000000},
+            {"id":"v2","path":"logo.png","type":"photo","duration":5000000}],
+           "texts":[{"id":"t1","content":"{\"text\":\"Chào CapCut\",\"styles\":[]}"}],
+           "transitions":[{"id":"tr1","name":"Mix","duration":400000}]},
+           "tracks":[
+            {"type":"video","segments":[
+             {"material_id":"v1","source_timerange":{"start":1000000,"duration":2000000},"target_timerange":{"start":0,"duration":2000000},"speed":1,"volume":1,"extra_material_refs":["tr1"]},
+             {"material_id":"v1","source_timerange":{"start":3000000,"duration":2000000},"target_timerange":{"start":2000000,"duration":2000000},"speed":1,"volume":1}]},
+            {"type":"video","segments":[{"material_id":"v2","source_timerange":{"start":0,"duration":2000000},"target_timerange":{"start":500000,"duration":2000000},
+             "clip":{"scale":{"x":0.3,"y":0.3},"transform":{"x":0.7,"y":0.7}}}]},
+            {"type":"text","segments":[{"material_id":"t1","target_timerange":{"start":0,"duration":1500000}}]}]}
+          CC
+          ./bin/tMediaKit-cli --vid-import out/mau/cc/draft_content.json out/cc.tmkv | tee out/cc.txt
+          grep -q '^2 clip, 1 lớp phủ, 0 âm thanh, 1 chữ' out/cc.txt
+          grep -q 'Chào CapCut' out/cc.tmkv
+          ./bin/tMediaKit-cli --vid-render out/mau/cc/draft_content.json out/cc.mp4 && test -s out/cc.mp4
       - name: Bản dịch
         run: python3 scripts/i18n.py --check
       - name: Đóng gói Linux (x86_64, GTK2)
