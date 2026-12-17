@@ -24,16 +24,15 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lazarus-3.0 lcl-gtk2-3.0 lcl-units-3.0 fpc
-      - name: Bản dịch
-        run: python3 scripts/i18n.py --check
+      # lỗi biên dịch → ::error:: (annotation đọc được không cần quyền quản trị kho)
       - name: Build tMediaKit (giao diện, GTK2)
         run: |
-          lazbuild --ws=gtk2 tmk.lpi
+          lazbuild --ws=gtk2 tmk.lpi > build.log 2>&1 || { grep -E "Error:|Fatal:" build.log | head -40 | sed 's/^/::error::/'; tail -5 build.log; exit 1; }
           test -x bin/tMediaKit
       - name: Build tMediaKit-cli
         run: |
           mkdir -p lib/cli
-          fpc -O2 -dTMK_CONSOLE -Fusrc -FUlib/cli -FEbin tmkcli.lpr
+          fpc -O2 -dTMK_CONSOLE -Fusrc -FUlib/cli -FEbin tmkcli.lpr > cli.log 2>&1 || { grep -E "Error:|Fatal:" cli.log | head -40 | sed 's/^/::error::/'; exit 1; }
           mv bin/tmkcli bin/tMediaKit-cli
       - name: Chạy thử dòng lệnh
         run: |
@@ -52,6 +51,8 @@ jobs:
           : > out/mau/khac.xyz
           set +e; ./bin/tMediaKit-cli --detect out/mau/khac.xyz; rc=$?; set -e
           test "$rc" = 1
+      - name: Bản dịch
+        run: python3 scripts/i18n.py --check
 
   windows:
     runs-on: windows-latest
@@ -66,13 +67,19 @@ jobs:
           with-cache: true
       - name: Build tMediaKit.exe (giao diện)
         run: |
-          lazbuild --build-all tmk.lpi
-          if (-not (Test-Path bin/tMediaKit.exe)) { throw 'Không có bin/tMediaKit.exe' }
+          lazbuild --build-all tmk.lpi *> build.log
+          if (($LASTEXITCODE -ne 0) -or -not (Test-Path bin/tMediaKit.exe)) {
+            Select-String -Path build.log -Pattern 'Error:|Fatal:' | Select-Object -First 40 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            throw 'lazbuild lỗi'
+          }
       - name: Build tMediaKit-cli.exe (dòng lệnh)
         run: |
           New-Item -ItemType Directory -Force lib/cli | Out-Null
-          fpc -O2 -Xs -dTMK_CONSOLE -Fusrc -FUlib/cli -FEbin tmkcli.lpr
-          if ($LASTEXITCODE -ne 0) { throw 'fpc lỗi' }
+          fpc -O2 -Xs -dTMK_CONSOLE -Fusrc -FUlib/cli -FEbin tmkcli.lpr *> cli.log
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path cli.log -Pattern 'Error:|Fatal:' | Select-Object -First 40 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            throw 'fpc lỗi'
+          }
           Move-Item -Force bin/tmkcli.exe bin/tMediaKit-cli.exe
       - name: Chạy thử dòng lệnh
         run: |

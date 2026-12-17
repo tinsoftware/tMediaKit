@@ -86,7 +86,7 @@ msgstr ""
 msgid "(đường dẫn tự chọn)"
 msgstr ""
 
-#: src/tkit_link.pas:568
+#: src/tkit_link.pas:568 src/tmk_aud.pas:398
 msgid "Mở"
 msgstr ""
 
@@ -166,6 +166,258 @@ msgstr ""
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr ""
 
+#: src/tmk_aud.pas:289
+msgid "Kéo thả file audio / video vào đây hoặc bấm Mở"
+msgstr ""
+
+#: src/tmk_aud.pas:399
+msgid "Phát / dừng (Space)"
+msgstr ""
+
+#: src/tmk_aud.pas:400
+msgid "Hoàn tác (Ctrl+Z)"
+msgstr ""
+
+#: src/tmk_aud.pas:402
+msgid "Cắt bỏ"
+msgstr ""
+
+#: src/tmk_aud.pas:403
+msgid "Giữ đoạn chọn"
+msgstr ""
+
+#: src/tmk_aud.pas:404
+msgid "Im lặng"
+msgstr ""
+
+#: src/tmk_aud.pas:405 src/tmk_aud.pas:669
+msgid "Fade vào"
+msgstr ""
+
+#: src/tmk_aud.pas:406 src/tmk_aud.pas:681
+msgid "Fade ra"
+msgstr ""
+
+#: src/tmk_aud.pas:407
+msgid "Âm lượng…"
+msgstr ""
+
+#: src/tmk_aud.pas:409
+msgid "Lưu thành…"
+msgstr ""
+
+#: src/tmk_aud.pas:410 src/tmk_pix.pas:181
+msgid "Hàng loạt…"
+msgstr ""
+
+#: src/tmk_aud.pas:419
+msgid "Chuẩn hóa âm lượng"
+msgstr ""
+
+#: src/tmk_aud.pas:420
+msgid "Giảm ồn"
+msgstr ""
+
+#: src/tmk_aud.pas:421
+msgid "Tốc độ…"
+msgstr ""
+
+#: src/tmk_aud.pas:422
+msgid "Đổi tông…"
+msgstr ""
+
+#: src/tmk_aud.pas:423 src/tmk_aud.pas:757
+msgid "Đảo ngược"
+msgstr ""
+
+#: src/tmk_aud.pas:424
+msgid "Phóng to đoạn chọn"
+msgstr ""
+
+#: src/tmk_aud.pas:425
+msgid "Xem cả file"
+msgstr ""
+
+#: src/tmk_aud.pas:437
+msgid "tAud · Mở file audio / video. Kéo chuột chọn đoạn, Space phát, lăn chuột phóng to, Ctrl+Z hoàn tác."
+msgstr ""
+
+#: src/tmk_aud.pas:476
+msgid "Chưa mở file audio."
+msgstr ""
+
+#: src/tmk_aud.pas:484
+msgid "Kéo chuột trên dạng sóng để chọn một đoạn trước."
+msgstr ""
+
+#: src/tmk_aud.pas:502
+msgid "chọn %s – %s (%s)"
+msgstr ""
+
+#: src/tmk_aud.pas:504
+msgid "con trỏ "
+msgstr ""
+
+#: src/tmk_aud.pas:506
+msgid "%d bước hoàn tác"
+msgstr ""
+
+#: src/tmk_aud.pas:519
+msgid "Có thay đổi chưa lưu. Bỏ và mở file khác?"
+msgstr ""
+
+#: src/tmk_aud.pas:543
+msgid "File không có âm thanh: "
+msgstr ""
+
+#: src/tmk_aud.pas:549
+msgid "Đang mở "
+msgstr ""
+
+#: src/tmk_aud.pas:558
+msgid "Không mở được file: "
+msgstr ""
+
+#: src/tmk_aud.pas:569 src/tmk_aud.pas:628
+msgid "Đang vẽ dạng sóng"
+msgstr ""
+
+#: src/tmk_aud.pas:587
+msgid "Không đọc được dạng sóng: "
+msgstr ""
+
+#: src/tmk_aud.pas:616
+msgid "Lệnh không thành công: "
+msgstr ""
+
+#: src/tmk_aud.pas:640
+msgid "Hoàn tác"
+msgstr ""
+
+#: src/tmk_aud.pas:646
+msgid "Đang cắt bỏ đoạn chọn"
+msgstr ""
+
+#: src/tmk_aud.pas:655
+msgid "Đang giữ đoạn chọn"
+msgstr ""
+
+#: src/tmk_aud.pas:661
+msgid "Đang làm im lặng đoạn chọn"
+msgstr ""
+
+#: src/tmk_aud.pas:671
+msgid "Fade vào 3 giây đầu"
+msgstr ""
+
+#: src/tmk_aud.pas:685
+msgid "Fade ra 3 giây cuối"
+msgstr ""
+
+#: src/tmk_aud.pas:697
+msgid "Âm lượng"
+msgstr ""
+
+#: src/tmk_aud.pas:697
+msgid "Tăng / giảm bao nhiêu dB (VD 3, -6). Có đoạn chọn thì chỉ áp cho đoạn đó:"
+msgstr ""
+
+#: src/tmk_aud.pas:703
+msgid "Đổi âm lượng đoạn chọn"
+msgstr ""
+
+#: src/tmk_aud.pas:705
+msgid "Đổi âm lượng"
+msgstr ""
+
+#: src/tmk_aud.pas:711
+msgid "Đang chuẩn hóa âm lượng (-16 LUFS)"
+msgstr ""
+
+#: src/tmk_aud.pas:717
+msgid "Đang giảm ồn"
+msgstr ""
+
+#: src/tmk_aud.pas:728
+msgid "Tốc độ"
+msgstr ""
+
+#: src/tmk_aud.pas:728
+msgid "Hệ số tốc độ (0.5 – 2; giữ nguyên tông giọng):"
+msgstr ""
+
+#: src/tmk_aud.pas:733
+msgid "Đổi tốc độ ×%s"
+msgstr ""
+
+#: src/tmk_aud.pas:744
+msgid "Đổi tông"
+msgstr ""
+
+#: src/tmk_aud.pas:744
+msgid "Số nửa cung (VD -2 hạ tông, 3 nâng tông; giữ nguyên tốc độ):"
+msgstr ""
+
+#: src/tmk_aud.pas:751
+msgid "Đổi tông %s nửa cung"
+msgstr ""
+
+#: src/tmk_aud.pas:822
+msgid "Audio / video"
+msgstr ""
+
+#: src/tmk_aud.pas:823 src/tmk_pix.pas:512
+msgid "Mọi file"
+msgstr ""
+
+#: src/tmk_aud.pas:838 src/tmk_pix.pas:646
+msgid "sửa"
+msgstr ""
+
+#: src/tmk_aud.pas:850
+msgid "Đang lưu"
+msgstr ""
+
+#: src/tmk_aud.pas:857
+msgid "Không lưu được: "
+msgstr ""
+
+#: src/tmk_aud.pas:861 src/tmk_pix.pas:621
+msgid "Đã lưu: "
+msgstr ""
+
+#: src/tmk_aud.pas:880
+msgid "Chọn thư mục audio cần chuyển đổi"
+msgstr ""
+
+#: src/tmk_aud.pas:888
+msgid "Chuyển định dạng hàng loạt"
+msgstr ""
+
+#: src/tmk_aud.pas:888
+msgid "Định dạng kết quả (mp3, m4a, flac, wav, ogg, opus):"
+msgstr ""
+
+#: src/tmk_aud.pas:893 src/tmk_pix.pas:709
+msgid "Định dạng chưa hỗ trợ: "
+msgstr ""
+
+#: src/tmk_aud.pas:896
+msgid "Chuẩn hóa âm lượng (-16 LUFS) cho mọi file?"
+msgstr ""
+
+#: src/tmk_aud.pas:909
+msgid "Thư mục không có file audio."
+msgstr ""
+
+#: src/tmk_aud.pas:916
+msgid "Đang chuyển %d file → %s"
+msgstr ""
+
+#: src/tmk_aud.pas:955
+msgid "Xong: %d file, lỗi %d. Kết quả ở %s"
+msgstr ""
+
 #: src/tmk_brand.pas:28
 msgid "Dựng video, karaoke, audio, ảnh"
 msgstr ""
@@ -202,15 +454,15 @@ msgstr ""
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr ""
 
-#: src/tmk_main.pas:195
+#: src/tmk_main.pas:196
 msgid "Bạn muốn làm gì?"
 msgstr ""
 
-#: src/tmk_main.pas:210
+#: src/tmk_main.pas:211
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr ""
 
-#: src/tmk_main.pas:258
+#: src/tmk_main.pas:259
 msgid "Chưa nhận ra loại file: %s"
 msgstr ""
 
@@ -282,10 +534,6 @@ msgstr ""
 msgid "Lưu đè"
 msgstr ""
 
-#: src/tmk_pix.pas:181
-msgid "Hàng loạt…"
-msgstr ""
-
 #: src/tmk_pix.pas:193
 msgid "tPix · Mở ảnh hoặc kéo thả ảnh vào cửa sổ. ← → chuyển ảnh, R xoay, Ctrl+S lưu bản sao."
 msgstr ""
@@ -354,10 +602,6 @@ msgstr ""
 msgid "Ảnh"
 msgstr ""
 
-#: src/tmk_pix.pas:512
-msgid "Mọi file"
-msgstr ""
-
 #: src/tmk_pix.pas:520 src/tmk_pix.pas:532
 msgid "Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?"
 msgstr ""
@@ -372,14 +616,6 @@ msgstr ""
 
 #: src/tmk_pix.pas:616
 msgid "Không thay được file gốc: "
-msgstr ""
-
-#: src/tmk_pix.pas:621
-msgid "Đã lưu: "
-msgstr ""
-
-#: src/tmk_pix.pas:646
-msgid "sửa"
 msgstr ""
 
 #: src/tmk_pix.pas:663
@@ -400,10 +636,6 @@ msgstr ""
 
 #: src/tmk_pix.pas:704
 msgid "Định dạng kết quả (jpg, png, webp, avif). Chỉnh sửa đang chọn (xoay, cắt, màu, kích thước) áp cho mọi ảnh:"
-msgstr ""
-
-#: src/tmk_pix.pas:709
-msgid "Định dạng chưa hỗ trợ: "
 msgstr ""
 
 #: src/tmk_pix.pas:724
