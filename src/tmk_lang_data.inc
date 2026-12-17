@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..723] of string = (
+  EMB_EN: array[0..721] of string = (
     '%d bước hoàn tác',
     '%d undo steps',
     '%d clip · dài %s · đầu đọc %s',
@@ -268,8 +268,6 @@ const
     'Could not read lyrics: %s (%s)',
     'Không đọc được project: %s (%s)',
     'Could not read project: %s (%s)',
-    'Không đọc được video:',
-    'Could not read video:',
     'Không đọc được ảnh: ',
     'Could not read the image: ',
     'Khử giọng (lọc)',

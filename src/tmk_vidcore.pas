@@ -1047,6 +1047,8 @@ begin
     end
     else
       AddF(Format('[%s]anull[aout]', [lbl]));
+    if Fmt = efGif then
+      AddF('[aout]anullsink');   // GIF không có tiếng – nhánh tiếng phải nối vào đâu đó
 
     Add2('-filter_complex', fc);
     case Fmt of

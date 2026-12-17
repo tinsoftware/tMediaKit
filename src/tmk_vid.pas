@@ -107,6 +107,8 @@ type
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
     procedure OpenFile(const FN: string); override;
+    function Accepts(const FN: string): Boolean; override;
+    procedure OpenFiles(Files: TStrings); override;
     function HandleKey(Key: Word; Shift: TShiftState): Boolean; override;
   end;
 
@@ -660,20 +662,50 @@ end;
 
 procedure TVidView.AddFiles(Files: TStrings);
 var
-  i: Integer;
+  i, j: Integer;
   c: TVidClip;
-  m: TMode;
   minf: TMediaInfo;
   bad: string;
+  k: TFileKind;
+  au: TVidAudio;
+  subs: TVidTexts;
 begin
   bad := '';
   for i := 0 to Files.Count - 1 do
   begin
-    c := Default(TVidClip);
+    k := FileKindOf(Files[i]);
+    // phụ đề SRT → hàng phụ đề (thêm vào phụ đề đang có)
+    if k = fkSubtitle then
+    begin
+      subs := ParseSrtTexts(Files[i]);
+      if Length(subs) = 0 then
+        bad := bad + ExtractFileName(Files[i]) + LineEnding;
+      for j := 0 to High(subs) do
+        AddText(FProj.Subs, subs[j].Text, subs[j].T0, subs[j].T1, tpBottom);
+      Continue;
+    end;
+    // nhạc / tiếng → track âm thanh tại đầu đọc
+    if k = fkAudio then
+    begin
+      minf := Probe(Files[i]);
+      if (not minf.HasAudio) or (minf.Duration <= 0) then
+      begin
+        bad := bad + ExtractFileName(Files[i]) + LineEnding;
+        Continue;
+      end;
+      au := Default(TVidAudio);
+      au.Src := ExpandFileName(Files[i]);
+      au.At := Tl.Head;
+      au.InT := 0;
+      au.OutT := minf.Duration;
+      au.Vol := 1;
+      au.Fade := True;
+      AddAudio(FProj, au);
+      Continue;
+    end;
+    c := NewClip;
     c.Src := ExpandFileName(Files[i]);
-    c.Speed := 1;
-    c.Vol := 1;
-    if ModeOfFile(c.Src, m) and (m = mdPix) then
+    if k = fkImage then
     begin
       c.IsImage := True;
       c.InT := 0;
@@ -697,7 +729,7 @@ begin
   Changed;
   Tl.SetHead(Tl.Head);
   if bad <> '' then
-    Fail(_('Không đọc được video:') + LineEnding + bad);
+    Fail(_('Không dùng được các file sau:') + LineEnding + bad);
 end;
 
 procedure TVidView.AddPending(Sender: TObject);
@@ -722,6 +754,26 @@ begin
   finally
     d.Free;
   end;
+  NeedFF(@AddPending);
+end;
+
+{ video, ảnh (clip), nhạc / tiếng (track âm thanh), phụ đề SRT, project (tMediaKit, EDL, XML, FCPXML, OTIO, CapCut) }
+function TVidView.Accepts(const FN: string): Boolean;
+begin
+  Result := (FileKindOf(FN) in [fkVideo, fkImage, fkAudio, fkVidProject]) or SameText(ExtractFileExt(FN), '.srt');
+end;
+
+procedure TVidView.OpenFiles(Files: TStrings);
+var
+  i: Integer;
+begin
+  for i := 0 to Files.Count - 1 do
+    if FileKindOf(Files[i]) = fkVidProject then
+    begin
+      OpenFile(Files[i]);
+      Exit;
+    end;
+  FPending.Assign(Files);
   NeedFF(@AddPending);
 end;
 

@@ -24,6 +24,12 @@ function ModeOfFile(const FileName: string; out M: TMode): Boolean;
 { 'tvid' → mdVid; False nếu sai tên }
 function ModeOfKey(const Key: string; out M: TMode): Boolean;
 
+type
+  { loại file theo đuôi (và tên – draft_content.json của CapCut) – dùng để các chế độ nhận file kéo thả }
+  TFileKind = (fkUnknown, fkVideo, fkAudio, fkImage, fkLyrics, fkSubtitle, fkMidi, fkKarProject, fkVidProject);
+
+function FileKindOf(const FileName: string): TFileKind;
+
 implementation
 
 uses
@@ -31,10 +37,16 @@ uses
 
 const
   { project / lời karaoke trước, vì .mid, .kar, .ass… không phải "audio" hay "video" thông thường }
-  EXT_KAR = '.kar .mid .midi .kfn .ksc .lrc .ass .ssa .cdg';
-  EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .edl .xml .fcpxml .otio .prproj .tmkv';
-  EXT_AUD = '.mp3 .wav .flac .m4a .aac .ogg .opus .wma .aif .aiff .amr';
-  EXT_PIX = '.jpg .jpeg .png .gif .webp .heic .heif .avif .bmp .tif .tiff .ico .svg .cr2 .cr3 .nef .arw .dng .orf .rw2 .raf';
+  EXT_KAR = '.kar .mid .midi .kfn .ksc .lrc .ass .ssa .cdg .tmkk .txt .srt';
+  EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .3g2 .mpg .mpeg .vob .mxf .ogv .f4v .asf .rm .rmvb ' +
+    '.divx .dv .edl .xml .fcpxml .fcpxmld .otio .prproj .tmkv';
+  EXT_AUD = '.mp3 .wav .flac .m4a .aac .ogg .oga .opus .wma .aif .aiff .amr .ac3 .eac3 .dts .mka .mp2 .ape .wv .m4b .caf .au';
+  EXT_PIX = '.jpg .jpeg .jfif .png .gif .webp .heic .heif .avif .jxl .bmp .tif .tiff .ico .svg .tga .ppm .pgm .pcx .dds ' +
+    '.cr2 .cr3 .nef .arw .dng .orf .rw2 .raf';
+  EXT_VIDPROJ = '.edl .xml .fcpxml .fcpxmld .otio .prproj .tmkv';
+  EXT_LYR = '.lrc .txt .ksc .kfn .cdg';
+  EXT_SUB = '.srt .ass .ssa';
+  EXT_MIDI = '.kar .mid .midi';
 
 function ModeTitle(M: TMode): string;
 begin
@@ -61,13 +73,43 @@ begin
   Result := (Ext <> '') and (Pos(' ' + Ext + ' ', ' ' + List + ' ') > 0);
 end;
 
+function FileKindOf(const FileName: string): TFileKind;
+var
+  ext, nm: string;
+begin
+  ext := LowerCase(ExtractFileExt(FileName));
+  nm := LowerCase(ExtractFileName(FileName));
+  if (nm = 'draft_content.json') or (nm = 'draft_info.json') then   {noi18n}
+    Result := fkVidProject
+  else if InList(ext, EXT_VIDPROJ) then
+    Result := fkVidProject
+  else if ext = '.tmkk' then
+    Result := fkKarProject
+  else if InList(ext, EXT_MIDI) then
+    Result := fkMidi
+  else if InList(ext, EXT_SUB) then
+    Result := fkSubtitle
+  else if InList(ext, EXT_LYR) then
+    Result := fkLyrics
+  else if InList(ext, EXT_VID) then
+    Result := fkVideo
+  else if InList(ext, EXT_AUD) then
+    Result := fkAudio
+  else if InList(ext, EXT_PIX) then
+    Result := fkImage
+  else
+    Result := fkUnknown;
+end;
+
 function ModeOfFile(const FileName: string; out M: TMode): Boolean;
 var
   ext: string;
 begin
   Result := True;
   ext := LowerCase(ExtractFileExt(FileName));
-  if InList(ext, EXT_KAR) then
+  if FileKindOf(FileName) = fkVidProject then
+    M := mdVid
+  else if InList(ext, EXT_KAR) then
     M := mdKar
   else if InList(ext, EXT_VID) then
     M := mdVid

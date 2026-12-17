@@ -76,6 +76,10 @@ type
     destructor Destroy; override;
     { mở file được kéo thả / chọn từ màn hình chính }
     procedure OpenFile(const FN: string); virtual;
+    { kéo thả: chế độ này dùng được file FN không (đang ở chế độ này thì thả vào là dùng luôn, không chuyển chế độ) }
+    function Accepts(const FN: string): Boolean; virtual;
+    { kéo thả / mở nhiều file cùng lúc (mặc định: mở file đầu) }
+    procedure OpenFiles(Files: TStrings); virtual;
     { phím tắt khi chế độ đang hiện; True = đã xử lý }
     function HandleKey(Key: Word; Shift: TShiftState): Boolean; virtual;
     { rời chế độ / đóng app: hỏi lưu nếu có thay đổi }
@@ -442,6 +446,19 @@ end;
 
 procedure TModeView.OpenFile(const FN: string);
 begin
+end;
+
+function TModeView.Accepts(const FN: string): Boolean;
+var
+  m: TMode;
+begin
+  Result := ModeOfFile(FN, m) and (m = FMode);
+end;
+
+procedure TModeView.OpenFiles(Files: TStrings);
+begin
+  if Files.Count > 0 then
+    OpenFile(Files[0]);
 end;
 
 function TModeView.HandleKey(Key: Word; Shift: TShiftState): Boolean;

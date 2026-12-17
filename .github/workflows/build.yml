@@ -215,7 +215,7 @@ jobs:
           printf 'TITLE: thu\nFCM: NON-DROP FRAME\n\n001  AX  V  C  00:00:01:00 00:00:03:00 00:00:00:00 00:00:02:00\n* FROM CLIP NAME: clip.mp4\n002  AX  V  C  00:00:04:00 00:00:05:12 00:00:02:00 00:00:03:12\n* FROM CLIP NAME: clip.mp4\n' > out/mau/thu.edl
           ./bin/tMediaKit-cli --vid-args out/mau/thu.edl out/vid.mp4 > out/vid.cmd
           cat out/vid.cmd
-          grep -q 'concat=n=2:v=1:a=1' out/vid.cmd
+          grep -q 'concat=n=2:v=1:a=0' out/vid.cmd
           bash -c "$(sed 's/^ffmpeg/ffmpeg -y -hide_banner -loglevel error/' out/vid.cmd)"
           d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/vid.mp4); echo "thời lượng $d"
           awk -v d="$d" 'BEGIN{exit !(d>3.2 && d<3.8)}'

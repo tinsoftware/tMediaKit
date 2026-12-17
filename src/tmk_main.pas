@@ -68,6 +68,7 @@ type
     procedure BodyResize(Sender: TObject);
     procedure CardClick(Sender: TObject);
     procedure FormDropFiles(Sender: TObject; const FileNames: array of string);
+    procedure OpenDropped(Files: TStrings);
     procedure FormShowFirst(Sender: TObject);
     procedure OpenMode(AMode: TMode; const FileName: string);
     function HdrBtn(const Cap, AIcon, AHint: string; Ev: TNotifyEvent): TTmkButton;
@@ -92,7 +93,7 @@ var
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform,
+  StrUtils, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform, tmk_tools,
   tkit_link;
 
 type
@@ -399,30 +400,160 @@ begin
   OpenMode((Sender as TModeCard).Mode, '');
 end;
 
+{ kéo thả (cả thư mục, nhiều file): đang ở một chế độ dùng được hết các file → đưa vào chế độ đó (VD tVid nhận nhạc làm
+  track âm thanh, tKar nhận nhạc + lời cùng lúc); không thì chọn chế độ hợp với đa số file (project được ưu tiên),
+  đuôi lạ thì hỏi ffprobe (có hình → tVid, chỉ có tiếng → tAud) }
 procedure TMainForm.FormDropFiles(Sender: TObject; const FileNames: array of string);
 var
-  m: TMode;
+  L: TStringList;
+  i: Integer;
 begin
-  if Length(FileNames) = 0 then
-    Exit;
-  if ModeOfFile(FileNames[0], m) then
-    OpenMode(m, FileNames[0])
-  else
-    MessageDlg(AppName, Format(_('Chưa nhận ra loại file: %s'), [ExtractFileName(FileNames[0])]), mtWarning, [mbOK], 0);
+  L := TStringList.Create;
+  try
+    for i := 0 to High(FileNames) do
+      L.Add(FileNames[i]);
+    OpenDropped(L);
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TMainForm.OpenDropped(Files: TStrings);
+var
+  L, use: TStringList;
+  i, best: Integer;
+  m, pick: TMode;
+  score: array[TMode] of Integer;
+  sr: TSearchRec;
+  d, skipped: string;
+  all: Boolean;
+  v: TModeView;
+  minf: TMediaInfo;
+
+  function GuessMode(const FN: string; out AMode: TMode): Boolean;
+  begin
+    Result := ModeOfFile(FN, AMode);
+    if Result or not FFmpegReady then
+      Exit;
+    minf := Probe(FN);
+    if minf.HasVideo and (minf.Duration > 0) then
+    begin
+      AMode := mdVid;
+      Result := True;
+    end
+    else if minf.HasAudio then
+    begin
+      AMode := mdAud;
+      Result := True;
+    end;
+  end;
+
+begin
+  L := TStringList.Create;
+  use := TStringList.Create;
+  try
+    // thư mục → các file trong đó (không đi sâu), theo tên
+    for i := 0 to Files.Count - 1 do
+      if DirectoryExists(Files[i]) then
+      begin
+        d := IncludeTrailingPathDelimiter(Files[i]);
+        if FindFirst(d + '*', faAnyFile, sr) = 0 then
+        try
+          repeat
+            if (sr.Attr and faDirectory) = 0 then
+              L.Add(d + sr.Name);
+          until FindNext(sr) <> 0;
+        finally
+          FindClose(sr);
+        end;
+      end
+      else if FileExists(Files[i]) then
+        L.Add(Files[i]);
+    if L.Count = 0 then
+      Exit;
+    L.Sort;
+    // 1. chế độ đang mở dùng được hết → không chuyển chế độ
+    if ActiveView <> nil then
+    begin
+      all := True;
+      for i := 0 to L.Count - 1 do
+        if not ActiveView.Accepts(L[i]) then
+          all := False;
+      if all then
+      begin
+        ActiveView.OpenFiles(L);
+        Exit;
+      end;
+    end;
+    // 2. chế độ hợp với đa số file; project quyết định luôn
+    for m := Low(TMode) to High(TMode) do
+      score[m] := 0;
+    for i := 0 to L.Count - 1 do
+      if GuessMode(L[i], m) then
+      begin
+        if FileKindOf(L[i]) in [fkVidProject, fkKarProject] then
+          Inc(score[m], 1000)
+        else
+          Inc(score[m]);
+      end;
+    best := 0;
+    pick := mdVid;
+    for m := Low(TMode) to High(TMode) do
+      if score[m] > best then
+      begin
+        best := score[m];
+        pick := m;
+      end;
+    if best = 0 then
+    begin
+      MessageDlg(AppName, Format(_('Chưa nhận ra loại file: %s'), [ExtractFileName(L[0])]), mtWarning, [mbOK], 0);
+      Exit;
+    end;
+    OpenMode(pick, '');
+    v := ActiveView;
+    if v = nil then
+      Exit;
+    skipped := '';
+    for i := 0 to L.Count - 1 do
+      if v.Accepts(L[i]) or (GuessMode(L[i], m) and (m = pick)) then
+        use.Add(L[i])
+      else
+        skipped := skipped + ExtractFileName(L[i]) + LineEnding;
+    if use.Count > 0 then
+      v.OpenFiles(use);
+    if skipped <> '' then
+      MessageDlg(AppName, Format(_('Đã mở bằng %s. Các file không hợp chế độ này được bỏ qua:'), [MODE_NAMES[pick]]) +
+        LineEnding + skipped, mtInformation, [mbOK], 0);
+  finally
+    use.Free;
+    L.Free;
+  end;
 end;
 
 { mở bằng "tMediaKit <file>" (Explorer › Mở bằng) → vào đúng chế độ sau khi cửa sổ hiện }
 procedure TMainForm.FormShowFirst(Sender: TObject);
 var
-  m: TMode;
+  L: TStringList;
+  i: Integer;
 begin
   OnShow := nil;
   CleanTemp;
   // tự kiểm tra bản mới khi mở app – tối đa 1 lần / ngày, im lặng nếu lỗi mạng
   if UpdateCheckDue then
     StartCheck(True);
-  if (ArgCount >= 1) and FileExists(Arg(1)) and ModeOfFile(Arg(1), m) then
-    OpenMode(m, Arg(1));
+  if ArgCount >= 1 then
+  begin
+    L := TStringList.Create;
+    try
+      for i := 1 to ArgCount do
+        if FileExists(Arg(i)) or DirectoryExists(Arg(i)) then
+          L.Add(Arg(i));
+      if L.Count > 0 then
+        OpenDropped(L);
+    finally
+      L.Free;
+    end;
+  end;
 end;
 
 procedure TMainForm.OpenMode(AMode: TMode; const FileName: string);

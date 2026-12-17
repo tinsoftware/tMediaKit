@@ -107,6 +107,8 @@ type
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
     procedure OpenFile(const FN: string); override;
+    function Accepts(const FN: string): Boolean; override;
+    procedure OpenFiles(Files: TStrings); override;
     function HandleKey(Key: Word; Shift: TShiftState): Boolean; override;
   end;
 
@@ -595,6 +597,41 @@ begin
     LineEd.SetPeaks(FPeaks, Length(FPeaks) / Max(0.01, FP.Duration));
   end;
   RefreshList;
+end;
+
+{ nhạc / video (làm nhạc karaoke), lời, MIDI / KAR, project .tmkk }
+function TKarView.Accepts(const FN: string): Boolean;
+begin
+  Result := FileKindOf(FN) in [fkAudio, fkVideo, fkLyrics, fkSubtitle, fkMidi, fkKarProject];
+end;
+
+{ thả nhạc + lời cùng lúc: project trước (nếu có), rồi nhạc, rồi lời }
+procedure TKarView.OpenFiles(Files: TStrings);
+var
+  i: Integer;
+  k: TFileKind;
+begin
+  for i := 0 to Files.Count - 1 do
+    if FileKindOf(Files[i]) = fkKarProject then
+    begin
+      OpenFile(Files[i]);
+      Exit;
+    end;
+  for i := 0 to Files.Count - 1 do
+    if FileKindOf(Files[i]) in [fkAudio, fkVideo] then
+    begin
+      OpenFile(Files[i]);
+      Break;
+    end;
+  for i := 0 to Files.Count - 1 do
+  begin
+    k := FileKindOf(Files[i]);
+    if k in [fkLyrics, fkSubtitle, fkMidi] then
+    begin
+      LoadLyrics(Files[i]);
+      Break;
+    end;
+  end;
 end;
 
 procedure TKarView.OpenFile(const FN: string);

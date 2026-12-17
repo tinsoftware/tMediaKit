@@ -113,6 +113,7 @@ type
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
     procedure OpenFile(const FN: string); override;
+    function Accepts(const FN: string): Boolean; override;
     function HandleKey(Key: Word; Shift: TShiftState): Boolean; override;
   end;
 
@@ -510,6 +511,12 @@ end;
 procedure TAudView.WaveChange(Sender: TObject);
 begin
   ShowInfo;
+end;
+
+{ audio và video (lấy tiếng) }
+function TAudView.Accepts(const FN: string): Boolean;
+begin
+  Result := FileKindOf(FN) in [fkAudio, fkVideo];
 end;
 
 procedure TAudView.OpenFile(const FN: string);
