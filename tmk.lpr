@@ -8,9 +8,29 @@ program tmk;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, Dialogs, SysUtils, tmk_sys,
-  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_main;
+  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_main;
 
 {$R *.res}
+
+{ --relaunch (sau cập nhật / đổi ngôn ngữ): phiên cũ đang thoát → chờ tối đa ~20 giây lấy khóa một phiên }
+function RelaunchLock: Boolean;
+var
+  i: Integer;
+  again: Boolean;
+begin
+  again := False;
+  for i := 1 to ParamCount do
+    if ParamStr(i) = '--relaunch' then
+      again := True;
+  Result := AcquireInstanceLock;
+  i := 0;
+  while (not Result) and (i < 80) and again do
+  begin
+    Sleep(250);
+    Inc(i);
+    Result := AcquireInstanceLock;
+  end;
+end;
 
 begin
   if IsCliMode then
@@ -21,12 +41,13 @@ begin
   I18nInit('auto');
   TranslateLclStrings;
   KitTranslate := @tmk_i18n._;   // chữ của tKit Link (ô giới thiệu app) theo ngôn ngữ app
-  if not AcquireInstanceLock then
+  if not RelaunchLock then
   begin
     Application.Initialize;
     MessageDlg(AppName, _('tMediaKit đang chạy.'), mtInformation, [mbOK], 0);
     Halt(0);
   end;
+  CleanupUpdate;   // xóa *.old / thư mục tạm của lần cập nhật trước
   RequireDerivedFormResource := False;
   // giao diện dựng bằng code đã nhân DPI qua S() – tắt tự phóng của LCL (như tVideoAuto)
   Application.Scaled := False;

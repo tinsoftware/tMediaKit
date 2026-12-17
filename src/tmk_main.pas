@@ -10,7 +10,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view;
+  tmk_ui, tmk_modes, tmk_view, tmk_update;
 
 type
   { TModeCard – thẻ chọn chế độ: biểu tượng, tên (tVid…), tiêu đề, mô tả; rê chuột viền xanh }
@@ -40,10 +40,25 @@ type
     Cards: array[TMode] of TModeCard;
     Views: array[TMode] of TModeView;
     ActiveView: TModeView;
+    // tự cập nhật (quy tắc chung tKit – tmk_update)
+    HdrBar: TPanel;
+    BtnUpd, BtnCheck: TTmkButton;
+    UpdTimer: TTimer;
+    UpdThread: TThread;
+    UpdSilent: Boolean;
+    UpdInfo: TUpdateInfo;
+    UpdZip: string;
     procedure BuildUI;
     procedure GoHome(Sender: TObject);
     procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure LayoutHeader;
+    procedure StartCheck(Silent: Boolean);
+    procedure CheckClick(Sender: TObject);
+    procedure UpdClick(Sender: TObject);
+    procedure UpdTick(Sender: TObject);
+    procedure OfferUpdate;
+    procedure ApplyDownloaded;
     procedure BodyResize(Sender: TObject);
     procedure CardClick(Sender: TObject);
     procedure FormDropFiles(Sender: TObject; const FileNames: array of string);
@@ -59,7 +74,48 @@ var
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid;
+  tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg;
+
+type
+  { hỏi máy chủ cập nhật / tải gói cập nhật trong luồng nền – giao diện hỏi Finished theo bộ đếm giờ }
+  TUpdCheckThread = class(TThread)
+  public
+    Info: TUpdateInfo;
+    Done: Boolean;
+  protected
+    procedure Execute; override;
+  end;
+
+  TUpdDownloadThread = class(TThread)
+  public
+    Info: TUpdateInfo;
+    Zip, Err: string;
+    Ok, Done: Boolean;
+  protected
+    procedure Execute; override;
+  end;
+
+procedure TUpdCheckThread.Execute;
+begin
+  try
+    Info := CheckForUpdate;
+  except
+    on E: Exception do
+      Info.Err := E.Message;
+  end;
+  Done := True;
+end;
+
+procedure TUpdDownloadThread.Execute;
+begin
+  try
+    Ok := DownloadUpdate(Info, Zip, Err);
+  except
+    on E: Exception do
+      Err := E.Message;
+  end;
+  Done := True;
+end;
 
 function ViewClassOf(M: TMode): TModeViewClass;
 begin
@@ -185,6 +241,32 @@ begin
   Header := TTmkHeader.Create(Self);
   Header.Parent := Self;
   Header.Align := alTop;
+  HdrBar := TPanel.Create(Self);
+  HdrBar.Parent := Header;
+  HdrBar.Align := alRight;
+  HdrBar.BevelOuter := bvNone;
+  HdrBar.Color := ClrNavy;
+  BtnCheck := TTmkButton.Create(Self);
+  BtnCheck.Parent := HdrBar;
+  BtnCheck.Kind := bkGhost;
+  BtnCheck.Icon := 'refresh-cw';
+  BtnCheck.IconOnly := True;
+  BtnCheck.Caption := _('Kiểm tra bản mới');
+  BtnCheck.Hint := _('Kiểm tra bản mới') + ' (' + AppName + ' ' + AppVersion + ')';
+  BtnCheck.ShowHint := True;
+  BtnCheck.OnClick := @CheckClick;
+  BtnCheck.FitWidth;
+  BtnUpd := TTmkButton.Create(Self);
+  BtnUpd.Parent := HdrBar;
+  BtnUpd.Kind := bkWarn;
+  BtnUpd.Icon := 'cloud-download';
+  BtnUpd.OnClick := @UpdClick;
+  BtnUpd.Visible := False;
+  UpdTimer := TTimer.Create(Self);
+  UpdTimer.Interval := 300;
+  UpdTimer.Enabled := False;
+  UpdTimer.OnTimer := @UpdTick;
+  LayoutHeader;
 
   Body := TPanel.Create(Self);
   Body.Parent := Self;
@@ -268,6 +350,9 @@ var
 begin
   OnShow := nil;
   CleanTemp;
+  // tự kiểm tra bản mới khi mở app – tối đa 1 lần / ngày, im lặng nếu lỗi mạng
+  if UpdateCheckDue then
+    StartCheck(True);
   if (ArgCount >= 1) and FileExists(Arg(1)) and ModeOfFile(Arg(1), m) then
     OpenMode(m, Arg(1));
 end;
@@ -324,6 +409,158 @@ begin
     Exit;
   if ActiveView.HandleKey(Key, Shift) then
     Key := 0;
+end;
+
+{ ───────── tự cập nhật ───────── }
+
+procedure TMainForm.LayoutHeader;
+var
+  x: Integer;
+begin
+  x := S(12);
+  if BtnUpd.Visible then
+  begin
+    BtnUpd.FitWidth;
+    BtnUpd.SetBounds(x, (Header.Height - BtnUpd.Height) div 2, BtnUpd.Width, BtnUpd.Height);
+    x := x + BtnUpd.Width + S(8);
+  end;
+  BtnCheck.SetBounds(x, (Header.Height - BtnCheck.Height) div 2, BtnCheck.Width, BtnCheck.Height);
+  HdrBar.Width := x + BtnCheck.Width + S(12);
+end;
+
+procedure TMainForm.StartCheck(Silent: Boolean);
+begin
+  if UpdThread <> nil then
+    Exit;
+  UpdSilent := Silent;
+  UpdThread := TUpdCheckThread.Create(False);
+  UpdTimer.Enabled := True;
+  if not Silent then
+    Screen.Cursor := crAppStart;
+end;
+
+procedure TMainForm.CheckClick(Sender: TObject);
+begin
+  StartCheck(False);
+end;
+
+procedure TMainForm.UpdClick(Sender: TObject);
+begin
+  OfferUpdate;
+end;
+
+procedure TMainForm.UpdTick(Sender: TObject);
+var
+  ok: Boolean;
+begin
+  if UpdThread = nil then
+  begin
+    UpdTimer.Enabled := False;
+    Exit;
+  end;
+  if UpdThread is TUpdCheckThread then
+  begin
+    if not TUpdCheckThread(UpdThread).Done then
+      Exit;
+    UpdThread.WaitFor;
+    UpdInfo := TUpdCheckThread(UpdThread).Info;
+    FreeAndNil(UpdThread);
+    UpdTimer.Enabled := False;
+    Screen.Cursor := crDefault;
+    if UpdInfo.Ok then
+      MarkUpdateChecked;
+    if not UpdInfo.Ok then
+    begin
+      if not UpdSilent then
+        MessageDlg(AppName, _('Không kiểm tra được bản mới: ') + UpdInfo.Err, mtWarning, [mbOK], 0);
+      Exit;
+    end;
+    if not UpdInfo.Newer then
+    begin
+      if not UpdSilent then
+        MessageDlg(AppName, Format(_('Bạn đang dùng bản mới nhất (%s).'), [AppVersion]), mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    BtnUpd.Caption := Format(_('Có bản %s'), [UpdInfo.Version]);
+    BtnUpd.Visible := True;
+    LayoutHeader;
+    // tự kiểm tra: bản người dùng đã chọn "Bỏ qua" thì chỉ hiện nút, không bật hộp thoại
+    if UpdSilent and (UpdInfo.Version = UpdateSkipped) then
+      Exit;
+    OfferUpdate;
+  end
+  else if UpdThread is TUpdDownloadThread then
+  begin
+    if not TUpdDownloadThread(UpdThread).Done then
+      Exit;
+    UpdThread.WaitFor;
+    ok := TUpdDownloadThread(UpdThread).Ok;
+    UpdZip := TUpdDownloadThread(UpdThread).Zip;
+    if not ok then
+      MessageDlg(AppName, _('Không tải được bản cập nhật: ') + TUpdDownloadThread(UpdThread).Err, mtError, [mbOK], 0);
+    FreeAndNil(UpdThread);
+    UpdTimer.Enabled := False;
+    Screen.Cursor := crDefault;
+    Caption := AppName + ' – ' + _(AppTagline);
+    if ok then
+      ApplyDownloaded;
+  end;
+end;
+
+procedure TMainForm.OfferUpdate;
+var
+  c: TUpdChoice;
+  can: Boolean;
+  th: TUpdDownloadThread;
+begin
+  if (UpdThread <> nil) or not UpdInfo.Newer then
+    Exit;
+  can := CanSelfUpdate and (UpdInfo.AssetUrl <> '');
+  c := UpdateDialog(UpdInfo, can);
+  case c of
+    ucSkip:
+      begin
+        SkipUpdateVersion(UpdInfo.Version);
+        Exit;
+      end;
+    ucLater:
+      Exit;
+  end;
+  if not can then
+  begin
+    if UpdInfo.PageUrl <> '' then
+      OpenInShell(UpdInfo.PageUrl)
+    else
+      OpenInShell(ReleasesUrl);
+    Exit;
+  end;
+  th := TUpdDownloadThread.Create(True);
+  th.Info := UpdInfo;
+  UpdThread := th;
+  th.Start;
+  UpdTimer.Enabled := True;
+  Screen.Cursor := crAppStart;
+  Caption := AppName + ' – ' + Format(_('Đang tải bản %s…'), [UpdInfo.Version]);
+end;
+
+{ đã tải xong: hỏi lưu việc đang làm, thay file app, mở lại }
+procedure TMainForm.ApplyDownloaded;
+var
+  err: string;
+begin
+  if (ActiveView <> nil) and not ActiveView.CanLeave then
+  begin
+    MessageDlg(AppName, _('Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  StopPlay;
+  if not ApplyUpdate(UpdZip, err) then
+  begin
+    MessageDlg(AppName, _('Không cài được bản cập nhật: ') + err, mtError, [mbOK], 0);
+    Exit;
+  end;
+  RelaunchSelf;
+  Application.Terminate;
 end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);

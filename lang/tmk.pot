@@ -670,16 +670,48 @@ msgstr ""
 msgid "Đã lưu lời: "
 msgstr ""
 
-#: src/tmk_main.pas:198
+#: src/tmk_main.pas:254 src/tmk_main.pas:255
+msgid "Kiểm tra bản mới"
+msgstr ""
+
+#: src/tmk_main.pas:280
 msgid "Bạn muốn làm gì?"
 msgstr ""
 
-#: src/tmk_main.pas:213
+#: src/tmk_main.pas:295
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr ""
 
-#: src/tmk_main.pas:261
+#: src/tmk_main.pas:343
 msgid "Chưa nhận ra loại file: %s"
+msgstr ""
+
+#: src/tmk_main.pas:475
+msgid "Không kiểm tra được bản mới: "
+msgstr ""
+
+#: src/tmk_main.pas:481
+msgid "Bạn đang dùng bản mới nhất (%s)."
+msgstr ""
+
+#: src/tmk_main.pas:484
+msgid "Có bản %s"
+msgstr ""
+
+#: src/tmk_main.pas:500
+msgid "Không tải được bản cập nhật: "
+msgstr ""
+
+#: src/tmk_main.pas:543
+msgid "Đang tải bản %s…"
+msgstr ""
+
+#: src/tmk_main.pas:553
+msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
+msgstr ""
+
+#: src/tmk_main.pas:559
+msgid "Không cài được bản cập nhật: "
 msgstr ""
 
 #: src/tmk_media.pas:144 src/tmk_media.pas:469
@@ -978,6 +1010,42 @@ msgstr ""
 msgid "%s – %s"
 msgstr ""
 
+#: src/tmk_update.pas:332
+msgid "chưa có bản phát hành công khai trên GitHub"
+msgstr ""
+
+#: src/tmk_upddlg.pas:108
+msgid "Có bản mới"
+msgstr ""
+
+#: src/tmk_upddlg.pas:125
+msgid "Có bản mới: %s %s"
+msgstr ""
+
+#: src/tmk_upddlg.pas:133
+msgid "Bạn đang dùng bản %s."
+msgstr ""
+
+#: src/tmk_upddlg.pas:153
+msgid "Có gì mới"
+msgstr ""
+
+#: src/tmk_upddlg.pas:157
+msgid "CẬP NHẬT NGAY"
+msgstr ""
+
+#: src/tmk_upddlg.pas:159
+msgid "MỞ TRANG TẢI"
+msgstr ""
+
+#: src/tmk_upddlg.pas:161
+msgid "Để sau"
+msgstr ""
+
+#: src/tmk_upddlg.pas:162
+msgid "Bỏ qua bản này"
+msgstr ""
+
 #: src/tmk_vid.pas:278
 msgid "Kéo thả video / ảnh vào đây hoặc bấm Thêm clip"
 msgstr ""
@@ -1222,7 +1290,7 @@ msgstr ""
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr ""
 
-#: tmk.lpr:27
+#: tmk.lpr:47
 msgid "tMediaKit đang chạy."
 msgstr ""
 

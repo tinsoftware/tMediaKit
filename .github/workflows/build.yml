@@ -78,7 +78,7 @@ jobs:
           git add assets/tmk_assets.res assets/brand/tmk.ico assets/brand/tmk.icns tmk.ico
           if git diff --cached --quiet; then echo "Tài nguyên không đổi"; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m 'Dựng lại tài nguyên (logo, biểu tượng) [skip ci]'
+            commit -q -m 'Dựng lại tài nguyên (logo, biểu tượng)'   # GITHUB_TOKEN không kích hoạt CI – không cần [skip ci] (thẻ đặt lên commit có [skip ci] sẽ không chạy CI)
           git push origin HEAD:main || echo "::warning::Không đẩy được tài nguyên lên main (main đã đổi) – lần chạy sau sẽ thử lại"
 
   linux:

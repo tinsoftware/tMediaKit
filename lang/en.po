@@ -669,17 +669,49 @@ msgstr "Plain lyrics"
 msgid "Đã lưu lời: "
 msgstr "Lyrics saved: "
 
-#: src/tmk_main.pas:198
+#: src/tmk_main.pas:254 src/tmk_main.pas:255
+msgid "Kiểm tra bản mới"
+msgstr "Check for updates"
+
+#: src/tmk_main.pas:280
 msgid "Bạn muốn làm gì?"
 msgstr "What would you like to do?"
 
-#: src/tmk_main.pas:213
+#: src/tmk_main.pas:295
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr "Or drag a video, music, image, karaoke file or project into the window – tMediaKit opens the right mode."
 
-#: src/tmk_main.pas:261
+#: src/tmk_main.pas:343
 msgid "Chưa nhận ra loại file: %s"
 msgstr "Unrecognized file type: %s"
+
+#: src/tmk_main.pas:475
+msgid "Không kiểm tra được bản mới: "
+msgstr "Could not check for updates: "
+
+#: src/tmk_main.pas:481
+msgid "Bạn đang dùng bản mới nhất (%s)."
+msgstr "You are using the latest version (%s)."
+
+#: src/tmk_main.pas:484
+msgid "Có bản %s"
+msgstr "Version %s available"
+
+#: src/tmk_main.pas:500
+msgid "Không tải được bản cập nhật: "
+msgstr "Could not download the update: "
+
+#: src/tmk_main.pas:543
+msgid "Đang tải bản %s…"
+msgstr "Downloading version %s…"
+
+#: src/tmk_main.pas:553
+msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
+msgstr "The new version is downloaded – it will be installed when you click the update button again."
+
+#: src/tmk_main.pas:559
+msgid "Không cài được bản cập nhật: "
+msgstr "Could not install the update: "
 
 #: src/tmk_media.pas:144 src/tmk_media.pas:469
 msgid "Chưa có ffmpeg."
@@ -977,6 +1009,42 @@ msgstr "Hide app spotlight"
 msgid "%s – %s"
 msgstr "%s – %s"
 
+#: src/tmk_update.pas:332
+msgid "chưa có bản phát hành công khai trên GitHub"
+msgstr "no public release on GitHub yet"
+
+#: src/tmk_upddlg.pas:108
+msgid "Có bản mới"
+msgstr "Update available"
+
+#: src/tmk_upddlg.pas:125
+msgid "Có bản mới: %s %s"
+msgstr "Update available: %s %s"
+
+#: src/tmk_upddlg.pas:133
+msgid "Bạn đang dùng bản %s."
+msgstr "You are using version %s."
+
+#: src/tmk_upddlg.pas:153
+msgid "Có gì mới"
+msgstr "What's new"
+
+#: src/tmk_upddlg.pas:157
+msgid "CẬP NHẬT NGAY"
+msgstr "UPDATE NOW"
+
+#: src/tmk_upddlg.pas:159
+msgid "MỞ TRANG TẢI"
+msgstr "OPEN DOWNLOAD PAGE"
+
+#: src/tmk_upddlg.pas:161
+msgid "Để sau"
+msgstr "Later"
+
+#: src/tmk_upddlg.pas:162
+msgid "Bỏ qua bản này"
+msgstr "Skip this version"
+
 #: src/tmk_vid.pas:278
 msgid "Kéo thả video / ảnh vào đây hoặc bấm Thêm clip"
 msgstr "Drag videos / images here or click Add clip"
@@ -1221,7 +1289,7 @@ msgstr "A task is running. Stop it and leave this mode?"
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr "There are unsaved changes. Leave anyway (discard them)?"
 
-#: tmk.lpr:27
+#: tmk.lpr:47
 msgid "tMediaKit đang chạy."
 msgstr "tMediaKit is already running."
 
