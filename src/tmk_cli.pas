@@ -15,7 +15,34 @@ function RunCli: Integer;
 implementation
 
 uses
-  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes;
+  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore;
+
+function KarConvert(const Src, Dst: string): Integer;
+var
+  L: TKarLines;
+  err: string;
+  timed, total: Integer;
+  ok: Boolean;
+begin
+  if not KarLoad(Src, L, err) then
+  begin
+    WriteLn(StdErr, Format(_('Không đọc được lời: %s (%s)'), [Src, err]));
+    Exit(1);
+  end;
+  KarFillTimes(L, 0);
+  timed := KarTimedCount(L, total);
+  if LowerCase(ExtractFileExt(Dst)) = '.lrc' then
+    ok := KarSaveLrc(Dst, L)
+  else
+    ok := KarSaveAss(Dst, L, KarDefaultStyle);
+  if not ok then
+  begin
+    WriteLn(StdErr, _('Không ghi được: ') + Dst);
+    Exit(1);
+  end;
+  WriteLn(Format(_('%d dòng, %d dòng có thời gian → %s'), [total, timed, Dst]));
+  Result := 0;
+end;
 
 function IsCliMode: Boolean;
 var
@@ -25,7 +52,7 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect');
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert');
 end;
 
 procedure Usage;
@@ -37,6 +64,8 @@ begin
   WriteLn('  tMediaKit-cli --help');      {noi18n}
   WriteLn('  tMediaKit-cli --detect <file> [file…]');   {noi18n}
   WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
+  WriteLn('  tMediaKit-cli --kar-convert <lời.lrc|ass|ssa|srt|txt> <kết quả.ass|lrc>');   {noi18n}
+  WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
   WriteLn;
   WriteLn(_('Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ.'));
 end;
@@ -71,6 +100,15 @@ begin
         WriteLn('unknown', #9, Arg(i));   {noi18n}
         Result := 1;
       end;
+  end
+  else if a = '--kar-convert' then
+  begin
+    if ArgCount < 3 then
+    begin
+      WriteLn(StdErr, _('Cần 2 tham số: file lời nguồn và file kết quả.'));
+      Exit(2);
+    end;
+    Result := KarConvert(Arg(2), Arg(3));
   end
   else
   begin

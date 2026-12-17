@@ -433,25 +433,49 @@ msgstr "tMediaKit runs entirely on this computer. Your videos, music, images and
 msgid "Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng. Bạn chịu trách nhiệm về bản quyền nội dung mình xuất bản."
 msgstr "Only use videos, music, lyrics and images you own or have permission to use. You are responsible for the copyright of the content you publish."
 
-#: src/tmk_cli.pas:35
+#: src/tmk_cli.pas:29
+msgid "Không đọc được lời: %s (%s)"
+msgstr ""
+
+#: src/tmk_cli.pas:40
+msgid "Không ghi được: "
+msgstr ""
+
+#: src/tmk_cli.pas:43
+msgid "%d dòng, %d dòng có thời gian → %s"
+msgstr ""
+
+#: src/tmk_cli.pas:62
 msgid "Cách dùng:"
 msgstr "Usage:"
 
-#: src/tmk_cli.pas:39
+#: src/tmk_cli.pas:66
 msgid "in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra"
 msgstr ""
 
-#: src/tmk_cli.pas:41
+#: src/tmk_cli.pas:68
+msgid "đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao"
+msgstr ""
+
+#: src/tmk_cli.pas:70
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr "Open a file in the app: tMediaKit <file> – the right mode is picked automatically."
 
-#: src/tmk_cli.pas:63
+#: src/tmk_cli.pas:92
 msgid "Thiếu đường dẫn file sau --detect."
 msgstr "Missing file path after --detect."
 
-#: src/tmk_cli.pas:77
+#: src/tmk_cli.pas:108
+msgid "Cần 2 tham số: file lời nguồn và file kết quả."
+msgstr ""
+
+#: src/tmk_cli.pas:115
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr "Unknown argument: %s (see --help)"
+
+#: src/tmk_karcore.pas:80
+msgid "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
+msgstr ""
 
 #: src/tmk_main.pas:196
 msgid "Bạn muốn làm gì?"

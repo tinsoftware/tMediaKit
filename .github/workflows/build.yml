@@ -51,6 +51,15 @@ jobs:
           : > out/mau/khac.xyz
           set +e; ./bin/tMediaKit-cli --detect out/mau/khac.xyz; rc=$?; set -e
           test "$rc" = 1
+          # lời karaoke: LRC nâng cao → ASS (\kf từng chữ); ASS Aegisub (\k) → LRC
+          printf '[ti:Thử]\n[00:05.00]<00:05.00>Một <00:05.60>con <00:06.10>vịt <00:06.80>xòe\n[00:08.00]Hai cái cánh\n' > out/mau/bai.lrc
+          ./bin/tMediaKit-cli --kar-convert out/mau/bai.lrc out/bai.ass
+          grep -q 'Dialogue: 0,0:00:02.00,0:00:08.30,KaraTop' out/bai.ass
+          grep -q '{\\kf60}Một' out/bai.ass
+          grep -q 'Hai' out/bai.ass
+          ./bin/tMediaKit-cli --kar-convert out/bai.ass out/bai2.lrc
+          cat out/bai2.lrc
+          grep -q '<00:05.60>con' out/bai2.lrc
       - name: Bản dịch
         run: python3 scripts/i18n.py --check
 

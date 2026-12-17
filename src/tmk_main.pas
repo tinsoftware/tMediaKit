@@ -39,7 +39,7 @@ type
     LblDrop: TLabel;
     Cards: array[TMode] of TModeCard;
     Views: array[TMode] of TModeView;
-    Active: TModeView;
+    ActiveView: TModeView;
     procedure BuildUI;
     procedure GoHome(Sender: TObject);
     procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -274,12 +274,12 @@ procedure TMainForm.OpenMode(AMode: TMode; const FileName: string);
 var
   v: TModeView;
 begin
-  if (Active <> nil) and (Active.Mode <> AMode) then
+  if (ActiveView <> nil) and (ActiveView.Mode <> AMode) then
   begin
-    if not Active.CanLeave then
+    if not ActiveView.CanLeave then
       Exit;
-    Active.Visible := False;
-    Active := nil;
+    ActiveView.Visible := False;
+    ActiveView := nil;
   end;
   v := Views[AMode];
   if v = nil then
@@ -293,7 +293,7 @@ begin
   Body.Visible := False;
   v.Visible := True;
   v.BringToFront;
-  Active := v;
+  ActiveView := v;
   Caption := AppName + ' – ' + MODE_NAMES[AMode] + ' · ' + ModeTitle(AMode);
   if FileName <> '' then
     v.OpenFile(FileName);
@@ -301,11 +301,11 @@ end;
 
 procedure TMainForm.GoHome(Sender: TObject);
 begin
-  if Active = nil then
+  if ActiveView = nil then
     Exit;
   StopPlay;
-  Active.Visible := False;
-  Active := nil;
+  ActiveView.Visible := False;
+  ActiveView := nil;
   Body.Visible := True;
   Caption := AppName + ' – ' + _(AppTagline);
 end;
@@ -315,18 +315,18 @@ procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   typing: Boolean;
 begin
-  if Active = nil then
+  if ActiveView = nil then
     Exit;
   typing := (ActiveControl is TCustomEdit) or (ActiveControl is TCustomComboBox);
   if typing and (Key <> VK_ESCAPE) and not (ssCtrl in Shift) then
     Exit;
-  if Active.HandleKey(Key, Shift) then
+  if ActiveView.HandleKey(Key, Shift) then
     Key := 0;
 end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
-  CanClose := (Active = nil) or Active.CanLeave;
+  CanClose := (ActiveView = nil) or ActiveView.CanLeave;
   if CanClose then
   begin
     StopPlay;
