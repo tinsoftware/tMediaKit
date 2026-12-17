@@ -437,7 +437,7 @@ msgstr "Only use videos, music, lyrics and images you own or have permission to 
 msgid "Không đọc được lời: %s (%s)"
 msgstr "Could not read lyrics: %s (%s)"
 
-#: src/tmk_cli.pas:40 src/tmk_kar.pas:723 src/tmk_vid.pas:789
+#: src/tmk_cli.pas:40 src/tmk_kar.pas:724 src/tmk_vid.pas:789
 msgid "Không ghi được: "
 msgstr "Could not write: "
 
@@ -621,51 +621,51 @@ msgstr "Background: "
 msgid "Bỏ ảnh nền, dùng nền màu?"
 msgstr "Remove the background image and use a plain color?"
 
-#: src/tmk_kar.pas:632
+#: src/tmk_kar.pas:633
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr "Rendering a 20-second preview"
 
-#: src/tmk_kar.pas:641 src/tmk_vid.pas:1050
+#: src/tmk_kar.pas:642 src/tmk_vid.pas:1050
 msgid "Không dựng được bản xem thử: "
 msgstr "Could not render the preview: "
 
-#: src/tmk_kar.pas:664
+#: src/tmk_kar.pas:665
 msgid "Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước."
 msgstr "The lyrics have no timing – use Auto-sync lyrics or Sync with Space first."
 
-#: src/tmk_kar.pas:667
+#: src/tmk_kar.pas:668
 msgid "Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?"
 msgstr "Only %d / %d lines are synced – unsynced lines will not show. Export anyway?"
 
-#: src/tmk_kar.pas:676
+#: src/tmk_kar.pas:677
 msgid "Đang xuất video karaoke"
 msgstr "Exporting karaoke video"
 
-#: src/tmk_kar.pas:683 src/tmk_vid.pas:1097
+#: src/tmk_kar.pas:684 src/tmk_vid.pas:1097
 msgid "Không xuất được video: "
 msgstr "Could not export the video: "
 
-#: src/tmk_kar.pas:687 src/tmk_vid.pas:1100
+#: src/tmk_kar.pas:688 src/tmk_vid.pas:1100
 msgid "Đã xuất: "
 msgstr "Exported: "
 
-#: src/tmk_kar.pas:687 src/tmk_vid.pas:1100
+#: src/tmk_kar.pas:688 src/tmk_vid.pas:1100
 msgid "Mở thư mục chứa file?"
 msgstr "Open the containing folder?"
 
-#: src/tmk_kar.pas:704
+#: src/tmk_kar.pas:705
 msgid "ASS karaoke (Aegisub)"
 msgstr "Karaoke ASS (Aegisub)"
 
-#: src/tmk_kar.pas:704
+#: src/tmk_kar.pas:705
 msgid "LRC nâng cao"
 msgstr "Enhanced LRC"
 
-#: src/tmk_kar.pas:704
+#: src/tmk_kar.pas:705
 msgid "Lời thường"
 msgstr "Plain lyrics"
 
-#: src/tmk_kar.pas:720
+#: src/tmk_kar.pas:721
 msgid "Đã lưu lời: "
 msgstr "Lyrics saved: "
 

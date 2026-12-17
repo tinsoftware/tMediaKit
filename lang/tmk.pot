@@ -438,7 +438,7 @@ msgstr ""
 msgid "Không đọc được lời: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:40 src/tmk_kar.pas:723 src/tmk_vid.pas:789
+#: src/tmk_cli.pas:40 src/tmk_kar.pas:724 src/tmk_vid.pas:789
 msgid "Không ghi được: "
 msgstr ""
 
@@ -622,51 +622,51 @@ msgstr ""
 msgid "Bỏ ảnh nền, dùng nền màu?"
 msgstr ""
 
-#: src/tmk_kar.pas:632
+#: src/tmk_kar.pas:633
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr ""
 
-#: src/tmk_kar.pas:641 src/tmk_vid.pas:1050
+#: src/tmk_kar.pas:642 src/tmk_vid.pas:1050
 msgid "Không dựng được bản xem thử: "
 msgstr ""
 
-#: src/tmk_kar.pas:664
+#: src/tmk_kar.pas:665
 msgid "Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước."
 msgstr ""
 
-#: src/tmk_kar.pas:667
+#: src/tmk_kar.pas:668
 msgid "Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?"
 msgstr ""
 
-#: src/tmk_kar.pas:676
+#: src/tmk_kar.pas:677
 msgid "Đang xuất video karaoke"
 msgstr ""
 
-#: src/tmk_kar.pas:683 src/tmk_vid.pas:1097
+#: src/tmk_kar.pas:684 src/tmk_vid.pas:1097
 msgid "Không xuất được video: "
 msgstr ""
 
-#: src/tmk_kar.pas:687 src/tmk_vid.pas:1100
+#: src/tmk_kar.pas:688 src/tmk_vid.pas:1100
 msgid "Đã xuất: "
 msgstr ""
 
-#: src/tmk_kar.pas:687 src/tmk_vid.pas:1100
+#: src/tmk_kar.pas:688 src/tmk_vid.pas:1100
 msgid "Mở thư mục chứa file?"
 msgstr ""
 
-#: src/tmk_kar.pas:704
+#: src/tmk_kar.pas:705
 msgid "ASS karaoke (Aegisub)"
 msgstr ""
 
-#: src/tmk_kar.pas:704
+#: src/tmk_kar.pas:705
 msgid "LRC nâng cao"
 msgstr ""
 
-#: src/tmk_kar.pas:704
+#: src/tmk_kar.pas:705
 msgid "Lời thường"
 msgstr ""
 
-#: src/tmk_kar.pas:720
+#: src/tmk_kar.pas:721
 msgid "Đã lưu lời: "
 msgstr ""
 
