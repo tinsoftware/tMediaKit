@@ -1,4 +1,5 @@
-{ tMediaKit – cửa sổ chính: thanh đầu tGKIT + màn hình chính 4 thẻ chế độ; bấm thẻ / kéo thả file → mở chế độ
+{ tMediaKit – cửa sổ chính: thanh đầu tGKIT (Ngôn ngữ · Cỡ chữ · Hướng dẫn F1 · Giới thiệu · Cài đặt Ctrl+, · Cập nhật) +
+  thanh trạng thái (trạng thái trái · ô giới thiệu app tinsoftware phải) + màn hình chính 4 thẻ chế độ; bấm thẻ / kéo thả file → mở chế độ
   (TModeView: tmk_pix, tmk_aud, tmk_kar, tmk_vid) – mỗi chế độ tạo một lần, giữ trạng thái khi về Trang chính.
   Kéo thả file (hoặc mở bằng "tMediaKit <file>") → nhận chế độ theo đuôi file (tmk_modes).
   Giao diện dựng bằng code, không .lfm; mọi kích thước qua S() / FS() (tGKIT mục 3). }
@@ -9,8 +10,8 @@ unit tmk_main;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view, tmk_update;
+  Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLType, Types, Menus,
+  tmk_ui, tmk_menu, tmk_modes, tmk_view, tmk_update;
 
 type
   { TModeCard – thẻ chọn chế độ: biểu tượng, tên (tVid…), tiêu đề, mô tả; rê chuột viền xanh }
@@ -43,6 +44,11 @@ type
     // tự cập nhật (quy tắc chung tKit – tmk_update)
     HdrBar: TPanel;
     BtnUpd, BtnCheck: TTmkButton;
+    BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTmkButton;
+    LangMenu, ZoomMenu: TTmkPopup;
+    StatusBar: TPanel;
+    LblStatus: TLabel;
+    Promo: TTmkPromo;
     UpdTimer: TTimer;
     UpdThread: TThread;
     UpdSilent: Boolean;
@@ -64,6 +70,18 @@ type
     procedure FormDropFiles(Sender: TObject; const FileNames: array of string);
     procedure FormShowFirst(Sender: TObject);
     procedure OpenMode(AMode: TMode; const FileName: string);
+    function HdrBtn(const Cap, AIcon, AHint: string; Ev: TNotifyEvent): TTmkButton;
+    procedure LangClick(Sender: TObject);
+    procedure LangPick(Sender: TObject);
+    procedure ZoomClick(Sender: TObject);
+    procedure ZoomPick(Sender: TObject);
+    procedure HelpClick(Sender: TObject);
+    procedure AboutClick(Sender: TObject);
+    procedure SettingsClick(Sender: TObject);
+    procedure RelaunchApp(Sender: TObject);
+    procedure AskRelaunch;
+    procedure PromoHide(Sender: TObject);
+    procedure LayoutStatus(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;
   end;
@@ -74,7 +92,8 @@ var
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg;
+  StrUtils, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform,
+  tkit_link;
 
 type
   { hỏi máy chủ cập nhật / tải gói cập nhật trong luồng nền – giao diện hỏi Finished theo bộ đếm giờ }
@@ -223,6 +242,8 @@ end;
 procedure TMainForm.BuildUI;
 var
   m: TMode;
+  i: Integer;
+  mi: TMenuItem;
 begin
   Caption := AppName + ' – ' + _(AppTagline);
   Width := Min(S(1180), Screen.WorkAreaWidth - 40);
@@ -246,16 +267,39 @@ begin
   HdrBar.Align := alRight;
   HdrBar.BevelOuter := bvNone;
   HdrBar.Color := ClrNavy;
-  BtnCheck := TTmkButton.Create(Self);
-  BtnCheck.Parent := HdrBar;
-  BtnCheck.Kind := bkGhost;
-  BtnCheck.Icon := 'refresh-cw';
-  BtnCheck.IconOnly := True;
-  BtnCheck.Caption := _('Kiểm tra bản mới');
-  BtnCheck.Hint := _('Kiểm tra bản mới') + ' (' + AppName + ' ' + AppVersion + ')';
-  BtnCheck.ShowHint := True;
-  BtnCheck.OnClick := @CheckClick;
-  BtnCheck.FitWidth;
+  // tGKIT mục 5: nút nền tối chỉ có biểu tượng (rê chuột xem tên) – Ngôn ngữ · Cỡ chữ · Hướng dẫn · Giới thiệu · Cài đặt
+  BtnLang := HdrBtn(IfThen(IsVi, 'VI', 'EN'), 'languages', 'Ngôn ngữ / Language', @LangClick);   {noi18n}
+  BtnLang.IconOnly := False;
+  BtnLang.FitWidth;
+  BtnZoom := HdrBtn('', 'a-large-small', _('Cỡ chữ & giao diện') + ' (' + IntToStr(UiZoom) + '%)', @ZoomClick);
+  BtnHelp := HdrBtn('', 'book-open', _('Hướng dẫn sử dụng (F1)'), @HelpClick);
+  BtnAbout := HdrBtn('', 'info', _('Giới thiệu, kiểm tra bản mới, phím tắt'), @AboutClick);
+  BtnSettings := HdrBtn('', 'settings-2', _('Cài đặt (Ctrl+,)'), @SettingsClick);
+  BtnCheck := nil;
+  LangMenu := TTmkPopup.Create(Self);
+  for i := 0 to 2 do
+  begin
+    mi := TMenuItem.Create(LangMenu);
+    case i of
+      0: mi.Caption := 'Tiếng Việt';   {noi18n}
+      1: mi.Caption := 'English';   {noi18n}
+    else
+      mi.Caption := _('Theo hệ thống');
+    end;
+    mi.Tag := i;
+    mi.OnClick := @LangPick;
+    LangMenu.Items.Add(mi);
+  end;
+  ZoomMenu := TTmkPopup.Create(Self);
+  for i := 0 to High(UI_ZOOMS) do
+  begin
+    mi := TMenuItem.Create(ZoomMenu);
+    mi.Caption := IntToStr(UI_ZOOMS[i]) + '%';
+    mi.Tag := UI_ZOOMS[i];
+    mi.Checked := UI_ZOOMS[i] = UiZoom;
+    mi.OnClick := @ZoomPick;
+    ZoomMenu.Items.Add(mi);
+  end;
   BtnUpd := TTmkButton.Create(Self);
   BtnUpd.Parent := HdrBar;
   BtnUpd.Kind := bkWarn;
@@ -267,6 +311,30 @@ begin
   UpdTimer.Enabled := False;
   UpdTimer.OnTimer := @UpdTick;
   LayoutHeader;
+
+  // thanh trạng thái (tGKIT mục 9): trái = trạng thái · phải = ô giới thiệu app tinsoftware (chuột phải để ẩn)
+  StatusBar := TPanel.Create(Self);
+  StatusBar.Parent := Self;
+  StatusBar.Align := alBottom;
+  StatusBar.Height := S(30);
+  StatusBar.BevelOuter := bvNone;
+  StatusBar.Color := ClrSoft;
+  StatusBar.ParentColor := False;
+  StatusBar.OnResize := @LayoutStatus;
+  LblStatus := TLabel.Create(Self);
+  LblStatus.Parent := StatusBar;
+  LblStatus.ShowAccelChar := False;
+  LblStatus.Font.Color := ClrMuted;
+  LblStatus.Caption := AppName + ' ' + AppVersion + ' · ' + _('Kéo thả file vào cửa sổ để mở đúng chế độ');
+  Promo := TTmkPromo.Create(Self);
+  Promo.Parent := StatusBar;
+  Promo.AddApp('TVA_LOGO_64', 'tVideoAuto', _('Tải, ghi live, xử lý & đăng video tự động'), TvaUrl);
+  Promo.AddApp('TFA_LOGO_64', 'tFolderAudit', _('Dung lượng & phân quyền thư mục'), TfaUrl);
+  Promo.AddApp('TNK_LOGO_64', 'tNetKit', _('Quét mạng & kiểm kê thiết bị cho IT'), TnkUrl);
+  Promo.AddApp('TCK_LOGO_64', 'tCleanKit', _('Dọn rác máy tính, rác AI & ứng dụng an toàn'), TckUrl);
+  Promo.OnHideRequest := @PromoHide;
+  Promo.OnChange := @LayoutStatus;
+  Promo.Visible := not CfgPromoHidden;
 
   Body := TPanel.Create(Self);
   Body.Parent := Self;
@@ -402,6 +470,18 @@ procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   typing: Boolean;
 begin
+  if (Key = VK_F1) and (Shift = []) then
+  begin
+    Key := 0;
+    HelpClick(nil);
+    Exit;
+  end;
+  if (Key = VK_OEM_COMMA) and (Shift = [ssCtrl]) then
+  begin
+    Key := 0;
+    SettingsClick(nil);
+    Exit;
+  end;
   if ActiveView = nil then
     Exit;
   typing := (ActiveControl is TCustomEdit) or (ActiveControl is TCustomComboBox);
@@ -415,7 +495,9 @@ end;
 
 procedure TMainForm.LayoutHeader;
 var
-  x: Integer;
+  x, k: Integer;
+  b: TTmkButton;
+  bs: array[0..4] of TTmkButton;
 begin
   x := S(12);
   if BtnUpd.Visible then
@@ -424,8 +506,141 @@ begin
     BtnUpd.SetBounds(x, (Header.Height - BtnUpd.Height) div 2, BtnUpd.Width, BtnUpd.Height);
     x := x + BtnUpd.Width + S(8);
   end;
-  BtnCheck.SetBounds(x, (Header.Height - BtnCheck.Height) div 2, BtnCheck.Width, BtnCheck.Height);
-  HdrBar.Width := x + BtnCheck.Width + S(12);
+  bs[0] := BtnLang;
+  bs[1] := BtnZoom;
+  bs[2] := BtnHelp;
+  bs[3] := BtnAbout;
+  bs[4] := BtnSettings;   // Cài đặt ngoài cùng bên phải
+  for k := 0 to 4 do
+  begin
+    b := bs[k];
+    b.SetBounds(x, (Header.Height - b.Height) div 2, b.Width, b.Height);
+    x := x + b.Width + S(4);
+  end;
+  HdrBar.Width := x + S(8);
+end;
+
+function TMainForm.HdrBtn(const Cap, AIcon, AHint: string; Ev: TNotifyEvent): TTmkButton;
+begin
+  Result := TTmkButton.Create(Self);
+  Result.Parent := HdrBar;
+  Result.Kind := bkGhost;
+  Result.Icon := AIcon;
+  Result.Caption := Cap;
+  Result.IconOnly := Cap = '';
+  Result.Hint := AHint;
+  Result.ShowHint := True;
+  Result.OnClick := Ev;
+  Result.FitWidth;
+end;
+
+procedure TMainForm.LangClick(Sender: TObject);
+var
+  p: TPoint;
+  i: Integer;
+begin
+  for i := 0 to LangMenu.Items.Count - 1 do
+    LangMenu.Items[i].Checked := False;
+  case CfgLang of
+    'vi': LangMenu.Items[0].Checked := True;
+    'en': LangMenu.Items[1].Checked := True;
+  else
+    LangMenu.Items[2].Checked := True;
+  end;
+  p := BtnLang.ClientToScreen(Point(0, BtnLang.Height));
+  LangMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.LangPick(Sender: TObject);
+var
+  v: string;
+begin
+  case (Sender as TMenuItem).Tag of
+    0: v := 'vi';
+    1: v := 'en';
+  else
+    v := 'auto';
+  end;
+  if v = CfgLang then
+    Exit;
+  SetCfgLang(v);
+  AskRelaunch;
+end;
+
+procedure TMainForm.ZoomClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  p := BtnZoom.ClientToScreen(Point(0, BtnZoom.Height));
+  ZoomMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.ZoomPick(Sender: TObject);
+var
+  z, i: Integer;
+begin
+  z := (Sender as TMenuItem).Tag;
+  for i := 0 to ZoomMenu.Items.Count - 1 do
+    ZoomMenu.Items[i].Checked := ZoomMenu.Items[i].Tag = z;
+  if z = CfgZoom then
+    Exit;
+  SetCfgZoom(z);
+  AskRelaunch;
+end;
+
+procedure TMainForm.AskRelaunch;
+begin
+  if MessageDlg(AppName, _('Mở lại tMediaKit ngay để áp dụng?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    RelaunchApp(Self);
+end;
+
+procedure TMainForm.RelaunchApp(Sender: TObject);
+begin
+  if (ActiveView <> nil) and not ActiveView.CanLeave then
+    Exit;
+  StopPlay;
+  RelaunchSelf;
+  Application.Terminate;
+end;
+
+procedure TMainForm.HelpClick(Sender: TObject);
+begin
+  ShowGuide(gkUser);
+end;
+
+procedure TMainForm.AboutClick(Sender: TObject);
+begin
+  ShowAbout(Self, @CheckClick, @HelpClick);
+end;
+
+procedure TMainForm.SettingsClick(Sender: TObject);
+begin
+  ShowSettings(Self, SP_GENERAL, @CheckClick, @RelaunchApp);
+  Promo.Visible := not CfgPromoHidden;
+  LayoutStatus(nil);
+end;
+
+procedure TMainForm.PromoHide(Sender: TObject);
+begin
+  SetCfgPromoHidden(True);
+  Promo.Visible := False;
+  LayoutStatus(nil);
+end;
+
+procedure TMainForm.LayoutStatus(Sender: TObject);
+var
+  pw: Integer;
+begin
+  if (StatusBar = nil) or (LblStatus = nil) or (Promo = nil) then
+    Exit;
+  pw := 0;
+  if Promo.Visible then
+  begin
+    pw := Promo.PreferredWidth(StatusBar.ClientWidth div 2);
+    Promo.SetBounds(StatusBar.ClientWidth - pw, 0, pw, StatusBar.ClientHeight);
+  end;
+  LblStatus.SetBounds(S(12), (StatusBar.ClientHeight - LblStatus.Height) div 2, StatusBar.ClientWidth - pw - S(24),
+    LblStatus.Height);
 end;
 
 procedure TMainForm.StartCheck(Silent: Boolean);

@@ -122,7 +122,7 @@ msgstr ""
 msgid "Mở trang tải"
 msgstr ""
 
-#: src/tkit_link.pas:605 src/tmk_ui.pas:173
+#: src/tkit_link.pas:605 src/tmk_proform.pas:142 src/tmk_proform.pas:376 src/tmk_settings.pas:232
 msgid "Đóng"
 msgstr ""
 
@@ -514,6 +514,46 @@ msgstr ""
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr ""
 
+#: src/tmk_guideform.pas:644 src/tmk_guideform.pas:988
+msgid "Sao chép"
+msgstr ""
+
+#: src/tmk_guideform.pas:644 src/tmk_guideform.pas:986
+msgid "Đã sao chép"
+msgstr ""
+
+#: src/tmk_guideform.pas:1151
+msgid "Sử dụng"
+msgstr ""
+
+#: src/tmk_guideform.pas:1153
+msgid "Kết nối YouTube để tự tải video lên kênh của bạn"
+msgstr ""
+
+#: src/tmk_guideform.pas:1162
+msgid "Tìm trong hướng dẫn… (Enter: kết quả kế)"
+msgstr ""
+
+#: src/tmk_guideform.pas:1174
+msgid "Mục lục"
+msgstr ""
+
+#: src/tmk_guideform.pas:1191
+msgid "Ngôn ngữ hướng dẫn"
+msgstr ""
+
+#: src/tmk_guideform.pas:1204
+msgid "Mở trong trình duyệt (in)"
+msgstr ""
+
+#: src/tmk_guideform.pas:1375
+msgid "Enter / F3: kết quả kế"
+msgstr ""
+
+#: src/tmk_guideform.pas:1380
+msgid "Không tìm thấy."
+msgstr ""
+
 #: src/tmk_kar.pas:132
 msgid "Mở nhạc"
 msgstr ""
@@ -822,47 +862,191 @@ msgstr ""
 msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
 msgstr ""
 
-#: src/tmk_main.pas:254 src/tmk_main.pas:255
-msgid "Kiểm tra bản mới"
+#: src/tmk_kitlink.pas:123
+msgid "Chọn %s"
 msgstr ""
 
-#: src/tmk_main.pas:280
+#: src/tmk_kitlink.pas:125
+msgid "Chương trình"
+msgstr ""
+
+#: src/tmk_kitlink.pas:131
+msgid "Cần chọn %s – tệp đã chọn: %s"
+msgstr ""
+
+#: src/tmk_kitlink.pas:180
+msgid "Không cài được %s: %s"
+msgstr ""
+
+#: src/tmk_kitlink.pas:181
+msgid "Có thể tải tay ở trang tải."
+msgstr ""
+
+#: src/tmk_kitlink.pas:211
+msgid "Không mở được %s (%s)."
+msgstr ""
+
+#: src/tmk_license.pas:189
+msgid "theo năm"
+msgstr ""
+
+#: src/tmk_license.pas:191
+msgid "vĩnh viễn"
+msgstr ""
+
+#: src/tmk_license.pas:291
+msgid "Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s – hãy kích hoạt lại bằng mã ngắn."
+msgstr ""
+
+#: src/tmk_license.pas:362
+msgid "Mã kích hoạt đã hết hạn ngày %s."
+msgstr ""
+
+#: src/tmk_license.pas:370
+msgid "Không ghi được file mã kích hoạt: %s"
+msgstr ""
+
+#: src/tmk_license.pas:394
+msgid "Máy này không có curl – không kích hoạt online được. Hãy xin mã kích hoạt offline (mã dài / file .lic)."
+msgstr ""
+
+#: src/tmk_license.pas:408
+msgid "Không kết nối được máy chủ kích hoạt (%s). Máy không ra Internet thì dùng mã offline."
+msgstr ""
+
+#: src/tmk_license.pas:422
+msgid "Máy chủ kích hoạt trả lời không hợp lệ (HTTP %s)."
+msgstr ""
+
+#: src/tmk_license.pas:458
+msgid "Mã ngắn có dạng TMK-XXXX-XXXX-XXXX-XXXX (mã trọn bộ tKit: TKS-XXXX-XXXX-XXXX-XXXX)."
+msgstr ""
+
+#: src/tmk_license.pas:496
+msgid "Đã trả lại 1 chỗ máy cho mã này – có thể kích hoạt trên máy khác."
+msgstr ""
+
+#: src/tmk_license.pas:499
+msgid "Chưa báo được máy chủ (%s) – chỗ máy này vẫn tính cho tới khi tinsoftware gỡ giúp."
+msgstr ""
+
+#: src/tmk_license.pas:505 src/tmk_license.pas:513
+msgid "Không xoá được file mã kích hoạt."
+msgstr ""
+
+#: src/tmk_license.pas:509
+msgid "Mã trọn bộ tKit đã gỡ khỏi máy này – mọi app tKit trên máy cùng thôi dùng mã này."
+msgstr ""
+
+#: src/tmk_license.pas:722
+msgid "Dùng thử Pro: còn %d ngày"
+msgstr ""
+
+#: src/tmk_license.pas:724
+msgid "Đã hết 30 ngày dùng thử Pro – nhập mã kích hoạt để dùng tiếp các tính năng PRO"
+msgstr ""
+
+#: src/tmk_license.pas:732
+msgid "%d máy"
+msgstr ""
+
+#: src/tmk_license.pas:734
+msgid "hạn %s"
+msgstr ""
+
+#: src/tmk_license.pas:740
+msgid "Mã Pro (theo năm) đã hết hạn ngày %s – gia hạn để dùng tiếp các tính năng PRO"
+msgstr ""
+
+#: src/tmk_license.pas:743
+msgid "Mã Pro vĩnh viễn được cập nhật tới %s – bản này phát hành %s. Dùng bản cũ hơn hoặc gia hạn cập nhật."
+msgstr ""
+
+#: src/tmk_license.pas:753
+msgid "Kích hoạt: Cài đặt › Bản quyền & cập nhật › Kích hoạt Pro."
+msgstr ""
+
+#: src/tmk_main.pas:274 src/tmk_settings.pas:338
+msgid "Cỡ chữ & giao diện"
+msgstr ""
+
+#: src/tmk_main.pas:275 src/tmk_settings.pas:840
+msgid "Hướng dẫn sử dụng (F1)"
+msgstr ""
+
+#: src/tmk_main.pas:276
+msgid "Giới thiệu, kiểm tra bản mới, phím tắt"
+msgstr ""
+
+#: src/tmk_main.pas:277
+msgid "Cài đặt (Ctrl+,)"
+msgstr ""
+
+#: src/tmk_main.pas:287 src/tmk_settings.pas:330
+msgid "Theo hệ thống"
+msgstr ""
+
+#: src/tmk_main.pas:328
+msgid "Kéo thả file vào cửa sổ để mở đúng chế độ"
+msgstr ""
+
+#: src/tmk_main.pas:331
+msgid "Tải, ghi live, xử lý & đăng video tự động"
+msgstr ""
+
+#: src/tmk_main.pas:332
+msgid "Dung lượng & phân quyền thư mục"
+msgstr ""
+
+#: src/tmk_main.pas:333
+msgid "Quét mạng & kiểm kê thiết bị cho IT"
+msgstr ""
+
+#: src/tmk_main.pas:334
+msgid "Dọn rác máy tính, rác AI & ứng dụng an toàn"
+msgstr ""
+
+#: src/tmk_main.pas:348
 msgid "Bạn muốn làm gì?"
 msgstr ""
 
-#: src/tmk_main.pas:295
+#: src/tmk_main.pas:363
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr ""
 
-#: src/tmk_main.pas:343
+#: src/tmk_main.pas:411
 msgid "Chưa nhận ra loại file: %s"
 msgstr ""
 
-#: src/tmk_main.pas:475
+#: src/tmk_main.pas:593 src/tmk_settings.pas:579
+msgid "Mở lại tMediaKit ngay để áp dụng?"
+msgstr ""
+
+#: src/tmk_main.pas:690
 msgid "Không kiểm tra được bản mới: "
 msgstr ""
 
-#: src/tmk_main.pas:481
+#: src/tmk_main.pas:696
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr ""
 
-#: src/tmk_main.pas:484
+#: src/tmk_main.pas:699
 msgid "Có bản %s"
 msgstr ""
 
-#: src/tmk_main.pas:500
+#: src/tmk_main.pas:715
 msgid "Không tải được bản cập nhật: "
 msgstr ""
 
-#: src/tmk_main.pas:543
+#: src/tmk_main.pas:758
 msgid "Đang tải bản %s…"
 msgstr ""
 
-#: src/tmk_main.pas:553
+#: src/tmk_main.pas:768
 msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
 msgstr ""
 
-#: src/tmk_main.pas:559
+#: src/tmk_main.pas:774
 msgid "Không cài được bản cập nhật: "
 msgstr ""
 
@@ -1046,6 +1230,310 @@ msgstr ""
 msgid "Hàng loạt: %d xong, %d lỗi"
 msgstr ""
 
+#: src/tmk_proform.pas:52
+msgid "Xuất video 2K / 4K"
+msgstr ""
+
+#: src/tmk_proform.pas:52
+msgid "Xuất hàng loạt (karaoke, ảnh, audio)"
+msgstr ""
+
+#: src/tmk_proform.pas:53
+msgid "Tách giọng bằng AI"
+msgstr ""
+
+#: src/tmk_proform.pas:53
+msgid "Nhập project từ phần mềm khác (XML, FCPXML, OTIO, CapCut)"
+msgstr ""
+
+#: src/tmk_proform.pas:98 src/tmk_proform.pas:110 src/tmk_settings.pas:816
+msgid "Kích hoạt Pro"
+msgstr ""
+
+#: src/tmk_proform.pas:132
+msgid "Mua / gia hạn Pro"
+msgstr ""
+
+#: src/tmk_proform.pas:164
+msgid "Chép mã máy"
+msgstr ""
+
+#: src/tmk_proform.pas:167
+msgid "Nhập mã ngắn TVA-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TVA1-… / mở file .lic để kích hoạt không cần mạng."
+msgstr ""
+
+#: src/tmk_proform.pas:172
+msgid "Có mã trọn bộ tKit (TKS-… / TKS1-…)? Nhập ở đây – mở Pro mọi app tKit trên máy này, app tKit khác tự nhận."
+msgstr ""
+
+#: src/tmk_proform.pas:181
+msgid "Kích hoạt"
+msgstr ""
+
+#: src/tmk_proform.pas:182
+msgid "Mở file .lic…"
+msgstr ""
+
+#: src/tmk_proform.pas:183
+msgid "Dán"
+msgstr ""
+
+#: src/tmk_proform.pas:184
+msgid "Gỡ mã khỏi máy này"
+msgstr ""
+
+#: src/tmk_proform.pas:188
+msgid "Máy không có Internet: mở trang kích hoạt trên điện thoại / máy khác, nhập mã ngắn + mã máy này → nhận mã dài gắn máy này rồi dán vào ô trên."
+msgstr ""
+
+#: src/tmk_proform.pas:191
+msgid "Chép link trang kích hoạt"
+msgstr ""
+
+#: src/tmk_proform.pas:193 src/tmk_settings.pas:410
+msgid "Tính năng PRO:"
+msgstr ""
+
+#: src/tmk_proform.pas:195
+msgid "Phần miễn phí (dựng video 1080p, làm karaoke, sửa audio, xem & sửa ảnh…) vẫn dùng bình thường khi hết dùng thử."
+msgstr ""
+
+#: src/tmk_proform.pas:228
+msgid "Số mã %s · cấp ngày %s · %s"
+msgstr ""
+
+#: src/tmk_proform.pas:230
+msgid "cập nhật tới %s"
+msgstr ""
+
+#: src/tmk_proform.pas:232
+msgid "Đã kích hoạt online cho máy này."
+msgstr ""
+
+#: src/tmk_proform.pas:234
+msgid "Mã offline – dùng theo số máy đã mua (không gắn máy cụ thể)."
+msgstr ""
+
+#: src/tmk_proform.pas:238
+msgid "Chưa có mã kích hoạt. Dùng thử Pro %d ngày tính từ lần chạy đầu; sau đó các tính năng PRO khóa lại, phần miễn phí vẫn dùng bình thường."
+msgstr ""
+
+#: src/tmk_proform.pas:240
+msgid "Mã máy này:"
+msgstr ""
+
+#: src/tmk_proform.pas:252
+msgid "Hãy nhập hoặc dán mã kích hoạt."
+msgstr ""
+
+#: src/tmk_proform.pas:255
+msgid "Đang kích hoạt…"
+msgstr ""
+
+#: src/tmk_proform.pas:266
+msgid "Mã không đúng dạng: mã ngắn TVA-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TVA1-. Mã trọn bộ tKit: TKS-… / TKS1-…."
+msgstr ""
+
+#: src/tmk_proform.pas:275 src/tmk_proform.pas:295
+msgid "Đã kích hoạt Pro cho %s. Cảm ơn bạn đã ủng hộ tinsoftware!"
+msgstr ""
+
+#: src/tmk_proform.pas:289
+msgid "Mã kích hoạt"
+msgstr ""
+
+#: src/tmk_proform.pas:289 src/tmk_ui.pas:169
+msgid "Tất cả"
+msgstr ""
+
+#: src/tmk_proform.pas:312
+msgid "Đã chép mã máy."
+msgstr ""
+
+#: src/tmk_proform.pas:323
+msgid "Đã chép link trang kích hoạt (kèm mã máy này) – mở trên điện thoại / máy có Internet."
+msgstr ""
+
+#: src/tmk_proform.pas:333
+msgid "Máy này chưa có mã kích hoạt."
+msgstr ""
+
+#: src/tmk_proform.pas:336
+msgid "Gỡ mã kích hoạt Pro khỏi máy này? Các tính năng PRO sẽ khóa lại."
+msgstr ""
+
+#: src/tmk_proform.pas:347
+msgid "Đã gỡ mã kích hoạt."
+msgstr ""
+
+#: src/tmk_proform.pas:375
+msgid "%s là tính năng PRO."
+msgstr ""
+
+#: src/tmk_proform.pas:376 src/tmk_settings.pas:407
+msgid "Kích hoạt Pro…"
+msgstr ""
+
+#: src/tmk_settings.pas:314 src/tmk_settings.pas:314
+msgid "Cài đặt"
+msgstr ""
+
+#: src/tmk_settings.pas:328
+msgid "Chung"
+msgstr ""
+
+#: src/tmk_settings.pas:329
+msgid "Ngôn ngữ & giao diện"
+msgstr ""
+
+#: src/tmk_settings.pas:330
+msgid "Ngôn ngữ"
+msgstr ""
+
+#: src/tmk_settings.pas:346
+msgid "Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng."
+msgstr ""
+
+#: src/tmk_settings.pas:347
+msgid "Hiện ô giới thiệu app tinsoftware ở thanh trạng thái"
+msgstr ""
+
+#: src/tmk_settings.pas:350
+msgid "Dữ liệu"
+msgstr ""
+
+#: src/tmk_settings.pas:351 src/tmk_settings.pas:845
+msgid "Dữ liệu lưu tại: "
+msgstr ""
+
+#: src/tmk_settings.pas:351 src/tmk_settings.pas:845
+msgid "  (portable – cạnh file exe)"
+msgstr ""
+
+#: src/tmk_settings.pas:352
+msgid "Mở thư mục dữ liệu"
+msgstr ""
+
+#: src/tmk_settings.pas:357
+msgid "Dọn file tạm"
+msgstr ""
+
+#: src/tmk_settings.pas:362
+msgid "Công cụ"
+msgstr ""
+
+#: src/tmk_settings.pas:363
+msgid "Công cụ xử lý (tự tải khi cần)"
+msgstr ""
+
+#: src/tmk_settings.pas:364
+msgid "tMediaKit dùng các công cụ mã nguồn mở chạy ngay trên máy. App tự tải ffmpeg, whisper.cpp, FluidSynth lần đầu cần dùng."
+msgstr ""
+
+#: src/tmk_settings.pas:369
+msgid "Mở thư mục công cụ"
+msgstr ""
+
+#: src/tmk_settings.pas:371
+msgid "Tách giọng bằng AI dùng Demucs (cài bằng Python: pip install demucs). Không có Demucs thì tKar khử giọng bằng bộ lọc."
+msgstr ""
+
+#: src/tmk_settings.pas:402
+msgid "Bản quyền & cập nhật"
+msgstr ""
+
+#: src/tmk_settings.pas:403
+msgid "Bản quyền Pro"
+msgstr ""
+
+#: src/tmk_settings.pas:408
+msgid "Mua bản quyền"
+msgstr ""
+
+#: src/tmk_settings.pas:411
+msgid "Máy không có Internet: Kích hoạt Pro hiện \"Mã máy này\" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác."
+msgstr ""
+
+#: src/tmk_settings.pas:413
+msgid "Cập nhật tMediaKit"
+msgstr ""
+
+#: src/tmk_settings.pas:414
+msgid "Tự kiểm tra bản mới khi mở app (tối đa 1 lần / ngày)"
+msgstr ""
+
+#: src/tmk_settings.pas:417
+msgid "Đang dùng bản %s. Bản mới lấy từ trang phát hành chính thức (GitHub Releases), có kiểm tra mã SHA-256 trước khi cài."
+msgstr ""
+
+#: src/tmk_settings.pas:419 src/tmk_settings.pas:815
+msgid "Kiểm tra bản mới"
+msgstr ""
+
+#: src/tmk_settings.pas:421
+msgid "Dọn dẹp bản cũ"
+msgstr ""
+
+#: src/tmk_settings.pas:634
+msgid "Đã dọn file tạm."
+msgstr ""
+
+#: src/tmk_settings.pas:642
+msgid "có"
+msgstr ""
+
+#: src/tmk_settings.pas:644
+msgid "chưa có"
+msgstr ""
+
+#: src/tmk_settings.pas:673
+msgid "Không có bản cũ / file tạm của lần cập nhật trước."
+msgstr ""
+
+#: src/tmk_settings.pas:675
+msgid "Bản cũ & file tạm của lần cập nhật trước: %d mục · %s MB (tự dọn khi mở app)."
+msgstr ""
+
+#: src/tmk_settings.pas:812
+msgid "Giới thiệu "
+msgstr ""
+
+#: src/tmk_settings.pas:828
+msgid "Phiên bản "
+msgstr ""
+
+#: src/tmk_settings.pas:830
+msgid "Một app gọn cho 4 việc: tVid dựng video, tKar làm karaoke, tAud sửa audio, tPix xem & sửa ảnh. Mở được project của phần mềm quen thuộc."
+msgstr ""
+
+#: src/tmk_settings.pas:833
+msgid "Phát triển bởi "
+msgstr ""
+
+#: src/tmk_settings.pas:843
+msgid "Quyền riêng tư"
+msgstr ""
+
+#: src/tmk_settings.pas:847
+msgid "Bản quyền nội dung"
+msgstr ""
+
+#: src/tmk_settings.pas:850
+msgid "Phím tắt"
+msgstr ""
+
+#: src/tmk_settings.pas:851
+msgid "F1 hướng dẫn · Ctrl+, cài đặt · Esc về màn hình chính · Ctrl+S lưu project · Space phát / dừng · S tách clip (tVid)"
+msgstr ""
+
+#: src/tmk_settings.pas:854
+msgid "Dòng lệnh: tMediaKit-cli --help · Công cụ: ffmpeg, whisper.cpp, FluidSynth (tự tải khi cần), Demucs (tùy chọn)."
+msgstr ""
+
+#: src/tmk_settings.pas:856
+msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC) · soundfont GeneralUser GS (S. Christian Collins)."
+msgstr ""
+
 #: src/tmk_tools.pas:93
 msgid "Đang tải %s …"
 msgstr ""
@@ -1144,10 +1632,6 @@ msgstr ""
 
 #: src/tmk_ui.pas:168
 msgid "&Bỏ qua"
-msgstr ""
-
-#: src/tmk_ui.pas:169
-msgid "Tất cả"
 msgstr ""
 
 #: src/tmk_ui.pas:170
@@ -1454,7 +1938,7 @@ msgstr ""
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr ""
 
-#: tmk.lpr:47
+#: tmk.lpr:49
 msgid "tMediaKit đang chạy."
 msgstr ""
 

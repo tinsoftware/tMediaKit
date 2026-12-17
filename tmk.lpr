@@ -4,11 +4,12 @@ program tmk;
 
 {$mode objfpc}{$H+}
 {$R assets/tmk_assets.res}   // biểu tượng Lucide + phông (scripts/build-assets.sh)
+{$R assets/tmk_guide.res}    // Hướng dẫn sử dụng trong app – F1 (scripts/build-guide.sh)
 
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, Dialogs, SysUtils, tmk_sys,
-  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_main;
+  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_settings, tmk_kitlink, tmk_license, tmk_main;
 
 {$R *.res}
 
@@ -38,9 +39,10 @@ begin
     ExitCode := RunCli;
     Halt(ExitCode);
   end;
-  I18nInit('auto');
+  I18nInit(CfgLang);   // Cài đặt › Chung › Ngôn ngữ (auto / vi / en)
+  UiZoom := CfgZoom;   // cỡ chữ & giao diện – trước khi dựng cửa sổ
   TranslateLclStrings;
-  KitTranslate := @tmk_i18n._;   // chữ của tKit Link (ô giới thiệu app) theo ngôn ngữ app
+  KitLinkInit;   // tKit Link: tải HTTPS, SHA-256, dịch (KitTranslate) – trang Cài đặt › Ứng dụng liên kết
   if not RelaunchLock then
   begin
     Application.Initialize;
