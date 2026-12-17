@@ -18,9 +18,23 @@ tMediaKit puts four tools in one window: **tVid** video editing, **tKar** karaok
 
 ## 2. Home screen
 
-Click one of the four cards, or **drag a file** into the window – the right mode opens by file type
-(video / project → tVid, karaoke lyrics → tKar, audio → tAud, image → tPix). **Home** (or Esc) goes back;
-each mode keeps its work while you switch.
+Click one of the four cards, or **drop files / folders** into the window – the right mode opens:
+- video / projects → tVid, karaoke lyrics / MIDI / `.tmkk` projects → tKar, audio → tAud, images → tPix;
+- if the mode you are in can use the dropped files, it **stays**: in tVid, music becomes an **audio track** and `.srt` becomes
+  **subtitles**; in tKar, dropping music and lyrics together loads both;
+- mixed files: the mode that fits most of them opens (projects win) and skipped files are listed;
+- unknown extensions: ffmpeg is asked – video opens in tVid, audio-only in tAud.
+
+**Home** (or Esc) goes back; each mode keeps its work while you switch.
+
+**Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings**
+(Ctrl+,). **Update available** only shows when there is a new version.
+
+**Settings** pages:
+- **General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
+- **Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
+- **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);
+- **License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.
 
 ## 3. tPix – view & edit images
 
@@ -65,18 +79,41 @@ each mode keeps its work while you switch.
 
 ## 6. tVid – edit video
 
-1. **Add clip** (multi-select) or drag in videos / images (images last 4 seconds).
-2. **Timeline:** click to move the playhead; the preview shows the frame there. ← → move 1 s (Shift: 0.1 s), Home to start,
-   scroll to zoom.
-3. **Clip edits:** select a clip → **Split (S)**, **Delete**, **Move left / right**, **Clip speed**, **Clip volume**.
-4. **Frame:** 16:9, 9:16, 1:1, 4:5 with optional **Blurred fill**.
-5. **Text:** move the playhead → **Text** → content and seconds. Double-click text on the timeline to edit.
-6. **Auto subtitles:** speech recognition over the whole video creates a subtitle row; double-click to edit lines.
-7. **Music:** pick a file and its level (10 – 100 %); it loops if shorter than the video.
-8. **Preview** renders 8 seconds from the playhead. Space plays the source clip quickly.
-9. **Export MP4**, optionally with an NVIDIA GPU (falls back to CPU if it fails).
-10. **Save project** (`.tmkv`). **Import EDL** from Premiere Pro, DaVinci Resolve or Vegas keeps the cuts; effects,
-    transitions and titles are not carried over.
+1. **Add clip** (multi-select) or drop videos / images (images last 4 seconds).
+2. **Timeline** rows: clips · overlays · text · subtitles · audio (the thin pink strip at the bottom is background music).
+   - Click to move the playhead and select an item; the preview shows the frame there.
+   - **Drag clip edges** to trim (images: change duration). **Drag** text, overlays, audio to move them; drag edges to resize.
+   - ← → move 1 s (Shift: 0.1 s), Home to start, scroll to zoom.
+3. **Top option row** (whole project): **Frame** 16:9 / 9:16 / 1:1 / 4:5, **Blurred fill**, **Quality** 720p – 4K, **FPS**
+   24 – 60, **Music** level, **Fade music**, **Duck music under speech**.
+4. **Bottom option row** follows the selection:
+   - **clip:** speed, volume, **transition in** (fade, dissolve, through black / white, slide, wipe, circle…) and its length,
+     **brightness**, **contrast**, **saturation**, **rotate**, **flip**, **slow zoom** (images);
+   - **text:** position, size, colour, **text background**, animation (fade, pop). Double-click to edit the words;
+   - **overlay:** position (corners, centre), size 10 – 100 %;
+   - **audio:** volume, fade in / out.
+5. **Split (S)**, **Delete**, **Move clip left / right**.
+6. **Text:** move the playhead → **Text** → content and seconds.
+7. **Overlay:** logo / image (top right, until the end) or a small video (picture-in-picture, bottom right).
+8. **Audio:** voice-over or sound effects at the playhead. Dropping music into tVid also adds it here.
+9. **Auto subtitles:** speech recognition over the whole video; double-click to edit lines. Drop an `.srt` to add ready subtitles.
+10. **Music:** pick a file; it loops if shorter than the video.
+11. **Preview** renders 8 seconds from the playhead with everything applied. Space plays the source clip quickly.
+12. **Export:** choose **MP4** (video), **GIF** (animated, no sound) or **MP3** (audio only). **Export with GPU (NVIDIA)** speeds
+    up MP4; it falls back to CPU if it fails.
+13. **Save project** (`.tmkv`, Ctrl+S).
+14. **Import project** from other editors:
+
+    | Editor | Export as | Imported |
+    |---|---|---|
+    | Premiere Pro, DaVinci Resolve, Final Cut 7 | **FCP 7 XML** (`.xml`) | clips, speed, transitions, upper tracks → overlays, separate audio, titles |
+    | Final Cut Pro, DaVinci Resolve | **FCPXML** (`.fcpxml`, `.fcpxmld` bundle) | clips, transitions, connected clips → overlays / audio, titles |
+    | DaVinci, Kdenlive, Shotcut… | **OpenTimelineIO** (`.otio`) | clips, gaps, transitions, audio tracks |
+    | CapCut | `draft_content.json` in the project folder | clips, transitions, upper tracks → overlays, audio, text |
+    | Premiere, DaVinci, Vegas | **EDL** (`.edl`) | cuts of the video track |
+
+    Put the source media next to the project file if paths differ. Colour effects, keyframes and masks are not carried over.
+    Newer CapCut versions encrypt projects – export XML instead.
 
 ## 7. Command line
 
@@ -86,6 +123,8 @@ tMediaKit-cli --detect <file> [file…]
 tMediaKit-cli --kar-convert <lyrics> <out.ass|lrc>
 tMediaKit-cli --kar-project <lyrics> <music> <song.tmkk>
 tMediaKit-cli --kar-render <song.tmkk> <out.mp4|mp3|m4a|wav>
+tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <out.tmkv>
+tMediaKit-cli --vid-render <project> <out.mp4|gif|mp3>
 tMediaKit-cli --vid-args <project.tmkv|edl> <out.mp4>
 ```
 

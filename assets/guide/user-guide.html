@@ -71,7 +71,22 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Portable:</strong> create an empty <code>portable.txt</code> next to <code>tMediaKit.exe</code> → data is kept in the <code>data\</code> folder beside it.</li>
 </ul>
 <h2 id="2-home-screen">2. Home screen</h2>
-<p>Click one of the four cards, or <strong>drag a file</strong> into the window – the right mode opens by file type (video / project → tVid, karaoke lyrics → tKar, audio → tAud, image → tPix). <strong>Home</strong> (or Esc) goes back; each mode keeps its work while you switch.</p>
+<p>Click one of the four cards, or <strong>drop files / folders</strong> into the window – the right mode opens:</p>
+<ul>
+<li>video / projects → tVid, karaoke lyrics / MIDI / <code>.tmkk</code> projects → tKar, audio → tAud, images → tPix;</li>
+<li>if the mode you are in can use the dropped files, it <strong>stays</strong>: in tVid, music becomes an <strong>audio track</strong> and <code>.srt</code> becomes <strong>subtitles</strong>; in tKar, dropping music and lyrics together loads both;</li>
+<li>mixed files: the mode that fits most of them opens (projects win) and skipped files are listed;</li>
+<li>unknown extensions: ffmpeg is asked – video opens in tVid, audio-only in tAud.</li>
+</ul>
+<p><strong>Home</strong> (or Esc) goes back; each mode keeps its work while you switch.</p>
+<p><strong>Header</strong> (right): <strong>Language</strong> (VI / EN) · <strong>Text size</strong> (Aa, 90 – 175 %) · <strong>Guide</strong> (F1) · <strong>About</strong> · <strong>Settings</strong> (Ctrl+,). <strong>Update available</strong> only shows when there is a new version.</p>
+<p><strong>Settings</strong> pages:</p>
+<ul>
+<li><strong>General:</strong> language, text size, app suggestions in the status bar, data folder, clear temporary files;</li>
+<li><strong>Tools:</strong> status of ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
+<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);</li>
+<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.</li>
+</ul>
 <h2 id="3-tpix--view--edit-images">3. tPix – view &amp; edit images</h2>
 <div class="tbl"><table><thead><tr><th>Task</th><th>How</th></tr></thead><tbody>
 <tr><td>View</td><td>Open or drag in an image. ← → (Page Up / Page Down, Space) move through the folder</td></tr>
@@ -102,23 +117,46 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </ol>
 <h2 id="6-tvid--edit-video">6. tVid – edit video</h2>
 <ol>
-<li><strong>Add clip</strong> (multi-select) or drag in videos / images (images last 4 seconds).</li>
-<li><strong>Timeline:</strong> click to move the playhead; the preview shows the frame there. ← → move 1 s (Shift: 0.1 s), Home to start, scroll to zoom.</li>
-<li><strong>Clip edits:</strong> select a clip → <strong>Split (S)</strong>, <strong>Delete</strong>, <strong>Move left / right</strong>, <strong>Clip speed</strong>, <strong>Clip volume</strong>.</li>
-<li><strong>Frame:</strong> 16:9, 9:16, 1:1, 4:5 with optional <strong>Blurred fill</strong>.</li>
-<li><strong>Text:</strong> move the playhead → <strong>Text</strong> → content and seconds. Double-click text on the timeline to edit.</li>
-<li><strong>Auto subtitles:</strong> speech recognition over the whole video creates a subtitle row; double-click to edit lines.</li>
-<li><strong>Music:</strong> pick a file and its level (10 – 100 %); it loops if shorter than the video.</li>
-<li><strong>Preview</strong> renders 8 seconds from the playhead. Space plays the source clip quickly.</li>
-<li><strong>Export MP4</strong>, optionally with an NVIDIA GPU (falls back to CPU if it fails).</li>
-<li><strong>Save project</strong> (<code>.tmkv</code>). <strong>Import EDL</strong> from Premiere Pro, DaVinci Resolve or Vegas keeps the cuts; effects, transitions and titles are not carried over.</li>
+<li><strong>Add clip</strong> (multi-select) or drop videos / images (images last 4 seconds).</li>
+<li><strong>Timeline</strong> rows: clips · overlays · text · subtitles · audio (the thin pink strip at the bottom is background music).<ul>
+<li>Click to move the playhead and select an item; the preview shows the frame there.</li>
+<li><strong>Drag clip edges</strong> to trim (images: change duration). <strong>Drag</strong> text, overlays, audio to move them; drag edges to resize.</li>
+<li>← → move 1 s (Shift: 0.1 s), Home to start, scroll to zoom.</li>
+</ul></li>
+<li><strong>Top option row</strong> (whole project): <strong>Frame</strong> 16:9 / 9:16 / 1:1 / 4:5, <strong>Blurred fill</strong>, <strong>Quality</strong> 720p – 4K, <strong>FPS</strong> 24 – 60, <strong>Music</strong> level, <strong>Fade music</strong>, <strong>Duck music under speech</strong>.</li>
+<li><strong>Bottom option row</strong> follows the selection:<ul>
+<li><strong>clip:</strong> speed, volume, <strong>transition in</strong> (fade, dissolve, through black / white, slide, wipe, circle…) and its length, <strong>brightness</strong>, <strong>contrast</strong>, <strong>saturation</strong>, <strong>rotate</strong>, <strong>flip</strong>, <strong>slow zoom</strong> (images);</li>
+<li><strong>text:</strong> position, size, colour, <strong>text background</strong>, animation (fade, pop). Double-click to edit the words;</li>
+<li><strong>overlay:</strong> position (corners, centre), size 10 – 100 %;</li>
+<li><strong>audio:</strong> volume, fade in / out.</li>
+</ul></li>
+<li><strong>Split (S)</strong>, <strong>Delete</strong>, <strong>Move clip left / right</strong>.</li>
+<li><strong>Text:</strong> move the playhead → <strong>Text</strong> → content and seconds.</li>
+<li><strong>Overlay:</strong> logo / image (top right, until the end) or a small video (picture-in-picture, bottom right).</li>
+<li><strong>Audio:</strong> voice-over or sound effects at the playhead. Dropping music into tVid also adds it here.</li>
+<li><strong>Auto subtitles:</strong> speech recognition over the whole video; double-click to edit lines. Drop an <code>.srt</code> to add ready subtitles.</li>
+<li><strong>Music:</strong> pick a file; it loops if shorter than the video.</li>
+<li><strong>Preview</strong> renders 8 seconds from the playhead with everything applied. Space plays the source clip quickly.</li>
+<li><strong>Export:</strong> choose <strong>MP4</strong> (video), <strong>GIF</strong> (animated, no sound) or <strong>MP3</strong> (audio only). <strong>Export with GPU (NVIDIA)</strong> speeds up MP4; it falls back to CPU if it fails.</li>
+<li><strong>Save project</strong> (<code>.tmkv</code>, Ctrl+S).</li>
+<li><strong>Import project</strong> from other editors:</li>
 </ol>
+<div class="tbl"><table><thead><tr><th>Editor</th><th>Export as</th><th>Imported</th></tr></thead><tbody>
+<tr><td>Premiere Pro, DaVinci Resolve, Final Cut 7</td><td><strong>FCP 7 XML</strong> (<code>.xml</code>)</td><td>clips, speed, transitions, upper tracks → overlays, separate audio, titles</td></tr>
+<tr><td>Final Cut Pro, DaVinci Resolve</td><td><strong>FCPXML</strong> (<code>.fcpxml</code>, <code>.fcpxmld</code> bundle)</td><td>clips, transitions, connected clips → overlays / audio, titles</td></tr>
+<tr><td>DaVinci, Kdenlive, Shotcut…</td><td><strong>OpenTimelineIO</strong> (<code>.otio</code>)</td><td>clips, gaps, transitions, audio tracks</td></tr>
+<tr><td>CapCut</td><td><code>draft_content.json</code> in the project folder</td><td>clips, transitions, upper tracks → overlays, audio, text</td></tr>
+<tr><td>Premiere, DaVinci, Vegas</td><td><strong>EDL</strong> (<code>.edl</code>)</td><td>cuts of the video track</td></tr>
+</tbody></table></div>
+<p>Put the source media next to the project file if paths differ. Colour effects, keyframes and masks are not carried over. Newer CapCut versions encrypt projects – export XML instead.</p>
 <h2 id="7-command-line">7. Command line</h2>
 <pre><code>tMediaKit-cli --help
 tMediaKit-cli --detect &lt;file&gt; [file…]
 tMediaKit-cli --kar-convert &lt;lyrics&gt; &lt;out.ass|lrc&gt;
 tMediaKit-cli --kar-project &lt;lyrics&gt; &lt;music&gt; &lt;song.tmkk&gt;
 tMediaKit-cli --kar-render &lt;song.tmkk&gt; &lt;out.mp4|mp3|m4a|wav&gt;
+tMediaKit-cli --vid-import &lt;project.xml|fcpxml|otio|edl|draft_content.json&gt; &lt;out.tmkv&gt;
+tMediaKit-cli --vid-render &lt;project&gt; &lt;out.mp4|gif|mp3&gt;
 tMediaKit-cli --vid-args &lt;project.tmkv|edl&gt; &lt;out.mp4&gt;</code></pre>
 <p>Only use videos, music, lyrics and images you own or have permission to use.</p>
 <footer>Developed by <b><span class="tin">tin</span><span class="sw">software</span></b> ·

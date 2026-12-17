@@ -18,9 +18,23 @@ Mọi xử lý chạy ngay trên máy bạn; video, nhạc, ảnh không đượ
 
 ## 2. Màn hình chính
 
-Bấm một trong 4 thẻ, hoặc **kéo thả file** vào cửa sổ – app tự mở đúng chế độ theo loại file
-(video / project → tVid, file lời karaoke → tKar, nhạc → tAud, ảnh → tPix). Nút **Trang chính** (hoặc phím Esc) để quay lại;
-mỗi chế độ giữ nguyên việc đang làm khi bạn chuyển qua lại.
+Bấm một trong 4 thẻ, hoặc **kéo thả file / thư mục** vào cửa sổ – app tự mở đúng chế độ:
+- video / project → tVid, file lời karaoke / MIDI / project `.tmkk` → tKar, nhạc → tAud, ảnh → tPix;
+- đang ở một chế độ dùng được file vừa thả thì app **không chuyển chế độ**: ở tVid, thả nhạc thành **track âm thanh**,
+  thả `.srt` thành **phụ đề**; ở tKar, thả nhạc + file lời cùng lúc là nạp cả hai;
+- thả nhiều file khác loại: app chọn chế độ hợp với đa số file (project được ưu tiên), báo các file bị bỏ qua;
+- file đuôi lạ: app hỏi ffmpeg – có hình thì mở tVid, chỉ có tiếng thì mở tAud.
+
+Nút **Trang chính** (hoặc phím Esc) để quay lại; mỗi chế độ giữ nguyên việc đang làm khi bạn chuyển qua lại.
+
+**Thanh đầu** (bên phải): **Ngôn ngữ** (VI / EN) · **Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** ·
+**Cài đặt** (Ctrl+,). Nút **Có bản mới** chỉ hiện khi có bản cập nhật.
+
+**Cài đặt** gồm các trang:
+- **Chung:** ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;
+- **Công cụ:** tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;
+- **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);
+- **Bản quyền & cập nhật:** kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ.
 
 ## 3. tPix – Xem & sửa ảnh
 
@@ -84,18 +98,41 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 ## 6. tVid – Dựng video
 
 1. **Thêm clip** (chọn nhiều file) hoặc kéo thả video / ảnh vào cửa sổ. Ảnh hiện 4 giây.
-2. **Timeline:** bấm để đặt đầu đọc (vạch đỏ); khung trên hiện hình tại đầu đọc. ← → dời đầu đọc 1 giây (Shift: 0,1 giây),
-   Home về đầu, lăn chuột phóng to.
-3. **Sửa clip:** bấm chọn clip → **Tách (S)** tại đầu đọc, **Xóa** (Delete), **Đưa sang trái / phải**, đổi **Tốc độ clip**,
-   **Âm lượng clip** ở hàng tùy chọn.
-4. **Khung:** 16:9 (YouTube), 9:16 (TikTok / Shorts / Reels), 1:1, 4:5. **Nền mờ** lấp chỗ trống khi clip lệch tỉ lệ.
-5. **Chữ:** đặt đầu đọc → **Chữ** → nhập nội dung và số giây; chọn vị trí ở "Chữ mới ở". Bấm đúp vào chữ trên timeline để sửa.
-6. **Phụ đề tự động:** app nhận dạng giọng nói cả video (whisper.cpp) và tạo hàng phụ đề; bấm đúp để sửa từng dòng.
-7. **Nhạc nền:** chọn file nhạc, chỉnh mức Nhạc nền (10 – 100 %). Nhạc lặp lại nếu ngắn hơn video.
-8. **Xem thử** dựng 8 giây từ đầu đọc (có chữ, phụ đề, nhạc). Space phát nhanh file gốc của clip tại đầu đọc.
-9. **Xuất MP4.** Tích **Xuất bằng GPU (NVIDIA)** để nhanh hơn trên máy có card NVIDIA; không được thì app đề nghị xuất bằng CPU.
-10. **Lưu project** (`.tmkv`, Ctrl+S) để sửa tiếp sau. **Nhập EDL** mở timeline xuất từ Premiere Pro, DaVinci Resolve, Vegas
-    (File › Export › EDL): lấy đúng các đoạn cắt; hiệu ứng, chuyển cảnh, chữ của phần mềm gốc không chuyển sang.
+2. **Timeline** có 5 hàng: clip · lớp phủ · chữ · phụ đề · âm thanh (dải hồng mảnh dưới đáy là nhạc nền).
+   - Bấm để đặt đầu đọc (vạch đỏ) và chọn mục; khung trên hiện hình tại đầu đọc.
+   - **Kéo mép clip** để cắt đầu / đuôi (ảnh: đổi thời lượng). **Kéo** chữ, lớp phủ, âm thanh để dời; kéo mép để đổi độ dài.
+   - ← → dời đầu đọc 1 giây (Shift: 0,1 giây), Home về đầu, lăn chuột phóng to.
+3. **Hàng tùy chọn trên** (cả project): **Khung** 16:9 / 9:16 / 1:1 / 4:5, **Nền mờ**, **Chất lượng** 720p – 4K, **FPS**
+   24 – 60, mức **Nhạc nền**, **Fade nhạc**, **Nhỏ nhạc khi có tiếng** (nhạc tự giảm khi clip / lồng tiếng có tiếng nói).
+4. **Hàng tùy chọn dưới** đổi theo mục đang chọn:
+   - **clip:** tốc độ, âm lượng, **chuyển cảnh vào** (mờ dần, hòa tan, qua màu đen / trắng, trượt, quét, mở tròn…) và thời
+     lượng, **sáng**, **tương phản**, **màu**, **xoay**, **lật ngang**, **zoom chậm** (ảnh);
+   - **chữ:** vị trí, cỡ, màu chữ, **nền chữ**, hiệu ứng (mờ dần, bật lên). Bấm đúp vào chữ để sửa nội dung;
+   - **lớp phủ:** vị trí (4 góc, giữa), cỡ 10 – 100 %;
+   - **âm thanh:** âm lượng, fade vào / ra.
+5. **Tách (S)** tại đầu đọc, **Xóa** (Delete), **Đưa clip sang trái / phải**.
+6. **Chữ:** đặt đầu đọc → **Chữ** → nhập nội dung và số giây.
+7. **Lớp phủ:** logo / ảnh (mặc định góc phải trên, hiện tới hết video) hoặc video nhỏ (hình trong hình, góc phải dưới).
+8. **Âm thanh:** lồng tiếng, hiệu ứng – đặt tại đầu đọc. Kéo thả file nhạc vào tVid cũng thêm vào hàng âm thanh.
+9. **Phụ đề tự động:** app nhận dạng giọng nói cả video (whisper.cpp) và tạo hàng phụ đề; bấm đúp để sửa từng dòng.
+   Kéo thả file `.srt` để thêm phụ đề có sẵn.
+10. **Nhạc nền:** chọn file nhạc; nhạc lặp lại nếu ngắn hơn video.
+11. **Xem thử** dựng 8 giây từ đầu đọc (có đủ chuyển cảnh, lớp phủ, chữ, âm thanh). Space phát nhanh file gốc của clip.
+12. **Xuất:** chọn đuôi **MP4** (video), **GIF** (ảnh động, không tiếng) hoặc **MP3** (chỉ tiếng). Tích **Xuất bằng GPU (NVIDIA)**
+    để xuất MP4 nhanh hơn; không được thì app đề nghị xuất bằng CPU.
+13. **Lưu project** (`.tmkv`, Ctrl+S) để sửa tiếp sau.
+14. **Nhập project** của phần mềm khác:
+
+    | Phần mềm | Xuất ra | Lấy được |
+    |---|---|---|
+    | Premiere Pro, DaVinci Resolve, Final Cut 7 | **FCP 7 XML** (`.xml`) | clip, tốc độ, chuyển cảnh, track phụ → lớp phủ, nhạc riêng, chữ |
+    | Final Cut Pro, DaVinci Resolve | **FCPXML** (`.fcpxml`, gói `.fcpxmld`) | clip, chuyển cảnh, clip nối → lớp phủ / âm thanh, title |
+    | DaVinci, Kdenlive, Shotcut… | **OpenTimelineIO** (`.otio`) | clip, khoảng trống, chuyển cảnh, track âm thanh |
+    | CapCut | `draft_content.json` trong thư mục project | clip, chuyển cảnh, track phụ → lớp phủ, âm thanh, chữ |
+    | Premiere, DaVinci, Vegas | **EDL** (`.edl`) | đoạn cắt của track hình |
+
+    Đặt file video gốc cạnh file project nếu đường dẫn khác máy. Hiệu ứng màu, keyframe, mặt nạ không chuyển sang.
+    CapCut bản mới mã hóa file project – khi đó xuất XML rồi nhập.
 
 ## 7. Dòng lệnh
 
@@ -105,6 +142,8 @@ tMediaKit-cli --detect <file> [file…]              # chế độ hợp với t
 tMediaKit-cli --kar-convert <lời> <kết quả.ass|lrc> # đổi lời karaoke (lrc, ass, srt, txt, ksc, kar, mid, UltraStar)
 tMediaKit-cli --kar-project <lời> <nhạc> <bài.tmkk> # tạo project karaoke
 tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> # dựng video karaoke (đuôi .mp3/.m4a/.wav = xuất beat)
+tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <bài.tmkv>   # nhập project
+tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>   # dựng project tVid / project nhập được
 tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project
 ```
 

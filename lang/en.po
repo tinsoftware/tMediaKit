@@ -313,7 +313,7 @@ msgstr "Fade in over the first 3 seconds"
 msgid "Fade ra 3 giây cuối"
 msgstr "Fade out over the last 3 seconds"
 
-#: src/tmk_aud.pas:704
+#: src/tmk_aud.pas:704 src/tmk_vid.pas:844 src/tmk_vid.pas:892
 msgid "Âm lượng"
 msgstr "Volume"
 
@@ -337,7 +337,7 @@ msgstr "Normalizing loudness (-16 LUFS)"
 msgid "Đang giảm ồn"
 msgstr "Reducing noise"
 
-#: src/tmk_aud.pas:735 src/tmk_kar.pas:231
+#: src/tmk_aud.pas:735 src/tmk_kar.pas:231 src/tmk_vid.pas:843
 msgid "Tốc độ"
 msgstr "Speed"
 
@@ -577,11 +577,11 @@ msgstr "Open music"
 msgid "Mở lời"
 msgstr "Open lyrics"
 
-#: src/tmk_kar.pas:136 src/tmk_vid.pas:379
+#: src/tmk_kar.pas:136 src/tmk_vid.pas:708
 msgid "Mở project"
 msgstr "Open project"
 
-#: src/tmk_kar.pas:137
+#: src/tmk_kar.pas:137 src/tmk_vid.pas:709
 msgid "Lưu project (Ctrl+S)"
 msgstr "Save project (Ctrl+S)"
 
@@ -601,11 +601,11 @@ msgstr "0.1 s earlier"
 msgid "Muộn hơn 0,1 s"
 msgstr "0.1 s later"
 
-#: src/tmk_kar.pas:144 src/tmk_vid.pas:392
+#: src/tmk_kar.pas:144 src/tmk_vid.pas:723
 msgid "Xem thử"
 msgstr "Preview"
 
-#: src/tmk_kar.pas:145 src/tmk_vid.pas:393
+#: src/tmk_kar.pas:145
 msgid "Xuất MP4"
 msgstr "Export MP4"
 
@@ -717,11 +717,11 @@ msgstr "Rendering MIDI to audio"
 msgid "Project karaoke"
 msgstr "Karaoke project"
 
-#: src/tmk_kar.pas:766 src/tmk_vid.pas:794
+#: src/tmk_kar.pas:766 src/tmk_vid.pas:1426
 msgid "Không mở được project: "
 msgstr "Could not open the project: "
 
-#: src/tmk_kar.pas:805 src/tmk_vid.pas:838
+#: src/tmk_kar.pas:805 src/tmk_vid.pas:1470
 msgid "Đã lưu project: "
 msgstr "Project saved: "
 
@@ -741,11 +741,11 @@ msgstr "The lyrics have no timing – use Auto-sync lyrics or Sync with Space fi
 msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
 msgstr "Listening to the song and syncing lyrics (may take a few minutes)"
 
-#: src/tmk_kar.pas:870 src/tmk_vid.pas:1013
+#: src/tmk_kar.pas:870 src/tmk_vid.pas:1760
 msgid "Không tách được tiếng: "
 msgstr "Could not extract audio: "
 
-#: src/tmk_kar.pas:877 src/tmk_vid.pas:1020
+#: src/tmk_kar.pas:877 src/tmk_vid.pas:1767
 msgid "whisper.cpp lỗi: "
 msgstr "whisper.cpp error: "
 
@@ -801,7 +801,7 @@ msgstr "Vocals separated. Click Preview / Export MP4 / Export backing track agai
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr "Rendering a 20-second preview"
 
-#: src/tmk_kar.pas:1129 src/tmk_vid.pas:1102
+#: src/tmk_kar.pas:1129 src/tmk_vid.pas:1849
 msgid "Không dựng được bản xem thử: "
 msgstr "Could not render the preview: "
 
@@ -813,15 +813,15 @@ msgstr "Only %d / %d lines are synced – unsynced lines will not show. Export a
 msgid "Đang xuất video karaoke"
 msgstr "Exporting karaoke video"
 
-#: src/tmk_kar.pas:1169 src/tmk_vid.pas:1149
+#: src/tmk_kar.pas:1169 src/tmk_vid.pas:1903
 msgid "Không xuất được video: "
 msgstr "Could not export the video: "
 
-#: src/tmk_kar.pas:1172 src/tmk_vid.pas:1152
+#: src/tmk_kar.pas:1172 src/tmk_vid.pas:1906
 msgid "Đã xuất: "
 msgstr "Exported: "
 
-#: src/tmk_kar.pas:1172 src/tmk_vid.pas:1152
+#: src/tmk_kar.pas:1172 src/tmk_vid.pas:1906
 msgid "Mở thư mục chứa file?"
 msgstr "Open the containing folder?"
 
@@ -1149,7 +1149,7 @@ msgstr "Left"
 msgid "Phải"
 msgstr "Right"
 
-#: src/tmk_pix.pas:258
+#: src/tmk_pix.pas:258 src/tmk_vid.pas:864
 msgid "Lật ngang"
 msgstr "Flip horizontal"
 
@@ -1169,7 +1169,7 @@ msgstr "No crop"
 msgid "Độ sáng"
 msgstr "Brightness"
 
-#: src/tmk_pix.pas:277
+#: src/tmk_pix.pas:277 src/tmk_vid.pas:861
 msgid "Tương phản"
 msgstr "Contrast"
 
@@ -1725,195 +1725,395 @@ msgstr "Later"
 msgid "Bỏ qua bản này"
 msgstr "Skip this version"
 
-#: src/tmk_vid.pas:280
-msgid "Kéo thả video / ảnh vào đây hoặc bấm Thêm clip"
-msgstr "Drag videos / images here or click Add clip"
+#: src/tmk_vid.pas:419
+msgid "Lớp phủ (logo, hình trong hình)"
+msgstr "Overlays (logo, picture-in-picture)"
 
-#: src/tmk_vid.pas:378
-msgid "Thêm clip"
-msgstr "Add clip"
-
-#: src/tmk_vid.pas:380
-msgid "Lưu project"
-msgstr "Save project"
-
-#: src/tmk_vid.pas:381
-msgid "Nhập EDL (Premiere, DaVinci, Vegas)"
-msgstr "Import EDL (Premiere, DaVinci, Vegas)"
-
-#: src/tmk_vid.pas:383
-msgid "Tách (S)"
-msgstr "Split (S)"
-
-#: src/tmk_vid.pas:384
-msgid "Xóa (Delete)"
-msgstr "Delete"
-
-#: src/tmk_vid.pas:385
-msgid "Đưa clip sang trái"
-msgstr "Move clip left"
-
-#: src/tmk_vid.pas:386
-msgid "Đưa clip sang phải"
-msgstr "Move clip right"
-
-#: src/tmk_vid.pas:388
+#: src/tmk_vid.pas:420 src/tmk_vid.pas:717
 msgid "Chữ"
 msgstr "Text"
 
-#: src/tmk_vid.pas:389
+#: src/tmk_vid.pas:421
+msgid "Phụ đề"
+msgstr "Subtitles"
+
+#: src/tmk_vid.pas:422
+msgid "Âm thanh & nhạc nền"
+msgstr "Audio & background music"
+
+#: src/tmk_vid.pas:451
+msgid "Kéo thả video / ảnh vào đây hoặc bấm Thêm clip"
+msgstr "Drag videos / images here or click Add clip"
+
+#: src/tmk_vid.pas:707
+msgid "Thêm clip"
+msgstr "Add clip"
+
+#: src/tmk_vid.pas:710
+msgid "Nhập project (Premiere, DaVinci, Final Cut, CapCut, OTIO, EDL)"
+msgstr "Import project (Premiere, DaVinci, Final Cut, CapCut, OTIO, EDL)"
+
+#: src/tmk_vid.pas:712
+msgid "Tách (S)"
+msgstr "Split (S)"
+
+#: src/tmk_vid.pas:713
+msgid "Xóa (Delete)"
+msgstr "Delete"
+
+#: src/tmk_vid.pas:714
+msgid "Đưa clip sang trái"
+msgstr "Move clip left"
+
+#: src/tmk_vid.pas:715
+msgid "Đưa clip sang phải"
+msgstr "Move clip right"
+
+#: src/tmk_vid.pas:718 src/tmk_vid.pas:1649
+msgid "Lớp phủ"
+msgstr "Overlay"
+
+#: src/tmk_vid.pas:719 src/tmk_vid.pas:1721
+msgid "Âm thanh"
+msgstr "Audio"
+
+#: src/tmk_vid.pas:720
 msgid "Phụ đề tự động"
 msgstr "Auto subtitles"
 
-#: src/tmk_vid.pas:390 src/tmk_vid.pas:467
+#: src/tmk_vid.pas:721 src/tmk_vid.pas:824
 msgid "Nhạc nền"
 msgstr "Music"
 
-#: src/tmk_vid.pas:415
-msgid "tVid · Thêm clip hoặc kéo thả video / ảnh. Bấm timeline đặt đầu đọc, S tách, Delete xóa, Space phát thử, lăn chuột phóng to."
-msgstr "tVid · Add clips or drag in videos / images. Click the timeline to move the playhead, S split, Delete remove, Space play, scroll to zoom."
+#: src/tmk_vid.pas:724
+msgid "Xuất"
+msgstr "Export"
 
-#: src/tmk_vid.pas:458
+#: src/tmk_vid.pas:747
+msgid "tVid · Thêm clip hoặc kéo thả video / ảnh / nhạc. Bấm timeline đặt đầu đọc, kéo mép clip để cắt, S tách, Delete xóa, lăn chuột phóng to."
+msgstr "tVid · Add clips or drop video / images / music. Click the timeline to move the playhead, drag clip edges to trim, S splits, Delete removes, scroll to zoom."
+
+#: src/tmk_vid.pas:816
 msgid "Khung"
 msgstr "Frame"
 
-#: src/tmk_vid.pas:461
+#: src/tmk_vid.pas:818
 msgid "Nền mờ"
 msgstr "Blurred fill"
 
-#: src/tmk_vid.pas:465
-msgid "Tốc độ clip"
-msgstr "Clip speed"
+#: src/tmk_vid.pas:820
+msgid "Chất lượng"
+msgstr "Quality"
 
-#: src/tmk_vid.pas:466
-msgid "Âm lượng clip"
-msgstr "Clip volume"
+#: src/tmk_vid.pas:826
+msgid "Fade nhạc"
+msgstr "Fade music"
 
-#: src/tmk_vid.pas:468
-msgid "Chữ mới ở"
-msgstr "New text at"
+#: src/tmk_vid.pas:828
+msgid "Nhỏ nhạc khi có tiếng"
+msgstr "Duck music under speech"
 
-#: src/tmk_vid.pas:468
-msgid "dưới"
-msgstr "bottom"
-
-#: src/tmk_vid.pas:468
-msgid "giữa"
-msgstr "middle"
-
-#: src/tmk_vid.pas:468
-msgid "trên"
-msgstr "top"
-
-#: src/tmk_vid.pas:473
+#: src/tmk_vid.pas:830
 msgid "Xuất bằng GPU (NVIDIA)"
 msgstr "Export with GPU (NVIDIA)"
 
-#: src/tmk_vid.pas:546
+#: src/tmk_vid.pas:838
+msgid "Bấm chọn một clip, chữ, lớp phủ hoặc âm thanh trên timeline để chỉnh."
+msgstr "Click a clip, text, overlay or audio on the timeline to edit it."
+
+#: src/tmk_vid.pas:846 src/tmk_vid.pas:873
+msgid "Không"
+msgstr "None"
+
+#: src/tmk_vid.pas:847 src/tmk_vid.pas:873
+msgid "Mờ dần"
+msgstr "Fade"
+
+#: src/tmk_vid.pas:848
+msgid "Hòa tan"
+msgstr "Dissolve"
+
+#: src/tmk_vid.pas:849
+msgid "Qua màu đen"
+msgstr "Fade through black"
+
+#: src/tmk_vid.pas:850
+msgid "Qua màu trắng"
+msgstr "Fade through white"
+
+#: src/tmk_vid.pas:851
+msgid "Trượt trái"
+msgstr "Slide left"
+
+#: src/tmk_vid.pas:852
+msgid "Trượt phải"
+msgstr "Slide right"
+
+#: src/tmk_vid.pas:853
+msgid "Quét ngang"
+msgstr "Wipe"
+
+#: src/tmk_vid.pas:854
+msgid "Quét lên"
+msgstr "Wipe up"
+
+#: src/tmk_vid.pas:855
+msgid "Mở tròn"
+msgstr "Circle open"
+
+#: src/tmk_vid.pas:856
+msgid "Mở giữa"
+msgstr "Split open"
+
+#: src/tmk_vid.pas:857
+msgid "Ô vuông"
+msgstr "Pixelate"
+
+#: src/tmk_vid.pas:858
+msgid "Chuyển cảnh vào"
+msgstr "Transition in"
+
+#: src/tmk_vid.pas:860
+msgid "Sáng"
+msgstr "Brightness"
+
+#: src/tmk_vid.pas:862
+msgid "Màu"
+msgstr "Saturation"
+
+#: src/tmk_vid.pas:863
+msgid "Xoay"
+msgstr "Rotate"
+
+#: src/tmk_vid.pas:865
+msgid "Zoom chậm (ảnh)"
+msgstr "Slow zoom (images)"
+
+#: src/tmk_vid.pas:869 src/tmk_vid.pas:882
+msgid "Vị trí"
+msgstr "Position"
+
+#: src/tmk_vid.pas:869
+msgid "dưới"
+msgstr "bottom"
+
+#: src/tmk_vid.pas:869
+msgid "giữa"
+msgstr "middle"
+
+#: src/tmk_vid.pas:869
+msgid "trên"
+msgstr "top"
+
+#: src/tmk_vid.pas:870 src/tmk_vid.pas:883
+msgid "Cỡ"
+msgstr "Size"
+
+#: src/tmk_vid.pas:871
+msgid "Màu chữ"
+msgstr "Text colour"
+
+#: src/tmk_vid.pas:871
+msgid "Trắng"
+msgstr "White"
+
+#: src/tmk_vid.pas:871
+msgid "Vàng"
+msgstr "Yellow"
+
+#: src/tmk_vid.pas:871
+msgid "Đỏ"
+msgstr "Red"
+
+#: src/tmk_vid.pas:871
+msgid "Xanh lá"
+msgstr "Green"
+
+#: src/tmk_vid.pas:871
+msgid "Xanh dương"
+msgstr "Blue"
+
+#: src/tmk_vid.pas:871
+msgid "Đen"
+msgstr "Black"
+
+#: src/tmk_vid.pas:872
+msgid "Nền chữ"
+msgstr "Text background"
+
+#: src/tmk_vid.pas:873
+msgid "Hiệu ứng"
+msgstr "Animation"
+
+#: src/tmk_vid.pas:873
+msgid "Bật lên"
+msgstr "Pop"
+
+#: src/tmk_vid.pas:877
+msgid "Bấm đúp vào chữ trên timeline để sửa nội dung."
+msgstr "Double-click a text on the timeline to edit it."
+
+#: src/tmk_vid.pas:882
+msgid "Trên trái"
+msgstr "Top left"
+
+#: src/tmk_vid.pas:882
+msgid "Trên phải"
+msgstr "Top right"
+
+#: src/tmk_vid.pas:882
+msgid "Dưới trái"
+msgstr "Bottom left"
+
+#: src/tmk_vid.pas:882
+msgid "Dưới phải"
+msgstr "Bottom right"
+
+#: src/tmk_vid.pas:882
+msgid "Giữa"
+msgstr "Centre"
+
+#: src/tmk_vid.pas:887
+msgid "Kéo lớp phủ trên timeline để dời, kéo mép để đổi thời gian hiện."
+msgstr "Drag an overlay on the timeline to move it, drag its edges to change how long it shows."
+
+#: src/tmk_vid.pas:893
+msgid "Fade vào / ra"
+msgstr "Fade in / out"
+
+#: src/tmk_vid.pas:897
+msgid "Kéo đoạn âm thanh để dời, kéo mép để cắt đầu / đuôi."
+msgstr "Drag an audio clip to move it, drag its edges to trim it."
+
+#: src/tmk_vid.pas:1116
 msgid "%d clip · dài %s · đầu đọc %s"
 msgstr "%d clips · length %s · playhead %s"
 
-#: src/tmk_vid.pas:658
+#: src/tmk_vid.pas:1290
 msgid "Timeline chưa có clip nào – bấm Thêm clip."
 msgstr "The timeline has no clips – click Add clip."
 
-#: src/tmk_vid.pas:732
+#: src/tmk_vid.pas:1364 src/tmk_vid.pas:1704
 msgid "Không dùng được các file sau:"
 msgstr "These files could not be used:"
 
-#: src/tmk_vid.pas:748
+#: src/tmk_vid.pas:1380
 msgid "Video / ảnh"
 msgstr "Video / images"
 
-#: src/tmk_vid.pas:819 src/tmk_vid.pas:830
+#: src/tmk_vid.pas:1451 src/tmk_vid.pas:1462
 msgid "Project tVid"
 msgstr "tVid project"
 
-#: src/tmk_vid.pas:860
+#: src/tmk_vid.pas:1480
+msgid "Project phần mềm khác"
+msgstr "Projects from other editors"
+
+#: src/tmk_vid.pas:1507
 msgid "Nhập EDL"
 msgstr "Import EDL"
 
-#: src/tmk_vid.pas:860
+#: src/tmk_vid.pas:1507
 msgid "Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):"
 msgstr "Frame rate of the original timeline (e.g. 25, 30, 29.97, 24):"
 
-#: src/tmk_vid.pas:864
-msgid "EDL không có clip hình nào."
-msgstr "The EDL has no video clips."
+#: src/tmk_vid.pas:1514
+msgid "Không đọc được project CapCut. CapCut bản mới mã hóa file project – hãy dùng bản CapCut cũ hơn, hoặc xuất XML từ CapCut / DaVinci rồi nhập."
+msgstr "Could not read the CapCut project. Newer CapCut versions encrypt project files – use an older CapCut, or export XML from CapCut / DaVinci and import that."
 
-#: src/tmk_vid.pas:881
-msgid "Đã nhập EDL. Không tìm thấy các file nguồn sau (đặt cạnh file EDL rồi nhập lại):"
-msgstr "EDL imported. These source files were not found (put them next to the EDL and import again):"
+#: src/tmk_vid.pas:1516
+msgid "Project không có clip hình nào đọc được."
+msgstr "The project has no readable video clips."
 
-#: src/tmk_vid.pas:883
-msgid "Đã nhập %d clip từ EDL. Hiệu ứng, chuyển cảnh và chữ của phần mềm gốc không chuyển sang."
-msgstr "Imported %d clips from the EDL. Effects, transitions and titles from the original app are not carried over."
+#: src/tmk_vid.pas:1533
+msgid "Đã nhập project. Không tìm thấy các file nguồn sau (đặt cạnh file project rồi nhập lại):"
+msgstr "Project imported. These source files were not found (put them next to the project file and import again):"
 
-#: src/tmk_vid.pas:895
+#: src/tmk_vid.pas:1535
+msgid "Đã nhập %d clip, %d lớp phủ, %d âm thanh, %d chữ. Hiệu ứng màu, keyframe, mặt nạ của phần mềm gốc không chuyển sang."
+msgstr "Imported %d clips, %d overlays, %d audio, %d texts. Colour effects, keyframes and masks from the original editor are not carried over."
+
+#: src/tmk_vid.pas:1548
 msgid "Không tách được: đầu đọc phải nằm trong một clip, cách mép clip ít nhất 0,1 giây."
 msgstr "Cannot split: the playhead must be inside a clip, at least 0.1 s from its edges."
 
-#: src/tmk_vid.pas:905
-msgid "Bấm chọn một clip, chữ hoặc phụ đề trên timeline trước."
-msgstr "Click a clip, text or subtitle on the timeline first."
+#: src/tmk_vid.pas:1560
+msgid "Bấm chọn một clip, chữ, lớp phủ, âm thanh hoặc phụ đề trên timeline trước."
+msgstr "Click a clip, text, overlay, audio or subtitle on the timeline first."
 
-#: src/tmk_vid.pas:940 src/tmk_vid.pas:943
+#: src/tmk_vid.pas:1598 src/tmk_vid.pas:1601
 msgid "Thêm chữ"
 msgstr "Add text"
 
-#: src/tmk_vid.pas:940
+#: src/tmk_vid.pas:1598
 msgid "Nội dung chữ (hiện tại đầu đọc):"
 msgstr "Text (shown at the playhead):"
 
-#: src/tmk_vid.pas:943
+#: src/tmk_vid.pas:1601 src/tmk_vid.pas:1649
 msgid "Hiện trong bao nhiêu giây?"
 msgstr "Show for how many seconds?"
 
-#: src/tmk_vid.pas:959
+#: src/tmk_vid.pas:1619
 msgid "Sửa chữ"
 msgstr "Edit text"
 
-#: src/tmk_vid.pas:959 src/tmk_vid.pas:971
+#: src/tmk_vid.pas:1619 src/tmk_vid.pas:1634
 msgid "Nội dung (để trống = xóa):"
 msgstr "Text (leave empty to delete):"
 
-#: src/tmk_vid.pas:971
+#: src/tmk_vid.pas:1634
 msgid "Sửa phụ đề"
 msgstr "Edit subtitle"
 
-#: src/tmk_vid.pas:988
+#: src/tmk_vid.pas:1666
+msgid "Logo / ảnh / video"
+msgstr "Logo / image / video"
+
+#: src/tmk_vid.pas:1735
 msgid "Thay phụ đề hiện có bằng phụ đề nhận dạng mới?"
 msgstr "Replace the current subtitles with newly recognized ones?"
 
-#: src/tmk_vid.pas:1001
+#: src/tmk_vid.pas:1748
 msgid "Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)"
 msgstr "Recognizing speech for subtitles (may take a few minutes)"
 
-#: src/tmk_vid.pas:1023
+#: src/tmk_vid.pas:1770
 msgid "Không nhận ra lời nói nào."
 msgstr "No speech was recognized."
 
-#: src/tmk_vid.pas:1039
+#: src/tmk_vid.pas:1786
 msgid "Đã tạo %d dòng phụ đề. Bấm đúp vào phụ đề trên timeline để sửa chữ."
 msgstr "Created %d subtitle lines. Double-click a subtitle on the timeline to edit it."
 
-#: src/tmk_vid.pas:1046
+#: src/tmk_vid.pas:1793
 msgid "Nhạc"
 msgstr "Music"
 
-#: src/tmk_vid.pas:1051
+#: src/tmk_vid.pas:1798
 msgid "Bỏ nhạc nền?"
 msgstr "Remove the background music?"
 
-#: src/tmk_vid.pas:1093
+#: src/tmk_vid.pas:1840
 msgid "Đang dựng bản xem thử 8 giây"
 msgstr "Rendering an 8-second preview"
 
-#: src/tmk_vid.pas:1135
+#: src/tmk_vid.pas:1871
+msgid "Video MP4"
+msgstr "MP4 video"
+
+#: src/tmk_vid.pas:1871
+msgid "Ảnh động GIF"
+msgstr "Animated GIF"
+
+#: src/tmk_vid.pas:1871
+msgid "Âm thanh MP3"
+msgstr "MP3 audio"
+
+#: src/tmk_vid.pas:1889
 msgid "Đang xuất video"
 msgstr "Exporting video"
 
-#: src/tmk_vid.pas:1142
+#: src/tmk_vid.pas:1896
 msgid "Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?"
 msgstr "GPU export failed (this computer may not have an NVIDIA card). Export again with the CPU?"
 
@@ -1968,6 +2168,15 @@ msgstr "tMediaKit is already running."
 #~ msgid "%s · %s đang được phát triển."
 #~ msgstr "%s · %s is under development."
 
+#~ msgid "Bấm chọn một clip, chữ hoặc phụ đề trên timeline trước."
+#~ msgstr "Click a clip, text or subtitle on the timeline first."
+
+#~ msgid "Chữ mới ở"
+#~ msgstr "New text at"
+
+#~ msgid "EDL không có clip hình nào."
+#~ msgstr "The EDL has no video clips."
+
 #~ msgid "File sẽ mở bằng chế độ này: %s"
 #~ msgstr "This file will open in this mode: %s"
 
@@ -1977,12 +2186,33 @@ msgstr "tMediaKit is already running."
 #~ msgid "Khử giọng ca"
 #~ msgstr "Remove vocals"
 
+#~ msgid "Lưu project"
+#~ msgstr "Save project"
+
+#~ msgid "Nhập EDL (Premiere, DaVinci, Vegas)"
+#~ msgstr "Import EDL (Premiere, DaVinci, Vegas)"
+
 #~ msgid "Thời gian từng câu (bấm đúp để nghe từ câu đó)"
 #~ msgstr "Line timing (double-click to listen from that line)"
+
+#~ msgid "Tốc độ clip"
+#~ msgstr "Clip speed"
 
 #~ msgid "in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra"
 #~ msgstr "print the mode for each file (tvid / tkar / twav / tpix); exit code 1 if a file is not recognized"
 
 #~ msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
 #~ msgstr "tKar · 1. Open music  2. Paste lyrics (one line each) or Open lyrics  3. Auto-sync / Sync with Space  4. Export MP4"
+
+#~ msgid "tVid · Thêm clip hoặc kéo thả video / ảnh. Bấm timeline đặt đầu đọc, S tách, Delete xóa, Space phát thử, lăn chuột phóng to."
+#~ msgstr "tVid · Add clips or drag in videos / images. Click the timeline to move the playhead, S split, Delete remove, Space play, scroll to zoom."
+
+#~ msgid "Âm lượng clip"
+#~ msgstr "Clip volume"
+
+#~ msgid "Đã nhập %d clip từ EDL. Hiệu ứng, chuyển cảnh và chữ của phần mềm gốc không chuyển sang."
+#~ msgstr "Imported %d clips from the EDL. Effects, transitions and titles from the original app are not carried over."
+
+#~ msgid "Đã nhập EDL. Không tìm thấy các file nguồn sau (đặt cạnh file EDL rồi nhập lại):"
+#~ msgstr "EDL imported. These source files were not found (put them next to the EDL and import again):"
 

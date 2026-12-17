@@ -7,7 +7,18 @@ LI	**Linux (x86_64):** download `tMediaKit-linux-x86_64.tar.gz`, unzip, install 
 LI	**First use:** the app asks to download **ffmpeg** (about 130 MB, once). Speech recognition features (karaoke auto-sync, auto subtitles) also ask to download **whisper.cpp** and a recognition model (about 470 MB, once).
 LI	**Portable:** create an empty `portable.txt` next to `tMediaKit.exe` → data is kept in the `data\` folder beside it.
 H2	2-home-screen	2. Home screen
-P	Click one of the four cards, or **drag a file** into the window – the right mode opens by file type (video / project → tVid, karaoke lyrics → tKar, audio → tAud, image → tPix). **Home** (or Esc) goes back; each mode keeps its work while you switch.
+P	Click one of the four cards, or **drop files / folders** into the window – the right mode opens:
+LI	video / projects → tVid, karaoke lyrics / MIDI / `.tmkk` projects → tKar, audio → tAud, images → tPix;
+LI	if the mode you are in can use the dropped files, it **stays**: in tVid, music becomes an **audio track** and `.srt` becomes **subtitles**; in tKar, dropping music and lyrics together loads both;
+LI	mixed files: the mode that fits most of them opens (projects win) and skipped files are listed;
+LI	unknown extensions: ffmpeg is asked – video opens in tVid, audio-only in tAud.
+P	**Home** (or Esc) goes back; each mode keeps its work while you switch.
+P	**Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings** (Ctrl+,). **Update available** only shows when there is a new version.
+P	**Settings** pages:
+LI	**General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
+LI	**Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
+LI	**Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);
+LI	**License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.
 H2	3-tpix--view--edit-images	3. tPix – view & edit images
 TR	Task	How
 TR	View	Open or drag in an image. ← → (Page Up / Page Down, Space) move through the folder
@@ -33,22 +44,43 @@ OL	5.	**Preview** 20 seconds, then **Export MP4** (1920 × 1080, two alternating
 OL	6.	**Save lyrics** as ASS (Aegisub), enhanced LRC or plain text.
 OL	7.	**Save project (Ctrl+S)** as `.tmkk`; **Batch export…** renders every `.tmkk` project in a folder.
 H2	6-tvid--edit-video	6. tVid – edit video
-OL	1.	**Add clip** (multi-select) or drag in videos / images (images last 4 seconds).
-OL	2.	**Timeline:** click to move the playhead; the preview shows the frame there. ← → move 1 s (Shift: 0.1 s), Home to start, scroll to zoom.
-OL	3.	**Clip edits:** select a clip → **Split (S)**, **Delete**, **Move left / right**, **Clip speed**, **Clip volume**.
-OL	4.	**Frame:** 16:9, 9:16, 1:1, 4:5 with optional **Blurred fill**.
-OL	5.	**Text:** move the playhead → **Text** → content and seconds. Double-click text on the timeline to edit.
-OL	6.	**Auto subtitles:** speech recognition over the whole video creates a subtitle row; double-click to edit lines.
-OL	7.	**Music:** pick a file and its level (10 – 100 %); it loops if shorter than the video.
-OL	8.	**Preview** renders 8 seconds from the playhead. Space plays the source clip quickly.
-OL	9.	**Export MP4**, optionally with an NVIDIA GPU (falls back to CPU if it fails).
-OL	10.	**Save project** (`.tmkv`). **Import EDL** from Premiere Pro, DaVinci Resolve or Vegas keeps the cuts; effects, transitions and titles are not carried over.
+OL	1.	**Add clip** (multi-select) or drop videos / images (images last 4 seconds).
+OL	2.	**Timeline** rows: clips · overlays · text · subtitles · audio (the thin pink strip at the bottom is background music).
+LI2	Click to move the playhead and select an item; the preview shows the frame there.
+LI2	**Drag clip edges** to trim (images: change duration). **Drag** text, overlays, audio to move them; drag edges to resize.
+LI2	← → move 1 s (Shift: 0.1 s), Home to start, scroll to zoom.
+OL	3.	**Top option row** (whole project): **Frame** 16:9 / 9:16 / 1:1 / 4:5, **Blurred fill**, **Quality** 720p – 4K, **FPS** 24 – 60, **Music** level, **Fade music**, **Duck music under speech**.
+OL	4.	**Bottom option row** follows the selection:
+LI2	**clip:** speed, volume, **transition in** (fade, dissolve, through black / white, slide, wipe, circle…) and its length, **brightness**, **contrast**, **saturation**, **rotate**, **flip**, **slow zoom** (images);
+LI2	**text:** position, size, colour, **text background**, animation (fade, pop). Double-click to edit the words;
+LI2	**overlay:** position (corners, centre), size 10 – 100 %;
+LI2	**audio:** volume, fade in / out.
+OL	5.	**Split (S)**, **Delete**, **Move clip left / right**.
+OL	6.	**Text:** move the playhead → **Text** → content and seconds.
+OL	7.	**Overlay:** logo / image (top right, until the end) or a small video (picture-in-picture, bottom right).
+OL	8.	**Audio:** voice-over or sound effects at the playhead. Dropping music into tVid also adds it here.
+OL	9.	**Auto subtitles:** speech recognition over the whole video; double-click to edit lines. Drop an `.srt` to add ready subtitles.
+OL	10.	**Music:** pick a file; it loops if shorter than the video.
+OL	11.	**Preview** renders 8 seconds from the playhead with everything applied. Space plays the source clip quickly.
+OL	12.	**Export:** choose **MP4** (video), **GIF** (animated, no sound) or **MP3** (audio only). **Export with GPU (NVIDIA)** speeds up MP4; it falls back to CPU if it fails.
+OL	13.	**Save project** (`.tmkv`, Ctrl+S).
+OL	14.	**Import project** from other editors:
+TR	Editor	Export as	Imported
+TR	Premiere Pro, DaVinci Resolve, Final Cut 7	**FCP 7 XML** (`.xml`)	clips, speed, transitions, upper tracks → overlays, separate audio, titles
+TR	Final Cut Pro, DaVinci Resolve	**FCPXML** (`.fcpxml`, `.fcpxmld` bundle)	clips, transitions, connected clips → overlays / audio, titles
+TR	DaVinci, Kdenlive, Shotcut…	**OpenTimelineIO** (`.otio`)	clips, gaps, transitions, audio tracks
+TR	CapCut	`draft_content.json` in the project folder	clips, transitions, upper tracks → overlays, audio, text
+TR	Premiere, DaVinci, Vegas	**EDL** (`.edl`)	cuts of the video track
+/T
+P	Put the source media next to the project file if paths differ. Colour effects, keyframes and masks are not carried over. Newer CapCut versions encrypt projects – export XML instead.
 H2	7-command-line	7. Command line
 C	tMediaKit-cli --help
 C	tMediaKit-cli --detect <file> [file…]
 C	tMediaKit-cli --kar-convert <lyrics> <out.ass|lrc>
 C	tMediaKit-cli --kar-project <lyrics> <music> <song.tmkk>
 C	tMediaKit-cli --kar-render <song.tmkk> <out.mp4|mp3|m4a|wav>
+C	tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <out.tmkv>
+C	tMediaKit-cli --vid-render <project> <out.mp4|gif|mp3>
 C	tMediaKit-cli --vid-args <project.tmkv|edl> <out.mp4>
 /C
 P	Only use videos, music, lyrics and images you own or have permission to use.
