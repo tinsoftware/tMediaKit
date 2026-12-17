@@ -82,6 +82,24 @@ jobs:
             commit -q -m 'Dựng lại tài nguyên (logo, biểu tượng)'   # GITHUB_TOKEN không kích hoạt CI – không cần [skip ci] (thẻ đặt lên commit có [skip ci] sẽ không chạy CI)
           git push origin HEAD:main || echo "::warning::Không đẩy được tài nguyên lên main (main đã đổi) – lần chạy sau sẽ thử lại"
 
+  # kiểm tra secret RELEASES_TOKEN (không in giá trị): loại, độ dài, khoảng trắng thừa, mã HTTP khi gọi GitHub
+  token-check:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Kiểm tra RELEASES_TOKEN
+        env:
+          T: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "::warning::Chưa có secret RELEASES_TOKEN trong kho ${{ github.repository }}"; exit 0; fi
+          t=$(printf '%s' "$T" | tr -d ' \r\n\t')
+          if [ "$t" != "$T" ]; then ws='có khoảng trắng / xuống dòng thừa (CI tự bỏ)'; else ws='không có khoảng trắng thừa'; fi
+          case "$t" in github_pat_*) kind='fine-grained';; ghp_*) kind='classic';; *) kind='không rõ loại (không phải github_pat_ / ghp_)';; esac
+          u=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $t" https://api.github.com/user)
+          r=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $t" https://api.github.com/repos/tinsoftware/tMediaKit-releases)
+          w=$(curl -s -H "Authorization: Bearer $t" https://api.github.com/repos/tinsoftware/tMediaKit-releases | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('permissions',{}).get('push','?'))" 2>/dev/null || echo '?')
+          echo "::notice::RELEASES_TOKEN: $kind, dài ${#t} ký tự, $ws · /user → HTTP $u · kho tMediaKit-releases → HTTP $r · quyền ghi: $w"
+
   # bản web (Cloudflare Worker – web/): kiểm thử trang, sitemap, lõi karaoke JS. Triển khai do Cloudflare Workers Builds làm khi đẩy lên main.
   web:
     runs-on: ubuntu-24.04
@@ -177,7 +195,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: bash scripts/release-add.sh 'v${{ needs.version.outputs.ver }}' tMediaKit-linux-x86_64.tar.gz 'Bản Linux x86_64 (GTK2)'
+        run: |
+          export RELEASES_TOKEN=$(printf '%s' "$RELEASES_TOKEN" | tr -d ' \r\n\t')
+          bash scripts/release-add.sh 'v${{ needs.version.outputs.ver }}' tMediaKit-linux-x86_64.tar.gz 'Bản Linux x86_64 (GTK2)'
 
   windows:
     needs: [version, assets]
@@ -255,6 +275,7 @@ jobs:
           RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
           # số đã ghi vào exe ở bước "Ghi số phiên bản" – thẻ luôn khớp, app so 2 số này để biết có bản mới
+          $env:RELEASES_TOKEN = "$env:RELEASES_TOKEN".Trim()   # secret dán kèm xuống dòng → 401 Bad credentials
           $ver = '${{ needs.version.outputs.ver }}'
           $tag = "v$ver"
           $zip = 'tMediaKit-win64.zip'
