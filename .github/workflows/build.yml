@@ -316,7 +316,8 @@ jobs:
           function Fail-Rel($step, $o) { Write-Output "::error::$rel – $step thất bại: $($o -join ' ')"; throw "Không đăng được lên $rel ($step)" }
           $branch = gh api "repos/$rel" --jq .default_branch 2>&1
           if ($LASTEXITCODE -ne 0) { Fail-Rel 'đọc kho' $branch }
-          $id = gh api "repos/$rel/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | .id" 2>&1
+          $jq = '.[] | select(.tag_name == "' + $tag + '") | .id'
+          $id = gh api "repos/$rel/releases?per_page=100" --jq $jq 2>&1
           if ($LASTEXITCODE -ne 0) { Fail-Rel 'liệt kê Release' $id }
           $body = @{ tag_name = $tag; target_commitish = "$branch"; name = "tMediaKit $tag"; body = $notes; draft = $false; make_latest = 'true' }
           $jf = Join-Path $env:RUNNER_TEMP 'rel.json'
