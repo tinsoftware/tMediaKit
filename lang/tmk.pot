@@ -1279,7 +1279,7 @@ msgid "Chép mã máy"
 msgstr ""
 
 #: src/tmk_proform.pas:167
-msgid "Nhập mã ngắn TVA-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TVA1-… / mở file .lic để kích hoạt không cần mạng."
+msgid "Nhập mã ngắn TMK-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TMK1-… / mở file .lic để kích hoạt không cần mạng."
 msgstr ""
 
 #: src/tmk_proform.pas:172
@@ -1351,7 +1351,7 @@ msgid "Đang kích hoạt…"
 msgstr ""
 
 #: src/tmk_proform.pas:266
-msgid "Mã không đúng dạng: mã ngắn TVA-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TVA1-. Mã trọn bộ tKit: TKS-… / TKS1-…."
+msgid "Mã không đúng dạng: mã ngắn TMK-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TMK1-. Mã trọn bộ tKit: TKS-… / TKS1-…."
 msgstr ""
 
 #: src/tmk_proform.pas:275 src/tmk_proform.pas:295

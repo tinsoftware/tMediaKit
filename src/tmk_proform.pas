@@ -1,6 +1,6 @@
 { tMediaKit – hộp thoại "Kích hoạt Pro" (theo tFolderAudit tfa_proform, bố cục tGKIT: thanh đầu · nội dung cuộn · chân cố định):
-  tình trạng (dùng thử / đã kích hoạt / hết hạn), mã máy, kích hoạt online bằng mã ngắn TVA-XXXX-… hoặc offline bằng
-  mã dài TVA1-… / file .lic (cả mã trọn bộ tKit TKS-… / TKS1-…), kích hoạt máy không có Internet (trang tBox trên máy khác), gỡ mã khỏi máy, Mua / gia hạn Pro.
+  tình trạng (dùng thử / đã kích hoạt / hết hạn), mã máy, kích hoạt online bằng mã ngắn TMK-XXXX-… hoặc offline bằng
+  mã dài TMK1-… / file .lic (cả mã trọn bộ tKit TKS-… / TKS1-…), kích hoạt máy không có Internet (trang tBox trên máy khác), gỡ mã khỏi máy, Mua / gia hạn Pro.
   Mở từ Giới thiệu › Kích hoạt Pro và từ thông báo "… là tính năng PRO". }
 unit tmk_proform;
 
@@ -164,7 +164,7 @@ begin
   with Btn(_('Chép mã máy'), 'copy', 0, y, @CopyMidClick) do
     Left := x0 + w - Width;
   Inc(y, S(42));
-  l := Lbl(_('Nhập mã ngắn TVA-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TVA1-… / mở file .lic để kích hoạt không cần mạng.'),
+  l := Lbl(_('Nhập mã ngắn TMK-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TMK1-… / mở file .lic để kích hoạt không cần mạng.'),
     y, S(42));
   l.Font.Color := ClrInk;
   Inc(y, S(46));
@@ -263,7 +263,7 @@ begin
     else
     begin
       ok := False;
-      err := _('Mã không đúng dạng: mã ngắn TVA-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TVA1-. Mã trọn bộ tKit: TKS-… / TKS1-….');
+      err := _('Mã không đúng dạng: mã ngắn TMK-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TMK1-. Mã trọn bộ tKit: TKS-… / TKS1-….');
     end;
   finally
     Screen.Cursor := crDefault;
