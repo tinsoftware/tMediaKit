@@ -62,9 +62,13 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
 
 - Giao diện dựng bằng code (không .lfm); DPI: `S()`, cỡ chữ `FS()` – không viết số pixel trần.
 - Màu / phông / biểu tượng: `src/tmk_ui.pas`; hằng thương hiệu `src/tmk_brand.pas`. Không dùng màu logo cho chữ / nút.
-- Biểu tượng Lucide đóng gói trong `assets/tmk_assets.res` – **dùng biểu tượng mới phải thêm tên vào `ICONS` trong
-  `scripts/gen_assets.py` rồi chạy `scripts/build-assets.sh`** (commit cả `.res`). Hiện `.res` là bản tạm chép từ tVideoAuto:
-  chưa có `film`, `mic-vocal`, `audio-waveform`, `image` và logo `TMK_LOGO_*` (thiếu thì không vẽ, không lỗi).
+- Biểu tượng Lucide + logo (`assets/brand/tmk-logo.svg`) + phông đóng gói trong `assets/tmk_assets.res` – **dùng biểu tượng
+  mới phải thêm tên vào `ICONS` trong `scripts/gen_assets.py`**. Job CI `assets` chạy `scripts/build-assets.sh` mỗi lần build
+  (ghi `.res` bằng `scripts/make_res.py` khi không có lazres) và commit lại `.res` + `tmk.ico` vào main khi đổi;
+  máy dev: `bash scripts/build-assets.sh` (cần python3-cairosvg, pillow, npm). Tài nguyên thiếu thì không vẽ, không lỗi.
+- **Phát hành:** đẩy thẻ `v0.2.N` (hoặc Actions › Run workflow › Phát hành) → Release ở kho này + `tinsoftware/tMediaKit-releases`
+  (secret `RELEASES_TOKEN`), kèm `tMediaKit-update.json`, README và `docs/huong-dan-su-dung.md` / `docs/user-guide.md`.
+  Sửa tính năng thì sửa cả hai file hướng dẫn.
 - Lõi không phụ thuộc LCL để `tMediaKit-cli` build bằng `fpc` thường. Biến cục bộ không đặt tên `s`/`Icon`/`Hint`/`Text`/`Monitor`
   trong form (trùng `S()` / thuộc tính TForm).
 - **i18n:** chuỗi hiển thị viết tiếng Việt trong `_('…')`; sửa xong chạy `python3 scripts/i18n.py` rồi **dịch mục mới trong

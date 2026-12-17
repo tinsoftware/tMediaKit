@@ -20,6 +20,7 @@
         <TextName Value="tinsoftware.tMediaKit"/>
         <TextDesc Value="tMediaKit"/>
       </XPManifest>
+      <Icon Value="0"/>
     </General>
     <VersionInfo>
       <UseVersionInfo Value="True"/>

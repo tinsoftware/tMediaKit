@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# tMediaKit – dựng assets/tmk_assets.res (biểu tượng Lucide, logo, phông) bằng lazres.
-# Cần: python3 (cairosvg, pillow), npm, lazres (đi kèm Lazarus).
+# tMediaKit – dựng assets/tmk_assets.res (biểu tượng Lucide, logo, phông) + tmk.ico / tmk.icns từ assets/brand/tmk-logo.svg.
+# Cần: python3 (cairosvg, pillow), npm. Ghi .res bằng lazres nếu có (đi kèm Lazarus), không thì scripts/make_res.py.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TMP=$(mktemp -d)
 ( cd "$TMP" && npm pack lucide-static@1.86.0 --silent >/dev/null && tar xzf lucide-static-*.tgz )
 python3 scripts/gen_assets.py "$TMP/package/icons"
 rm -f assets/tmk_assets.res
-# lazres nhận tham số "file=TÊN"; chạy theo lô để tránh dòng lệnh quá dài
-xargs -a assets/gen/reslist.txt lazres assets/tmk_assets.res >/dev/null
+if command -v lazres >/dev/null 2>&1; then
+  # lazres nhận tham số "file=TÊN"; chạy theo lô để tránh dòng lệnh quá dài
+  xargs -a assets/gen/reslist.txt lazres assets/tmk_assets.res >/dev/null
+else
+  python3 scripts/make_res.py assets/gen/reslist.txt assets/tmk_assets.res
+fi
 rm -rf "$TMP"
-ls -la assets/tmk_assets.res
+ls -la assets/tmk_assets.res tmk.ico

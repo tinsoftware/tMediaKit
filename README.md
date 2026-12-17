@@ -6,6 +6,13 @@ Bộ công cụ media nhẹ, dễ dùng cho **Windows** (macOS / Linux build t�
 > **Bản 0.2 – MVP cả 4 chế độ** (nhánh phát triển). ffmpeg (và whisper.cpp khi dùng nhận dạng giọng nói) được app hỏi rồi tự
 > tải về lần đầu. Chi tiết từng chế độ và giới hạn hiện tại: bên dưới; kế hoạch: [docs/prd.md](docs/prd.md).
 
+## Tải về
+
+- **Windows 10/11 (64-bit):** tải `tMediaKit-win64.zip` ở trang
+  [Releases](https://github.com/tinsoftware/tMediaKit-releases/releases/latest) → giải nén → chạy `tMediaKit.exe`. Không cần cài.
+- **Linux x86_64:** `tMediaKit-linux-x86_64.tar.gz` cùng trang (cần `libgtk2.0-0`, `ffmpeg`).
+- Hướng dẫn: [tiếng Việt](docs/huong-dan-su-dung.md) · [English](docs/user-guide.md).
+
 ## Bốn chế độ trong một cửa sổ
 
 | Chế độ | Làm gì | Mở được |
@@ -63,7 +70,7 @@ thương hiệu: [`docs/BRAND.md`](docs/BRAND.md) · thuật ngữ: [`docs/thuat
 lazbuild tmk.lpi                                                  # Windows (Linux: --ws=gtk2 · macOS: --ws=cocoa)
 fpc -O2 -dTMK_CONSOLE -Fusrc -FUlib/cli -FEbin tmkcli.lpr         # bản dòng lệnh
 python3 scripts/i18n.py --check                                   # bản dịch
-bash scripts/build-assets.sh                                      # dựng lại biểu tượng + logo (cần assets/brand/tmk-logo.svg)
+bash scripts/build-assets.sh                                      # dựng lại biểu tượng + logo (cần python3-cairosvg, npm; CI tự làm)
 ```
 
 Phông chữ Chakra Petch & Exo 2: SIL Open Font License (`assets/fonts/OFL-*.txt`). Biểu tượng: Lucide (ISC).

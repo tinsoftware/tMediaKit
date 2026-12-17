@@ -1,29 +1,101 @@
-# tMediaKit (Lazarus / Free Pascal) – giai đoạn khung: build Linux + Windows, chạy thử bản dòng lệnh, đóng gói portable.
+# tMediaKit (Lazarus / Free Pascal) – bản máy tính Windows + Linux, theo khuôn build.yml của tVideoAuto.
 #  - Tự chạy mỗi lần push / Pull Request, hoặc bấm "Run workflow" (tab Actions › tMediaKit).
-#  - Phát hành (Release + kho tMediaKit-releases + tự cập nhật) thêm khi có bản dùng được – theo build.yml của tVideoAuto.
+#  - Phát hành: đẩy thẻ v* (VD v0.2.0) hoặc Run workflow + tích "Phát hành" (số tự tăng VERSION + .n).
+#    Release tạo ở kho mã nguồn và kho công khai tinsoftware/tMediaKit-releases (cần secret RELEASES_TOKEN – fine-grained,
+#    Contents: Read and write chỉ cho kho đó), kèm tMediaKit-update.json (tự cập nhật) và hướng dẫn sử dụng.
+#  - assets: dựng tài nguyên (biểu tượng Lucide, logo assets/brand/tmk-logo.svg, phông) → .res + tmk.ico cho 2 job build;
+#    trên nhánh main thì commit lại vào kho khi có thay đổi.
+#  - linux: build GTK2 + chạy thử dòng lệnh (nhận chế độ, đổi lời karaoke, dựng thật video từ EDL), đóng gói .tar.gz.
+#  - windows: build exe portable, chạy thử, chụp ảnh giao diện, đóng gói zip, tạo Release.
 name: tMediaKit
 on:
   push:
     branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Phát hành bản mới (số tự tăng: VERSION + .n → v0.2.0, v0.2.1…)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tmk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  linux:
+  # số phiên bản: VERSION giữ phần chính (VD 0.2); số cuối tự tăng mỗi lần phát hành theo các thẻ v0.2.* đã có.
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      ver: ${{ steps.v.outputs.ver }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          base=$(tr -d ' \r\n' < VERSION)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ver="${GITHUB_REF_NAME#v}"; rel=true
+          elif [ "${{ inputs.release }}" = "true" ]; then
+            git fetch --tags -q
+            last=$(git tag -l "v$base.*" | sed "s/^v$base\.//" | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
+            if [ -z "$last" ]; then n=0; else n=$((last + 1)); fi
+            ver="$base.$n"; rel=true
+          else
+            ver=$(sed -n "s/.*AppVersion *= *'\([^']*\)'.*/\1/p" src/tmk_brand.pas); rel=false
+          fi
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          echo "release=$rel" >> "$GITHUB_OUTPUT"
+          echo "### Phiên bản: $ver · phát hành: $rel" >> "$GITHUB_STEP_SUMMARY"
+
+  assets:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Dựng tài nguyên (biểu tượng, logo, phông)
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends python3-cairosvg python3-pil
+          bash scripts/build-assets.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assets
+          path: |
+            assets/tmk_assets.res
+            assets/brand/tmk.ico
+            assets/brand/tmk.icns
+            tmk.ico
+      - name: Commit tài nguyên mới vào main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add assets/tmk_assets.res assets/brand/tmk.ico assets/brand/tmk.icns tmk.ico
+          if git diff --cached --quiet; then echo "Tài nguyên không đổi"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Dựng lại tài nguyên (logo, biểu tượng) [skip ci]'
+          git push origin HEAD:main || echo "::warning::Không đẩy được tài nguyên lên main (main đã đổi) – lần chạy sau sẽ thử lại"
+
+  linux:
+    needs: [version, assets]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: assets
+          path: .
+      - name: Ghi số phiên bản ${{ needs.version.outputs.ver }}
+        run: sed -i "s/AppVersion *= *'[^']*'/AppVersion   = '${{ needs.version.outputs.ver }}'/" src/tmk_brand.pas && grep AppVersion src/tmk_brand.pas | head -1
       - name: Cài Lazarus / FPC
         run: |
           sudo apt-get update -q
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lazarus-3.0 lcl-gtk2-3.0 lcl-units-3.0 fpc
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lazarus-3.0 lcl-gtk2-3.0 lcl-units-3.0 fpc ffmpeg
       # lỗi biên dịch → ::error:: (annotation đọc được không cần quyền quản trị kho)
       - name: Build tMediaKit (giao diện, GTK2)
         run: |
@@ -61,7 +133,6 @@ jobs:
           cat out/bai2.lrc
           grep -q '<00:05.60>con' out/bai2.lrc
           # tVid: EDL (CMX 3600) → lệnh ffmpeg; dựng thật 2 clip từ video mẫu do ffmpeg tạo
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ffmpeg
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=d=6:s=640x360:r=25 -f lavfi -i sine=d=6 -shortest -c:v libx264 -c:a aac -y out/mau/clip.mp4
           printf 'TITLE: thu\nFCM: NON-DROP FRAME\n\n001  AX  V  C  00:00:01:00 00:00:03:00 00:00:00:00 00:00:02:00\n* FROM CLIP NAME: clip.mp4\n002  AX  V  C  00:00:04:00 00:00:05:12 00:00:02:00 00:00:03:12\n* FROM CLIP NAME: clip.mp4\n' > out/mau/thu.edl
           ./bin/tMediaKit-cli --vid-args out/mau/thu.edl out/vid.mp4 > out/vid.cmd
@@ -72,14 +143,49 @@ jobs:
           awk -v d="$d" 'BEGIN{exit !(d>3.2 && d<3.8)}'
       - name: Bản dịch
         run: python3 scripts/i18n.py --check
+      - name: Đóng gói Linux (x86_64, GTK2)
+        run: |
+          D=tMediaKit-linux-x86_64
+          mkdir -p $D
+          strip -s bin/tMediaKit -o $D/tMediaKit
+          strip -s bin/tMediaKit-cli -o $D/tMediaKit-cli
+          cp README.md docs/huong-dan-su-dung.md docs/user-guide.md $D/
+          cp assets/fonts/OFL-*.txt $D/
+          cp assets/brand/tmk-logo.svg $D/tMediaKit.svg
+          printf '%s\n' 'tMediaKit cho Linux (x86_64, giao diện GTK2) – bản thử nghiệm.' '' \
+            'Cần: libgtk2.0-0, ffmpeg (Ubuntu / Debian: sudo apt install libgtk2.0-0 ffmpeg), glibc 2.39+ (Ubuntu 24.04, Debian 13 trở lên).' \
+            'Chạy: ./tMediaKit  (dòng lệnh: ./tMediaKit-cli --help).' \
+            > $D/DOC-TRUOC.txt
+          tar czf $D.tar.gz $D
+          sha256sum $D.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tMediaKit-linux-x86_64
+          path: tMediaKit-linux-x86_64.tar.gz
+      - name: GitHub Release (Linux)
+        if: needs.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: bash scripts/release-add.sh 'v${{ needs.version.outputs.ver }}' tMediaKit-linux-x86_64.tar.gz 'Bản Linux x86_64 (GTK2)'
 
   windows:
+    needs: [version, assets]
     runs-on: windows-latest
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # lấy cả thẻ v* để ghi chú "Có gì mới" (scripts/release-notes.sh)
+      - uses: actions/download-artifact@v4
+        with:
+          name: assets
+          path: .
+      - name: Ghi số phiên bản ${{ needs.version.outputs.ver }}
+        shell: bash
+        run: sed -i "s/AppVersion *= *'[^']*'/AppVersion   = '${{ needs.version.outputs.ver }}'/" src/tmk_brand.pas && grep AppVersion src/tmk_brand.pas | head -1
       - uses: gcarreno/setup-lazarus@v3
         with:
           lazarus-version: stable
@@ -129,9 +235,80 @@ jobs:
       - name: Đóng gói portable
         run: |
           New-Item -ItemType Directory -Force pkg | Out-Null
-          Copy-Item bin/tMediaKit.exe, bin/tMediaKit-cli.exe, README.md pkg/
+          Copy-Item bin/tMediaKit.exe, bin/tMediaKit-cli.exe, README.md, docs/huong-dan-su-dung.md, docs/user-guide.md pkg/
           Copy-Item assets/fonts/OFL-*.txt pkg/
           Compress-Archive -Path pkg/* -DestinationPath tMediaKit-win64.zip -Force
+      - name: GitHub Release
+        if: needs.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          # số đã ghi vào exe ở bước "Ghi số phiên bản" – thẻ luôn khớp, app so 2 số này để biết có bản mới
+          $ver = '${{ needs.version.outputs.ver }}'
+          $tag = "v$ver"
+          $zip = 'tMediaKit-win64.zip'
+          # "Có gì mới" = tiêu đề commit từ bản cuối đã lên kho công khai tMediaKit-releases
+          $prev = ''
+          if ($env:RELEASES_TOKEN) {
+            $env:GH_TOKEN = $env:RELEASES_TOKEN
+            $prev = (gh api repos/tinsoftware/tMediaKit-releases/releases/latest --jq .tag_name 2>$null)
+            $env:GH_TOKEN = '${{ github.token }}'
+            if ($LASTEXITCODE -ne 0) { $prev = '' }
+          }
+          Write-Host "Ghi chú phát hành: từ '$prev' tới $tag"
+          bash -c "scripts/release-notes.sh $tag '$prev' > notes.md"   # bash ghi thẳng file – giữ nguyên UTF-8
+          if ($LASTEXITCODE -ne 0) { throw 'Không tạo được ghi chú phát hành' }
+          $notes = (Get-Content -Raw -Encoding utf8 notes.md).Trim()
+          Write-Host $notes
+          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $zip).Length
+          # tệp cập nhật dạng tinsoftware.net (nguồn 3 của app – trang tinsoftware.net/tMediaKit-update.json đọc lại tệp này)
+          function Write-Manifest($repo) {
+            @{ app = 'tMediaKit'; version = $ver; page = "https://github.com/$repo/releases/tag/$tag"; notes = $notes;
+               assets = @(@{ name = $zip; url = "https://github.com/$repo/releases/download/$tag/$zip"; size = $size; sha256 = $sha }) } |
+              ConvertTo-Json -Depth 5 | Out-File -Encoding utf8NoBOM tMediaKit-update.json
+          }
+          # 1. kho mã nguồn
+          Write-Manifest '${{ github.repository }}'
+          gh release create $tag $zip tMediaKit-update.json --title "tMediaKit $tag" --notes-file notes.md --latest --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip tMediaKit-update.json --clobber }
+          # 2. kho chỉ chứa bản phát hành, luôn công khai (nguồn 1 của tự cập nhật)
+          if (-not $env:RELEASES_TOKEN) {
+            Write-Output '::warning::Chưa có secret RELEASES_TOKEN – bỏ qua kho tinsoftware/tMediaKit-releases'
+            exit 0
+          }
+          $env:GH_TOKEN = $env:RELEASES_TOKEN
+          $rel = 'tinsoftware/tMediaKit-releases'
+          Write-Manifest $rel
+          gh release create $tag $zip tMediaKit-update.json --repo $rel --title "tMediaKit $tag" --notes-file notes.md --latest
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip tMediaKit-update.json --repo $rel --clobber }
+          if ($LASTEXITCODE -ne 0) { throw "Không đăng được lên $rel" }
+          # README + hướng dẫn sử dụng trên kho công khai – chỉ ghi khi nội dung đổi
+          $readme = "# tMediaKit – bản phát hành`n`nDựng video (tVid), làm karaoke (tKar), sửa audio (tAud), xem & sửa ảnh (tPix) – app máy tính của tinsoftware.`n`n" +
+            "- **Tải bản mới nhất:** [Releases](https://github.com/$rel/releases/latest) → ``tMediaKit-win64.zip`` (Windows 10/11 64-bit, portable) hoặc ``tMediaKit-linux-x86_64.tar.gz```n" +
+            "- **Hướng dẫn sử dụng:** [Tiếng Việt](docs/huong-dan-su-dung.md) · [English](docs/user-guide.md)`n" +
+            "- Trang giới thiệu: https://tinsoftware.net/app/tmediakit · tinsoftware89@gmail.com`n`n" +
+            "Kho này chỉ chứa bản phát hành để app tự cập nhật; mã nguồn ở kho riêng.`n"
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'README.md'), $readme, (New-Object Text.UTF8Encoding $false))
+          $files = @(@{ path = 'README.md'; src = (Join-Path $env:RUNNER_TEMP 'README.md') },
+                     @{ path = 'docs/huong-dan-su-dung.md'; src = 'docs/huong-dan-su-dung.md' },
+                     @{ path = 'docs/user-guide.md'; src = 'docs/user-guide.md' })
+          foreach ($f in $files) {
+            $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.src))
+            $raw = gh api "repos/$rel/contents/$($f.path)" 2>$null
+            $old = if ($LASTEXITCODE -eq 0) { $raw | ConvertFrom-Json } else { $null }
+            $body = @{ message = "$($f.path) $tag"; content = $b64 }
+            if ($old) {
+              if (($old.content -replace '\s', '') -eq $b64) { continue }
+              $body.sha = $old.sha
+            }
+            $jf = Join-Path $env:RUNNER_TEMP 'put.json'
+            [IO.File]::WriteAllText($jf, ($body | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+            gh api -X PUT "repos/$rel/contents/$($f.path)" --input $jf --silent
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Không đăng được $($f.path) lên $rel" }
+          }
+          $global:LASTEXITCODE = 0
       - uses: actions/upload-artifact@v4
         with:
           name: tMediaKit-win64
