@@ -437,7 +437,7 @@ msgstr "Only use videos, music, lyrics and images you own or have permission to 
 msgid "Không đọc được lời: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:40 src/tmk_kar.pas:723
+#: src/tmk_cli.pas:40 src/tmk_kar.pas:723 src/tmk_vid.pas:789
 msgid "Không ghi được: "
 msgstr ""
 
@@ -465,7 +465,7 @@ msgstr ""
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr "Open a file in the app: tMediaKit <file> – the right mode is picked automatically."
 
-#: src/tmk_cli.pas:86
+#: src/tmk_cli.pas:86 src/tmk_vid.pas:812
 msgid "EDL không có clip hình nào."
 msgstr ""
 
@@ -517,11 +517,11 @@ msgstr ""
 msgid "Muộn hơn 0,1 s"
 msgstr ""
 
-#: src/tmk_kar.pas:100
+#: src/tmk_kar.pas:100 src/tmk_vid.pas:390
 msgid "Xem thử"
 msgstr ""
 
-#: src/tmk_kar.pas:101
+#: src/tmk_kar.pas:101 src/tmk_vid.pas:391
 msgid "Xuất MP4"
 msgstr ""
 
@@ -585,11 +585,11 @@ msgstr ""
 msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
 msgstr ""
 
-#: src/tmk_kar.pas:392
+#: src/tmk_kar.pas:392 src/tmk_vid.pas:961
 msgid "Không tách được tiếng: "
 msgstr ""
 
-#: src/tmk_kar.pas:400
+#: src/tmk_kar.pas:400 src/tmk_vid.pas:968
 msgid "whisper.cpp lỗi: "
 msgstr ""
 
@@ -625,7 +625,7 @@ msgstr ""
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr ""
 
-#: src/tmk_kar.pas:641
+#: src/tmk_kar.pas:641 src/tmk_vid.pas:1050
 msgid "Không dựng được bản xem thử: "
 msgstr ""
 
@@ -641,15 +641,15 @@ msgstr ""
 msgid "Đang xuất video karaoke"
 msgstr ""
 
-#: src/tmk_kar.pas:683
+#: src/tmk_kar.pas:683 src/tmk_vid.pas:1097
 msgid "Không xuất được video: "
 msgstr ""
 
-#: src/tmk_kar.pas:687
+#: src/tmk_kar.pas:687 src/tmk_vid.pas:1100
 msgid "Đã xuất: "
 msgstr ""
 
-#: src/tmk_kar.pas:687
+#: src/tmk_kar.pas:687 src/tmk_vid.pas:1100
 msgid "Mở thư mục chứa file?"
 msgstr ""
 
@@ -673,15 +673,15 @@ msgstr ""
 msgid "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
 msgstr ""
 
-#: src/tmk_main.pas:197
+#: src/tmk_main.pas:198
 msgid "Bạn muốn làm gì?"
 msgstr "What would you like to do?"
 
-#: src/tmk_main.pas:212
+#: src/tmk_main.pas:213
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr "Or drag a video, music, image, karaoke file or project into the window – tMediaKit opens the right mode."
 
-#: src/tmk_main.pas:260
+#: src/tmk_main.pas:261
 msgid "Chưa nhận ra loại file: %s"
 msgstr "Unrecognized file type: %s"
 
@@ -980,6 +980,206 @@ msgstr "Hide app spotlight"
 #: src/tmk_ui.pas:702
 msgid "%s – %s"
 msgstr "%s – %s"
+
+#: src/tmk_vid.pas:278
+msgid "Kéo thả video / ảnh vào đây hoặc bấm Thêm clip"
+msgstr ""
+
+#: src/tmk_vid.pas:376
+msgid "Thêm clip"
+msgstr ""
+
+#: src/tmk_vid.pas:377
+msgid "Mở project"
+msgstr ""
+
+#: src/tmk_vid.pas:378
+msgid "Lưu project"
+msgstr ""
+
+#: src/tmk_vid.pas:379
+msgid "Nhập EDL (Premiere, DaVinci, Vegas)"
+msgstr ""
+
+#: src/tmk_vid.pas:381
+msgid "Tách (S)"
+msgstr ""
+
+#: src/tmk_vid.pas:382
+msgid "Xóa (Delete)"
+msgstr ""
+
+#: src/tmk_vid.pas:383
+msgid "Đưa clip sang trái"
+msgstr ""
+
+#: src/tmk_vid.pas:384
+msgid "Đưa clip sang phải"
+msgstr ""
+
+#: src/tmk_vid.pas:386
+msgid "Chữ"
+msgstr ""
+
+#: src/tmk_vid.pas:387
+msgid "Phụ đề tự động"
+msgstr ""
+
+#: src/tmk_vid.pas:388 src/tmk_vid.pas:465
+msgid "Nhạc nền"
+msgstr ""
+
+#: src/tmk_vid.pas:413
+msgid "tVid · Thêm clip hoặc kéo thả video / ảnh. Bấm timeline đặt đầu đọc, S tách, Delete xóa, Space phát thử, lăn chuột phóng to."
+msgstr ""
+
+#: src/tmk_vid.pas:456
+msgid "Khung"
+msgstr ""
+
+#: src/tmk_vid.pas:459
+msgid "Nền mờ"
+msgstr ""
+
+#: src/tmk_vid.pas:463
+msgid "Tốc độ clip"
+msgstr ""
+
+#: src/tmk_vid.pas:464
+msgid "Âm lượng clip"
+msgstr ""
+
+#: src/tmk_vid.pas:466
+msgid "Chữ mới ở"
+msgstr ""
+
+#: src/tmk_vid.pas:466
+msgid "dưới"
+msgstr ""
+
+#: src/tmk_vid.pas:466
+msgid "giữa"
+msgstr ""
+
+#: src/tmk_vid.pas:466
+msgid "trên"
+msgstr ""
+
+#: src/tmk_vid.pas:471
+msgid "Xuất bằng GPU (NVIDIA)"
+msgstr ""
+
+#: src/tmk_vid.pas:544
+msgid "%d clip · dài %s · đầu đọc %s"
+msgstr ""
+
+#: src/tmk_vid.pas:656
+msgid "Timeline chưa có clip nào – bấm Thêm clip."
+msgstr ""
+
+#: src/tmk_vid.pas:700
+msgid "Không đọc được video:"
+msgstr ""
+
+#: src/tmk_vid.pas:716
+msgid "Video / ảnh"
+msgstr ""
+
+#: src/tmk_vid.pas:742
+msgid "Không mở được project: "
+msgstr ""
+
+#: src/tmk_vid.pas:767 src/tmk_vid.pas:778
+msgid "Project tVid"
+msgstr ""
+
+#: src/tmk_vid.pas:786
+msgid "Đã lưu project: "
+msgstr ""
+
+#: src/tmk_vid.pas:808
+msgid "Nhập EDL"
+msgstr ""
+
+#: src/tmk_vid.pas:808
+msgid "Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):"
+msgstr ""
+
+#: src/tmk_vid.pas:829
+msgid "Đã nhập EDL. Không tìm thấy các file nguồn sau (đặt cạnh file EDL rồi nhập lại):"
+msgstr ""
+
+#: src/tmk_vid.pas:831
+msgid "Đã nhập %d clip từ EDL. Hiệu ứng, chuyển cảnh và chữ của phần mềm gốc không chuyển sang."
+msgstr ""
+
+#: src/tmk_vid.pas:843
+msgid "Không tách được: đầu đọc phải nằm trong một clip, cách mép clip ít nhất 0,1 giây."
+msgstr ""
+
+#: src/tmk_vid.pas:853
+msgid "Bấm chọn một clip, chữ hoặc phụ đề trên timeline trước."
+msgstr ""
+
+#: src/tmk_vid.pas:888 src/tmk_vid.pas:891
+msgid "Thêm chữ"
+msgstr ""
+
+#: src/tmk_vid.pas:888
+msgid "Nội dung chữ (hiện tại đầu đọc):"
+msgstr ""
+
+#: src/tmk_vid.pas:891
+msgid "Hiện trong bao nhiêu giây?"
+msgstr ""
+
+#: src/tmk_vid.pas:907
+msgid "Sửa chữ"
+msgstr ""
+
+#: src/tmk_vid.pas:907 src/tmk_vid.pas:919
+msgid "Nội dung (để trống = xóa):"
+msgstr ""
+
+#: src/tmk_vid.pas:919
+msgid "Sửa phụ đề"
+msgstr ""
+
+#: src/tmk_vid.pas:936
+msgid "Thay phụ đề hiện có bằng phụ đề nhận dạng mới?"
+msgstr ""
+
+#: src/tmk_vid.pas:949
+msgid "Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)"
+msgstr ""
+
+#: src/tmk_vid.pas:971
+msgid "Không nhận ra lời nói nào."
+msgstr ""
+
+#: src/tmk_vid.pas:987
+msgid "Đã tạo %d dòng phụ đề. Bấm đúp vào phụ đề trên timeline để sửa chữ."
+msgstr ""
+
+#: src/tmk_vid.pas:994
+msgid "Nhạc"
+msgstr ""
+
+#: src/tmk_vid.pas:999
+msgid "Bỏ nhạc nền?"
+msgstr ""
+
+#: src/tmk_vid.pas:1041
+msgid "Đang dựng bản xem thử 8 giây"
+msgstr ""
+
+#: src/tmk_vid.pas:1083
+msgid "Đang xuất video"
+msgstr ""
+
+#: src/tmk_vid.pas:1090
+msgid "Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?"
+msgstr ""
 
 #: src/tmk_view.pas:142
 msgid "Trang chính"

@@ -32,7 +32,7 @@ uses
 const
   { project / lời karaoke trước, vì .mid, .kar, .ass… không phải "audio" hay "video" thông thường }
   EXT_KAR = '.kar .mid .midi .kfn .ksc .lrc .ass .ssa .cdg';
-  EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .edl .xml .fcpxml .otio .prproj';
+  EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .edl .xml .fcpxml .otio .prproj .tmkv';
   EXT_AUD = '.mp3 .wav .flac .m4a .aac .ogg .opus .wma .aif .aiff .amr';
   EXT_PIX = '.jpg .jpeg .png .gif .webp .heic .heif .avif .bmp .tif .tiff .ico .svg .cr2 .cr3 .nef .arw .dng .orf .rw2 .raf';
 

@@ -22,9 +22,9 @@ type
     FDur: Double;
     FViewA, FViewB: Double;
     FSelA, FSelB: Double;
-    FCursor: Double;
+    FCurT: Double;
     FPlayPos: Double;       // < 0 = không phát
-    FDragging: Boolean;
+    FDrag: Boolean;
     FAnchor: Double;
     FOnChange: TNotifyEvent;
     function XOf(T: Double): Integer;
@@ -46,7 +46,7 @@ type
     procedure SetPlayPos(T: Double);
     property SelA: Double read FSelA;
     property SelB: Double read FSelB;
-    property Cursor_: Double read FCursor;
+    property Cursor_: Double read FCurT;
     property Duration: Double read FDur;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;
@@ -184,7 +184,7 @@ begin
   FDur := Max(0, ADur);
   FSelA := 0;
   FSelB := 0;
-  FCursor := 0;
+  FCurT := 0;
   ZoomAll;
 end;
 
@@ -319,7 +319,7 @@ begin
   c.Line(0, mid, Width, mid);
   // con trỏ
   c.Pen.Color := ClrInk;
-  x := XOf(FCursor);
+  x := XOf(FCurT);
   c.Line(x, WaveTop, x, Height);
   if FPlayPos >= 0 then
   begin
@@ -343,11 +343,11 @@ begin
   else
   begin
     FAnchor := TOf(X);
-    FCursor := FAnchor;
+    FCurT := FAnchor;
     FSelA := FAnchor;
     FSelB := FAnchor;
   end;
-  FDragging := True;
+  FDrag := True;
   Invalidate;
   if Assigned(FOnChange) then
     FOnChange(Self);
@@ -358,7 +358,7 @@ var
   t: Double;
 begin
   inherited MouseMove(Shift, X, Y);
-  if not FDragging then
+  if not FDrag then
     Exit;
   t := TOf(X);
   FSelA := Min(FAnchor, t);
@@ -371,9 +371,9 @@ end;
 procedure TWaveView.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   inherited MouseUp(Button, Shift, X, Y);
-  FDragging := False;
+  FDrag := False;
   if HasSel then
-    FCursor := FSelA;
+    FCurT := FSelA;
   if Assigned(FOnChange) then
     FOnChange(Self);
 end;
