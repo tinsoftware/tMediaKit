@@ -47,13 +47,21 @@ each mode keeps its work while you switch.
 ## 5. tKar – make karaoke
 
 1. **Open music.**
-2. **Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics** (`.txt`, `.lrc` incl. enhanced, `.ass` / `.ssa`
-   from Aegisub with word timing kept, `.srt`).
+2. **Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics**: `.txt`, `.lrc` (incl. enhanced), `.srt`,
+   `.ass` / `.ssa` (Aegisub, word timing kept), `.ksc` (Kara Title Maker / Sayatoo, experimental), `.kar` / `.mid` (MIDI lyrics –
+   if the MIDI has no audio the app offers to render it with FluidSynth, a one-time ~35 MB download) and UltraStar `.txt`.
+   **Duets:** start a line with `[Male]`, `[Female]` or `[Duet]` (Vietnamese `[Nam]`, `[Nữ]`, `[Song ca]` also work); `[Chung]`
+   returns to the normal colour.
 3. **Sync:** **Auto-sync lyrics** (whisper.cpp listens and matches each word), or **Sync with Space** – press Space as each
-   line starts, Esc to stop. **0.1 s earlier / later** shifts everything; double-click a line to listen from it.
-4. **Options:** Remove vocals (stereo recordings), Key ±6, Title / Artist, Background image or looping video.
-5. **Preview** 20 seconds, then **Export MP4** (1920 × 1080, two alternating lines, word-by-word color fill).
+   line starts (tick **Sync each word with Space** to tap every word), Esc to stop. Click a line to open the **word editor**:
+   waveform plus one block per word – **drag block edges** to fix timing, double-click a word to listen, scroll to zoom;
+   **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts everything.
+4. **Options:** Vocals – keep / **Remove vocals (filter)** / **AI vocal separation (Demucs**, `pip install demucs`); Key ±6;
+   Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist; background image or looping video.
+5. **Preview** 20 seconds, then **Export MP4** (1920 × 1080, two alternating lines, word-by-word colour fill), or
+   **Export backing track** (MP3 / M4A / WAV / FLAC).
 6. **Save lyrics** as ASS (Aegisub), enhanced LRC or plain text.
+7. **Save project (Ctrl+S)** as `.tmkk`; **Batch export…** renders every `.tmkk` project in a folder.
 
 ## 6. tVid – edit video
 
@@ -76,6 +84,8 @@ each mode keeps its work while you switch.
 tMediaKit-cli --help
 tMediaKit-cli --detect <file> [file…]
 tMediaKit-cli --kar-convert <lyrics> <out.ass|lrc>
+tMediaKit-cli --kar-project <lyrics> <music> <song.tmkk>
+tMediaKit-cli --kar-render <song.tmkk> <out.mp4|mp3|m4a|wav>
 tMediaKit-cli --vid-args <project.tmkv|edl> <out.mp4>
 ```
 

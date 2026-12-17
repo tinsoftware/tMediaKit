@@ -52,16 +52,34 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 ## 5. tKar – Làm karaoke
 
 1. **Mở nhạc** (MP3, FLAC, M4A… hoặc video).
-2. **Lời:** dán vào ô bên trái, **mỗi câu một dòng**; hoặc **Mở lời** từ file `.txt`, `.lrc` (cả LRC nâng cao), `.ass` / `.ssa`
-   (Aegisub – giữ nguyên thời gian từng chữ), `.srt`.
+2. **Lời:** dán vào ô bên trái, **mỗi câu một dòng**; hoặc **Mở lời** từ:
+   - `.txt`, `.lrc` (cả LRC nâng cao), `.srt`;
+   - `.ass` / `.ssa` (Aegisub – giữ nguyên thời gian từng chữ);
+   - `.ksc` (Kara Title Maker / Sayatoo – thử nghiệm);
+   - `.kar` / `.mid` (lời trong file MIDI). File MIDI chưa có nhạc thì app hỏi để **phát MIDI ra âm thanh** bằng FluidSynth
+     (tải một lần khoảng 35 MB);
+   - UltraStar `.txt` (có dòng `#BPM:`).
+   - **Song ca:** đặt `[Nam]`, `[Nữ]` hoặc `[Song ca]` ở đầu câu. Các câu sau giữ vai đó tới khi đổi; `[Chung]` để về màu thường.
+     Mỗi vai một màu chữ (xanh / hồng / vàng).
 3. **Canh lời** (gắn thời gian):
    - **Tự canh lời:** app nghe bài hát (whisper.cpp, chạy trên máy) và khớp từng chữ với lời bạn dán. Mất vài phút với bài 4 phút.
    - **Canh bằng phím Space:** chọn câu bắt đầu trong danh sách bên phải, bấm nút, rồi **gõ Space đúng lúc bắt đầu hát mỗi câu**.
-     Esc để dừng. Chữ trong câu được chia theo độ dài.
-   - Lệch đều cả bài: **Sớm hơn / Muộn hơn 0,1 s**. Bấm đúp một câu để nghe từ câu đó.
-4. **Tùy chọn:** Khử giọng ca (hợp với bản thu stereo), Tông ±6, Tên bài / Ca sĩ (hiện ở đầu video), Ảnh nền (ảnh hoặc video lặp).
+     Esc để dừng. Chữ trong câu được chia theo độ dài. Tích **Canh bằng Space từng chữ** để gõ Space cho **từng chữ**.
+   - **Sửa từng chữ:** bấm một câu trong danh sách – khung dưới hiện dạng sóng và mỗi chữ một khối. **Kéo mép khối** để chỉnh lúc
+     bắt đầu / kết thúc chữ; bấm đúp vào chữ để nghe từ chữ đó; lăn chuột để phóng to. **Nghe câu**, **Nghe chậm ×0,75**,
+     **Nghe lặp** để soát kỹ.
+   - Lệch đều cả bài: **Sớm hơn / Muộn hơn 0,1 s**.
+4. **Tùy chọn:**
+   - **Giọng ca:** Giữ nguyên / **Khử giọng (lọc)** (nhanh, hợp với bản thu stereo) / **Tách giọng AI (Demucs)** (sạch hơn nhiều;
+     cần cài `pip install demucs`).
+   - **Tông** ±6, **Tốc độ** ×0,8 – ×1,2 (lời tự khớp theo).
+   - **Đếm nhịp:** 3 chấm đếm ngược trước câu đầu và sau đoạn nhạc dạo dài.
+   - Tên bài / Ca sĩ (hiện ở đầu video), Ảnh nền (ảnh hoặc video lặp).
 5. **Xem thử** 20 giây từ câu đang chọn, rồi **Xuất MP4** (1920 × 1080, chữ 2 dòng xen kẽ, đổi màu theo từng chữ).
+   **Xuất beat** ra MP3 / M4A / WAV / FLAC (đã khử giọng, đổi tông, tốc độ).
 6. **Lưu lời** ra ASS (mở tiếp được bằng Aegisub), LRC nâng cao, hoặc lời thường.
+7. **Lưu project (Ctrl+S)** ra file `.tmkk` để làm tiếp sau. **Xuất hàng loạt…** dựng video cho mọi project `.tmkk` trong một
+   thư mục (video nằm cạnh từng file project).
 
 ## 6. tVid – Dựng video
 
@@ -84,7 +102,9 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 ```
 tMediaKit-cli --help
 tMediaKit-cli --detect <file> [file…]              # chế độ hợp với từng file
-tMediaKit-cli --kar-convert <lời> <kết quả.ass|lrc> # đổi lời karaoke
+tMediaKit-cli --kar-convert <lời> <kết quả.ass|lrc> # đổi lời karaoke (lrc, ass, srt, txt, ksc, kar, mid, UltraStar)
+tMediaKit-cli --kar-project <lời> <nhạc> <bài.tmkk> # tạo project karaoke
+tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> # dựng video karaoke (đuôi .mp3/.m4a/.wav = xuất beat)
 tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project
 ```
 
