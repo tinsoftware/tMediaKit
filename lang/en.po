@@ -337,7 +337,7 @@ msgstr "Normalizing loudness (-16 LUFS)"
 msgid "Đang giảm ồn"
 msgstr "Reducing noise"
 
-#: src/tmk_aud.pas:728
+#: src/tmk_aud.pas:728 src/tmk_kar.pas:229
 msgid "Tốc độ"
 msgstr "Speed"
 
@@ -365,7 +365,7 @@ msgstr "Pitch %s semitones"
 msgid "Audio / video"
 msgstr "Audio / video"
 
-#: src/tmk_aud.pas:823 src/tmk_kar.pas:240 src/tmk_kar.pas:248 src/tmk_kar.pas:522
+#: src/tmk_aud.pas:823 src/tmk_kar.pas:639 src/tmk_kar.pas:647 src/tmk_kar.pas:994
 msgid "Mọi file"
 msgstr "All files"
 
@@ -437,7 +437,7 @@ msgstr "Only use videos, music, lyrics and images you own or have permission to 
 msgid "Không đọc được lời: %s (%s)"
 msgstr "Could not read lyrics: %s (%s)"
 
-#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_kar.pas:724 src/tmk_vid.pas:789
+#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_kar.pas:771 src/tmk_kar.pas:1204
 msgid "Không ghi được: "
 msgstr "Could not write: "
 
@@ -449,7 +449,7 @@ msgstr ""
 msgid "Không đọc được project: %s (%s)"
 msgstr "Could not read project: %s (%s)"
 
-#: src/tmk_cli.pas:58 src/tmk_media.pas:144 src/tmk_media.pas:469
+#: src/tmk_cli.pas:58 src/tmk_media.pas:146 src/tmk_media.pas:487
 msgid "Chưa có ffmpeg."
 msgstr "ffmpeg is not installed."
 
@@ -513,181 +513,313 @@ msgstr "Needs 2 arguments: the project file and the output file."
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr "Unknown argument: %s (see --help)"
 
-#: src/tmk_kar.pas:92
+#: src/tmk_kar.pas:132
 msgid "Mở nhạc"
 msgstr "Open music"
 
-#: src/tmk_kar.pas:93
+#: src/tmk_kar.pas:133
 msgid "Mở lời"
 msgstr "Open lyrics"
 
-#: src/tmk_kar.pas:95
+#: src/tmk_kar.pas:134 src/tmk_vid.pas:377
+msgid "Mở project"
+msgstr "Open project"
+
+#: src/tmk_kar.pas:135
+msgid "Lưu project (Ctrl+S)"
+msgstr ""
+
+#: src/tmk_kar.pas:137
 msgid "Tự canh lời"
 msgstr "Auto-sync lyrics"
 
-#: src/tmk_kar.pas:96
+#: src/tmk_kar.pas:138
 msgid "Canh bằng phím Space"
 msgstr "Sync with Space key"
 
-#: src/tmk_kar.pas:97
+#: src/tmk_kar.pas:139
 msgid "Sớm hơn 0,1 s"
 msgstr "0.1 s earlier"
 
-#: src/tmk_kar.pas:98
+#: src/tmk_kar.pas:140
 msgid "Muộn hơn 0,1 s"
 msgstr "0.1 s later"
 
-#: src/tmk_kar.pas:100 src/tmk_vid.pas:390
+#: src/tmk_kar.pas:142 src/tmk_vid.pas:390
 msgid "Xem thử"
 msgstr "Preview"
 
-#: src/tmk_kar.pas:101 src/tmk_vid.pas:391
+#: src/tmk_kar.pas:143 src/tmk_vid.pas:391
 msgid "Xuất MP4"
 msgstr "Export MP4"
 
-#: src/tmk_kar.pas:102
+#: src/tmk_kar.pas:144
+msgid "Xuất beat"
+msgstr ""
+
+#: src/tmk_kar.pas:145
 msgid "Lưu lời"
 msgstr "Save lyrics"
 
-#: src/tmk_kar.pas:125
-msgid "Thời gian từng câu (bấm đúp để nghe từ câu đó)"
-msgstr "Line timing (double-click to listen from that line)"
+#: src/tmk_kar.pas:146
+msgid "Xuất hàng loạt…"
+msgstr ""
 
-#: src/tmk_kar.pas:137
-msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
-msgstr "tKar · 1. Open music  2. Paste lyrics (one line each) or Open lyrics  3. Auto-sync / Sync with Space  4. Export MP4"
+#: src/tmk_kar.pas:173
+msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng; [Nam] [Nữ] [Song ca] cho song ca) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
+msgstr ""
 
-#: src/tmk_kar.pas:167
-msgid "Khử giọng ca"
-msgstr "Remove vocals"
+#: src/tmk_kar.pas:222
+msgid "Giọng ca"
+msgstr ""
 
-#: src/tmk_kar.pas:171
+#: src/tmk_kar.pas:223 src/tmk_pix.pas:288
+msgid "Giữ nguyên"
+msgstr "Original"
+
+#: src/tmk_kar.pas:223
+msgid "Khử giọng (lọc)"
+msgstr ""
+
+#: src/tmk_kar.pas:223
+msgid "Tách giọng AI (Demucs)"
+msgstr ""
+
+#: src/tmk_kar.pas:224
 msgid "Tông"
 msgstr "Key"
 
-#: src/tmk_kar.pas:184
+#: src/tmk_kar.pas:237
+msgid "Đếm nhịp"
+msgstr ""
+
+#: src/tmk_kar.pas:242
 msgid "Tên bài"
 msgstr "Title"
 
-#: src/tmk_kar.pas:189
+#: src/tmk_kar.pas:248
 msgid "Ca sĩ"
 msgstr "Artist"
 
-#: src/tmk_kar.pas:197
+#: src/tmk_kar.pas:257
 msgid "Ảnh nền…"
 msgstr "Background…"
 
-#: src/tmk_kar.pas:239
-msgid "Nhạc / video"
-msgstr "Music / video"
+#: src/tmk_kar.pas:310
+msgid "Nghe câu"
+msgstr ""
 
-#: src/tmk_kar.pas:248
-msgid "Lời bài hát"
-msgstr "Lyrics"
+#: src/tmk_kar.pas:311
+msgid "Nghe chậm ×0,75"
+msgstr ""
 
-#: src/tmk_kar.pas:259
-msgid "Không đọc được lời: "
-msgstr "Could not read lyrics: "
+#: src/tmk_kar.pas:312
+msgid "Nghe lặp"
+msgstr ""
 
-#: src/tmk_kar.pas:326
+#: src/tmk_kar.pas:313 src/tmk_ui.pas:166
+msgid "Dừng"
+msgstr "Stop"
+
+#: src/tmk_kar.pas:316
+msgid "Canh bằng Space từng chữ"
+msgstr ""
+
+#: src/tmk_kar.pas:322
+msgid "Thời gian từng câu – bấm để sửa từng chữ bên dưới, bấm đúp để nghe"
+msgstr ""
+
+#: src/tmk_kar.pas:459
 msgid "%d câu, đã canh %d"
 msgstr "%d lines, %d synced"
 
-#: src/tmk_kar.pas:349
+#: src/tmk_kar.pas:579 src/tmk_kar.pas:741
+msgid "Đang đọc dạng sóng"
+msgstr ""
+
+#: src/tmk_kar.pas:638
+msgid "Nhạc / video"
+msgstr "Music / video"
+
+#: src/tmk_kar.pas:647
+msgid "Lời bài hát"
+msgstr "Lyrics"
+
+#: src/tmk_kar.pas:659
+msgid "Không đọc được lời: "
+msgstr "Could not read lyrics: "
+
+#: src/tmk_kar.pas:679
+msgid "File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?"
+msgstr ""
+
+#: src/tmk_kar.pas:687
+msgid "Đang phát MIDI ra âm thanh"
+msgstr ""
+
+#: src/tmk_kar.pas:723 src/tmk_kar.pas:760
+msgid "Project karaoke"
+msgstr ""
+
+#: src/tmk_kar.pas:729 src/tmk_vid.pas:742
+msgid "Không mở được project: "
+msgstr "Could not open the project: "
+
+#: src/tmk_kar.pas:768 src/tmk_vid.pas:786
+msgid "Đã lưu project: "
+msgstr "Project saved: "
+
+#: src/tmk_kar.pas:782
 msgid "Chưa mở nhạc."
 msgstr "No music is open."
 
-#: src/tmk_kar.pas:354
+#: src/tmk_kar.pas:787
 msgid "Chưa có lời – dán lời vào ô bên trái (mỗi câu một dòng) hoặc bấm Mở lời."
 msgstr "No lyrics yet – paste them on the left (one line each) or click Open lyrics."
 
-#: src/tmk_kar.pas:377
-msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
-msgstr "Listening to the song and syncing lyrics (may take a few minutes)"
-
-#: src/tmk_kar.pas:392 src/tmk_vid.pas:961
-msgid "Không tách được tiếng: "
-msgstr "Could not extract audio: "
-
-#: src/tmk_kar.pas:400 src/tmk_vid.pas:968
-msgid "whisper.cpp lỗi: "
-msgstr "whisper.cpp error: "
-
-#: src/tmk_kar.pas:403
-msgid "Không nhận ra lời hát nào trong bài."
-msgstr "No sung words were recognized in the song."
-
-#: src/tmk_kar.pas:426
-msgid "Đã canh lời: khớp %d / %d chữ, phần còn lại nội suy. Nghe lại và chỉnh bằng Canh bằng phím Space nếu cần."
-msgstr "Lyrics synced: %d / %d words matched, the rest interpolated. Listen back and fix with Sync with Space if needed."
-
-#: src/tmk_kar.pas:461
-msgid "Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng."
-msgstr "Syncing: press Space as line %d starts. Esc to stop."
-
-#: src/tmk_kar.pas:490
-msgid "Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng."
-msgstr "Syncing: press Space as line %d / %d starts. Esc to stop."
-
-#: src/tmk_kar.pas:522
-msgid "Ảnh / video nền"
-msgstr "Background image / video"
-
-#: src/tmk_kar.pas:525
-msgid "Nền: "
-msgstr "Background: "
-
-#: src/tmk_kar.pas:527
-msgid "Bỏ ảnh nền, dùng nền màu?"
-msgstr "Remove the background image and use a plain color?"
-
-#: src/tmk_kar.pas:633
-msgid "Đang dựng bản xem thử 20 giây"
-msgstr "Rendering a 20-second preview"
-
-#: src/tmk_kar.pas:642 src/tmk_vid.pas:1050
-msgid "Không dựng được bản xem thử: "
-msgstr "Could not render the preview: "
-
-#: src/tmk_kar.pas:665
+#: src/tmk_kar.pas:795
 msgid "Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước."
 msgstr "The lyrics have no timing – use Auto-sync lyrics or Sync with Space first."
 
-#: src/tmk_kar.pas:668
+#: src/tmk_kar.pas:817
+msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
+msgstr "Listening to the song and syncing lyrics (may take a few minutes)"
+
+#: src/tmk_kar.pas:833 src/tmk_vid.pas:961
+msgid "Không tách được tiếng: "
+msgstr "Could not extract audio: "
+
+#: src/tmk_kar.pas:840 src/tmk_vid.pas:968
+msgid "whisper.cpp lỗi: "
+msgstr "whisper.cpp error: "
+
+#: src/tmk_kar.pas:843
+msgid "Không nhận ra lời hát nào trong bài."
+msgstr "No sung words were recognized in the song."
+
+#: src/tmk_kar.pas:866
+msgid "Đã canh lời: khớp %d / %d chữ, phần còn lại nội suy. Nghe lại và chỉnh bằng Canh bằng phím Space nếu cần."
+msgstr "Lyrics synced: %d / %d words matched, the rest interpolated. Listen back and fix with Sync with Space if needed."
+
+#: src/tmk_kar.pas:903
+msgid "Đang canh từng chữ: gõ Space đúng lúc hát mỗi chữ (câu %d). Esc để dừng."
+msgstr ""
+
+#: src/tmk_kar.pas:905
+msgid "Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng."
+msgstr "Syncing: press Space as line %d starts. Esc to stop."
+
+#: src/tmk_kar.pas:957
+msgid "Câu %d / %d · chữ %d. Esc để dừng."
+msgstr ""
+
+#: src/tmk_kar.pas:959
+msgid "Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng."
+msgstr "Syncing: press Space as line %d / %d starts. Esc to stop."
+
+#: src/tmk_kar.pas:994
+msgid "Ảnh / video nền"
+msgstr "Background image / video"
+
+#: src/tmk_kar.pas:998
+msgid "Nền: "
+msgstr "Background: "
+
+#: src/tmk_kar.pas:1000
+msgid "Bỏ ảnh nền, dùng nền màu?"
+msgstr "Remove the background image and use a plain color?"
+
+#: src/tmk_kar.pas:1015
+msgid "Tách giọng AI cần Demucs (cài: pip install demucs). Máy chưa có – dùng Khử giọng (lọc) lần này?"
+msgstr ""
+
+#: src/tmk_kar.pas:1024
+msgid "Đang tách giọng bằng AI (Demucs – có thể mất vài phút)"
+msgstr ""
+
+#: src/tmk_kar.pas:1044
+msgid "Đã tách giọng. Bấm lại Xem thử / Xuất MP4 / Xuất beat để dùng bản beat AI."
+msgstr ""
+
+#: src/tmk_kar.pas:1083
+msgid "Đang dựng bản xem thử 20 giây"
+msgstr "Rendering a 20-second preview"
+
+#: src/tmk_kar.pas:1092 src/tmk_vid.pas:1050
+msgid "Không dựng được bản xem thử: "
+msgstr "Could not render the preview: "
+
+#: src/tmk_kar.pas:1114
 msgid "Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?"
 msgstr "Only %d / %d lines are synced – unsynced lines will not show. Export anyway?"
 
-#: src/tmk_kar.pas:677
+#: src/tmk_kar.pas:1125
 msgid "Đang xuất video karaoke"
 msgstr "Exporting karaoke video"
 
-#: src/tmk_kar.pas:684 src/tmk_vid.pas:1097
+#: src/tmk_kar.pas:1132 src/tmk_vid.pas:1097
 msgid "Không xuất được video: "
 msgstr "Could not export the video: "
 
-#: src/tmk_kar.pas:688 src/tmk_vid.pas:1100
+#: src/tmk_kar.pas:1135 src/tmk_vid.pas:1100
 msgid "Đã xuất: "
 msgstr "Exported: "
 
-#: src/tmk_kar.pas:688 src/tmk_vid.pas:1100
+#: src/tmk_kar.pas:1135 src/tmk_vid.pas:1100
 msgid "Mở thư mục chứa file?"
 msgstr "Open the containing folder?"
 
-#: src/tmk_kar.pas:705
+#: src/tmk_kar.pas:1158
+msgid "Đang xuất beat"
+msgstr ""
+
+#: src/tmk_kar.pas:1164
+msgid "Đã xuất beat: "
+msgstr ""
+
+#: src/tmk_kar.pas:1166
+msgid "Không xuất được beat: "
+msgstr ""
+
+#: src/tmk_kar.pas:1182
 msgid "ASS karaoke (Aegisub)"
 msgstr "Karaoke ASS (Aegisub)"
 
-#: src/tmk_kar.pas:705
+#: src/tmk_kar.pas:1182
 msgid "LRC nâng cao"
 msgstr "Enhanced LRC"
 
-#: src/tmk_kar.pas:705
+#: src/tmk_kar.pas:1182
 msgid "Lời thường"
 msgstr "Plain lyrics"
 
-#: src/tmk_kar.pas:721
+#: src/tmk_kar.pas:1202
 msgid "Đã lưu lời: "
 msgstr "Lyrics saved: "
+
+#: src/tmk_kar.pas:1222
+msgid "Chọn thư mục chứa các project karaoke (.tmkk)"
+msgstr ""
+
+#: src/tmk_kar.pas:1240
+msgid "Thư mục không có project karaoke (.tmkk). Lưu project cho từng bài trước (nút Lưu project)."
+msgstr ""
+
+#: src/tmk_kar.pas:1246
+msgid "Đang xuất %d video karaoke"
+msgstr ""
+
+#: src/tmk_kar.pas:1284
+msgid "Xong %d video, lỗi %d:"
+msgstr ""
+
+#: src/tmk_kar.pas:1286
+msgid "Xong %d video karaoke (cạnh từng file project)."
+msgstr ""
+
+#: src/tmk_karline.pas:253
+msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
+msgstr ""
 
 #: src/tmk_main.pas:254 src/tmk_main.pas:255
 msgid "Kiểm tra bản mới"
@@ -733,15 +865,15 @@ msgstr "The new version is downloaded – it will be installed when you click th
 msgid "Không cài được bản cập nhật: "
 msgstr "Could not install the update: "
 
-#: src/tmk_media.pas:244
+#: src/tmk_media.pas:246
 msgid "Không lấy được khung hình."
 msgstr "Could not grab the frame."
 
-#: src/tmk_media.pas:313
+#: src/tmk_media.pas:320
 msgid "Chưa có ffplay (đi kèm ffmpeg) để phát thử."
 msgstr "ffplay (bundled with ffmpeg) is not available for playback."
 
-#: src/tmk_media.pas:490
+#: src/tmk_media.pas:508
 msgid "Đã dừng."
 msgstr "Stopped."
 
@@ -844,10 +976,6 @@ msgstr "Saturation"
 #: src/tmk_pix.pas:284
 msgid "Kích thước (cạnh dài)"
 msgstr "Size (long edge)"
-
-#: src/tmk_pix.pas:288
-msgid "Giữ nguyên"
-msgstr "Original"
 
 #: src/tmk_pix.pas:296
 msgid "Đặt lại"
@@ -1009,10 +1137,6 @@ msgstr "&OK"
 msgid "Hủy"
 msgstr "Cancel"
 
-#: src/tmk_ui.pas:166
-msgid "Dừng"
-msgstr "Stop"
-
 #: src/tmk_ui.pas:167
 msgid "Thử lại"
 msgstr "Retry"
@@ -1104,10 +1228,6 @@ msgstr "Drag videos / images here or click Add clip"
 #: src/tmk_vid.pas:376
 msgid "Thêm clip"
 msgstr "Add clip"
-
-#: src/tmk_vid.pas:377
-msgid "Mở project"
-msgstr "Open project"
 
 #: src/tmk_vid.pas:378
 msgid "Lưu project"
@@ -1201,17 +1321,9 @@ msgstr "Could not read video:"
 msgid "Video / ảnh"
 msgstr "Video / images"
 
-#: src/tmk_vid.pas:742
-msgid "Không mở được project: "
-msgstr "Could not open the project: "
-
 #: src/tmk_vid.pas:767 src/tmk_vid.pas:778
 msgid "Project tVid"
 msgstr "tVid project"
-
-#: src/tmk_vid.pas:786
-msgid "Đã lưu project: "
-msgstr "Project saved: "
 
 #: src/tmk_vid.pas:808
 msgid "Nhập EDL"
@@ -1351,6 +1463,15 @@ msgstr "tMediaKit is already running."
 #~ msgid "File sẽ mở bằng chế độ này: %s"
 #~ msgstr "This file will open in this mode: %s"
 
+#~ msgid "Khử giọng ca"
+#~ msgstr "Remove vocals"
+
+#~ msgid "Thời gian từng câu (bấm đúp để nghe từ câu đó)"
+#~ msgstr "Line timing (double-click to listen from that line)"
+
 #~ msgid "in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra"
 #~ msgstr "print the mode for each file (tvid / tkar / twav / tpix); exit code 1 if a file is not recognized"
+
+#~ msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
+#~ msgstr "tKar · 1. Open music  2. Paste lyrics (one line each) or Open lyrics  3. Auto-sync / Sync with Space  4. Export MP4"
 

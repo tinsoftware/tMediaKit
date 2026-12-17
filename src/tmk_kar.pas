@@ -1,8 +1,8 @@
-{ tMediaKit – tKar · Làm karaoke.
-  Quy trình: mở nhạc → dán / mở lời (txt, LRC, ASS Aegisub, SRT) → canh lời (tự động bằng whisper.cpp, hoặc gõ Space theo
-  từng câu khi nghe) → chọn khử giọng / đổi tông / nền → xem thử 20 giây → xuất MP4 (chữ đổi màu theo từng chữ, 2 dòng xen kẽ)
-  hoặc lưu lời ASS / LRC.
-  Khử giọng bản đầu dùng bộ lọc ffmpeg (trừ kênh giữa – hợp bản thu stereo); tách giọng bằng AI là bước sau (PRD). }
+{ tMediaKit – tKar · Làm karaoke (giao diện). Lõi: tmk_karcore (lời, định dạng), tmk_karproj (project .tmkk, lệnh ffmpeg).
+  Quy trình: mở nhạc → dán / mở lời (txt, LRC, ASS Aegisub, SRT, KSC Sayatoo, KAR / MIDI, UltraStar) → canh lời
+  (tự động bằng whisper.cpp; gõ Space theo câu hoặc theo từng chữ; kéo mép từng chữ trong trình sửa câu) →
+  khử giọng (lọc kênh giữa hoặc AI Demucs) / tông / tốc độ / nền / song ca [Nam] [Nữ] [Song ca] / đếm nhịp →
+  xem thử 20 giây → xuất MP4 karaoke, xuất beat, lưu lời ASS / LRC, lưu project; hàng đợi xuất cả thư mục project. }
 unit tmk_kar;
 
 {$mode objfpc}{$H+}
@@ -11,43 +11,71 @@ interface
 
 uses
   Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_karcore;
+  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_karcore, tmk_karproj, tmk_karline;
 
 type
   { TKarView }
 
   TKarView = class(TModeView)
   private
-    Opts: TPanel;
+    Opts, RightP, EdBar: TPanel;
     Memo: TMemo;
     List: TListBox;
-    ChkVocal: TCheckBox;
-    CbKey: TComboBox;
+    LineEd: TKarLineEdit;
+    CbVocal, CbKey, CbTempo: TComboBox;
+    ChkCount, ChkWordTap: TCheckBox;
     EdTitle, EdArtist: TEdit;
-    FAudio: string;
-    FDur: Double;
-    FBg: string;
-    FLines: TKarLines;
-    FMemoSync: string;          // nội dung Memo lúc FLines được dựng
+    FP: TKarProject;           // project (FP.Lines là lời đang làm)
+    FProjFile: string;
+    FMemoSync: string;
+    FPeaks: TPeaks;
+    FPeaksTmp: TPeaks;
+    FPlayTimer: TTimer;
+    FPlayT0: QWord;
+    FPlayFrom, FPlayRate: Double;
     // canh tay
     FTapping: Boolean;
-    FTapIdx: Integer;
+    FTapIdx, FTapWord: Integer;
     FTapT0: QWord;
     FTapBase: Double;
     // việc nền
-    FAsrErr: string;
     FMatched: Integer;
-    FOut: string;
-    FPreview: string;
+    FOut, FPreview, FMidiSrc, FMidiWav: string;
+    FBatch: TStringList;
+    FBatchDone, FBatchFail: Integer;
+    FBatchLog: string;
     procedure BuildOpts;
+    procedure BuildRight;
     function OptLabel(const Cap: string; X: Integer): Integer;
+    function OptCombo(var X: Integer; W: Integer; const Items: array of string): TComboBox;
+    procedure ReadOpts;
+    procedure WriteOpts;
     procedure SyncFromMemo;
     procedure RefreshList;
+    procedure SetMemoFromLines;
     procedure MemoChange(Sender: TObject);
+    procedure OptChange(Sender: TObject);
+    procedure ListClick(Sender: TObject);
     procedure ListDblClick(Sender: TObject);
+    procedure LineEdChange(Sender: TObject);
+    procedure LinePlayWord(Sender: TObject; WordIdx: Integer);
+    procedure PlayTick(Sender: TObject);
+    procedure PlayLine(Rate: Double; Loop: Boolean);
+    procedure PlayLineClick(Sender: TObject);
+    procedure PlaySlowClick(Sender: TObject);
+    procedure PlayLoopClick(Sender: TObject);
+    procedure StopClick(Sender: TObject);
+    procedure SetAudio(const FN: string);
+    procedure PeaksWork;
+    procedure PeaksDone(Ok: Boolean; const Err: string);
     procedure OpenAudioClick(Sender: TObject);
     procedure OpenLyricsClick(Sender: TObject);
     procedure LoadLyrics(const FN: string);
+    procedure MidiAfterTools(Sender: TObject);
+    procedure MidiWork;
+    procedure MidiDone(Ok: Boolean; const Err: string);
+    procedure OpenProjClick(Sender: TObject);
+    procedure SaveProjClick(Sender: TObject);
     procedure AutoClick(Sender: TObject);
     procedure AutoAfterFF(Sender: TObject);
     procedure AutoAfterWhisper(Sender: TObject);
@@ -59,16 +87,25 @@ type
     procedure EarlierClick(Sender: TObject);
     procedure LaterClick(Sender: TObject);
     procedure BgClick(Sender: TObject);
+    function EnsureVocal(Next: TNotifyEvent): Boolean;
+    procedure SepWork;
+    procedure SepDone(Ok: Boolean; const Err: string);
     procedure PreviewClick(Sender: TObject);
     procedure PreviewDone(Ok: Boolean; const Err: string);
     procedure ExportClick(Sender: TObject);
     procedure ExportDone(Ok: Boolean; const Err: string);
+    procedure BeatClick(Sender: TObject);
+    procedure BeatDone(Ok: Boolean; const Err: string);
     procedure SaveLyricsClick(Sender: TObject);
-    function Style: TKarStyle;
-    function Ready: Boolean;
-    function RenderArgs(const Dst: string; FromT, Len: Double; Small: Boolean): TStringArray;
+    procedure BatchClick(Sender: TObject);
+    procedure BatchWork;
+    procedure BatchDone(Ok: Boolean; const Err: string);
+    function FontDir: string;
+    function Ready(NeedTimed: Boolean): Boolean;
+    function ProjFromView: TKarProject;
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
+    destructor Destroy; override;
     procedure OpenFile(const FN: string); override;
     function HandleKey(Key: Word; Shift: TShiftState): Boolean; override;
   end;
@@ -76,21 +113,26 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_aud;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets;
 
 const
   TAP_LATENCY = 0.15;   // giây – bù độ trễ khởi động ffplay + phản xạ khi gõ phím
+  PEAK_RATE = 100;      // đỉnh / giây cho trình sửa câu
+  TEMPOS: array[0..8] of Double = (0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2);
 
 { TKarView }
 
 constructor TKarView.Create(AOwner: TComponent; AMode: TMode);
 var
   sp: TSplitter;
-  lb: TLabel;
 begin
   inherited Create(AOwner, AMode);
+  FP := NewKarProject;
+  FBatch := TStringList.Create;
   AddBtn(_('Mở nhạc'), 'folder-open', bkPrimary, @OpenAudioClick);
   AddBtn(_('Mở lời'), 'file-text', bkLight, @OpenLyricsClick);
+  AddBtn(_('Mở project'), 'folder-input', bkLight, @OpenProjClick, True);
+  AddBtn(_('Lưu project (Ctrl+S)'), 'save', bkLight, @SaveProjClick, True);
   AddGap;
   AddBtn(_('Tự canh lời'), 'wand-sparkles', bkLight, @AutoClick);
   AddBtn(_('Canh bằng phím Space'), 'clapperboard', bkLight, @TapClick);
@@ -99,14 +141,16 @@ begin
   AddGap;
   AddBtn(_('Xem thử'), 'play', bkLight, @PreviewClick);
   AddBtn(_('Xuất MP4'), 'download', bkOk, @ExportClick);
-  AddBtn(_('Lưu lời'), 'save', bkLight, @SaveLyricsClick);
+  AddBtn(_('Xuất beat'), 'audio-waveform', bkLight, @BeatClick);
+  AddBtn(_('Lưu lời'), 'file-down', bkLight, @SaveLyricsClick, True);
+  AddBtn(_('Xuất hàng loạt…'), 'layers', bkLight, @BatchClick, True);
 
   BuildOpts;
 
   Memo := TMemo.Create(Self);
   Memo.Parent := Work;
   Memo.Align := alLeft;
-  Memo.Width := S(460);
+  Memo.Width := S(440);
   Memo.ScrollBars := ssAutoBoth;
   Memo.WordWrap := False;
   Memo.Font.Name := UIFontBody;
@@ -119,22 +163,20 @@ begin
   sp.Align := alLeft;
   sp.Left := Memo.Left + Memo.Width + 1;
 
-  lb := TLabel.Create(Self);
-  lb.Parent := Work;
-  lb.Align := alTop;
-  lb.Caption := '  ' + _('Thời gian từng câu (bấm đúp để nghe từ câu đó)');
-  lb.Font.Color := ClrMuted;
-  lb.BorderSpacing.Top := S(8);
+  BuildRight;
 
-  List := TListBox.Create(Self);
-  List.Parent := Work;
-  List.Align := alClient;
-  List.BorderSpacing.Around := S(10);
-  List.Font.Name := UIFontBody;
-  List.Font.Size := FS(10);
-  List.OnDblClick := @ListDblClick;
+  FPlayTimer := TTimer.Create(Self);
+  FPlayTimer.Interval := 40;
+  FPlayTimer.Enabled := False;
+  FPlayTimer.OnTimer := @PlayTick;
+  WriteOpts;
+  SetStatus(_('tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng; [Nam] [Nữ] [Song ca] cho song ca) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4'));
+end;
 
-  SetStatus(_('tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4'));
+destructor TKarView.Destroy;
+begin
+  FBatch.Free;
+  inherited Destroy;
 end;
 
 function TKarView.OptLabel(const Cap: string; X: Integer): Integer;
@@ -150,10 +192,25 @@ begin
   Result := X + l.Canvas.TextWidth(Cap) + S(8);
 end;
 
+function TKarView.OptCombo(var X: Integer; W: Integer; const Items: array of string): TComboBox;
+var
+  s_: string;
+begin
+  Result := TComboBox.Create(Self);
+  Result.Parent := Opts;
+  Result.Style := csDropDownList;
+  for s_ in Items do
+    Result.Items.Add(s_);
+  Result.SetBounds(X, S(12), W, S(28));
+  Result.OnChange := @OptChange;
+  X := X + W + S(14);
+end;
+
 procedure TKarView.BuildOpts;
 var
   x, k: Integer;
   b: TTmkButton;
+  keys, tempos: array of string;
 begin
   Opts := TPanel.Create(Self);
   Opts.Parent := Work;
@@ -162,35 +219,38 @@ begin
   Opts.BevelOuter := bvNone;
   Opts.Color := ClrBg;
 
-  ChkVocal := TCheckBox.Create(Self);
-  ChkVocal.Parent := Opts;
-  ChkVocal.Caption := _('Khử giọng ca');
-  ChkVocal.Checked := True;
-  ChkVocal.SetBounds(S(12), S(14), S(150), S(24));
-
-  x := OptLabel(_('Tông'), S(176));
-  CbKey := TComboBox.Create(Self);
-  CbKey.Parent := Opts;
-  CbKey.Style := csDropDownList;
+  x := OptLabel(_('Giọng ca'), S(12));
+  CbVocal := OptCombo(x, S(170), [_('Giữ nguyên'), _('Khử giọng (lọc)'), _('Tách giọng AI (Demucs)')]);
+  x := OptLabel(_('Tông'), x);
+  SetLength(keys, 13);
   for k := -6 to 6 do
-    if k > 0 then
-      CbKey.Items.Add('+' + IntToStr(k))
-    else
-      CbKey.Items.Add(IntToStr(k));
-  CbKey.ItemIndex := 6;
-  CbKey.SetBounds(x, S(12), S(70), S(28));
-  x := x + S(84);
+    if k > 0 then keys[k + 6] := '+' + IntToStr(k) else keys[k + 6] := IntToStr(k);
+  CbKey := OptCombo(x, S(64), keys);
+  x := OptLabel(_('Tốc độ'), x);
+  SetLength(tempos, Length(TEMPOS));
+  for k := 0 to High(TEMPOS) do
+    tempos[k] := '×' + FormatFloat('0.00', TEMPOS[k], DotFmt);
+  CbTempo := OptCombo(x, S(80), tempos);
+
+  ChkCount := TCheckBox.Create(Self);
+  ChkCount.Parent := Opts;
+  ChkCount.Caption := _('Đếm nhịp');
+  ChkCount.SetBounds(x, S(14), S(100), S(24));
+  ChkCount.OnChange := @OptChange;
+  x := x + S(108);
 
   x := OptLabel(_('Tên bài'), x);
   EdTitle := TEdit.Create(Self);
   EdTitle.Parent := Opts;
-  EdTitle.SetBounds(x, S(12), S(200), S(28));
-  x := x + S(212);
+  EdTitle.SetBounds(x, S(12), S(170), S(28));
+  EdTitle.OnChange := @OptChange;
+  x := x + S(182);
   x := OptLabel(_('Ca sĩ'), x);
   EdArtist := TEdit.Create(Self);
   EdArtist.Parent := Opts;
-  EdArtist.SetBounds(x, S(12), S(160), S(28));
-  x := x + S(172);
+  EdArtist.SetBounds(x, S(12), S(140), S(28));
+  EdArtist.OnChange := @OptChange;
+  x := x + S(152);
 
   b := TTmkButton.Create(Self);
   b.Parent := Opts;
@@ -201,71 +261,142 @@ begin
   b.SetBounds(x, S(9), b.Width, b.Height);
 end;
 
-procedure TKarView.OpenFile(const FN: string);
+procedure TKarView.BuildRight;
 var
-  m: TMode;
+  lb: TLabel;
+
+  function EdBtn(const Cap, AIcon: string; Ev: TNotifyEvent): TTmkButton;
+  var
+    i, x: Integer;
+  begin
+    x := S(4);
+    for i := 0 to EdBar.ControlCount - 1 do
+      x := Max(x, EdBar.Controls[i].Left + EdBar.Controls[i].Width + S(6));
+    Result := TTmkButton.Create(Self);
+    Result.Parent := EdBar;
+    Result.Kind := bkLight;
+    Result.Caption := Cap;
+    Result.Icon := AIcon;
+    Result.OnClick := Ev;
+    Result.FitWidth;
+    Result.SetBounds(x, S(4), Result.Width, Result.Height);
+  end;
+
 begin
-  if not FileExists(FN) then
-    Exit;
-  if ModeOfFile(FN, m) and (m = mdKar) then
-  begin
-    LoadLyrics(FN);
-    Exit;
-  end;
-  // nhạc / video
-  if not FFmpegReady then
-  begin
-    FAudio := FN;
-    NeedFF(@OpenAudioClick);
-    Exit;
-  end;
-  FAudio := ExpandFileName(FN);
-  FDur := Probe(FAudio).Duration;
-  if EdTitle.Text = '' then
-    EdTitle.Text := ChangeFileExt(ExtractFileName(FAudio), '');
-  RefreshList;
+  RightP := TPanel.Create(Self);
+  RightP.Parent := Work;
+  RightP.Align := alClient;
+  RightP.BevelOuter := bvNone;
+  RightP.Color := ClrBg;
+
+  // trình sửa câu (dưới)
+  LineEd := TKarLineEdit.Create(Self);
+  LineEd.Parent := Right;
+  LineEd.Align := alBottom;
+  LineEd.Height := S(150);
+  LineEd.BorderSpacing.Left := S(10);
+  LineEd.BorderSpacing.Right := S(10);
+  LineEd.BorderSpacing.Bottom := S(10);
+  LineEd.OnChange := @LineEdChange;
+  LineEd.OnPlayWord := @LinePlayWord;
+
+  EdBar := TPanel.Create(Self);
+  EdBar.Parent := Right;
+  EdBar.Align := alBottom;
+  EdBar.Height := S(44);
+  EdBar.BevelOuter := bvNone;
+  EdBar.Color := ClrBg;
+  EdBar.BorderSpacing.Left := S(10);
+  EdBtn(_('Nghe câu'), 'play', @PlayLineClick);
+  EdBtn(_('Nghe chậm ×0,75'), 'clock', @PlaySlowClick);
+  EdBtn(_('Nghe lặp'), 'refresh-cw', @PlayLoopClick);
+  EdBtn(_('Dừng'), 'square', @StopClick);
+  ChkWordTap := TCheckBox.Create(Self);
+  ChkWordTap.Parent := EdBar;
+  ChkWordTap.Caption := _('Canh bằng Space từng chữ');
+  ChkWordTap.SetBounds(S(560), S(10), S(240), S(24));
+
+  lb := TLabel.Create(Self);
+  lb.Parent := Right;
+  lb.Align := alTop;
+  lb.Caption := '  ' + _('Thời gian từng câu – bấm để sửa từng chữ bên dưới, bấm đúp để nghe');
+  lb.Font.Color := ClrMuted;
+  lb.BorderSpacing.Top := S(8);
+
+  List := TListBox.Create(Self);
+  List.Parent := Right;
+  List.Align := alClient;
+  List.BorderSpacing.Around := S(10);
+  List.Font.Name := UIFontBody;
+  List.Font.Size := FS(10);
+  List.OnClick := @ListClick;
+  List.OnDblClick := @ListDblClick;
 end;
 
-procedure TKarView.OpenAudioClick(Sender: TObject);
+{ ───────── tùy chọn ↔ project ───────── }
+
+procedure TKarView.WriteOpts;
 var
-  fn: string;
+  k: Integer;
 begin
-  // gọi lại sau khi tải ffmpeg: đã có FAudio
-  if (Sender = Self) and (FAudio <> '') then
-  begin
-    OpenFile(FAudio);
-    Exit;
+  CbVocal.OnChange := nil;
+  CbKey.OnChange := nil;
+  CbTempo.OnChange := nil;
+  EdTitle.OnChange := nil;
+  EdArtist.OnChange := nil;
+  ChkCount.OnChange := nil;
+  try
+    CbVocal.ItemIndex := EnsureRange(FP.Vocal, 0, 2);
+    CbKey.ItemIndex := EnsureRange(FP.Key + 6, 0, 12);
+    CbTempo.ItemIndex := 4;
+    for k := 0 to High(TEMPOS) do
+      if Abs(TEMPOS[k] - FP.Tempo) < 0.001 then
+        CbTempo.ItemIndex := k;
+    ChkCount.Checked := FP.Countdown;
+    EdTitle.Text := FP.Title;
+    EdArtist.Text := FP.Artist;
+  finally
+    CbVocal.OnChange := @OptChange;
+    CbKey.OnChange := @OptChange;
+    CbTempo.OnChange := @OptChange;
+    EdTitle.OnChange := @OptChange;
+    EdArtist.OnChange := @OptChange;
+    ChkCount.OnChange := @OptChange;
   end;
-  if AskOpen(_('Nhạc / video') + '|*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.opus;*.mp4;*.mkv;*.mov;*.webm|' +
-    _('Mọi file') + '|*.*', fn) then
-    OpenFile(fn);
 end;
 
-procedure TKarView.OpenLyricsClick(Sender: TObject);
-var
-  fn: string;
+procedure TKarView.ReadOpts;
 begin
-  if AskOpen(_('Lời bài hát') + '|*.txt;*.lrc;*.ass;*.ssa;*.srt|' + _('Mọi file') + '|*.*', fn) then
-    LoadLyrics(fn);
+  FP.Vocal := Max(0, CbVocal.ItemIndex);
+  FP.Key := Max(0, CbKey.ItemIndex) - 6;
+  FP.Tempo := TEMPOS[EnsureRange(CbTempo.ItemIndex, 0, High(TEMPOS))];
+  FP.Countdown := ChkCount.Checked;
+  FP.Title := Trim(EdTitle.Text);
+  FP.Artist := Trim(EdArtist.Text);
 end;
 
-procedure TKarView.LoadLyrics(const FN: string);
-var
-  err: string;
-  L: TKarLines;
+procedure TKarView.OptChange(Sender: TObject);
 begin
-  if not KarLoad(FN, L, err) then
-  begin
-    Fail(_('Không đọc được lời: ') + err);
-    Exit;
-  end;
-  KarFillTimes(L, FDur);
-  FLines := L;
+  ReadOpts;
+  FDirty := True;
+end;
+
+function TKarView.ProjFromView: TKarProject;
+begin
+  SyncFromMemo;
+  ReadOpts;
+  KarFillTimes(FP.Lines, FP.Duration);
+  Result := FP;
+end;
+
+{ ───────── lời ↔ ô soạn ───────── }
+
+procedure TKarView.SetMemoFromLines;
+begin
   Memo.OnChange := nil;
-  Memo.Text := KarToText(FLines);
+  Memo.Text := KarToText(FP.Lines);
   Memo.OnChange := @MemoChange;
   FMemoSync := Memo.Text;
-  RefreshList;
 end;
 
 { Memo đổi → dựng lại các dòng; dòng nào giữ nguyên số chữ thì giữ thời gian }
@@ -277,14 +408,14 @@ begin
   if Memo.Text = FMemoSync then
     Exit;
   nl := KarFromText(Memo.Text);
-  for i := 0 to Min(High(nl), High(FLines)) do
-    if Length(nl[i].Words) = Length(FLines[i].Words) then
+  for i := 0 to Min(High(nl), High(FP.Lines)) do
+    if Length(nl[i].Words) = Length(FP.Lines[i].Words) then
       for j := 0 to High(nl[i].Words) do
       begin
-        nl[i].Words[j].T0 := FLines[i].Words[j].T0;
-        nl[i].Words[j].T1 := FLines[i].Words[j].T1;
+        nl[i].Words[j].T0 := FP.Lines[i].Words[j].T0;
+        nl[i].Words[j].T1 := FP.Lines[i].Words[j].T1;
       end;
-  FLines := nl;
+  FP.Lines := nl;
   FMemoSync := Memo.Text;
 end;
 
@@ -294,6 +425,8 @@ begin
 end;
 
 procedure TKarView.RefreshList;
+const
+  ROLE_SHORT: array[0..3] of string = ('', '♂ ', '♀ ', '♂♀ ');   {noi18n}
 var
   i, j, idx, timed, total: Integer;
   s, t: string;
@@ -303,56 +436,365 @@ begin
   List.Items.BeginUpdate;
   try
     List.Items.Clear;
-    for i := 0 to High(FLines) do
+    for i := 0 to High(FP.Lines) do
     begin
-      if KarLineStart(FLines[i]) >= 0 then
-        t := TimeStr(KarLineStart(FLines[i]))
+      if KarLineStart(FP.Lines[i]) >= 0 then
+        t := TimeStr(KarLineStart(FP.Lines[i]))
       else
         t := '  –  ';
       s := '';
-      for j := 0 to High(FLines[i].Words) do
-        s := s + FLines[i].Words[j].Text + ' ';
-      List.Items.Add(Format('%2d.  [%s]  %s', [i + 1, t, Trim(s)]));
+      for j := 0 to High(FP.Lines[i].Words) do
+        s := s + FP.Lines[i].Words[j].Text + ' ';
+      List.Items.Add(Format('%2d.  [%s]  %s%s', [i + 1, t, ROLE_SHORT[EnsureRange(FP.Lines[i].Role, 0, 3)], Trim(s)]));
     end;
   finally
     List.Items.EndUpdate;
   end;
   if (idx >= 0) and (idx < List.Count) then
     List.ItemIndex := idx;
-  timed := KarTimedCount(FLines, total);
+  timed := KarTimedCount(FP.Lines, total);
   s := '';
-  if FAudio <> '' then
-    s := ExtractFileName(FAudio) + ' · ' + TimeStr(FDur) + ' · ';
+  if FP.Audio <> '' then
+    s := ExtractFileName(FP.Audio) + ' · ' + TimeStr(FP.Duration) + ' · ';
   SetStatus(s + Format(_('%d câu, đã canh %d'), [total, timed]));
 end;
 
-procedure TKarView.ListDblClick(Sender: TObject);
+procedure TKarView.ListClick(Sender: TObject);
 var
   i: Integer;
-  t: Double;
+begin
+  i := List.ItemIndex;
+  if (i < 0) or (i > High(FP.Lines)) then
+    Exit;
+  KarFillTimes(FP.Lines, FP.Duration);
+  LineEd.SetLine(FP.Lines[i].Words);
+end;
+
+procedure TKarView.ListDblClick(Sender: TObject);
+begin
+  PlayLine(1, False);
+end;
+
+procedure TKarView.LineEdChange(Sender: TObject);
+var
+  i: Integer;
+begin
+  i := List.ItemIndex;
+  if (i < 0) or (i > High(FP.Lines)) or (Length(LineEd.Words) <> Length(FP.Lines[i].Words)) then
+    Exit;
+  FP.Lines[i].Words := Copy(LineEd.Words);
+  FDirty := True;
+  RefreshList;
+end;
+
+{ ───────── phát ───────── }
+
+procedure TKarView.PlayLine(Rate: Double; Loop: Boolean);
+var
+  i: Integer;
+  a, b: Double;
+  err, af: string;
+begin
+  i := List.ItemIndex;
+  if (i < 0) or (i > High(FP.Lines)) or (FP.Audio = '') or (KarLineStart(FP.Lines[i]) < 0) then
+    Exit;
+  KarFillTimes(FP.Lines, FP.Duration);
+  a := Max(0, KarLineStart(FP.Lines[i]) - 0.3);
+  b := KarLineEnd(FP.Lines[i]) + 0.3;
+  af := '';
+  if Abs(Rate - 1) > 0.001 then
+    af := 'atempo=' + FNum(Rate);
+  if not PlayFileEx(FP.Audio, a, b - a, True, af, Loop, err) then
+  begin
+    Fail(err);
+    Exit;
+  end;
+  FPlayFrom := a;
+  FPlayRate := Rate;
+  FPlayT0 := GetTickCount64;
+  FPlayTimer.Enabled := not Loop;
+end;
+
+procedure TKarView.PlayTick(Sender: TObject);
+begin
+  if not Playing then
+  begin
+    FPlayTimer.Enabled := False;
+    LineEd.SetPlayPos(-1);
+    Exit;
+  end;
+  LineEd.SetPlayPos(FPlayFrom + (GetTickCount64 - FPlayT0) / 1000 * FPlayRate);
+end;
+
+procedure TKarView.PlayLineClick(Sender: TObject);
+begin
+  PlayLine(1, False);
+end;
+
+procedure TKarView.PlaySlowClick(Sender: TObject);
+begin
+  PlayLine(0.75, False);
+end;
+
+procedure TKarView.PlayLoopClick(Sender: TObject);
+begin
+  PlayLine(1, True);
+end;
+
+procedure TKarView.StopClick(Sender: TObject);
+begin
+  StopPlay;
+  FPlayTimer.Enabled := False;
+  LineEd.SetPlayPos(-1);
+end;
+
+procedure TKarView.LinePlayWord(Sender: TObject; WordIdx: Integer);
+var
+  i: Integer;
   err: string;
 begin
   i := List.ItemIndex;
-  if (i < 0) or (FAudio = '') or (i > High(FLines)) then
+  if (i < 0) or (FP.Audio = '') or (WordIdx > High(LineEd.Words)) then
     Exit;
-  t := Max(0, KarLineStart(FLines[i]) - 0.5);
-  if not PlayFile(FAudio, t, 0, True, err) then
-    Fail(err);
+  FPlayFrom := Max(0, LineEd.Words[WordIdx].T0 - 0.1);
+  if PlayFileEx(FP.Audio, FPlayFrom, KarLineEnd(FP.Lines[i]) - FPlayFrom + 0.3, True, '', False, err) then
+  begin
+    FPlayRate := 1;
+    FPlayT0 := GetTickCount64;
+    FPlayTimer.Enabled := True;
+  end;
 end;
 
-function TKarView.Ready: Boolean;
+{ ───────── mở ───────── }
+
+procedure TKarView.SetAudio(const FN: string);
 begin
-  SyncFromMemo;
+  FP.Audio := ExpandFileName(FN);
+  FP.Instrumental := '';
+  FP.Duration := Probe(FP.Audio).Duration;
+  if EdTitle.Text = '' then
+    EdTitle.Text := ChangeFileExt(ExtractFileName(FP.Audio), '');
+  FPeaks := nil;
+  RefreshList;
+  RunWork(@PeaksWork, _('Đang đọc dạng sóng'), @PeaksDone);
+end;
+
+procedure TKarView.PeaksWork;
+var
+  e: string;
+begin
+  if not AudioPeaks(FP.Audio, Max(100, Round(FP.Duration * PEAK_RATE)), FPeaksTmp, e) then
+    raise Exception.Create(e);
+end;
+
+procedure TKarView.PeaksDone(Ok: Boolean; const Err: string);
+begin
+  if Ok then
+  begin
+    FPeaks := FPeaksTmp;
+    LineEd.SetPeaks(FPeaks, Length(FPeaks) / Max(0.01, FP.Duration));
+  end;
+  RefreshList;
+end;
+
+procedure TKarView.OpenFile(const FN: string);
+var
+  m: TMode;
+  e: string;
+begin
+  if not FileExists(FN) then
+    Exit;
+  e := LowerCase(ExtractFileExt(FN));
+  if e = '.tmkk' then
+  begin
+    FProjFile := FN;
+    OpenProjClick(Self);
+    Exit;
+  end;
+  if ModeOfFile(FN, m) and (m = mdKar) then
+  begin
+    LoadLyrics(FN);
+    Exit;
+  end;
+  if not FFmpegReady then
+  begin
+    FP.Audio := FN;
+    NeedFF(@OpenAudioClick);
+    Exit;
+  end;
+  SetAudio(FN);
+end;
+
+procedure TKarView.OpenAudioClick(Sender: TObject);
+var
+  fn: string;
+begin
+  // gọi lại sau khi tải ffmpeg: đã có FP.Audio
+  if (Sender = Self) and (FP.Audio <> '') then
+  begin
+    SetAudio(FP.Audio);
+    Exit;
+  end;
+  if AskOpen(_('Nhạc / video') + '|*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.opus;*.mp4;*.mkv;*.mov;*.webm|' +
+    _('Mọi file') + '|*.*', fn) then
+    OpenFile(fn);
+end;
+
+procedure TKarView.OpenLyricsClick(Sender: TObject);
+var
+  fn: string;
+begin
+  if AskOpen(_('Lời bài hát') + '|*.txt;*.lrc;*.ass;*.ssa;*.srt;*.ksc;*.kar;*.mid;*.midi|' + _('Mọi file') + '|*.*', fn) then
+    LoadLyrics(fn);
+end;
+
+procedure TKarView.LoadLyrics(const FN: string);
+var
+  err, e: string;
+  L: TKarLines;
+  meta: TKarMeta;
+begin
+  if not KarLoadEx(FN, L, meta, err) then
+  begin
+    Fail(_('Không đọc được lời: ') + err);
+    Exit;
+  end;
+  FP.Lines := L;
+  if meta.Title <> '' then
+    EdTitle.Text := meta.Title;
+  if meta.Artist <> '' then
+    EdArtist.Text := meta.Artist;
+  ReadOpts;
+  KarFillTimes(FP.Lines, FP.Duration);
+  SetMemoFromLines;
+  RefreshList;
+  FDirty := True;
+  if (meta.Audio <> '') and FileExists(meta.Audio) and (FP.Audio = '') then
+    OpenFile(meta.Audio);
+  // KAR / MIDI chưa có nhạc → phát MIDI ra âm thanh bằng FluidSynth
+  e := LowerCase(ExtractFileExt(FN));
+  if ((e = '.kar') or (e = '.mid') or (e = '.midi')) and (FP.Audio = '') then
+  begin
+    FMidiSrc := FN;
+    if MessageDlg(AppName, _('File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?'),
+      mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+      NeedFF(@MidiAfterTools);
+  end;
+end;
+
+procedure TKarView.MidiAfterTools(Sender: TObject);
+begin
+  RunWork(@MidiWork, _('Đang phát MIDI ra âm thanh'), @MidiDone);
+end;
+
+procedure TKarView.MidiWork;
+var
+  e: string;
+begin
+  if not MidiReady then
+    if not InstallMidi(nil, e) then
+      raise Exception.Create(e);
+  ForceDirectories(IncludeTrailingPathDelimiter(DataDir) + 'midi');
+  FMidiWav := IncludeTrailingPathDelimiter(DataDir) + 'midi' + PathDelim + ChangeFileExt(ExtractFileName(FMidiSrc), '') + '.wav';
+  if not RenderMidi(FMidiSrc, FMidiWav, e) then
+    raise Exception.Create(e);
+end;
+
+procedure TKarView.MidiDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+  begin
+    Fail(Err);
+    Exit;
+  end;
+  SetAudio(FMidiWav);
+  // MIDI không có giọng ca – không cần khử giọng
+  CbVocal.ItemIndex := VOCAL_KEEP;
+  ReadOpts;
+end;
+
+procedure TKarView.OpenProjClick(Sender: TObject);
+var
+  fn, err: string;
+  p: TKarProject;
+begin
+  if (Sender = Self) and (FProjFile <> '') then
+    fn := FProjFile
+  else if not AskOpen(_('Project karaoke') + '|*.tmkk', fn) then
+    Exit;
+  if not CanLeave then
+    Exit;
+  if not KarLoadProject(fn, p, err) then
+  begin
+    Fail(_('Không mở được project: ') + err);
+    Exit;
+  end;
+  FP := p;
+  FProjFile := fn;
+  WriteOpts;
+  SetMemoFromLines;
+  FDirty := False;
+  if (FP.Audio <> '') and FileExists(FP.Audio) and FFmpegReady then
+  begin
+    if FP.Duration <= 0 then
+      FP.Duration := Probe(FP.Audio).Duration;
+    RunWork(@PeaksWork, _('Đang đọc dạng sóng'), @PeaksDone);
+  end
+  else
+    RefreshList;
+end;
+
+procedure TKarView.SaveProjClick(Sender: TObject);
+var
+  fn, def: string;
+begin
+  FP := ProjFromView;
+  def := FProjFile;
+  if def = '' then
+  begin
+    if FP.Audio <> '' then
+      def := ChangeFileExt(FP.Audio, '.tmkk')
+    else
+      def := 'karaoke.tmkk';   {noi18n}
+  end;
+  if not AskSave(def, _('Project karaoke') + '|*.tmkk', fn) then
+    Exit;
+  if ExtractFileExt(fn) = '' then
+    fn := fn + '.tmkk';
+  if KarSaveProject(fn, FP) then
+  begin
+    FProjFile := fn;
+    FDirty := False;
+    SetStatus(_('Đã lưu project: ') + fn);
+  end
+  else
+    Fail(_('Không ghi được: ') + fn);
+end;
+
+function TKarView.Ready(NeedTimed: Boolean): Boolean;
+var
+  timed, total: Integer;
+begin
+  FP := ProjFromView;
   Result := False;
-  if FAudio = '' then
+  if FP.Audio = '' then
   begin
     Info(_('Chưa mở nhạc.'));
     Exit;
   end;
-  if Length(FLines) = 0 then
+  if Length(FP.Lines) = 0 then
   begin
     Info(_('Chưa có lời – dán lời vào ô bên trái (mỗi câu một dòng) hoặc bấm Mở lời.'));
     Exit;
+  end;
+  if NeedTimed then
+  begin
+    timed := KarTimedCount(FP.Lines, total);
+    if timed = 0 then
+    begin
+      Info(_('Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước.'));
+      Exit;
+    end;
   end;
   Result := True;
 end;
@@ -361,9 +803,8 @@ end;
 
 procedure TKarView.AutoClick(Sender: TObject);
 begin
-  if not Ready then
-    Exit;
-  NeedFF(@AutoAfterFF);
+  if Ready(False) then
+    NeedFF(@AutoAfterFF);
 end;
 
 procedure TKarView.AutoAfterFF(Sender: TObject);
@@ -373,35 +814,34 @@ end;
 
 procedure TKarView.AutoAfterWhisper(Sender: TObject);
 begin
-  FAsrErr := '';
   RunWork(@AutoWork, _('Đang nghe bài hát và canh lời (có thể mất vài phút)'), @AutoDone);
 end;
 
 procedure TKarView.AutoWork;
 var
-  wav, base, o, model: string;
+  wav, base, o, src: string;
   r: TAsrWords;
   thr, mi: Integer;
 begin
   base := TempName('');
   wav := base + '.wav';
+  // giọng đã tách (Demucs) nghe rõ hơn nhạc trộn – có thì dùng
+  src := FP.Audio;
   try
-    // giọng hát nổi hơn nhạc nền: lọc dải tần giọng người trước khi nhận dạng
-    if not FFRun(['-i', FAudio, '-vn', '-ac', '1', '-ar', '16000', '-af', 'highpass=f=120,lowpass=f=5000',
+    if not FFRun(['-i', src, '-vn', '-ac', '1', '-ar', '16000', '-af', 'highpass=f=120,lowpass=f=5000',
       '-c:a', 'pcm_s16le', wav], o) then
       raise Exception.Create(_('Không tách được tiếng: ') + o);
     mi := WhisperModelAny;
     if mi < 0 then
       mi := 1;
-    model := WhisperModelPath(mi);
     thr := Max(2, Min(8, TThread.ProcessorCount));
-    if RunCapture(WhisperExe, ['-m', model, '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
+    if RunCapture(WhisperExe, ['-m', WhisperModelPath(mi), '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
       '-oj', '-of', base], o, 0) <> 0 then
       raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
     r := AsrFromWhisperJson(base + '.json');
     if Length(r) = 0 then
       raise Exception.Create(_('Không nhận ra lời hát nào trong bài.'));
-    FMatched := KarAlign(FLines, r);
+    FMatched := KarAlign(FP.Lines, r);
   finally
     DeleteFile(wav);
     DeleteFile(base + '.json');
@@ -417,17 +857,17 @@ begin
     Fail(Err);
     Exit;
   end;
-  KarFillTimes(FLines, FDur);
+  KarFillTimes(FP.Lines, FP.Duration);
   n := 0;
-  for i := 0 to High(FLines) do
-    Inc(n, Length(FLines[i].Words));
+  for i := 0 to High(FP.Lines) do
+    Inc(n, Length(FP.Lines[i].Words));
   FDirty := True;
   RefreshList;
   Info(Format(_('Đã canh lời: khớp %d / %d chữ, phần còn lại nội suy. Nghe lại và chỉnh bằng Canh bằng phím Space nếu cần.'),
     [FMatched, n]));
 end;
 
-{ ───────── canh tay: gõ Space ở đầu mỗi câu ───────── }
+{ ───────── canh tay: gõ Space đầu mỗi câu (hoặc mỗi chữ) ───────── }
 
 procedure TKarView.TapClick(Sender: TObject);
 var
@@ -438,7 +878,7 @@ begin
     TapStop;
     Exit;
   end;
-  if not Ready then
+  if not Ready(False) then
     Exit;
   if not FFmpegReady then
   begin
@@ -446,10 +886,11 @@ begin
     Exit;
   end;
   FTapIdx := Max(0, List.ItemIndex);
+  FTapWord := 0;
   FTapBase := 0;
-  if (FTapIdx > 0) and (KarLineStart(FLines[FTapIdx - 1]) >= 0) then
-    FTapBase := KarLineStart(FLines[FTapIdx - 1]);
-  if not PlayFile(FAudio, FTapBase, 0, True, err) then
+  if (FTapIdx > 0) and (KarLineStart(FP.Lines[FTapIdx - 1]) >= 0) then
+    FTapBase := KarLineStart(FP.Lines[FTapIdx - 1]);
+  if not PlayFile(FP.Audio, FTapBase, 0, True, err) then
   begin
     Fail(err);
     Exit;
@@ -458,7 +899,10 @@ begin
   FTapping := True;
   List.SetFocus;
   List.ItemIndex := FTapIdx;
-  SetStatus(Format(_('Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng.'), [FTapIdx + 1]));
+  if ChkWordTap.Checked then
+    SetStatus(Format(_('Đang canh từng chữ: gõ Space đúng lúc hát mỗi chữ (câu %d). Esc để dừng.'), [FTapIdx + 1]))
+  else
+    SetStatus(Format(_('Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng.'), [FTapIdx + 1]));
 end;
 
 procedure TKarView.TapHit;
@@ -466,53 +910,81 @@ var
   t: Double;
   j: Integer;
 begin
-  if (FTapIdx < 0) or (FTapIdx > High(FLines)) then
+  if (FTapIdx < 0) or (FTapIdx > High(FP.Lines)) then
   begin
     TapStop;
     Exit;
   end;
   t := Max(0, FTapBase + (GetTickCount64 - FTapT0) / 1000 - TAP_LATENCY);
-  for j := 0 to High(FLines[FTapIdx].Words) do
+  if ChkWordTap.Checked then
   begin
-    FLines[FTapIdx].Words[j].T0 := -1;
-    FLines[FTapIdx].Words[j].T1 := -1;
+    // từng chữ: chữ đầu câu xóa mốc cũ của câu; mốc cuối chữ trước = mốc đầu chữ này
+    if FTapWord = 0 then
+      for j := 0 to High(FP.Lines[FTapIdx].Words) do
+      begin
+        FP.Lines[FTapIdx].Words[j].T0 := -1;
+        FP.Lines[FTapIdx].Words[j].T1 := -1;
+      end;
+    FP.Lines[FTapIdx].Words[FTapWord].T0 := t;
+    if FTapWord > 0 then
+      FP.Lines[FTapIdx].Words[FTapWord - 1].T1 := t;
+    Inc(FTapWord);
+    if FTapWord > High(FP.Lines[FTapIdx].Words) then
+    begin
+      FTapWord := 0;
+      Inc(FTapIdx);
+    end;
+  end
+  else
+  begin
+    for j := 0 to High(FP.Lines[FTapIdx].Words) do
+    begin
+      FP.Lines[FTapIdx].Words[j].T0 := -1;
+      FP.Lines[FTapIdx].Words[j].T1 := -1;
+    end;
+    FP.Lines[FTapIdx].Words[0].T0 := t;
+    Inc(FTapIdx);
   end;
-  FLines[FTapIdx].Words[0].T0 := t;
-  Inc(FTapIdx);
   FDirty := True;
   RefreshList;
-  if FTapIdx > High(FLines) then
+  if FTapIdx > High(FP.Lines) then
   begin
     TapStop;
     Exit;
   end;
   List.ItemIndex := FTapIdx;
-  SetStatus(Format(_('Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng.'), [FTapIdx + 1, Length(FLines)]));
+  if ChkWordTap.Checked then
+    SetStatus(Format(_('Câu %d / %d · chữ %d. Esc để dừng.'), [FTapIdx + 1, Length(FP.Lines), FTapWord + 1]))
+  else
+    SetStatus(Format(_('Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng.'), [FTapIdx + 1, Length(FP.Lines)]));
 end;
 
 procedure TKarView.TapStop;
 begin
   FTapping := False;
   StopPlay;
-  // chữ trong mỗi câu chia theo độ dài, kết thúc trước câu sau
-  KarFillTimes(FLines, FDur);
+  // chữ chưa có mốc chia theo độ dài, kết thúc trước câu sau
+  KarFillTimes(FP.Lines, FP.Duration);
   RefreshList;
+  ListClick(nil);
 end;
 
 procedure TKarView.EarlierClick(Sender: TObject);
 begin
   SyncFromMemo;
-  KarShift(FLines, -0.1);
+  KarShift(FP.Lines, -0.1);
   FDirty := True;
   RefreshList;
+  ListClick(nil);
 end;
 
 procedure TKarView.LaterClick(Sender: TObject);
 begin
   SyncFromMemo;
-  KarShift(FLines, 0.1);
+  KarShift(FP.Lines, 0.1);
   FDirty := True;
   RefreshList;
+  ListClick(nil);
 end;
 
 procedure TKarView.BgClick(Sender: TObject);
@@ -521,116 +993,94 @@ var
 begin
   if AskOpen(_('Ảnh / video nền') + '|*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.mp4;*.mov;*.mkv|' + _('Mọi file') + '|*.*', fn) then
   begin
-    FBg := fn;
+    FP.Bg := fn;
+    FDirty := True;
     SetStatus(_('Nền: ') + ExtractFileName(fn));
   end
-  else if (FBg <> '') and (MessageDlg(AppName, _('Bỏ ảnh nền, dùng nền màu?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes) then
-    FBg := '';
+  else if (FP.Bg <> '') and (MessageDlg(AppName, _('Bỏ ảnh nền, dùng nền màu?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes) then
+    FP.Bg := '';
 end;
 
-function TKarView.Style: TKarStyle;
-begin
-  Result := KarDefaultStyle;
-  Result.Title := Trim(EdTitle.Text);
-  Result.Artist := Trim(EdArtist.Text);
-end;
+{ ───────── tách giọng AI ───────── }
 
-{ lệnh ffmpeg dựng video karaoke: nền (màu / ảnh / video lặp) + chữ ASS + nhạc (khử giọng, đổi tông) }
-function TKarView.RenderArgs(const Dst: string; FromT, Len: Double; Small: Boolean): TStringArray;
-var
-  ass, fontF, vf, af: string;
-  a: TStringList;
-  k: Integer;
-  r: Double;
-  e: string;
-  i: Integer;
+{ chọn Tách giọng AI mà chưa có beat → chạy Demucs trước, xong gọi Next; True = đã sẵn sàng (gọi Next ngay) }
+function TKarView.EnsureVocal(Next: TNotifyEvent): Boolean;
 begin
-  ass := TempName('.ass');
-  KarSaveAss(ass, FLines, Style);
-  fontF := AssetFile(ResFontBodyBold, 'Exo2-Bold.ttf');   {noi18n}
-  a := TStringList.Create;
-  try
-    e := LowerCase(ExtractFileExt(FBg));
-    if FBg = '' then
+  Result := True;
+  if (FP.Vocal <> VOCAL_BEAT) or ((FP.Instrumental <> '') and FileExists(FP.Instrumental)) then
+    Exit;
+  Result := False;
+  if SeparatorExe = '' then
+  begin
+    if MessageDlg(AppName, _('Tách giọng AI cần Demucs (cài: pip install demucs). Máy chưa có – dùng Khử giọng (lọc) lần này?'),
+      mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     begin
-      a.Add('-f'); a.Add('lavfi'); a.Add('-i'); a.Add('color=c=0x0F172A:s=1920x1080:r=25');
-    end
-    else if (e = '.mp4') or (e = '.mov') or (e = '.mkv') then
-    begin
-      a.Add('-stream_loop'); a.Add('-1'); a.Add('-i'); a.Add(FBg);
-    end
-    else
-    begin
-      a.Add('-loop'); a.Add('1'); a.Add('-framerate'); a.Add('25'); a.Add('-i'); a.Add(FBg);
+      CbVocal.ItemIndex := VOCAL_FILTER;
+      ReadOpts;
+      Next(Self);
     end;
-    a.Add('-i'); a.Add(FAudio);
-    vf := 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,ass=filename=' + FilterPath(ass);
-    if fontF <> '' then
-      vf := vf + ':fontsdir=' + FilterPath(ExtractFileDir(fontF));
-    if Small then
-      vf := vf + ',scale=960:540';
-    af := '';
-    // khử giọng = trừ kênh giữa: chỉ có nghĩa với bản stereo – đưa về 2 kênh trước để file mono không làm lỗi bộ lọc
-    if ChkVocal.Checked then
-      af := 'aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c1-c0';
-    k := CbKey.ItemIndex - 6;
-    if k <> 0 then
-    begin
-      r := Power(2, k / 12);
-      if af <> '' then
-        af := af + ',';
-      af := af + Format('asetrate=44100*%s,aresample=44100,%s', [FNum(r), AtempoChain(1 / r)]);
-    end;
-    a.Add('-map'); a.Add('0:v'); a.Add('-map'); a.Add('1:a');
-    a.Add('-vf'); a.Add(vf);
-    if af <> '' then
-    begin
-      a.Add('-af'); a.Add('aresample=44100,' + af);
-    end;
-    if FromT > 0 then
-    begin
-      a.Add('-ss'); a.Add(FNum(FromT));
-    end;
-    if Len > 0 then
-    begin
-      a.Add('-t'); a.Add(FNum(Len));
-    end;
-    a.Add('-c:v'); a.Add('libx264');
-    a.Add('-preset');
-    if Small then a.Add('ultrafast') else a.Add('veryfast');
-    a.Add('-crf'); a.Add('20');
-    a.Add('-pix_fmt'); a.Add('yuv420p');
-    a.Add('-c:a'); a.Add('aac'); a.Add('-b:a'); a.Add('192k');
-    a.Add('-shortest');
-    a.Add(Dst);
-    SetLength(Result, a.Count);
-    for i := 0 to a.Count - 1 do
-      Result[i] := a[i];
-  finally
-    a.Free;
+    Exit;
   end;
+  RunWork(@SepWork, _('Đang tách giọng bằng AI (Demucs – có thể mất vài phút)'), @SepDone);
+end;
+
+procedure TKarView.SepWork;
+var
+  inst, e: string;
+begin
+  if not SeparateVocals(FP.Audio, IncludeTrailingPathDelimiter(DataDir) + 'demucs', inst, e) then
+    raise Exception.Create(e);
+  FP.Instrumental := inst;
+end;
+
+procedure TKarView.SepDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+  begin
+    Fail(Err);
+    Exit;
+  end;
+  FDirty := True;
+  Info(_('Đã tách giọng. Bấm lại Xem thử / Xuất MP4 / Xuất beat để dùng bản beat AI.'));
+end;
+
+{ ───────── xem thử / xuất ───────── }
+
+function TKarView.FontDir: string;
+var
+  f: string;
+begin
+  f := AssetFile(ResFontBodyBold, 'Exo2-Bold.ttf');   {noi18n}
+  if f <> '' then
+    Result := ExtractFileDir(f)
+  else
+    Result := '';
 end;
 
 procedure TKarView.PreviewClick(Sender: TObject);
 var
   t: Double;
   i: Integer;
+  ass: string;
 begin
-  if not Ready then
+  if not Ready(True) then
     Exit;
   if not FFmpegReady then
   begin
     NeedFF(@PreviewClick);
     Exit;
   end;
-  KarFillTimes(FLines, FDur);
+  if not EnsureVocal(@PreviewClick) then
+    Exit;
   t := 0;
   i := List.ItemIndex;
-  if (i >= 0) and (i <= High(FLines)) and (KarLineStart(FLines[i]) >= 0) then
-    t := Max(0, KarLineStart(FLines[i]) - 3);
+  if (i >= 0) and (i <= High(FP.Lines)) and (KarLineStart(FP.Lines[i]) >= 0) then
+    t := Max(0, KarLineStart(FP.Lines[i]) - 3) / Max(0.1, FP.Tempo);
   StopPlay;
+  ass := TempName('.ass');
+  KarWriteAss(FP, ass);
   FPreview := TempName('.mp4');
-  RunFF(RenderArgs(FPreview, t, 20, True), t + 20, _('Đang dựng bản xem thử 20 giây'), @PreviewDone);
+  RunFF(KarRenderArgs(FP, FPreview, ass, FontDir, t, 20, True), t + 20, _('Đang dựng bản xem thử 20 giây'), @PreviewDone);
 end;
 
 procedure TKarView.PreviewDone(Ok: Boolean; const Err: string);
@@ -648,33 +1098,31 @@ end;
 
 procedure TKarView.ExportClick(Sender: TObject);
 var
-  fn, def: string;
+  fn, def, ass: string;
   timed, total: Integer;
 begin
-  if not Ready then
+  if not Ready(True) then
     Exit;
   if not FFmpegReady then
   begin
     NeedFF(@ExportClick);
     Exit;
   end;
-  KarFillTimes(FLines, FDur);
-  timed := KarTimedCount(FLines, total);
-  if timed = 0 then
-  begin
-    Info(_('Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước.'));
+  if not EnsureVocal(@ExportClick) then
     Exit;
-  end;
+  timed := KarTimedCount(FP.Lines, total);
   if (timed < total) and (MessageDlg(AppName, Format(_('Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?'),
     [timed, total]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
     Exit;
-  def := ChangeFileExt(FAudio, '') + ' (karaoke).mp4';
+  def := ChangeFileExt(FP.Audio, '') + ' (karaoke).mp4';
   if not AskSave(def, 'MP4|*.mp4', fn) then   {noi18n}
     Exit;
   if ExtractFileExt(fn) = '' then
     fn := fn + '.mp4';
   FOut := fn;
-  RunFF(RenderArgs(fn, 0, 0, False), FDur, _('Đang xuất video karaoke'), @ExportDone);
+  ass := TempName('.ass');
+  KarWriteAss(FP, ass);
+  RunFF(KarRenderArgs(FP, fn, ass, FontDir, 0, 0, False), KarOutDuration(FP), _('Đang xuất video karaoke'), @ExportDone);
 end;
 
 procedure TKarView.ExportDone(Ok: Boolean; const Err: string);
@@ -684,22 +1132,51 @@ begin
     Fail(_('Không xuất được video: ') + Err);
     Exit;
   end;
-  FDirty := False;
   if MessageDlg(AppName, _('Đã xuất: ') + FOut + LineEnding + _('Mở thư mục chứa file?'), mtInformation, [mbYes, mbNo], 0) = mrYes then
     OpenInShell(ExtractFilePath(FOut));
+end;
+
+procedure TKarView.BeatClick(Sender: TObject);
+var
+  fn, def: string;
+begin
+  if not Ready(False) then
+    Exit;
+  if not FFmpegReady then
+  begin
+    NeedFF(@BeatClick);
+    Exit;
+  end;
+  if not EnsureVocal(@BeatClick) then
+    Exit;
+  def := ChangeFileExt(FP.Audio, '') + ' (beat).mp3';
+  if not AskSave(def, 'MP3|*.mp3|M4A|*.m4a|WAV|*.wav|FLAC|*.flac', fn) then   {noi18n}
+    Exit;
+  if ExtractFileExt(fn) = '' then
+    fn := fn + '.mp3';
+  FOut := fn;
+  RunFF(KarBeatArgs(FP, fn), KarOutDuration(FP), _('Đang xuất beat'), @BeatDone);
+end;
+
+procedure TKarView.BeatDone(Ok: Boolean; const Err: string);
+begin
+  if Ok then
+    SetStatus(_('Đã xuất beat: ') + FOut)
+  else
+    Fail(_('Không xuất được beat: ') + Err);
 end;
 
 procedure TKarView.SaveLyricsClick(Sender: TObject);
 var
   fn, def: string;
   ok: Boolean;
+  st: TKarStyle;
 begin
-  SyncFromMemo;
-  if Length(FLines) = 0 then
+  FP := ProjFromView;
+  if Length(FP.Lines) = 0 then
     Exit;
-  KarFillTimes(FLines, FDur);
-  if FAudio <> '' then
-    def := ChangeFileExt(FAudio, '.ass')
+  if FP.Audio <> '' then
+    def := ChangeFileExt(FP.Audio, '.ass')
   else
     def := 'karaoke.ass';   {noi18n}
   if not AskSave(def, _('ASS karaoke (Aegisub)') + '|*.ass|' + _('LRC nâng cao') + '|*.lrc|' + _('Lời thường') + '|*.txt', fn) then
@@ -707,21 +1184,106 @@ begin
   if ExtractFileExt(fn) = '' then
     fn := fn + '.ass';
   if SameText(ExtractFileExt(fn), '.lrc') then
-    ok := KarSaveLrc(fn, FLines)
+    ok := KarSaveLrc(fn, FP.Lines)
   else if SameText(ExtractFileExt(fn), '.txt') then
   begin
     Memo.Lines.SaveToFile(fn);
     ok := True;
   end
   else
-    ok := KarSaveAss(fn, FLines, Style);
-  if ok then
   begin
-    FDirty := False;
-    SetStatus(_('Đã lưu lời: ') + fn);
-  end
+    st := KarDefaultStyle;
+    st.Title := FP.Title;
+    st.Artist := FP.Artist;
+    st.Countdown := FP.Countdown;
+    ok := KarSaveAss(fn, FP.Lines, st);
+  end;
+  if ok then
+    SetStatus(_('Đã lưu lời: ') + fn)
   else
     Fail(_('Không ghi được: ') + fn);
+end;
+
+{ ───────── xuất hàng loạt (mọi project .tmkk trong một thư mục) ───────── }
+
+procedure TKarView.BatchClick(Sender: TObject);
+var
+  dlg: TSelectDirectoryDialog;
+  d: string;
+  sr: TSearchRec;
+begin
+  if not FFmpegReady then
+  begin
+    NeedFF(@BatchClick);
+    Exit;
+  end;
+  dlg := TSelectDirectoryDialog.Create(nil);
+  try
+    dlg.Title := _('Chọn thư mục chứa các project karaoke (.tmkk)');
+    if not dlg.Execute then
+      Exit;
+    d := IncludeTrailingPathDelimiter(dlg.FileName);
+  finally
+    dlg.Free;
+  end;
+  FBatch.Clear;
+  if FindFirst(d + '*.tmkk', faAnyFile, sr) = 0 then
+  try
+    repeat
+      FBatch.Add(d + sr.Name);
+    until FindNext(sr) <> 0;
+  finally
+    FindClose(sr);
+  end;
+  if FBatch.Count = 0 then
+  begin
+    Info(_('Thư mục không có project karaoke (.tmkk). Lưu project cho từng bài trước (nút Lưu project).'));
+    Exit;
+  end;
+  FBatchDone := 0;
+  FBatchFail := 0;
+  FBatchLog := '';
+  RunWork(@BatchWork, Format(_('Đang xuất %d video karaoke'), [FBatch.Count]), @BatchDone);
+end;
+
+procedure TKarView.BatchWork;
+var
+  i: Integer;
+  p: TKarProject;
+  err, ass, dst: string;
+begin
+  for i := 0 to FBatch.Count - 1 do
+  begin
+    if not KarLoadProject(FBatch[i], p, err) then
+    begin
+      Inc(FBatchFail);
+      FBatchLog := FBatchLog + ExtractFileName(FBatch[i]) + ': ' + err + LineEnding;
+      Continue;
+    end;
+    if p.Duration <= 0 then
+      p.Duration := Probe(p.Audio).Duration;
+    ass := TempName('.ass');
+    KarWriteAss(p, ass);
+    dst := ChangeFileExt(FBatch[i], '') + ' (karaoke).mp4';
+    if FFRun(KarRenderArgs(p, dst, ass, FontDir, 0, 0, False), err) then
+      Inc(FBatchDone)
+    else
+    begin
+      Inc(FBatchFail);
+      FBatchLog := FBatchLog + ExtractFileName(FBatch[i]) + ': ' + err + LineEnding;
+    end;
+    DeleteFile(ass);
+  end;
+end;
+
+procedure TKarView.BatchDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+    Fail(Err)
+  else if FBatchFail > 0 then
+    Fail(Format(_('Xong %d video, lỗi %d:'), [FBatchDone, FBatchFail]) + LineEnding + FBatchLog)
+  else
+    Info(Format(_('Xong %d video karaoke (cạnh từng file project).'), [FBatchDone]));
 end;
 
 function TKarView.HandleKey(Key: Word; Shift: TShiftState): Boolean;
@@ -740,7 +1302,7 @@ begin
   end;
   if (Key = VK_S) and (Shift = [ssCtrl]) then
   begin
-    SaveLyricsClick(nil);
+    SaveProjClick(nil);
     Exit(True);
   end;
   Result := inherited HandleKey(Key, Shift);

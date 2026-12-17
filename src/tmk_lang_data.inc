@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..641] of string = (
+  EMB_EN: array[0..635] of string = (
     '%d bước hoàn tác',
     '%d undo steps',
     '%d clip · dài %s · đầu đọc %s',
@@ -238,8 +238,6 @@ const
     'Could not read video:',
     'Không đọc được ảnh: ',
     'Could not read the image: ',
-    'Khử giọng ca',
-    'Remove vocals',
     'Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT.',
     'Audits folder size & permissions, duplicate files, reports for IT.',
     'Kiểm tra bản mới',
@@ -386,8 +384,6 @@ const
     'The folder has no audio files.',
     'Thư mục không có ảnh.',
     'The folder has no images.',
-    'Thời gian từng câu (bấm đúp để nghe từ câu đó)',
-    'Line timing (double-click to listen from that line)',
     'Thử lại',
     'Retry',
     'Timeline chưa có clip nào – bấm Thêm clip.',
@@ -476,8 +472,6 @@ const
     'edited',
     'tAud · Mở file audio / video. Kéo chuột chọn đoạn, Space phát, lăn chuột phóng to, Ctrl+Z hoàn tác.',
     'tAud · Open an audio / video file. Drag to select, Space to play, scroll to zoom, Ctrl+Z to undo.',
-    'tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4',
-    'tKar · 1. Open music  2. Paste lyrics (one line each) or Open lyrics  3. Auto-sync / Sync with Space  4. Export MP4',
     'tKit Trọn bộ',
     'tKit Suite',
     'tMediaKit chạy hoàn toàn trên máy này. Video, nhạc, ảnh và project của bạn không được gửi về tinsoftware.',

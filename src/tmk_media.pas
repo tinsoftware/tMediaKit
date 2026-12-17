@@ -64,6 +64,8 @@ function TempName(const Ext: string): string;
 procedure CleanTemp;
 { phát thử bằng ffplay từ T giây (Len > 0: chỉ phát Len giây); NoVideo: chỉ tiếng. Gọi StopPlay để dừng. }
 function PlayFile(const FN: string; T, Len: Double; NoVideo: Boolean; out Err: string): Boolean;
+{ như PlayFile, thêm bộ lọc âm thanh (VD atempo=0.75 – nghe chậm) và phát lặp lại đoạn đó }
+function PlayFileEx(const FN: string; T, Len: Double; NoVideo: Boolean; const AF: string; Loop: Boolean; out Err: string): Boolean;
 procedure StopPlay;
 function Playing: Boolean;
 { 75.5 → "1:15.5"; 3725 → "1:02:05.0" }
@@ -302,6 +304,11 @@ begin
 end;
 
 function PlayFile(const FN: string; T, Len: Double; NoVideo: Boolean; out Err: string): Boolean;
+begin
+  Result := PlayFileEx(FN, T, Len, NoVideo, '', False, Err);
+end;
+
+function PlayFileEx(const FN: string; T, Len: Double; NoVideo: Boolean; const AF: string; Loop: Boolean; out Err: string): Boolean;
 var
   exe: string;
 begin
@@ -315,7 +322,18 @@ begin
   end;
   GPlay := TProcess.Create(nil);
   GPlay.Executable := exe;
-  GPlay.Parameters.Add('-autoexit');
+  if Loop then
+  begin
+    GPlay.Parameters.Add('-loop');
+    GPlay.Parameters.Add('0');
+  end
+  else
+    GPlay.Parameters.Add('-autoexit');
+  if AF <> '' then
+  begin
+    GPlay.Parameters.Add('-af');
+    GPlay.Parameters.Add(AF);
+  end;
   GPlay.Parameters.Add('-hide_banner');
   GPlay.Parameters.Add('-loglevel');
   GPlay.Parameters.Add('error');
