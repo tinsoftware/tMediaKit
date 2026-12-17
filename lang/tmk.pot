@@ -55,7 +55,7 @@ msgid "Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s �
 msgstr ""
 
 #: src/tkit_license.pas:701
-msgid "mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), cả app ra sau"
+msgid "mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), cả app ra sau"
 msgstr ""
 
 #: src/tkit_link.pas:527
@@ -118,7 +118,7 @@ msgstr ""
 msgid "Giới thiệu"
 msgstr ""
 
-#: src/tkit_link.pas:592
+#: src/tkit_link.pas:592 src/tmk_kitlink.pas:91
 msgid "%s chưa có trên máy này."
 msgstr ""
 
@@ -558,7 +558,7 @@ msgstr ""
 msgid "Không đọc được lời: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_cli.pas:197 src/tmk_kar.pas:843
+#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_cli.pas:201 src/tmk_kar.pas:843
 msgid "Không ghi được: "
 msgstr ""
 
@@ -566,11 +566,11 @@ msgstr ""
 msgid "%d dòng, nhạc %s giây → %s"
 msgstr ""
 
-#: src/tmk_cli.pas:53 src/tmk_cli.pas:168
+#: src/tmk_cli.pas:53 src/tmk_cli.pas:172
 msgid "Không đọc được project: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:58 src/tmk_cli.pas:216 src/tmk_media.pas:146 src/tmk_media.pas:487
+#: src/tmk_cli.pas:58 src/tmk_cli.pas:220 src/tmk_media.pas:146 src/tmk_media.pas:487
 msgid "Chưa có ffmpeg."
 msgstr ""
 
@@ -611,42 +611,54 @@ msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy 
 msgstr ""
 
 #: src/tmk_cli.pas:148
+msgid "khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)"
+msgstr ""
+
+#: src/tmk_cli.pas:150
+msgid "tìm app tKit khác trên máy: đường dẫn, phiên bản, nơi tìm thấy (mã thoát 1 = chưa có)"
+msgstr ""
+
+#: src/tmk_cli.pas:152
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr ""
 
-#: src/tmk_cli.pas:160
+#: src/tmk_cli.pas:164
 msgid "Không nhập được project: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:162
+#: src/tmk_cli.pas:166
 msgid "Không tìm thấy file nguồn:"
 msgstr ""
 
-#: src/tmk_cli.pas:200
+#: src/tmk_cli.pas:204
 msgid "%d clip, %d lớp phủ, %d âm thanh, %d chữ, dài %s giây → %s"
 msgstr ""
 
-#: src/tmk_cli.pas:262
+#: src/tmk_cli.pas:266
 msgid "%d clip, dài %s giây"
 msgstr ""
 
-#: src/tmk_cli.pas:285
-msgid "Thiếu đường dẫn file sau --detect."
+#: src/tmk_cli.pas:290
+msgid "Thiếu khoá app sau --find-app."
 msgstr ""
 
 #: src/tmk_cli.pas:301
+msgid "Thiếu đường dẫn file sau --detect."
+msgstr ""
+
+#: src/tmk_cli.pas:317
 msgid "Cần 2 tham số: file lời nguồn và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:310
+#: src/tmk_cli.pas:326
 msgid "Cần 3 tham số: file lời, file nhạc, file project."
 msgstr ""
 
-#: src/tmk_cli.pas:315 src/tmk_cli.pas:327 src/tmk_cli.pas:339
+#: src/tmk_cli.pas:331 src/tmk_cli.pas:343 src/tmk_cli.pas:355
 msgid "Cần 2 tham số: file project và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:346
+#: src/tmk_cli.pas:362
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr ""
 
@@ -1046,27 +1058,31 @@ msgstr ""
 msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
 msgstr ""
 
-#: src/tmk_kitlink.pas:123
+#: src/tmk_kitlink.pas:85
+msgid "Không biết app \"%s\" – dùng một trong: %s."
+msgstr ""
+
+#: src/tmk_kitlink.pas:155
 msgid "Chọn %s"
 msgstr ""
 
-#: src/tmk_kitlink.pas:125
+#: src/tmk_kitlink.pas:157
 msgid "Chương trình"
 msgstr ""
 
-#: src/tmk_kitlink.pas:131
+#: src/tmk_kitlink.pas:163
 msgid "Cần chọn %s – tệp đã chọn: %s"
 msgstr ""
 
-#: src/tmk_kitlink.pas:180
+#: src/tmk_kitlink.pas:212
 msgid "Không cài được %s: %s"
 msgstr ""
 
-#: src/tmk_kitlink.pas:181
+#: src/tmk_kitlink.pas:213
 msgid "Có thể tải tay ở trang tải."
 msgstr ""
 
-#: src/tmk_kitlink.pas:211
+#: src/tmk_kitlink.pas:243
 msgid "Không mở được %s (%s)."
 msgstr ""
 

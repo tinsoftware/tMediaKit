@@ -159,6 +159,8 @@ tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> # dựng video karaoke 
 tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <bài.tmkv>   # nhập project
 tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>   # dựng project tVid / project nhập được
 tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project
+tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
+tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>       # tìm app tKit khác trên máy (mã 1 = chưa có)
 ```
 
 ## 8. Câu hỏi thường gặp
