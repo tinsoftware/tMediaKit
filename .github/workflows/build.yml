@@ -312,13 +312,24 @@ jobs:
           $env:GH_TOKEN = $env:RELEASES_TOKEN
           $rel = 'tinsoftware/tMediaKit-releases'
           Write-Manifest $rel
-          $o = gh release create $tag $zip tMediaKit-update.json --repo $rel --title "tMediaKit $tag" --notes-file notes.md --latest 2>&1
-          if ($LASTEXITCODE -ne 0) { $o = gh release upload $tag $zip tMediaKit-update.json --repo $rel --clobber 2>&1 }
-          if ($LASTEXITCODE -ne 0) {
-            # thường gặp: token không có quyền Contents: Read and write với kho tinsoftware/tMediaKit-releases
-            Write-Output "::error::Không đăng được lên $rel (kiểm tra quyền của RELEASES_TOKEN với kho này): $($o -join ' ')"
-            throw "Không đăng được lên $rel"
+          # Release bằng REST cho rõ lỗi: tìm bản cũ (cả bản nháp do lần trước hỏng giữa chừng) → tạo / công bố → tải file
+          function Fail-Rel($step, $o) { Write-Output "::error::$rel – $step thất bại: $($o -join ' ')"; throw "Không đăng được lên $rel ($step)" }
+          $branch = gh api "repos/$rel" --jq .default_branch 2>&1
+          if ($LASTEXITCODE -ne 0) { Fail-Rel 'đọc kho' $branch }
+          $id = gh api "repos/$rel/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | .id" 2>&1
+          if ($LASTEXITCODE -ne 0) { Fail-Rel 'liệt kê Release' $id }
+          $body = @{ tag_name = $tag; target_commitish = "$branch"; name = "tMediaKit $tag"; body = $notes; draft = $false; make_latest = 'true' }
+          $jf = Join-Path $env:RUNNER_TEMP 'rel.json'
+          [IO.File]::WriteAllText($jf, ($body | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+          if ("$id".Trim()) {
+            $o = gh api -X PATCH "repos/$rel/releases/$("$id".Trim().Split("`n")[0])" --input $jf 2>&1
+            if ($LASTEXITCODE -ne 0) { Fail-Rel 'cập nhật Release' $o }
+          } else {
+            $o = gh api -X POST "repos/$rel/releases" --input $jf 2>&1
+            if ($LASTEXITCODE -ne 0) { Fail-Rel 'tạo Release' $o }
           }
+          $o = gh release upload $tag $zip tMediaKit-update.json --repo $rel --clobber 2>&1
+          if ($LASTEXITCODE -ne 0) { Fail-Rel 'tải file lên Release' $o }
           # README + hướng dẫn sử dụng trên kho công khai – chỉ ghi khi nội dung đổi
           $readme = "# tMediaKit – bản phát hành`n`nDựng video (tVid), làm karaoke (tKar), sửa audio (tAud), xem & sửa ảnh (tPix) – app máy tính của tinsoftware.`n`n" +
             "- **Tải bản mới nhất:** [Releases](https://github.com/$rel/releases/latest) → ``tMediaKit-win64.zip`` (Windows 10/11 64-bit, portable) hoặc ``tMediaKit-linux-x86_64.tar.gz```n" +
