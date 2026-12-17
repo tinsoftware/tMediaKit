@@ -9,159 +9,175 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-Language: vi\n"
 
-#: src/tkit_license.pas:329
-msgid "Không phải mã kích hoạt %s (phải bắt đầu bằng %s hoặc mã trọn bộ tKit %s)."
-msgstr "This is not a %s activation key (it must start with %s or, for a tKit Suite key, %s)."
-
-#: src/tkit_license.pas:338 src/tkit_license.pas:345
-msgid "Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã."
-msgstr "The activation key is incomplete – paste the whole key again."
-
-#: src/tkit_license.pas:358
-msgid "Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp."
-msgstr "Invalid activation key (signature mismatch) – the key was altered or was not issued by tinsoftware."
-
-#: src/tkit_license.pas:369
-msgid "Mã kích hoạt không đọc được."
-msgstr "The activation key cannot be read."
-
-#: src/tkit_license.pas:376
-msgid "Mã kích hoạt không dành cho phiên bản %s này."
-msgstr "This activation key is not for this version of %s."
-
-#: src/tkit_license.pas:420
+#: src/tkit_license.pas:31 src/tkit_license.pas:480
 msgid "tKit Trọn bộ"
 msgstr "tKit Suite"
 
-#: src/tkit_license.pas:426
+#: src/tkit_license.pas:376
+msgid "Không phải mã kích hoạt %s (phải bắt đầu bằng %s hoặc mã trọn bộ tKit %s)."
+msgstr "This is not a %s activation key (it must start with %s or, for a tKit Suite key, %s)."
+
+#: src/tkit_license.pas:385 src/tkit_license.pas:392 src/tkit_license.pas:574 src/tkit_license.pas:581
+msgid "Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã."
+msgstr "The activation key is incomplete – paste the whole key again."
+
+#: src/tkit_license.pas:405 src/tkit_license.pas:594
+msgid "Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp."
+msgstr "Invalid activation key (signature mismatch) – the key was altered or was not issued by tinsoftware."
+
+#: src/tkit_license.pas:416 src/tkit_license.pas:606
+msgid "Mã kích hoạt không đọc được."
+msgstr "The activation key cannot be read."
+
+#: src/tkit_license.pas:423
+msgid "Mã kích hoạt không dành cho phiên bản %s này."
+msgstr "This activation key is not for this version of %s."
+
+#: src/tkit_license.pas:486
 msgid "Áp dụng cho: %s và các app tKit ra sau"
 msgstr "Applies to: %s and future tKit apps"
 
-#: src/tkit_license.pas:428
+#: src/tkit_license.pas:488
 msgid "Áp dụng cho: %s"
 msgstr "Applies to: %s"
 
-#: src/tkit_link.pas:522
+#: src/tkit_license.pas:567
+msgid "Không phải mã kích hoạt %s (phải bắt đầu bằng %s1- hoặc TKS1-)."
+msgstr "Not a %s activation key (must start with %s1- or TKS1-)."
+
+#: src/tkit_license.pas:631
+msgid "Mã kích hoạt không dành cho %s (hoặc cần bản %s mới hơn)."
+msgstr "This key is not for %s (or needs a newer %s)."
+
+#: src/tkit_license.pas:652 src/tmk_license.pas:291
+msgid "Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s – hãy kích hoạt lại bằng mã ngắn."
+msgstr "This key was activated for another computer (machine ID %s). This computer: %s – activate again with the short key."
+
+#: src/tkit_license.pas:701
+msgid "mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), cả app ra sau"
+msgstr "every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), including future apps"
+
+#: src/tkit_link.pas:527
 msgid "Ứng dụng liên kết"
 msgstr "Linked apps"
 
-#: src/tkit_link.pas:528
+#: src/tkit_link.pas:533
 msgid "Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại."
 msgstr "tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another."
 
-#: src/tkit_link.pas:529
+#: src/tkit_link.pas:534
 msgid "App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256)."
 msgstr "Missing apps can be installed automatically from the official release page (SHA-256 checked)."
 
-#: src/tkit_link.pas:535
+#: src/tkit_link.pas:540
 msgid "Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT."
 msgstr "Audits folder size & permissions, duplicate files, reports for IT."
 
-#: src/tkit_link.pas:537
+#: src/tkit_link.pas:542
 msgid "Quét mạng nội bộ, kho thiết bị, giám sát – tìm thư mục chia sẻ rồi gửi sang tFolderAudit kiểm kê."
 msgstr "Local network scan, device inventory, monitoring – finds shared folders and sends them to tFolderAudit for auditing."
 
-#: src/tkit_link.pas:539
+#: src/tkit_link.pas:544
 msgid "Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…)."
 msgstr "Downloads videos / playlists by rules, manages a video library and batch-processes videos (trim, reframe, speed…)."
 
-#: src/tkit_link.pas:541
+#: src/tkit_link.pas:546
 msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
 msgstr "Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo."
 
-#: src/tkit_link.pas:553
+#: src/tkit_link.pas:558
 msgid "Chưa có trên máy này."
 msgstr "Not on this machine."
 
-#: src/tkit_link.pas:558
+#: src/tkit_link.pas:563
 msgid "Đã có · phiên bản %s · %s"
 msgstr "Installed · version %s · %s"
 
-#: src/tkit_link.pas:560
+#: src/tkit_link.pas:565
 msgid "Đã có · %s"
 msgstr "Installed · %s"
 
-#: src/tkit_link.pas:562
+#: src/tkit_link.pas:567
 msgid "(đường dẫn tự chọn)"
 msgstr "(custom path)"
 
-#: src/tkit_link.pas:568 src/tmk_aud.pas:399
+#: src/tkit_link.pas:573 src/tmk_aud.pas:399
 msgid "Mở"
 msgstr "Open"
 
-#: src/tkit_link.pas:569
+#: src/tkit_link.pas:574
 msgid "Cài / cài lại…"
 msgstr "Install / reinstall…"
 
-#: src/tkit_link.pas:570 src/tkit_link.pas:602
+#: src/tkit_link.pas:575 src/tkit_link.pas:607
 msgid "Chọn đường dẫn…"
 msgstr "Choose path…"
 
-#: src/tkit_link.pas:572
+#: src/tkit_link.pas:577
 msgid "Giới thiệu"
 msgstr "About"
 
-#: src/tkit_link.pas:587
+#: src/tkit_link.pas:592 src/tmk_kitlink.pas:91
 msgid "%s chưa có trên máy này."
 msgstr "%s is not on this machine."
 
-#: src/tkit_link.pas:591
+#: src/tkit_link.pas:596
 msgid "Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại."
 msgstr "Linux: install the .deb or .tar.gz package from the download page, then try again."
 
-#: src/tkit_link.pas:593
+#: src/tkit_link.pas:598
 msgid "Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị."
 msgstr "Download & install automatically: gets the latest version from the official release page (SHA-256 checked) and extracts it to %s – no admin rights needed."
 
-#: src/tkit_link.pas:601
+#: src/tkit_link.pas:606
 msgid "Tải & cài tự động"
 msgstr "Download & install"
 
-#: src/tkit_link.pas:603
+#: src/tkit_link.pas:608
 msgid "Mở trang tải"
 msgstr "Open download page"
 
-#: src/tkit_link.pas:605 src/tmk_proform.pas:142 src/tmk_proform.pas:376 src/tmk_settings.pas:232
+#: src/tkit_link.pas:610 src/tmk_proform.pas:142 src/tmk_proform.pas:376 src/tmk_settings.pas:232
 msgid "Đóng"
 msgstr "Close"
 
-#: src/tkit_link.pas:681
+#: src/tkit_link.pas:698
 msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
 msgstr "Linux: install the .deb / .tar.gz package from the download page (%s)"
 
-#: src/tkit_link.pas:685
+#: src/tkit_link.pas:702
 msgid "Đang hỏi bản phát hành mới nhất…"
 msgstr "Checking the latest release…"
 
-#: src/tkit_link.pas:731
+#: src/tkit_link.pas:748
 msgid "Bản phát hành %s không có %s"
 msgstr "Release %s has no %s"
 
-#: src/tkit_link.pas:754
+#: src/tkit_link.pas:771
 msgid "Bản phát hành %s không có mã SHA-256 – không cài"
 msgstr "Release %s has no SHA-256 checksum – not installing"
 
-#: src/tkit_link.pas:760
+#: src/tkit_link.pas:777
 msgid "Đang tải %s %s…"
 msgstr "Downloading %s %s…"
 
-#: src/tkit_link.pas:770
+#: src/tkit_link.pas:787
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
 msgstr "SHA-256 mismatch – the download is corrupted or tampered with, cancelled"
 
-#: src/tkit_link.pas:775
+#: src/tkit_link.pas:792
 msgid "Đang giải nén vào %s…"
 msgstr "Extracting to %s…"
 
-#: src/tkit_link.pas:786
+#: src/tkit_link.pas:803
 msgid "Giải nén: "
 msgstr "Unzip: "
 
-#: src/tkit_link.pas:804
+#: src/tkit_link.pas:821
 msgid "Gói %s không có %s"
 msgstr "Package %s does not contain %s"
 
-#: src/tkit_link.pas:830
+#: src/tkit_link.pas:847
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr "Another tinsoftware app – click to open it if installed, otherwise its web page"
 
@@ -437,7 +453,7 @@ msgstr "Only use videos, music, lyrics and images you own or have permission to 
 msgid "Không đọc được lời: %s (%s)"
 msgstr "Could not read lyrics: %s (%s)"
 
-#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_cli.pas:197 src/tmk_kar.pas:808
+#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_cli.pas:201 src/tmk_kar.pas:808
 msgid "Không ghi được: "
 msgstr "Could not write: "
 
@@ -445,11 +461,11 @@ msgstr "Could not write: "
 msgid "%d dòng, nhạc %s giây → %s"
 msgstr "%d lines, music %s s → %s"
 
-#: src/tmk_cli.pas:53 src/tmk_cli.pas:168
+#: src/tmk_cli.pas:53 src/tmk_cli.pas:172
 msgid "Không đọc được project: %s (%s)"
 msgstr "Could not read project: %s (%s)"
 
-#: src/tmk_cli.pas:58 src/tmk_cli.pas:216 src/tmk_media.pas:146 src/tmk_media.pas:487
+#: src/tmk_cli.pas:58 src/tmk_cli.pas:220 src/tmk_media.pas:146 src/tmk_media.pas:487
 msgid "Chưa có ffmpeg."
 msgstr "ffmpeg is not installed."
 
@@ -490,42 +506,54 @@ msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy 
 msgstr "print the ffmpeg command tVid uses to export a project (for checks or servers)"
 
 #: src/tmk_cli.pas:148
+msgid "khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)"
+msgstr "what tMediaKit accepts when another tKit app calls it (one-line JSON)"
+
+#: src/tmk_cli.pas:150
+msgid "tìm app tKit khác trên máy: đường dẫn, phiên bản, nơi tìm thấy (mã thoát 1 = chưa có)"
+msgstr "find another tKit app on this computer: path, version, where it was found (exit code 1 = not installed)"
+
+#: src/tmk_cli.pas:152
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr "Open a file in the app: tMediaKit <file> – the right mode is picked automatically."
 
-#: src/tmk_cli.pas:160
+#: src/tmk_cli.pas:164
 msgid "Không nhập được project: %s (%s)"
 msgstr "Could not import the project: %s (%s)"
 
-#: src/tmk_cli.pas:162
+#: src/tmk_cli.pas:166
 msgid "Không tìm thấy file nguồn:"
 msgstr "Source files not found:"
 
-#: src/tmk_cli.pas:200
+#: src/tmk_cli.pas:204
 msgid "%d clip, %d lớp phủ, %d âm thanh, %d chữ, dài %s giây → %s"
 msgstr "%d clips, %d overlays, %d audio, %d texts, %s s long → %s"
 
-#: src/tmk_cli.pas:262
+#: src/tmk_cli.pas:266
 msgid "%d clip, dài %s giây"
 msgstr "%d clips, %s seconds long"
 
-#: src/tmk_cli.pas:285
+#: src/tmk_cli.pas:290
+msgid "Thiếu khoá app sau --find-app."
+msgstr "Missing app key after --find-app."
+
+#: src/tmk_cli.pas:301
 msgid "Thiếu đường dẫn file sau --detect."
 msgstr "Missing file path after --detect."
 
-#: src/tmk_cli.pas:301
+#: src/tmk_cli.pas:317
 msgid "Cần 2 tham số: file lời nguồn và file kết quả."
 msgstr "Needs 2 arguments: the source lyrics file and the output file."
 
-#: src/tmk_cli.pas:310
+#: src/tmk_cli.pas:326
 msgid "Cần 3 tham số: file lời, file nhạc, file project."
 msgstr "Needs 3 arguments: lyrics file, music file, project file."
 
-#: src/tmk_cli.pas:315 src/tmk_cli.pas:327 src/tmk_cli.pas:339
+#: src/tmk_cli.pas:331 src/tmk_cli.pas:343 src/tmk_cli.pas:355
 msgid "Cần 2 tham số: file project và file kết quả."
 msgstr "Needs 2 arguments: the project file and the output file."
 
-#: src/tmk_cli.pas:346
+#: src/tmk_cli.pas:362
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr "Unknown argument: %s (see --help)"
 
@@ -877,27 +905,31 @@ msgstr "%d karaoke videos done (next to each project file)."
 msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
 msgstr "Pick a synced line in the list to adjust each word's timing."
 
-#: src/tmk_kitlink.pas:123
+#: src/tmk_kitlink.pas:85
+msgid "Không biết app \"%s\" – dùng một trong: %s."
+msgstr "Unknown app \"%s\" – use one of: %s."
+
+#: src/tmk_kitlink.pas:155
 msgid "Chọn %s"
 msgstr "Choose %s"
 
-#: src/tmk_kitlink.pas:125
+#: src/tmk_kitlink.pas:157
 msgid "Chương trình"
 msgstr "Program"
 
-#: src/tmk_kitlink.pas:131
+#: src/tmk_kitlink.pas:163
 msgid "Cần chọn %s – tệp đã chọn: %s"
 msgstr "Please choose %s – selected file: %s"
 
-#: src/tmk_kitlink.pas:180
+#: src/tmk_kitlink.pas:212
 msgid "Không cài được %s: %s"
 msgstr "Could not install %s: %s"
 
-#: src/tmk_kitlink.pas:181
+#: src/tmk_kitlink.pas:213
 msgid "Có thể tải tay ở trang tải."
 msgstr "You can download it manually from the download page."
 
-#: src/tmk_kitlink.pas:211
+#: src/tmk_kitlink.pas:243
 msgid "Không mở được %s (%s)."
 msgstr "Could not open %s (%s)."
 
@@ -908,10 +940,6 @@ msgstr "annual"
 #: src/tmk_license.pas:191
 msgid "vĩnh viễn"
 msgstr "perpetual"
-
-#: src/tmk_license.pas:291
-msgid "Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s – hãy kích hoạt lại bằng mã ngắn."
-msgstr "This key was activated for another computer (machine ID %s). This computer: %s – activate again with the short key."
 
 #: src/tmk_license.pas:362
 msgid "Mã kích hoạt đã hết hạn ngày %s."

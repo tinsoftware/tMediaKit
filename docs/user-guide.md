@@ -87,6 +87,8 @@ tMediaKit-cli --kar-convert <lyrics> <out.ass|lrc>
 tMediaKit-cli --kar-project <lyrics> <music> <song.tmkk>
 tMediaKit-cli --kar-render <song.tmkk> <out.mp4|mp3|m4a|wav>
 tMediaKit-cli --vid-args <project.tmkv|edl> <out.mp4>
+tMediaKit-cli --capabilities                       # what tMediaKit accepts from other tKit apps (JSON)
+tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>     # find another tKit app on this computer (exit 1 = not installed)
 ```
 
 Only use videos, music, lyrics and images you own or have permission to use.

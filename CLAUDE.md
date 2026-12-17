@@ -38,7 +38,7 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_i18n` | `_('…')`, `.po` nhúng (`tmk_lang_data.inc` sinh tự động), `TMK_LANG` – chép từ `tva_i18n` | không |
 | `tmk_assets` | đọc tài nguyên nhúng (`assets/tmk_assets.res`) | không |
 | `tmk_cli` | bản dòng lệnh: `--version`, `--help`, `--detect` | không |
-| `tkit_link`, `tkit_license`, `tkit_ed25519`, `tkit_sha256` | lõi chung tKit – **chép y nguyên** từ tFolderAudit / tVideoAuto, không sửa ở đây | không |
+| `tkit_link`, `tkit_license`, `tkit_ed25519`, `tkit_sha256` | lõi chung tKit – **chép y nguyên** từ tFolderAudit (bản gốc), không sửa ở đây – 4 tệp phải giống hệt từng byte mọi app. tMediaKit có trong `KIT_APPS` (khoá `tmk`, kho `tinsoftware/tMediaKit-releases`) → app tKit khác tìm / mở / tự cài được; ghi danh `KitRegisterSelf('tmk', …, TMK_CAPS)` ở `tmk_kitlink` (thêm khả năng → sửa `TMK_CAPS` + bảng mục 5 skill tkit-link bản gốc). Còn theo skill tkit-link mục 7b: `--mcp` + nút Thêm vào mọi trợ lý AI (7a), `--capabilities` / `--find-app` ở bản dòng lệnh, menu chuột phải Explorer (7c) | không |
 | `tmk_ui` | màu, `S()` / `FS()`, phông, biểu tượng Lucide, `TTmkButton`, `TTmkHeader`, `TTmkPromo` – chép từ `tva_ui` | có |
 | `tmk_field`, `tmk_menu` | ô nhập, ô số, thẻ trang, ô tích, menu tự vẽ – chép từ `tva_field`, `tva_menu` | có |
 | `tmk_tools` | tải ffmpeg / ffprobe / ffplay, whisper.cpp + mô hình ggml về `ToolsDir` / `DataDir/models` (theo `tva_ytdlp`, `tva_subs`); `TMK_FFMPEG_DIR`, `TMK_WHISPER` khi thử | không |

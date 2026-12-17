@@ -106,6 +106,8 @@ tMediaKit-cli --kar-convert <lời> <kết quả.ass|lrc> # đổi lời karaoke
 tMediaKit-cli --kar-project <lời> <nhạc> <bài.tmkk> # tạo project karaoke
 tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> # dựng video karaoke (đuôi .mp3/.m4a/.wav = xuất beat)
 tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project
+tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
+tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>       # tìm app tKit khác trên máy (mã 1 = chưa có)
 ```
 
 ## 8. Câu hỏi thường gặp

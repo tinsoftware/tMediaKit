@@ -12,10 +12,12 @@ uses
 
 const
   // khả năng tMediaKit nhận khi được app khác gọi (ghi danh + --capabilities) – thêm tham số mới thì thêm ở đây & skill tkit-link (bản gốc tFA)
-  TMK_CAPS = 'detect,kar-convert,kar-project,kar-render,vid-args,capabilities';
+  TMK_CAPS = 'detect,kar-convert,kar-project,kar-render,vid-import,vid-render,vid-args,capabilities';
 
 { gọi sớm lúc khởi động (giao diện & dòng lệnh) }
 procedure KitLinkInit;
+{ --find-app <khoá>: đường dẫn, phiên bản, khả năng, nơi tìm thấy (Code 0 có · 1 chưa có · 2 khoá lạ) }
+function KitFindAppText(const Key: string; out Code: Integer): string;
 { mở app Key với tham số; chưa có → hộp thoại cài. Purpose: câu ngắn "để làm gì" hiện trong hộp thoại. }
 function KitOpenApp(const Key: string; const Args: array of string; const Purpose: string): Boolean;
 { hộp thoại cài / chọn đường dẫn (không chạy app) – True nếu sau đó đã có app }
@@ -67,12 +69,42 @@ begin
   Result := LowerCase(Sha256File(FileName));
 end;
 
+function KitFindAppText(const Key: string; out Code: Integer): string;
+var
+  f: TKitFound;
+  i, k: Integer;
+  keys: string;
+begin
+  i := KitApp(Key);
+  if i < 0 then
+  begin
+    keys := '';
+    for k := 0 to High(KIT_APPS) do
+      keys := keys + IfThen(keys <> '', ', ', '') + KIT_APPS[k].Key;
+    Code := 2;
+    Exit(Format(_('Không biết app "%s" – dùng một trong: %s.'), [Key, keys]));
+  end;
+  f := KitFind(Key);
+  if not f.Ok then
+  begin
+    Code := 1;
+    Exit(Format(_('%s chưa có trên máy này.'), [KIT_APPS[i].Name]) + ' ' + KIT_APPS[i].Page);
+  end;
+  Code := 0;
+  Result := KIT_APPS[i].Name + LineEnding +
+    'path=' + f.Path + LineEnding +   {noi18n}
+    'cli=' + f.Cli + LineEnding +   {noi18n}
+    'version=' + f.Version + LineEnding +   {noi18n}
+    'caps=' + f.Caps + LineEnding +   {noi18n}
+    'source=' + f.Source;   {noi18n}
+end;
+
 procedure KitLinkInit;
 begin
   KitHttpGet := @Http;
   KitSha256File := @Sha;
   KitTranslate := @Tr;
-  KitRegisterSelf('tmk', AppVersion, TMK_CAPS);   // chưa có trong KIT_APPS của tkit_link bản gốc → bỏ qua tới khi thêm
+  KitRegisterSelf('tmk', AppVersion, TMK_CAPS);
 end;
 
 {$IFDEF TMK_CONSOLE}

@@ -15,7 +15,7 @@ function RunCli: Integer;
 implementation
 
 uses
-  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools;
+  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink;
 
 function KarProject(const Lyr, Audio, Dst: string): Integer;
 var
@@ -120,7 +120,7 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render');
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app');
 end;
 
 procedure Usage;
@@ -144,6 +144,10 @@ begin
   WriteLn('      ', _('dựng project tVid (hoặc project nhập được) thành video MP4, GIF hoặc âm thanh MP3'));
   WriteLn('  tMediaKit-cli --vid-args <project.tmkv|edl> <kết quả.mp4>');   {noi18n}
   WriteLn('      ', _('in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)'));
+  WriteLn('  tMediaKit-cli --capabilities');   {noi18n}
+  WriteLn('      ', _('khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)'));
+  WriteLn('  tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>');   {noi18n}
+  WriteLn('      ', _('tìm app tKit khác trên máy: đường dẫn, phiên bản, nơi tìm thấy (mã thoát 1 = chưa có)'));
   WriteLn;
   WriteLn(_('Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ.'));
 end;
@@ -270,12 +274,24 @@ var
   a: string;
 begin
   I18nInit('auto');
+  KitLinkInit;   // ghi danh tMediaKit (bản dòng lệnh cũng ghi – skill tkit-link mục 3)
   Result := 0;
   a := '';
   if ArgCount >= 1 then
     a := Arg(1);
   if a = '--version' then
     WriteLn(AppName, ' ', AppVersion)
+  else if a = '--capabilities' then
+    WriteLn(KitCapabilitiesJson('tmk', AppVersion, TMK_CAPS))   {noi18n}
+  else if a = '--find-app' then
+  begin
+    if ArgCount < 2 then
+    begin
+      WriteLn(StdErr, _('Thiếu khoá app sau --find-app.'));
+      Exit(2);
+    end;
+    WriteLn(KitFindAppText(Arg(2), Result));
+  end
   else if (a = '--help') or (a = '-h') or (a = '') then
     Usage
   else if a = '--detect' then
