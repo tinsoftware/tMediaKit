@@ -1,0 +1,327 @@
+# tMediaKit – bản dịch "en". Sửa msgstr; mục mới do scripts/i18n.py thêm vào.
+# Thuật ngữ: docs/thuat-ngu.md · msgid "@ngữ cảnh|chữ": chỉ dịch phần sau dấu |.
+msgid ""
+msgstr ""
+"Project-Id-Version: tMediaKit\n"
+"Report-Msgid-Bugs-To: tinsoftware89@gmail.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: vi\n"
+
+#: src/tkit_license.pas:329
+msgid "Không phải mã kích hoạt %s (phải bắt đầu bằng %s hoặc mã trọn bộ tKit %s)."
+msgstr "This is not a %s activation key (it must start with %s or, for a tKit Suite key, %s)."
+
+#: src/tkit_license.pas:338 src/tkit_license.pas:345
+msgid "Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã."
+msgstr "The activation key is incomplete – paste the whole key again."
+
+#: src/tkit_license.pas:358
+msgid "Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp."
+msgstr "Invalid activation key (signature mismatch) – the key was altered or was not issued by tinsoftware."
+
+#: src/tkit_license.pas:369
+msgid "Mã kích hoạt không đọc được."
+msgstr "The activation key cannot be read."
+
+#: src/tkit_license.pas:376
+msgid "Mã kích hoạt không dành cho phiên bản %s này."
+msgstr "This activation key is not for this version of %s."
+
+#: src/tkit_license.pas:420
+msgid "tKit Trọn bộ"
+msgstr "tKit Suite"
+
+#: src/tkit_license.pas:426
+msgid "Áp dụng cho: %s và các app tKit ra sau"
+msgstr "Applies to: %s and future tKit apps"
+
+#: src/tkit_license.pas:428
+msgid "Áp dụng cho: %s"
+msgstr "Applies to: %s"
+
+#: src/tkit_link.pas:522
+msgid "Ứng dụng liên kết"
+msgstr "Linked apps"
+
+#: src/tkit_link.pas:528
+msgid "Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại."
+msgstr "tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another."
+
+#: src/tkit_link.pas:529
+msgid "App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256)."
+msgstr "Missing apps can be installed automatically from the official release page (SHA-256 checked)."
+
+#: src/tkit_link.pas:535
+msgid "Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT."
+msgstr "Audits folder size & permissions, duplicate files, reports for IT."
+
+#: src/tkit_link.pas:537
+msgid "Quét mạng nội bộ, kho thiết bị, giám sát – tìm thư mục chia sẻ rồi gửi sang tFolderAudit kiểm kê."
+msgstr "Local network scan, device inventory, monitoring – finds shared folders and sends them to tFolderAudit for auditing."
+
+#: src/tkit_link.pas:539
+msgid "Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…)."
+msgstr "Downloads videos / playlists by rules, manages a video library and batch-processes videos (trim, reframe, speed…)."
+
+#: src/tkit_link.pas:541
+msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
+msgstr "Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo."
+
+#: src/tkit_link.pas:553
+msgid "Chưa có trên máy này."
+msgstr "Not on this machine."
+
+#: src/tkit_link.pas:558
+msgid "Đã có · phiên bản %s · %s"
+msgstr "Installed · version %s · %s"
+
+#: src/tkit_link.pas:560
+msgid "Đã có · %s"
+msgstr "Installed · %s"
+
+#: src/tkit_link.pas:562
+msgid "(đường dẫn tự chọn)"
+msgstr "(custom path)"
+
+#: src/tkit_link.pas:568
+msgid "Mở"
+msgstr "Open"
+
+#: src/tkit_link.pas:569
+msgid "Cài / cài lại…"
+msgstr "Install / reinstall…"
+
+#: src/tkit_link.pas:570 src/tkit_link.pas:602
+msgid "Chọn đường dẫn…"
+msgstr "Choose path…"
+
+#: src/tkit_link.pas:572
+msgid "Giới thiệu"
+msgstr "About"
+
+#: src/tkit_link.pas:587
+msgid "%s chưa có trên máy này."
+msgstr "%s is not on this machine."
+
+#: src/tkit_link.pas:591
+msgid "Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại."
+msgstr "Linux: install the .deb or .tar.gz package from the download page, then try again."
+
+#: src/tkit_link.pas:593
+msgid "Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị."
+msgstr "Download & install automatically: gets the latest version from the official release page (SHA-256 checked) and extracts it to %s – no admin rights needed."
+
+#: src/tkit_link.pas:601
+msgid "Tải & cài tự động"
+msgstr "Download & install"
+
+#: src/tkit_link.pas:603
+msgid "Mở trang tải"
+msgstr "Open download page"
+
+#: src/tkit_link.pas:605 src/tmk_ui.pas:173
+msgid "Đóng"
+msgstr "Close"
+
+#: src/tkit_link.pas:681
+msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
+msgstr "Linux: install the .deb / .tar.gz package from the download page (%s)"
+
+#: src/tkit_link.pas:685
+msgid "Đang hỏi bản phát hành mới nhất…"
+msgstr "Checking the latest release…"
+
+#: src/tkit_link.pas:731
+msgid "Bản phát hành %s không có %s"
+msgstr "Release %s has no %s"
+
+#: src/tkit_link.pas:754
+msgid "Bản phát hành %s không có mã SHA-256 – không cài"
+msgstr "Release %s has no SHA-256 checksum – not installing"
+
+#: src/tkit_link.pas:760
+msgid "Đang tải %s %s…"
+msgstr "Downloading %s %s…"
+
+#: src/tkit_link.pas:770
+msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
+msgstr "SHA-256 mismatch – the download is corrupted or tampered with, cancelled"
+
+#: src/tkit_link.pas:775
+msgid "Đang giải nén vào %s…"
+msgstr "Extracting to %s…"
+
+#: src/tkit_link.pas:786
+msgid "Giải nén: "
+msgstr "Unzip: "
+
+#: src/tkit_link.pas:804
+msgid "Gói %s không có %s"
+msgstr "Package %s does not contain %s"
+
+#: src/tkit_link.pas:830
+msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
+msgstr "Another tinsoftware app – click to open it if installed, otherwise its web page"
+
+#: src/tmk_brand.pas:28
+msgid "Dựng video, karaoke, audio, ảnh"
+msgstr "Video editing, karaoke, audio, images"
+
+#: src/tmk_brand.pas:29
+msgid "tMediaKit – Dựng video, làm karaoke, sửa audio và ảnh nhanh, dễ dùng"
+msgstr "tMediaKit – Quick, easy video editing, karaoke making, audio and image editing"
+
+#: src/tmk_brand.pas:33
+msgid "tMediaKit chạy hoàn toàn trên máy này. Video, nhạc, ảnh và project của bạn không được gửi về tinsoftware."
+msgstr "tMediaKit runs entirely on this computer. Your videos, music, images and projects are never sent to tinsoftware."
+
+#: src/tmk_brand.pas:34
+msgid "Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng. Bạn chịu trách nhiệm về bản quyền nội dung mình xuất bản."
+msgstr "Only use videos, music, lyrics and images you own or have permission to use. You are responsible for the copyright of the content you publish."
+
+#: src/tmk_cli.pas:35
+msgid "Cách dùng:"
+msgstr "Usage:"
+
+#: src/tmk_cli.pas:39
+msgid "in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra"
+msgstr "print the mode for each file (tvid / tkar / twav / tpix); exit code 1 if a file is not recognized"
+
+#: src/tmk_cli.pas:41
+msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
+msgstr "Open a file in the app: tMediaKit <file> – the right mode is picked automatically."
+
+#: src/tmk_cli.pas:63
+msgid "Thiếu đường dẫn file sau --detect."
+msgstr "Missing file path after --detect."
+
+#: src/tmk_cli.pas:77
+msgid "Không hiểu tham số: %s (xem --help)"
+msgstr "Unknown argument: %s (see --help)"
+
+#: src/tmk_main.pas:177
+msgid "Bạn muốn làm gì?"
+msgstr "What would you like to do?"
+
+#: src/tmk_main.pas:192
+msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
+msgstr "Or drag a video, music, image, karaoke file or project into the window – tMediaKit opens the right mode."
+
+#: src/tmk_main.pas:240
+msgid "Chưa nhận ra loại file: %s"
+msgstr "Unrecognized file type: %s"
+
+#: src/tmk_main.pas:258
+msgid "%s · %s đang được phát triển."
+msgstr "%s · %s is under development."
+
+#: src/tmk_main.pas:260
+msgid "File sẽ mở bằng chế độ này: %s"
+msgstr "This file will open in this mode: %s"
+
+#: src/tmk_modes.pas:42
+msgid "Dựng video"
+msgstr "Edit video"
+
+#: src/tmk_modes.pas:43
+msgid "Làm karaoke"
+msgstr "Make karaoke"
+
+#: src/tmk_modes.pas:44
+msgid "Sửa audio"
+msgstr "Edit audio"
+
+#: src/tmk_modes.pas:45
+msgid "Xem & sửa ảnh"
+msgstr "View & edit images"
+
+#: src/tmk_modes.pas:52
+msgid "Cắt ghép nhiều track, chữ, phụ đề tự động, xuất cho TikTok / YouTube. Mở project Premiere, DaVinci, CapCut."
+msgstr "Multi-track cutting, text, automatic subtitles, export for TikTok / YouTube. Opens Premiere, DaVinci and CapCut projects."
+
+#: src/tmk_modes.pas:53
+msgid "Tách giọng, tự canh lời từng chữ, xuất MP4 karaoke. Mở file Aegisub, Sayatoo, KaraFun, KAR / MIDI."
+msgstr "Vocal removal, word-by-word lyric timing, karaoke MP4 export. Opens Aegisub, Sayatoo, KaraFun and KAR / MIDI files."
+
+#: src/tmk_modes.pas:54
+msgid "Cắt, ghép, giảm ồn, chuẩn hóa âm lượng, đổi tốc độ và tông, chuyển định dạng hàng loạt."
+msgstr "Cut, join, reduce noise, normalize loudness, change speed and pitch, batch-convert formats."
+
+#: src/tmk_modes.pas:55
+msgid "Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, đổi định dạng và kích thước hàng loạt."
+msgstr "Instant image viewing, crop, rotate, color adjust, add text, batch resize and convert."
+
+#: src/tmk_ui.pas:162
+msgid "&Có"
+msgstr "&Yes"
+
+#: src/tmk_ui.pas:163
+msgid "&Không"
+msgstr "&No"
+
+#: src/tmk_ui.pas:164
+msgid "&OK"
+msgstr "&OK"
+
+#: src/tmk_ui.pas:165
+msgid "Hủy"
+msgstr "Cancel"
+
+#: src/tmk_ui.pas:166
+msgid "Dừng"
+msgstr "Stop"
+
+#: src/tmk_ui.pas:167
+msgid "Thử lại"
+msgstr "Retry"
+
+#: src/tmk_ui.pas:168
+msgid "&Bỏ qua"
+msgstr "&Ignore"
+
+#: src/tmk_ui.pas:169
+msgid "Tất cả"
+msgstr "All"
+
+#: src/tmk_ui.pas:170
+msgid "Không với tất cả"
+msgstr "No to all"
+
+#: src/tmk_ui.pas:171
+msgid "Có với tất cả"
+msgstr "Yes to all"
+
+#: src/tmk_ui.pas:172
+msgid "Trợ giúp"
+msgstr "Help"
+
+#: src/tmk_ui.pas:174
+msgid "Cảnh báo"
+msgstr "Warning"
+
+#: src/tmk_ui.pas:175
+msgid "Lỗi"
+msgstr "Error"
+
+#: src/tmk_ui.pas:176
+msgid "Thông tin"
+msgstr "Information"
+
+#: src/tmk_ui.pas:177
+msgid "Xác nhận"
+msgstr "Confirm"
+
+#: src/tmk_ui.pas:683
+msgid "Ẩn ô giới thiệu app"
+msgstr "Hide app spotlight"
+
+#: src/tmk_ui.pas:702
+msgid "%s – %s"
+msgstr "%s – %s"
+
+#: tmk.lpr:27
+msgid "tMediaKit đang chạy."
+msgstr "tMediaKit is already running."
+

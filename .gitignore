@@ -1,0 +1,15 @@
+bin/
+lib/
+out/
+shots/
+pkg/
+assets/gen/
+*.res
+!assets/tmk_assets.res
+*.lps
+*.o
+*.ppu
+*.compiled
+backup/
+*.zip
+__pycache__/
