@@ -180,7 +180,9 @@ tMediaKit-cli --kar-project &lt;lời&gt; &lt;nhạc&gt; &lt;bài.tmkk&gt; # t�
 tMediaKit-cli --kar-render &lt;bài.tmkk&gt; &lt;kết quả.mp4&gt; # dựng video karaoke (đuôi .mp3/.m4a/.wav = xuất beat)
 tMediaKit-cli --vid-import &lt;project.xml|fcpxml|otio|edl|draft_content.json&gt; &lt;bài.tmkv&gt;   # nhập project
 tMediaKit-cli --vid-render &lt;project&gt; &lt;kết quả.mp4|gif|mp3&gt;   # dựng project tVid / project nhập được
-tMediaKit-cli --vid-args &lt;project.tmkv|edl&gt; &lt;mp4&gt;   # in lệnh ffmpeg xuất project</code></pre>
+tMediaKit-cli --vid-args &lt;project.tmkv|edl&gt; &lt;mp4&gt;   # in lệnh ffmpeg xuất project
+tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
+tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tmk&gt;       # tìm app tKit khác trên máy (mã 1 = chưa có)</code></pre>
 <h2 id="8-câu-hỏi-thường-gặp">8. Câu hỏi thường gặp</h2>
 <ul>
 <li><strong>Khử giọng chưa sạch?</strong> Bản này trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Tách giọng bằng AI sẽ có ở bản sau.</li>

@@ -100,6 +100,8 @@ C	tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> # dựng video karaok
 C	tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <bài.tmkv>   # nhập project
 C	tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>   # dựng project tVid / project nhập được
 C	tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project
+C	tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
+C	tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>       # tìm app tKit khác trên máy (mã 1 = chưa có)
 /C
 H2	8-câu-hỏi-thường-gặp	8. Câu hỏi thường gặp
 LI	**Khử giọng chưa sạch?** Bản này trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Tách giọng bằng AI sẽ có ở bản sau.
