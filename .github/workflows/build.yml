@@ -98,7 +98,16 @@ jobs:
           u=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $t" https://api.github.com/user)
           r=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $t" https://api.github.com/repos/tinsoftware/tMediaKit-releases)
           w=$(curl -s -H "Authorization: Bearer $t" https://api.github.com/repos/tinsoftware/tMediaKit-releases | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('permissions',{}).get('push','?'))" 2>/dev/null || echo '?')
-          echo "::notice::RELEASES_TOKEN: $kind, dài ${#t} ký tự, $ws · /user → HTTP $u · kho tMediaKit-releases → HTTP $r · quyền ghi: $w"
+          # thử tạo Release với thẻ rỗng (không tạo gì): 422 = token được tạo Release; 403 = thiếu quyền Contents: Read and write
+          c=$(curl -s -o /tmp/rel.json -w '%{http_code}' -X POST -H "Authorization: Bearer $t" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/tinsoftware/tMediaKit-releases/releases -d '{"tag_name":""}')
+          case "$c" in
+            422) rel='được tạo Release ✓';;
+            403) rel='KHÔNG được tạo Release (403) – sửa token: Resource owner = tinsoftware, Repository access gồm tMediaKit-releases, Permissions → Contents: Read and write; nếu tổ chức bắt duyệt token thì duyệt trong tinsoftware → Settings → Personal access tokens → Pending requests';;
+            *) rel="tạo Release → HTTP $c";;
+          esac
+          msg="RELEASES_TOKEN: $kind, dài ${#t} ký tự, $ws · /user → HTTP $u · kho tMediaKit-releases → HTTP $r · tài khoản có quyền ghi: $w · token $rel"
+          if [ "$c" = "422" ]; then echo "::notice::$msg"; else echo "::warning::$msg"; fi
 
   # bản web (Cloudflare Worker – web/): kiểm thử trang, sitemap, lõi karaoke JS. Triển khai do Cloudflare Workers Builds làm khi đẩy lên main.
   web:
