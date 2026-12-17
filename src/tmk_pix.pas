@@ -398,7 +398,7 @@ end;
 
 procedure TPixView.LoadCurrent;
 var
-  info: TMediaInfo;
+  minf: TMediaInfo;
 begin
   if (FIdx < 0) or (FIdx >= FFiles.Count) then
     Exit;
@@ -425,9 +425,9 @@ begin
       Exit;
     end;
     Render;
-    info := Probe(FFile);
-    FSrcW := info.Width;
-    FSrcH := info.Height;
+    minf := Probe(FFile);
+    FSrcW := minf.Width;
+    FSrcH := minf.Height;
   end;
   Canvas_.Invalidate;
   SetStatus(Format('%d / %d · %s · %d × %d', [FIdx + 1, FFiles.Count, ExtractFileName(FFile), FSrcW, FSrcH]));

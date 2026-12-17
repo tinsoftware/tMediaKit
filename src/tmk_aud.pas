@@ -534,18 +534,18 @@ end;
 
 procedure TAudView.LoadWork(const FN: string);
 var
-  info: TMediaInfo;
+  minf: TMediaInfo;
 begin
   StopPlay;
-  info := Probe(FN);
-  if not info.HasAudio then
+  minf := Probe(FN);
+  if not minf.HasAudio then
   begin
     Fail(_('File không có âm thanh: ') + ExtractFileName(FN));
     Exit;
   end;
   FNext := TempName('.wav');
-  FDurTmp := info.Duration;
-  RunFF(['-i', FN, '-vn', '-ac', '2', '-ar', IntToStr(WORK_RATE), '-c:a', 'pcm_s16le', FNext], info.Duration,
+  FDurTmp := minf.Duration;
+  RunFF(['-i', FN, '-vn', '-ac', '2', '-ar', IntToStr(WORK_RATE), '-c:a', 'pcm_s16le', FNext], minf.Duration,
     _('Đang mở ') + ExtractFileName(FN), @ConvertDone);
 end;
 
@@ -572,10 +572,10 @@ end;
 procedure TAudView.PeaksWork;
 var
   e: string;
-  info: TMediaInfo;
+  minf: TMediaInfo;
 begin
-  info := Probe(FWork);
-  FDurTmp := info.Duration;
+  minf := Probe(FWork);
+  FDurTmp := minf.Duration;
   if not AudioPeaks(FWork, PEAK_COUNT, FPeaksTmp, e) then
     raise Exception.Create(e);
 end;

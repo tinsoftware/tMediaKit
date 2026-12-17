@@ -59,13 +59,14 @@ var
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud;
+  tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar;
 
 function ViewClassOf(M: TMode): TModeViewClass;
 begin
   case M of
     mdPix: Result := TPixView;
     mdAud: Result := TAudView;
+    mdKar: Result := TKarView;
   else
     Result := TModeView;
   end;

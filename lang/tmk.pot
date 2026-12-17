@@ -366,7 +366,7 @@ msgstr ""
 msgid "Audio / video"
 msgstr ""
 
-#: src/tmk_aud.pas:823 src/tmk_pix.pas:512
+#: src/tmk_aud.pas:823 src/tmk_kar.pas:240 src/tmk_kar.pas:248 src/tmk_kar.pas:522
 msgid "Mọi file"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgstr ""
 msgid "Không đọc được lời: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:40
+#: src/tmk_cli.pas:40 src/tmk_kar.pas:723
 msgid "Không ghi được: "
 msgstr ""
 
@@ -459,34 +459,230 @@ msgid "đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi
 msgstr ""
 
 #: src/tmk_cli.pas:70
+msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)"
+msgstr ""
+
+#: src/tmk_cli.pas:72
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr ""
 
+#: src/tmk_cli.pas:86
+msgid "EDL không có clip hình nào."
+msgstr ""
+
 #: src/tmk_cli.pas:92
+msgid "Không đọc được project: %s (%s)"
+msgstr ""
+
+#: src/tmk_cli.pas:100
+msgid "%d clip, dài %s giây"
+msgstr ""
+
+#: src/tmk_cli.pas:123
 msgid "Thiếu đường dẫn file sau --detect."
 msgstr ""
 
-#: src/tmk_cli.pas:108
+#: src/tmk_cli.pas:139
 msgid "Cần 2 tham số: file lời nguồn và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:115
+#: src/tmk_cli.pas:148
+msgid "Cần 2 tham số: file project và file kết quả."
+msgstr ""
+
+#: src/tmk_cli.pas:155
 msgid "Không hiểu tham số: %s (xem --help)"
+msgstr ""
+
+#: src/tmk_kar.pas:92
+msgid "Mở nhạc"
+msgstr ""
+
+#: src/tmk_kar.pas:93
+msgid "Mở lời"
+msgstr ""
+
+#: src/tmk_kar.pas:95
+msgid "Tự canh lời"
+msgstr ""
+
+#: src/tmk_kar.pas:96
+msgid "Canh bằng phím Space"
+msgstr ""
+
+#: src/tmk_kar.pas:97
+msgid "Sớm hơn 0,1 s"
+msgstr ""
+
+#: src/tmk_kar.pas:98
+msgid "Muộn hơn 0,1 s"
+msgstr ""
+
+#: src/tmk_kar.pas:100
+msgid "Xem thử"
+msgstr ""
+
+#: src/tmk_kar.pas:101
+msgid "Xuất MP4"
+msgstr ""
+
+#: src/tmk_kar.pas:102
+msgid "Lưu lời"
+msgstr ""
+
+#: src/tmk_kar.pas:125
+msgid "Thời gian từng câu (bấm đúp để nghe từ câu đó)"
+msgstr ""
+
+#: src/tmk_kar.pas:137
+msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
+msgstr ""
+
+#: src/tmk_kar.pas:167
+msgid "Khử giọng ca"
+msgstr ""
+
+#: src/tmk_kar.pas:171
+msgid "Tông"
+msgstr ""
+
+#: src/tmk_kar.pas:184
+msgid "Tên bài"
+msgstr ""
+
+#: src/tmk_kar.pas:189
+msgid "Ca sĩ"
+msgstr ""
+
+#: src/tmk_kar.pas:197
+msgid "Ảnh nền…"
+msgstr ""
+
+#: src/tmk_kar.pas:239
+msgid "Nhạc / video"
+msgstr ""
+
+#: src/tmk_kar.pas:248
+msgid "Lời bài hát"
+msgstr ""
+
+#: src/tmk_kar.pas:259
+msgid "Không đọc được lời: "
+msgstr ""
+
+#: src/tmk_kar.pas:326
+msgid "%d câu, đã canh %d"
+msgstr ""
+
+#: src/tmk_kar.pas:349
+msgid "Chưa mở nhạc."
+msgstr ""
+
+#: src/tmk_kar.pas:354
+msgid "Chưa có lời – dán lời vào ô bên trái (mỗi câu một dòng) hoặc bấm Mở lời."
+msgstr ""
+
+#: src/tmk_kar.pas:377
+msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
+msgstr ""
+
+#: src/tmk_kar.pas:392
+msgid "Không tách được tiếng: "
+msgstr ""
+
+#: src/tmk_kar.pas:400
+msgid "whisper.cpp lỗi: "
+msgstr ""
+
+#: src/tmk_kar.pas:403
+msgid "Không nhận ra lời hát nào trong bài."
+msgstr ""
+
+#: src/tmk_kar.pas:426
+msgid "Đã canh lời: khớp %d / %d chữ, phần còn lại nội suy. Nghe lại và chỉnh bằng Canh bằng phím Space nếu cần."
+msgstr ""
+
+#: src/tmk_kar.pas:461
+msgid "Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng."
+msgstr ""
+
+#: src/tmk_kar.pas:490
+msgid "Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng."
+msgstr ""
+
+#: src/tmk_kar.pas:522
+msgid "Ảnh / video nền"
+msgstr ""
+
+#: src/tmk_kar.pas:525
+msgid "Nền: "
+msgstr ""
+
+#: src/tmk_kar.pas:527
+msgid "Bỏ ảnh nền, dùng nền màu?"
+msgstr ""
+
+#: src/tmk_kar.pas:632
+msgid "Đang dựng bản xem thử 20 giây"
+msgstr ""
+
+#: src/tmk_kar.pas:641
+msgid "Không dựng được bản xem thử: "
+msgstr ""
+
+#: src/tmk_kar.pas:664
+msgid "Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước."
+msgstr ""
+
+#: src/tmk_kar.pas:667
+msgid "Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?"
+msgstr ""
+
+#: src/tmk_kar.pas:676
+msgid "Đang xuất video karaoke"
+msgstr ""
+
+#: src/tmk_kar.pas:683
+msgid "Không xuất được video: "
+msgstr ""
+
+#: src/tmk_kar.pas:687
+msgid "Đã xuất: "
+msgstr ""
+
+#: src/tmk_kar.pas:687
+msgid "Mở thư mục chứa file?"
+msgstr ""
+
+#: src/tmk_kar.pas:704
+msgid "ASS karaoke (Aegisub)"
+msgstr ""
+
+#: src/tmk_kar.pas:704
+msgid "LRC nâng cao"
+msgstr ""
+
+#: src/tmk_kar.pas:704
+msgid "Lời thường"
+msgstr ""
+
+#: src/tmk_kar.pas:720
+msgid "Đã lưu lời: "
 msgstr ""
 
 #: src/tmk_karcore.pas:80
 msgid "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
 msgstr ""
 
-#: src/tmk_main.pas:196
+#: src/tmk_main.pas:197
 msgid "Bạn muốn làm gì?"
 msgstr ""
 
-#: src/tmk_main.pas:211
+#: src/tmk_main.pas:212
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr ""
 
-#: src/tmk_main.pas:259
+#: src/tmk_main.pas:260
 msgid "Chưa nhận ra loại file: %s"
 msgstr ""
 

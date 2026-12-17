@@ -15,7 +15,7 @@ function RunCli: Integer;
 implementation
 
 uses
-  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore;
+  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore;
 
 function KarConvert(const Src, Dst: string): Integer;
 var
@@ -52,7 +52,7 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert');
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args');
 end;
 
 procedure Usage;
@@ -66,8 +66,39 @@ begin
   WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
   WriteLn('  tMediaKit-cli --kar-convert <lời.lrc|ass|ssa|srt|txt> <kết quả.ass|lrc>');   {noi18n}
   WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
+  WriteLn('  tMediaKit-cli --vid-args <project.tmkv|edl> <kết quả.mp4>');   {noi18n}
+  WriteLn('      ', _('in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)'));
   WriteLn;
   WriteLn(_('Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ.'));
+end;
+
+function VidArgs(const Src, Dst: string): Integer;
+var
+  p: TVidProject;
+  err, missing: string;
+  a: TStringArray;
+  i: Integer;
+begin
+  if SameText(ExtractFileExt(Src), '.edl') then
+  begin
+    if not ImportEdl(Src, 25, p, missing) then
+    begin
+      WriteLn(StdErr, _('EDL không có clip hình nào.'));
+      Exit(1);
+    end;
+  end
+  else if not LoadProject(Src, p, err) then
+  begin
+    WriteLn(StdErr, Format(_('Không đọc được project: %s (%s)'), [Src, err]));
+    Exit(1);
+  end;
+  a := ExportArgs(p, Dst, '', '', False, False, False, 0, 0);
+  Write('ffmpeg');   {noi18n}
+  for i := 0 to High(a) do
+    Write(' "', a[i], '"');
+  WriteLn;
+  WriteLn(StdErr, Format(_('%d clip, dài %s giây'), [Length(p.Clips), FormatFloat('0.0', ProjDur(p), DotFS)]));
+  Result := 0;
 end;
 
 function RunCli: Integer;
@@ -109,6 +140,15 @@ begin
       Exit(2);
     end;
     Result := KarConvert(Arg(2), Arg(3));
+  end
+  else if a = '--vid-args' then
+  begin
+    if ArgCount < 3 then
+    begin
+      WriteLn(StdErr, _('Cần 2 tham số: file project và file kết quả.'));
+      Exit(2);
+    end;
+    Result := VidArgs(Arg(2), Arg(3));
   end
   else
   begin
