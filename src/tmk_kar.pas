@@ -570,8 +570,9 @@ begin
     if Small then
       vf := vf + ',scale=960:540';
     af := '';
+    // khử giọng = trừ kênh giữa: chỉ có nghĩa với bản stereo – đưa về 2 kênh trước để file mono không làm lỗi bộ lọc
     if ChkVocal.Checked then
-      af := 'pan=stereo|c0=c0-c1|c1=c1-c0';
+      af := 'aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c1-c0';
     k := CbKey.ItemIndex - 6;
     if k <> 0 then
     begin
