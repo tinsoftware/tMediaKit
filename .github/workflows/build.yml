@@ -160,6 +160,45 @@ jobs:
           ./bin/tMediaKit-cli --kar-convert out/bai.ass out/bai2.lrc
           cat out/bai2.lrc
           grep -q '<00:05.60>con' out/bai2.lrc
+          # UltraStar (#BPM 120 → 1 nhịp = 0,125 s, #GAP 1000 ms)
+          printf '#TITLE:Thử\n#BPM:120\n#GAP:1000\n: 0 4 0 Một\n: 4 4 0  con\n- 8\n: 8 4 0 Vịt\nE\n' > out/mau/us.txt
+          ./bin/tMediaKit-cli --kar-convert out/mau/us.txt out/us.lrc && cat out/us.lrc
+          grep -q '\[00:01.00\]<00:01.00>Một <00:01.50>con' out/us.lrc
+          grep -q '\[00:02.00\]<00:02.00>Vịt' out/us.lrc
+          # KAR / MIDI: lời trong sự kiện meta (FF 05), 120 BPM, 480 tick / phách
+          python3 - <<'PY'
+          import struct
+          def vlq(n):
+              b = [n & 0x7f]; n >>= 7
+              while n: b.insert(0, (n & 0x7f) | 0x80); n >>= 7
+              return bytes(b)
+          ev, last = b'', 0
+          def meta(tick, typ, data):
+              global ev, last
+              ev += vlq(tick - last) + bytes([0xff, typ]) + vlq(len(data)) + data; last = tick
+          meta(0, 0x51, (500000).to_bytes(3, 'big'))
+          for tick, s in [(480, 'Hai '), (960, 'chú'), (1440, ' cún\r'), (1920, 'Ăn'), (2400, ' cơm')]:
+              meta(tick, 0x05, s.encode('utf-8'))
+          meta(2880, 0x2f, b'')
+          open('out/mau/thu.kar', 'wb').write(b'MThd' + struct.pack('>IHHH', 6, 0, 1, 480) + b'MTrk' + struct.pack('>I', len(ev)) + ev)
+          PY
+          ./bin/tMediaKit-cli --kar-convert out/mau/thu.kar out/kar.lrc && cat out/kar.lrc
+          grep -q '\[00:00.50\]<00:00.50>Hai <00:01.00>chú <00:01.50>cún' out/kar.lrc
+          grep -q '\[00:02.00\]<00:02.00>Ăn <00:02.50>cơm' out/kar.lrc
+          # song ca: [Nữ] → kiểu chữ KaraTop2 / KaraBot2
+          printf '[00:04.00]Câu một\n[00:06.00][Nữ] Câu hai\n' > out/mau/duet.lrc
+          ./bin/tMediaKit-cli --kar-convert out/mau/duet.lrc out/duet.ass
+          grep -q ',KaraBot2,' out/duet.ass || grep -q ',KaraTop2,' out/duet.ass
+          # project + dựng video karaoke + beat (ffmpeg thật)
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=f=440:d=10" -f lavfi -i "sine=f=660:d=10" -filter_complex amerge -ac 2 -y out/mau/nhac.mp3
+          ./bin/tMediaKit-cli --kar-project out/mau/bai.lrc out/mau/nhac.mp3 out/bai.tmkk
+          grep -q '"audio"' out/bai.tmkk
+          ./bin/tMediaKit-cli --kar-render out/bai.tmkk out/karaoke.mp4
+          d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/karaoke.mp4); echo "karaoke $d s"
+          awk -v d="$d" 'BEGIN{exit !(d>9.5 && d<10.6)}'
+          ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 out/karaoke.mp4 | grep -q '1920,1080'
+          ./bin/tMediaKit-cli --kar-render out/bai.tmkk out/beat.mp3
+          test -s out/beat.mp3
           # tVid: EDL (CMX 3600) → lệnh ffmpeg; dựng thật 2 clip từ video mẫu do ffmpeg tạo
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=d=6:s=640x360:r=25 -f lavfi -i sine=d=6 -shortest -c:v libx264 -c:a aac -y out/mau/clip.mp4
           printf 'TITLE: thu\nFCM: NON-DROP FRAME\n\n001  AX  V  C  00:00:01:00 00:00:03:00 00:00:00:00 00:00:02:00\n* FROM CLIP NAME: clip.mp4\n002  AX  V  C  00:00:04:00 00:00:05:12 00:00:02:00 00:00:03:12\n* FROM CLIP NAME: clip.mp4\n' > out/mau/thu.edl

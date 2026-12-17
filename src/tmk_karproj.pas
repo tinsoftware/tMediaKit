@@ -1,0 +1,385 @@
+{ tMediaKit – tKar · project karaoke (.tmkk) và lệnh ffmpeg dựng video / beat. Không phụ thuộc LCL – dùng chung cho
+  giao diện (tmk_kar), hàng đợi xuất nhiều bài và tMediaKit-cli (--kar-render).
+  - Project: file nhạc, lời có thời gian từng chữ + vai song ca, tên bài / ca sĩ, nền (màu / ảnh / video lặp), cách khử giọng
+    (không · lọc kênh giữa · bản beat do AI tách sẵn), tông ±6 nửa cung, tốc độ 0,8–1,2 (giữ tông), đếm nhịp.
+  - Đổi tốc độ: nhạc qua atempo, mọi mốc lời nhân 1 / tốc độ – chữ vẫn khớp nhạc. }
+unit tmk_karproj;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, tmk_karcore;
+
+const
+  VOCAL_KEEP = 0;      // giữ nguyên giọng ca
+  VOCAL_FILTER = 1;    // trừ kênh giữa (ffmpeg)
+  VOCAL_BEAT = 2;      // dùng file beat (AI tách sẵn – Instrumental)
+
+type
+  TKarProject = record
+    Audio: string;          // nhạc gốc
+    Instrumental: string;   // beat do AI tách (VOCAL_BEAT)
+    Lines: TKarLines;
+    Title, Artist: string;
+    Bg: string;             // '' = nền màu
+    Vocal: Integer;
+    Key: Integer;           // -6..6 nửa cung
+    Tempo: Double;          // 0.8..1.2
+    Countdown: Boolean;
+    Duration: Double;       // giây (nhạc gốc)
+  end;
+
+function NewKarProject: TKarProject;
+function KarSaveProject(const FN: string; const P: TKarProject): Boolean;
+function KarLoadProject(const FN: string; out P: TKarProject; out Err: string): Boolean;
+{ chuỗi bộ lọc âm thanh: khử giọng (bộ lọc), tông, tốc độ – '' nếu giữ nguyên }
+function KarAudioFilter(const P: TKarProject): string;
+{ file âm thanh nguồn của video: beat AI nếu chọn và có, không thì nhạc gốc }
+function KarAudioSource(const P: TKarProject): string;
+{ lời đã áp tốc độ + style (tên bài, ca sĩ, đếm nhịp) → file ASS }
+function KarWriteAss(const P: TKarProject; const FN: string): Boolean;
+{ lệnh ffmpeg dựng video karaoke 1920 × 1080 (Small: 960 × 540, ultrafast – xem thử). FromT / Len theo thời gian video
+  (đã áp tốc độ); AssFile do KarWriteAss tạo; FontDir: thư mục phông (có thể ''). }
+function KarRenderArgs(const P: TKarProject; const Dst, AssFile, FontDir: string; FromT, Len: Double; Small: Boolean): TStringArray;
+{ lệnh ffmpeg xuất beat (âm thanh đã khử giọng / đổi tông / tốc độ) theo đuôi Dst (.mp3 .m4a .wav .flac) }
+function KarBeatArgs(const P: TKarProject; const Dst: string): TStringArray;
+{ thời lượng video (giây) sau khi đổi tốc độ }
+function KarOutDuration(const P: TKarProject): Double;
+
+implementation
+
+uses
+  StrUtils, Math, fpjson, jsonparser;
+
+function DotFS: TFormatSettings;
+begin
+  Result := DefaultFormatSettings;
+  Result.DecimalSeparator := '.';
+end;
+
+function N(V: Double): string;
+begin
+  Result := FormatFloat('0.###', V, DotFS);
+end;
+
+function NewKarProject: TKarProject;
+begin
+  Result := Default(TKarProject);
+  Result.Vocal := VOCAL_FILTER;
+  Result.Tempo := 1;
+  Result.Countdown := True;
+end;
+
+function KarSaveProject(const FN: string; const P: TKarProject): Boolean;
+var
+  root, lo, wo: TJSONObject;
+  lines, words: TJSONArray;
+  i, j: Integer;
+  sl: TStringList;
+begin
+  root := TJSONObject.Create;
+  sl := TStringList.Create;
+  try
+    root.Add('app', 'tMediaKit');   {noi18n}
+    root.Add('kind', 'tkar');
+    root.Add('version', 1);
+    root.Add('audio', P.Audio);
+    root.Add('instrumental', P.Instrumental);
+    root.Add('title', P.Title);
+    root.Add('artist', P.Artist);
+    root.Add('bg', P.Bg);
+    root.Add('vocal', P.Vocal);
+    root.Add('key', P.Key);
+    root.Add('tempo', P.Tempo);
+    root.Add('countdown', P.Countdown);
+    root.Add('duration', P.Duration);
+    lines := TJSONArray.Create;
+    for i := 0 to High(P.Lines) do
+    begin
+      lo := TJSONObject.Create;
+      lo.Add('role', P.Lines[i].Role);
+      words := TJSONArray.Create;
+      for j := 0 to High(P.Lines[i].Words) do
+      begin
+        wo := TJSONObject.Create;
+        wo.Add('t', P.Lines[i].Words[j].Text);
+        wo.Add('a', P.Lines[i].Words[j].T0);
+        wo.Add('b', P.Lines[i].Words[j].T1);
+        words.Add(wo);
+      end;
+      lo.Add('words', words);
+      lines.Add(lo);
+    end;
+    root.Add('lines', lines);
+    sl.Text := root.FormatJSON;
+    try
+      sl.SaveToFile(FN);
+      Result := True;
+    except
+      Result := False;
+    end;
+  finally
+    sl.Free;
+    root.Free;
+  end;
+end;
+
+function KarLoadProject(const FN: string; out P: TKarProject; out Err: string): Boolean;
+var
+  sl: TStringList;
+  js: TJSONData;
+  root, lo, wo: TJSONObject;
+  lines, words: TJSONArray;
+  i, j: Integer;
+  base: string;
+
+  { đường dẫn tương đối (project chép sang máy khác) → so với thư mục project }
+  function Fix(const S: string): string;
+  begin
+    Result := S;
+    if (S <> '') and not FileExists(S) and FileExists(base + ExtractFileName(S)) then
+      Result := base + ExtractFileName(S);
+  end;
+
+begin
+  Result := False;
+  Err := '';
+  P := NewKarProject;
+  base := ExtractFilePath(ExpandFileName(FN));
+  sl := TStringList.Create;
+  js := nil;
+  try
+    try
+      sl.LoadFromFile(FN);
+      js := GetJSON(sl.Text);
+      if not (js is TJSONObject) then
+      begin
+        Err := 'JSON';   {noi18n}
+        Exit;
+      end;
+      root := TJSONObject(js);
+      P.Audio := Fix(root.Get('audio', ''));
+      P.Instrumental := Fix(root.Get('instrumental', ''));
+      P.Title := root.Get('title', '');
+      P.Artist := root.Get('artist', '');
+      P.Bg := Fix(root.Get('bg', ''));
+      P.Vocal := root.Get('vocal', VOCAL_FILTER);
+      P.Key := EnsureRange(root.Get('key', 0), -6, 6);
+      P.Tempo := EnsureRange(root.Get('tempo', 1.0), 0.5, 2.0);
+      P.Countdown := root.Get('countdown', True);
+      P.Duration := root.Get('duration', 0.0);
+      lines := root.Find('lines', jtArray) as TJSONArray;
+      if lines <> nil then
+      begin
+        SetLength(P.Lines, lines.Count);
+        for i := 0 to lines.Count - 1 do
+        begin
+          lo := lines.Objects[i];
+          P.Lines[i].Role := lo.Get('role', 0);
+          words := lo.Find('words', jtArray) as TJSONArray;
+          if words = nil then
+            Continue;
+          SetLength(P.Lines[i].Words, words.Count);
+          for j := 0 to words.Count - 1 do
+          begin
+            wo := words.Objects[j];
+            P.Lines[i].Words[j].Text := wo.Get('t', '');
+            P.Lines[i].Words[j].T0 := wo.Get('a', -1.0);
+            P.Lines[i].Words[j].T1 := wo.Get('b', -1.0);
+          end;
+        end;
+      end;
+      Result := True;
+    except
+      on E: Exception do
+        Err := E.Message;
+    end;
+  finally
+    js.Free;
+    sl.Free;
+  end;
+end;
+
+function Atempo(F: Double): string;
+begin
+  Result := '';
+  while F > 2 do
+  begin
+    Result := Result + 'atempo=2,';
+    F := F / 2;
+  end;
+  while F < 0.5 do
+  begin
+    Result := Result + 'atempo=0.5,';
+    F := F / 0.5;
+  end;
+  Result := Result + 'atempo=' + N(F);
+end;
+
+function KarAudioSource(const P: TKarProject): string;
+begin
+  if (P.Vocal = VOCAL_BEAT) and (P.Instrumental <> '') and FileExists(P.Instrumental) then
+    Result := P.Instrumental
+  else
+    Result := P.Audio;
+end;
+
+function KarAudioFilter(const P: TKarProject): string;
+var
+  k, tempo: Double;
+begin
+  Result := 'aresample=44100';
+  if (P.Vocal = VOCAL_FILTER) or ((P.Vocal = VOCAL_BEAT) and (KarAudioSource(P) = P.Audio)) then
+    // trừ kênh giữa: chỉ có nghĩa với bản stereo – đưa về 2 kênh trước để file mono không làm lỗi bộ lọc
+    Result := Result + ',aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c1-c0';
+  tempo := P.Tempo;
+  if tempo <= 0 then
+    tempo := 1;
+  if P.Key <> 0 then
+  begin
+    k := Power(2, P.Key / 12);
+    // đổi tông giữ tốc độ: asetrate (tông + tốc độ ×k) rồi atempo 1/k; gộp luôn đổi tốc độ
+    Result := Result + Format(',asetrate=44100*%s,aresample=44100,%s', [N(k), Atempo(tempo / k)]);
+  end
+  else if Abs(tempo - 1) > 0.001 then
+    Result := Result + ',' + Atempo(tempo);
+end;
+
+function KarOutDuration(const P: TKarProject): Double;
+begin
+  if P.Tempo > 0 then
+    Result := P.Duration / P.Tempo
+  else
+    Result := P.Duration;
+end;
+
+function KarWriteAss(const P: TKarProject; const FN: string): Boolean;
+var
+  L: TKarLines;
+  st: TKarStyle;
+  i: Integer;
+begin
+  // chép lời (mảng động trong record là tham chiếu – không sửa lời của project)
+  SetLength(L, Length(P.Lines));
+  for i := 0 to High(P.Lines) do
+  begin
+    L[i].Role := P.Lines[i].Role;
+    L[i].Words := Copy(P.Lines[i].Words);
+  end;
+  KarFillTimes(L, P.Duration);
+  if (P.Tempo > 0) and (Abs(P.Tempo - 1) > 0.001) then
+    KarScale(L, 1 / P.Tempo);
+  st := KarDefaultStyle;
+  st.Title := P.Title;
+  st.Artist := P.Artist;
+  st.Countdown := P.Countdown;
+  Result := KarSaveAss(FN, L, st);
+end;
+
+{ đường dẫn trong bộ lọc ffmpeg: C:\a b\x.ass → 'C\:/a b/x.ass' }
+function FPath(const S: string): string;
+begin
+  Result := StringReplace(S, '\', '/', [rfReplaceAll]);
+  Result := StringReplace(Result, ':', '\:', [rfReplaceAll]);
+  Result := StringReplace(Result, '''', '\''', [rfReplaceAll]);
+  Result := '''' + Result + '''';
+end;
+
+function ToArr(A: TStringList): TStringArray;
+var
+  i: Integer;
+begin
+  SetLength(Result, A.Count);
+  for i := 0 to A.Count - 1 do
+    Result[i] := A[i];
+end;
+
+function KarRenderArgs(const P: TKarProject; const Dst, AssFile, FontDir: string; FromT, Len: Double; Small: Boolean): TStringArray;
+var
+  a: TStringList;
+  e, vf: string;
+begin
+  a := TStringList.Create;
+  try
+    e := LowerCase(ExtractFileExt(P.Bg));
+    if (P.Bg = '') or not FileExists(P.Bg) then
+    begin
+      a.Add('-f'); a.Add('lavfi'); a.Add('-i'); a.Add('color=c=0x0F172A:s=1920x1080:r=25');
+    end
+    else if (e = '.mp4') or (e = '.mov') or (e = '.mkv') or (e = '.webm') then
+    begin
+      a.Add('-stream_loop'); a.Add('-1'); a.Add('-i'); a.Add(P.Bg);
+    end
+    else
+    begin
+      a.Add('-loop'); a.Add('1'); a.Add('-framerate'); a.Add('25'); a.Add('-i'); a.Add(P.Bg);
+    end;
+    a.Add('-i'); a.Add(KarAudioSource(P));
+    vf := 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=25,ass=filename=' + FPath(AssFile);
+    if FontDir <> '' then
+      vf := vf + ':fontsdir=' + FPath(FontDir);
+    if Small then
+      vf := vf + ',scale=960:540';
+    a.Add('-map'); a.Add('0:v'); a.Add('-map'); a.Add('1:a');
+    a.Add('-vf'); a.Add(vf);
+    a.Add('-af'); a.Add(KarAudioFilter(P));
+    if FromT > 0 then
+    begin
+      a.Add('-ss'); a.Add(N(FromT));
+    end;
+    if Len > 0 then
+    begin
+      a.Add('-t'); a.Add(N(Len));
+    end;
+    a.Add('-c:v'); a.Add('libx264');
+    a.Add('-preset');
+    if Small then a.Add('ultrafast') else a.Add('veryfast');
+    a.Add('-crf'); a.Add('20');
+    a.Add('-pix_fmt'); a.Add('yuv420p');
+    a.Add('-c:a'); a.Add('aac'); a.Add('-b:a'); a.Add('192k');
+    a.Add('-shortest');
+    a.Add('-movflags'); a.Add('+faststart');
+    a.Add(Dst);
+    Result := ToArr(a);
+  finally
+    a.Free;
+  end;
+end;
+
+function KarBeatArgs(const P: TKarProject; const Dst: string): TStringArray;
+var
+  a: TStringList;
+  e: string;
+begin
+  a := TStringList.Create;
+  try
+    a.Add('-i'); a.Add(KarAudioSource(P));
+    a.Add('-vn');
+    a.Add('-af'); a.Add(KarAudioFilter(P));
+    e := LowerCase(ExtractFileExt(Dst));
+    if e = '.mp3' then
+    begin
+      a.Add('-c:a'); a.Add('libmp3lame'); a.Add('-q:a'); a.Add('2');
+    end
+    else if (e = '.m4a') or (e = '.aac') then
+    begin
+      a.Add('-c:a'); a.Add('aac'); a.Add('-b:a'); a.Add('192k');
+    end
+    else if e = '.flac' then
+    begin
+      a.Add('-c:a'); a.Add('flac');
+    end
+    else
+    begin
+      a.Add('-c:a'); a.Add('pcm_s16le');
+    end;
+    a.Add(Dst);
+    Result := ToArr(a);
+  finally
+    a.Free;
+  end;
+end;
+
+end.

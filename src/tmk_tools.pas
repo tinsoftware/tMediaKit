@@ -38,6 +38,16 @@ function DownloadWhisperModel(I: Integer; Log: TToolLog; out Err: string): Boole
 
 { công cụ tách giọng ngoài (demucs / audio-separator) trên máy – '' nếu không có }
 function SeparatorExe: string;
+{ tách giọng bằng Demucs (AI) nếu máy có lệnh demucs (pip install demucs): Src → file beat (không lời) trong OutDir }
+function SeparateVocals(const Src, OutDir: string; out Instrumental, Err: string): Boolean;
+
+{ FluidSynth (phát MIDI / KAR ra âm thanh) + soundfont GeneralUser GS }
+function FluidSynthExe: string;
+function SoundFontPath: string;
+function MidiReady: Boolean;
+function InstallMidi(Log: TToolLog; out Err: string): Boolean;
+{ MIDI → WAV 44,1 kHz bằng FluidSynth }
+function RenderMidi(const Mid, Wav: string; out Err: string): Boolean;
 
 implementation
 
@@ -305,9 +315,143 @@ end;
 
 function SeparatorExe: string;
 begin
-  Result := FindTool('audio-separator');
-  if Result = '' then
-    Result := FindTool('demucs');
+  Result := FindTool('demucs');
+end;
+
+function SeparateVocals(const Src, OutDir: string; out Instrumental, Err: string): Boolean;
+var
+  exe, o, stem: string;
+begin
+  Result := False;
+  Instrumental := '';
+  Err := '';
+  exe := SeparatorExe;
+  if exe = '' then
+  begin
+    Err := _('Chưa có Demucs (tách giọng bằng AI). Cài bằng: pip install demucs – rồi mở lại app.');
+    Exit;
+  end;
+  ForceDirectories(OutDir);
+  // --two-stems=vocals → htdemucs/<tên>/no_vocals.wav (beat) + vocals.wav
+  if RunCapture(exe, ['--two-stems=vocals', '-o', OutDir, Src], o, 0) <> 0 then
+  begin
+    Err := _('Demucs lỗi: ') + RightStr(Trim(o), 300);
+    Exit;
+  end;
+  stem := ChangeFileExt(ExtractFileName(Src), '');
+  Instrumental := IncludeTrailingPathDelimiter(OutDir) + 'htdemucs' + PathDelim + stem + PathDelim + 'no_vocals.wav';
+  Result := FileExists(Instrumental);
+  if not Result then
+    Err := _('Demucs không tạo được file beat.');
+end;
+
+{ ───────── FluidSynth ───────── }
+
+function FluidSynthExe: string;
+begin
+  Result := ToolsDir + 'fluidsynth' + PathDelim + ExeName('fluidsynth');
+  if FileExists(Result) then
+    Exit;
+  Result := FindTool('fluidsynth');
+end;
+
+function SoundFontPath: string;
+begin
+  Result := ModelDir + 'GeneralUser-GS.sf2';
+end;
+
+function MidiReady: Boolean;
+begin
+  Result := (FluidSynthExe <> '') and (FileSizeOf(SoundFontPath) > 1024 * 1024);
+end;
+
+function InstallMidi(Log: TToolLog; out Err: string): Boolean;
+var
+  o, api, url, dir, zip: string;
+  p, q: Integer;
+begin
+  Err := '';
+  Result := False;
+  if FluidSynthExe = '' then
+  begin
+    {$IFDEF WINDOWS}
+    // bản mới nhất trên GitHub: chọn gói *win10-x64*.zip
+    api := ToolsDir + 'fluidsynth.json';
+    ForceDirectories(ToolsDir);
+    if not Fetch('https://api.github.com/repos/FluidSynth/fluidsynth/releases/latest', api, Log, Err) then
+      Exit;
+    with TStringList.Create do
+    try
+      LoadFromFile(api);
+      o := Text;
+    finally
+      Free;
+    end;
+    DeleteFile(api);
+    url := '';
+    p := Pos('win10-x64', o);
+    while (p > 0) and (url = '') do
+    begin
+      q := RPosEx('"browser_download_url"', o, p);
+      if q > 0 then
+      begin
+        url := Copy(o, q + 24, MaxInt);
+        url := Copy(url, 1, Pos('"', url) - 1);
+        if (Pos('win10-x64', url) = 0) or not AnsiEndsText('.zip', url) then
+          url := '';
+      end;
+      p := PosEx('win10-x64', o, p + 1);
+    end;
+    if url = '' then
+    begin
+      Err := _('Không tìm thấy gói FluidSynth cho Windows.');
+      Exit;
+    end;
+    dir := ToolsDir + 'fluidsynth' + PathDelim;
+    ForceDirectories(dir);
+    zip := dir + 'fluidsynth.zip';
+    if not Fetch(url, zip, Log, Err) then
+      Exit;
+    // fluidsynth.exe cần các DLL đi kèm → giải nén cả gói rồi dồn .exe / .dll về tools/fluidsynth/
+    RunCapture('tar', ['-xf', zip, '-C', dir], o, 120000);
+    DeleteFile(zip);
+    if not FileExists(dir + 'fluidsynth.exe') then
+      RunCapture('cmd', ['/c', 'for /r "' + dir + '" %f in (*.exe *.dll) do move /y "%f" "' + dir + '" >nul'], o, 60000);   {noi18n}
+    if not FileExists(dir + 'fluidsynth.exe') then
+    begin
+      Err := _('Gói FluidSynth tải về không có fluidsynth.exe.');
+      Exit;
+    end;
+    {$ELSE}
+    Err := _('Cài FluidSynth bằng trình quản lý gói (VD: sudo apt install fluidsynth / brew install fluid-synth) rồi mở lại.');
+    Exit;
+    {$ENDIF}
+  end;
+  if FileSizeOf(SoundFontPath) <= 1024 * 1024 then
+  begin
+    ForceDirectories(ModelDir);
+    if Assigned(Log) then
+      Log(_('Đang tải soundfont GeneralUser GS (khoảng 30 MB)…'));
+    if not Fetch('https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2', SoundFontPath + '.part', Log, Err) then
+      Exit;
+    DeleteFile(SoundFontPath);
+    RenameFile(SoundFontPath + '.part', SoundFontPath);
+  end;
+  Result := MidiReady;
+  if not Result and (Err = '') then
+    Err := _('Chưa cài được FluidSynth / soundfont.');
+end;
+
+function RenderMidi(const Mid, Wav: string; out Err: string): Boolean;
+var
+  o: string;
+begin
+  Err := '';
+  // -n không MIDI vào, -i không dòng lệnh tương tác, -F ghi file, -r tần số, -g âm lượng
+  Result := (RunCapture(FluidSynthExe, ['-ni', '-g', '0.8', '-r', '44100', '-F', Wav, SoundFontPath, Mid], o, 0) = 0) and
+    (FileSizeOf(Wav) > 1000);
+  if not Result then
+    Err := _('FluidSynth lỗi: ') + RightStr(Trim(o), 300);
 end;
 
 end.

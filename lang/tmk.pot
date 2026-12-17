@@ -434,63 +434,83 @@ msgstr ""
 msgid "Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng. Bạn chịu trách nhiệm về bản quyền nội dung mình xuất bản."
 msgstr ""
 
-#: src/tmk_cli.pas:29
+#: src/tmk_cli.pas:29 src/tmk_cli.pas:97
 msgid "Không đọc được lời: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:40 src/tmk_kar.pas:724 src/tmk_vid.pas:789
+#: src/tmk_cli.pas:39 src/tmk_cli.pas:108 src/tmk_kar.pas:724 src/tmk_vid.pas:789
 msgid "Không ghi được: "
 msgstr ""
 
-#: src/tmk_cli.pas:43
-msgid "%d dòng, %d dòng có thời gian → %s"
+#: src/tmk_cli.pas:42
+msgid "%d dòng, nhạc %s giây → %s"
 msgstr ""
 
-#: src/tmk_cli.pas:62
-msgid "Cách dùng:"
-msgstr ""
-
-#: src/tmk_cli.pas:66
-msgid "in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra"
-msgstr ""
-
-#: src/tmk_cli.pas:68
-msgid "đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao"
-msgstr ""
-
-#: src/tmk_cli.pas:70
-msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)"
-msgstr ""
-
-#: src/tmk_cli.pas:72
-msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
-msgstr ""
-
-#: src/tmk_cli.pas:86 src/tmk_vid.pas:812
-msgid "EDL không có clip hình nào."
-msgstr ""
-
-#: src/tmk_cli.pas:92
+#: src/tmk_cli.pas:53 src/tmk_cli.pas:164
 msgid "Không đọc được project: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:100
+#: src/tmk_cli.pas:58 src/tmk_media.pas:144 src/tmk_media.pas:469
+msgid "Chưa có ffmpeg."
+msgstr ""
+
+#: src/tmk_cli.pas:111
+msgid "%d dòng, %d dòng có thời gian → %s"
+msgstr ""
+
+#: src/tmk_cli.pas:130
+msgid "Cách dùng:"
+msgstr ""
+
+#: src/tmk_cli.pas:134
+msgid "in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra"
+msgstr ""
+
+#: src/tmk_cli.pas:136
+msgid "đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao"
+msgstr ""
+
+#: src/tmk_cli.pas:138
+msgid "tạo project karaoke từ file lời (có thời gian) và file nhạc"
+msgstr ""
+
+#: src/tmk_cli.pas:140
+msgid "dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg"
+msgstr ""
+
+#: src/tmk_cli.pas:142
+msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)"
+msgstr ""
+
+#: src/tmk_cli.pas:144
+msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
+msgstr ""
+
+#: src/tmk_cli.pas:158 src/tmk_vid.pas:812
+msgid "EDL không có clip hình nào."
+msgstr ""
+
+#: src/tmk_cli.pas:172
 msgid "%d clip, dài %s giây"
 msgstr ""
 
-#: src/tmk_cli.pas:123
+#: src/tmk_cli.pas:195
 msgid "Thiếu đường dẫn file sau --detect."
 msgstr ""
 
-#: src/tmk_cli.pas:139
+#: src/tmk_cli.pas:211
 msgid "Cần 2 tham số: file lời nguồn và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:148
+#: src/tmk_cli.pas:220
+msgid "Cần 3 tham số: file lời, file nhạc, file project."
+msgstr ""
+
+#: src/tmk_cli.pas:225 src/tmk_cli.pas:237
 msgid "Cần 2 tham số: file project và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:155
+#: src/tmk_cli.pas:244
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr ""
 
@@ -714,10 +734,6 @@ msgstr ""
 msgid "Không cài được bản cập nhật: "
 msgstr ""
 
-#: src/tmk_media.pas:144 src/tmk_media.pas:469
-msgid "Chưa có ffmpeg."
-msgstr ""
-
 #: src/tmk_media.pas:244
 msgid "Không lấy được khung hình."
 msgstr ""
@@ -902,44 +918,80 @@ msgstr ""
 msgid "Hàng loạt: %d xong, %d lỗi"
 msgstr ""
 
-#: src/tmk_tools.pas:83
+#: src/tmk_tools.pas:93
 msgid "Đang tải %s …"
 msgstr ""
 
-#: src/tmk_tools.pas:87
+#: src/tmk_tools.pas:97
 msgid "Lỗi tải: "
 msgstr ""
 
-#: src/tmk_tools.pas:183
+#: src/tmk_tools.pas:193
 msgid "Đang giải nén ffmpeg…"
 msgstr ""
 
-#: src/tmk_tools.pas:187 src/tmk_tools.pas:201
+#: src/tmk_tools.pas:197 src/tmk_tools.pas:211
 msgid "Không tìm thấy đủ file trong gói tải về."
 msgstr ""
 
-#: src/tmk_tools.pas:204 src/tmk_view.pas:374
+#: src/tmk_tools.pas:214 src/tmk_view.pas:374
 msgid "Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại."
 msgstr ""
 
-#: src/tmk_tools.pas:247
+#: src/tmk_tools.pas:257
 msgid "Không tải được whisper.cpp – thử lại sau."
 msgstr ""
 
-#: src/tmk_tools.pas:252
+#: src/tmk_tools.pas:262
 msgid "macOS: cài whisper.cpp bằng Homebrew: brew install whisper-cpp – rồi mở lại app."
 msgstr ""
 
-#: src/tmk_tools.pas:254
+#: src/tmk_tools.pas:264
 msgid "Linux: cài whisper.cpp (gói whisper-cpp) để có lệnh whisper-cli."
 msgstr ""
 
-#: src/tmk_tools.pas:294
+#: src/tmk_tools.pas:304
 msgid "Đang tải mô hình nhận dạng giọng nói %s (%d MB)…"
 msgstr ""
 
-#: src/tmk_tools.pas:303
+#: src/tmk_tools.pas:313
 msgid "Không tải được mô hình: "
+msgstr ""
+
+#: src/tmk_tools.pas:331
+msgid "Chưa có Demucs (tách giọng bằng AI). Cài bằng: pip install demucs – rồi mở lại app."
+msgstr ""
+
+#: src/tmk_tools.pas:338
+msgid "Demucs lỗi: "
+msgstr ""
+
+#: src/tmk_tools.pas:345
+msgid "Demucs không tạo được file beat."
+msgstr ""
+
+#: src/tmk_tools.pas:407
+msgid "Không tìm thấy gói FluidSynth cho Windows."
+msgstr ""
+
+#: src/tmk_tools.pas:422
+msgid "Gói FluidSynth tải về không có fluidsynth.exe."
+msgstr ""
+
+#: src/tmk_tools.pas:426
+msgid "Cài FluidSynth bằng trình quản lý gói (VD: sudo apt install fluidsynth / brew install fluid-synth) rồi mở lại."
+msgstr ""
+
+#: src/tmk_tools.pas:434
+msgid "Đang tải soundfont GeneralUser GS (khoảng 30 MB)…"
+msgstr ""
+
+#: src/tmk_tools.pas:442
+msgid "Chưa cài được FluidSynth / soundfont."
+msgstr ""
+
+#: src/tmk_tools.pas:454
+msgid "FluidSynth lỗi: "
 msgstr ""
 
 #: src/tmk_ui.pas:162

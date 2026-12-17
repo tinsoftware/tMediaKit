@@ -1,7 +1,10 @@
 { tMediaKit – tKar · lõi karaoke (không phụ thuộc LCL):
   - Mô hình: bài hát = các dòng, mỗi dòng = các chữ (từ) có thời gian bắt đầu / kết thúc (giây; -1 = chưa canh).
-  - Đọc: lời thường (.txt), LRC / LRC nâng cao (<mm:ss.xx> từng chữ), ASS / SSA (thẻ \k \kf \K – Aegisub), SRT.
-  - Ghi: ASS karaoke 2 dòng xen kẽ (chữ đổi màu theo từng chữ – \kf), LRC nâng cao.
+  - Đọc: lời thường (.txt), LRC / LRC nâng cao (<mm:ss.xx> từng chữ), ASS / SSA (thẻ \k \kf \K – Aegisub), SRT,
+    UltraStar (.txt có #BPM), KSC (Sayatoo – thử nghiệm), KAR / MIDI (lời trong sự kiện meta, theo bản đồ nhịp).
+  - Song ca: dấu [Nam] / [Nữ] / [Song ca] / [Chung] đầu dòng – áp cho các dòng sau tới dấu kế tiếp; mỗi vai một màu chữ.
+  - Ghi: ASS karaoke 2 dòng xen kẽ (chữ đổi màu theo từng chữ – \kf, đếm nhịp 3 chấm trước câu đầu / sau nhạc dạo dài),
+    LRC nâng cao.
   - Canh lời tự động: so khớp lời người dùng với kết quả nhận dạng từng từ của whisper.cpp (căn chuỗi kiểu
     Needleman–Wunsch, so cả có dấu lẫn không dấu); chữ không khớp được nội suy giữa hai chữ khớp gần nhất. }
 unit tmk_karcore;
@@ -22,6 +25,7 @@ type
 
   TKarLine = record
     Words: TKarWords;
+    Role: Integer;         // ROLE_NONE / ROLE_MALE / ROLE_FEMALE / ROLE_BOTH
   end;
   TKarLines = array of TKarLine;
 
@@ -29,7 +33,14 @@ type
     Font: string;
     Size: Integer;         // cỡ chữ ở khung 1920 × 1080
     ColSung, ColUnsung, ColOutline: string;   // '#RRGGBB'
+    ColMale, ColFemale, ColBoth: string;      // màu chữ đã hát theo vai song ca
     Title, Artist: string;
+    Countdown: Boolean;    // 3 chấm đếm nhịp trước câu đầu và sau đoạn nhạc dạo ≥ 8 giây
+  end;
+
+  { thông tin đi kèm file lời (UltraStar, KAR): tên bài, ca sĩ, file nhạc }
+  TKarMeta = record
+    Title, Artist, Audio: string;
   end;
 
   { từ nhận dạng (whisper) }
@@ -39,11 +50,24 @@ type
   end;
   TAsrWords = array of TAsrWord;
 
-{ lời thường: mỗi dòng một câu, tách chữ theo khoảng trắng; chưa có thời gian }
+const
+  ROLE_NONE = 0;
+  ROLE_MALE = 1;
+  ROLE_FEMALE = 2;
+  ROLE_BOTH = 3;
+
+{ lời thường: mỗi dòng một câu, tách chữ theo khoảng trắng; chưa có thời gian. Dòng "[Nam]" / "[Nữ]" / "[Song ca]" đổi vai }
 function KarFromText(const Text: string): TKarLines;
 function KarToText(const L: TKarLines): string;
 { đọc theo đuôi file (.lrc .ass .ssa .srt .txt); False nếu không đọc được }
 function KarLoad(const FN: string; out L: TKarLines; out Err: string): Boolean;
+{ như KarLoad, kèm tên bài / ca sĩ / file nhạc nếu file lời có (UltraStar, KAR) }
+function KarLoadEx(const FN: string; out L: TKarLines; out Meta: TKarMeta; out Err: string): Boolean;
+{ nhân mọi mốc với K (đổi tốc độ nhạc ×f → K = 1 / f) }
+procedure KarScale(var L: TKarLines; K: Double);
+{ "[Nam] lời…" → vai + phần lời còn lại; -1 nếu dòng không bắt đầu bằng dấu vai }
+function RoleMarker(const Line: string; out Rest: string): Integer;
+function RoleTag(R: Integer): string;
 { dòng có thời gian bắt đầu nhưng chữ chưa có → chia đều theo độ dài chữ tới dòng sau (hoặc +4 giây) }
 procedure KarFillTimes(var L: TKarLines; Duration: Double);
 function KarLineStart(const Ln: TKarLine): Double;
@@ -125,25 +149,35 @@ begin
   end;
 end;
 
-procedure AddLine(var L: TKarLines; const W: TKarWords);
+procedure AddLine(var L: TKarLines; const W: TKarWords; Role: Integer = ROLE_NONE);
 begin
   if Length(W) = 0 then
     Exit;
   SetLength(L, Length(L) + 1);
   L[High(L)].Words := W;
+  L[High(L)].Role := Role;
 end;
 
 function KarFromText(const Text: string): TKarLines;
 var
   sl: TStringList;
-  i: Integer;
+  i, r, role: Integer;
+  rest: string;
 begin
   Result := nil;
+  role := ROLE_NONE;
   sl := TStringList.Create;
   try
     sl.Text := Text;
     for i := 0 to sl.Count - 1 do
-      AddLine(Result, SplitWords(Trim(sl[i])));
+    begin
+      r := RoleMarker(Trim(sl[i]), rest);
+      if r >= 0 then
+        role := r
+      else
+        rest := Trim(sl[i]);
+      AddLine(Result, SplitWords(rest), role);
+    end;
   finally
     sl.Free;
   end;
@@ -151,13 +185,20 @@ end;
 
 function KarToText(const L: TKarLines): string;
 var
-  i, j: Integer;
+  i, j, role: Integer;
   s: string;
 begin
   Result := '';
+  role := ROLE_NONE;
   for i := 0 to High(L) do
   begin
     s := '';
+    // dấu vai chỉ ghi khi đổi vai (cùng dòng với lời)
+    if L[i].Role <> role then
+    begin
+      role := L[i].Role;
+      s := RoleTag(role) + ' ';
+    end;
     for j := 0 to High(L[i].Words) do
     begin
       if j > 0 then
@@ -301,8 +342,11 @@ var
   t0, wt: Double;
   ws: TKarWords;
   w: TKarWord;
+  role, rr: Integer;
+  rest: string;
 begin
   L := nil;
+  role := ROLE_NONE;
   sl := TStringList.Create;
   try
     sl.LoadFromFile(FN);
@@ -318,6 +362,13 @@ begin
       if t0 < 0 then
         Continue;   // thẻ thông tin [ar:…] [ti:…]
       txt := Trim(Copy(s, p + 1, MaxInt));
+      // dấu vai song ca ngay sau mốc: [00:12.00][Nữ] lời…
+      rr := RoleMarker(txt, rest);
+      if rr >= 0 then
+      begin
+        role := rr;
+        txt := rest;
+      end;
       if txt = '' then
         Continue;
       if Pos('<', txt) = 0 then
@@ -325,7 +376,7 @@ begin
         ws := SplitWords(txt);
         if Length(ws) > 0 then
           ws[0].T0 := t0;
-        AddLine(L, ws);
+        AddLine(L, ws, role);
         Continue;
       end;
       // LRC nâng cao: mỗi chữ có <mốc> đứng trước
@@ -358,7 +409,7 @@ begin
         SetLength(ws, Length(ws) + 1);
         ws[High(ws)] := w;
       end;
-      AddLine(L, ws);
+      AddLine(L, ws, role);
     end;
   finally
     sl.Free;
@@ -523,13 +574,583 @@ begin
   Result := Length(L) > 0;
 end;
 
-function KarLoad(const FN: string; out L: TKarLines; out Err: string): Boolean;
+{ ───────── vai song ca ───────── }
+
+{ "[Nam]" / "[Nữ]" / "[Song ca]" (cả "[M]" "[F]" "[Duet]" "[Cả hai]") ở đầu dòng → vai; -1 nếu không phải dấu vai.
+  Rest = phần còn lại của dòng }
+function RoleMarker(const Line: string; out Rest: string): Integer;
 var
-  e: string;
+  p: Integer;
+  tag: string;
+begin
+  Result := -1;
+  Rest := Line;
+  if (Line = '') or (Line[1] <> '[') then
+    Exit;
+  p := Pos(']', Line);
+  if p = 0 then
+    Exit;
+  tag := LowerCase(Trim(Copy(Line, 2, p - 2)));
+  if (tag = 'nam') or (tag = 'm') or (tag = 'male') then
+    Result := ROLE_MALE
+  else if (tag = 'nữ') or (tag = 'nu') or (tag = 'f') or (tag = 'female') then
+    Result := ROLE_FEMALE
+  else if (tag = 'song ca') or (tag = 'cả hai') or (tag = 'ca hai') or (tag = 'duet') or (tag = 'both') then
+    Result := ROLE_BOTH
+  else if (tag = 'chung') or (tag = '-') then
+    Result := ROLE_NONE;
+  if Result >= 0 then
+    Rest := Trim(Copy(Line, p + 1, MaxInt));
+end;
+
+function RoleTag(R: Integer): string;
+begin
+  case R of
+    ROLE_MALE: Result := '[Nam]';
+    ROLE_FEMALE: Result := '[Nữ]';
+    ROLE_BOTH: Result := '[Song ca]';
+  else
+    Result := '[Chung]';
+  end;
+end;
+
+procedure KarScale(var L: TKarLines; K: Double);
+var
+  i, j: Integer;
+begin
+  if (K <= 0) or (K = 1) then
+    Exit;
+  for i := 0 to High(L) do
+    for j := 0 to High(L[i].Words) do
+    begin
+      if L[i].Words[j].T0 >= 0 then
+        L[i].Words[j].T0 := L[i].Words[j].T0 * K;
+      if L[i].Words[j].T1 >= 0 then
+        L[i].Words[j].T1 := L[i].Words[j].T1 * K;
+    end;
+end;
+
+{ ───────── UltraStar (.txt có #BPM) ───────── }
+
+{ ": nhịp_đầu độ_dài cao_độ âm_tiết" · "- nhịp" xuống dòng · "E" hết. Giây = GAP/1000 + nhịp × 60 / (BPM × 4).
+  Âm tiết bắt đầu bằng khoảng trắng = chữ mới; "~" = kéo dài âm tiết trước. }
+function LoadUltraStar(const FN: string; out L: TKarLines; var Meta: TKarMeta): Boolean;
+var
+  sl: TStringList;
+  i, p: Integer;
+  s, k, v, syl: string;
+  bpm, gap, beat, len, t0, t1: Double;
+  ws: TKarWords;
+  newWord: Boolean;
+
+  function Num(const X: string): Double;
+  begin
+    Result := StrToFloatDef(StringReplace(Trim(X), ',', '.', []), 0, DotFS);
+  end;
+
+  procedure Flush;
+  begin
+    AddLine(L, ws);
+    ws := nil;
+  end;
+
+begin
+  L := nil;
+  ws := nil;
+  bpm := 0;
+  gap := 0;
+  sl := TStringList.Create;
+  try
+    sl.LoadFromFile(FN);
+    for i := 0 to sl.Count - 1 do
+    begin
+      s := TrimRight(sl[i]);
+      if s = '' then
+        Continue;
+      if s[1] = '#' then
+      begin
+        p := Pos(':', s);
+        if p = 0 then
+          Continue;
+        k := UpperCase(Copy(s, 2, p - 2));
+        v := Trim(Copy(s, p + 1, MaxInt));
+        if k = 'BPM' then bpm := Num(v)
+        else if k = 'GAP' then gap := Num(v)
+        else if k = 'TITLE' then Meta.Title := v
+        else if k = 'ARTIST' then Meta.Artist := v
+        else if (k = 'MP3') or (k = 'AUDIO') then Meta.Audio := v;
+        Continue;
+      end;
+      if bpm <= 0 then
+        Continue;
+      case s[1] of
+        ':', '*', 'F', 'R', 'G':
+          begin
+            // ": 12 4 5 chữ" – âm tiết là phần sau trường thứ 4 (giữ khoảng trắng đầu)
+            v := Copy(s, 2, MaxInt);
+            beat := Num(ExtractWord(1, v, [' ']));
+            len := Num(ExtractWord(2, v, [' ']));
+            // bỏ 3 số đầu (nhịp, độ dài, cao độ); âm tiết giữ khoảng trắng đầu
+            syl := TrimLeft(v);
+            for p := 1 to 3 do
+              syl := Copy(TrimLeft(syl), Pos(' ', TrimLeft(syl)) + 1, MaxInt);
+            t0 := gap / 1000 + beat * 60 / (bpm * 4);
+            t1 := gap / 1000 + (beat + len) * 60 / (bpm * 4);
+            if (syl = '~') and (Length(ws) > 0) then
+            begin
+              ws[High(ws)].T1 := t1;
+              Continue;
+            end;
+            newWord := (Length(ws) = 0) or (syl = '') or (syl[1] = ' ');
+            syl := Trim(syl);
+            if syl = '' then
+              Continue;
+            if newWord then
+            begin
+              SetLength(ws, Length(ws) + 1);
+              ws[High(ws)].Text := syl;
+              ws[High(ws)].T0 := t0;
+              ws[High(ws)].T1 := t1;
+            end
+            else
+            begin
+              ws[High(ws)].Text := ws[High(ws)].Text + syl;
+              ws[High(ws)].T1 := t1;
+            end;
+          end;
+        '-': Flush;
+        'E': Break;
+      end;
+    end;
+    Flush;
+  finally
+    sl.Free;
+  end;
+  Result := Length(L) > 0;
+end;
+
+{ ───────── KSC (Sayatoo Karaoke Title Maker) – thử nghiệm ───────── }
+
+{ karaoke.add('00:12.345', '00:15.678', 'lời', '300,250,…');  – thời gian mỗi phần (ms) theo thứ tự chữ (tách theo khoảng
+  trắng; [ ] gộp nhiều chữ thành một phần). Số phần lệch số chữ → chia đều. }
+function LoadKsc(const FN: string; out L: TKarLines): Boolean;
+var
+  sl: TStringList;
+  i, j, n, q: Integer;
+  s, a, b, txt, durs: string;
+  parts: array of string;
+  t0, t1, t, d: Double;
+  ws: TKarWords;
+
+  { lấy chuỗi '…' thứ K trong s }
+  function Quoted(K: Integer): string;
+  var
+    c, st, idx: Integer;
+  begin
+    Result := '';
+    idx := 0;
+    c := 1;
+    while c <= Length(s) do
+    begin
+      if s[c] = '''' then
+      begin
+        st := c + 1;
+        Inc(c);
+        while (c <= Length(s)) and (s[c] <> '''') do
+          Inc(c);
+        Inc(idx);
+        if idx = K then
+          Exit(Copy(s, st, c - st));
+      end;
+      Inc(c);
+    end;
+  end;
+
+begin
+  L := nil;
+  sl := TStringList.Create;
+  try
+    sl.LoadFromFile(FN);
+    for i := 0 to sl.Count - 1 do
+    begin
+      s := Trim(sl[i]);
+      if Pos('karaoke.add', LowerCase(s)) <> 1 then
+        Continue;
+      a := Quoted(1);
+      b := Quoted(2);
+      txt := Quoted(3);
+      durs := Quoted(4);
+      t0 := ClockSec(a);
+      t1 := ClockSec(b);
+      if (t0 < 0) or (txt = '') then
+        Continue;
+      // phần: [cụm chữ] hoặc từng chữ
+      parts := nil;
+      txt := StringReplace(txt, '[', ' [', [rfReplaceAll]);
+      txt := StringReplace(txt, ']', '] ', [rfReplaceAll]);
+      j := 1;
+      while j <= Length(txt) do
+      begin
+        if txt[j] = ' ' then
+        begin
+          Inc(j);
+          Continue;
+        end;
+        if txt[j] = '[' then
+        begin
+          q := PosEx(']', txt, j);
+          if q = 0 then q := Length(txt) + 1;
+          SetLength(parts, Length(parts) + 1);
+          parts[High(parts)] := Trim(Copy(txt, j + 1, q - j - 1));
+          j := q + 1;
+        end
+        else
+        begin
+          q := PosEx(' ', txt, j);
+          if q = 0 then q := Length(txt) + 1;
+          SetLength(parts, Length(parts) + 1);
+          parts[High(parts)] := Copy(txt, j, q - j);
+          j := q;
+        end;
+      end;
+      n := Length(parts);
+      if n = 0 then
+        Continue;
+      ws := nil;
+      SetLength(ws, n);
+      t := t0;
+      for j := 0 to n - 1 do
+      begin
+        ws[j].Text := parts[j];
+        if WordCount(durs, [',']) = n then
+          d := StrToIntDef(Trim(ExtractWord(j + 1, durs, [','])), 0) / 1000
+        else if t1 > t0 then
+          d := (t1 - t0) / n
+        else
+          d := 0.4;
+        ws[j].T0 := t;
+        ws[j].T1 := t + d;
+        t := t + d;
+      end;
+      AddLine(L, ws);
+    end;
+  finally
+    sl.Free;
+  end;
+  Result := Length(L) > 0;
+end;
+
+{ ───────── KAR / MIDI (lời trong sự kiện meta) ───────── }
+
+{ chuỗi không phải UTF-8 hợp lệ → coi là Windows-1252 (KAR cũ) }
+function ToUtf8(const S: RawByteString): string;
+const
+  CP1252: array[$80..$9F] of Word = ($20AC, $81, $201A, $192, $201E, $2026, $2020, $2021, $2C6, $2030, $160, $2039, $152, $8D,
+    $17D, $8F, $90, $2018, $2019, $201C, $201D, $2022, $2013, $2014, $2DC, $2122, $161, $203A, $153, $9D, $17E, $178);
+var
+  i, n: Integer;
+  u: UnicodeString;
+  c: Byte;
+  ok: Boolean;
+begin
+  // kiểm tra UTF-8
+  ok := True;
+  i := 1;
+  while ok and (i <= Length(S)) do
+  begin
+    c := Ord(S[i]);
+    if c < $80 then n := 0
+    else if (c and $E0) = $C0 then n := 1
+    else if (c and $F0) = $E0 then n := 2
+    else if (c and $F8) = $F0 then n := 3
+    else
+    begin
+      ok := False;
+      Break;
+    end;
+    Inc(i);
+    while (n > 0) and ok do
+    begin
+      if (i > Length(S)) or ((Ord(S[i]) and $C0) <> $80) then
+        ok := False;
+      Inc(i);
+      Dec(n);
+    end;
+  end;
+  if ok then
+    Exit(S);
+  u := '';
+  for i := 1 to Length(S) do
+  begin
+    c := Ord(S[i]);
+    if (c >= $80) and (c <= $9F) then
+      u := u + WideChar(CP1252[c])
+    else
+      u := u + WideChar(c);
+  end;
+  Result := UTF8Encode(u);
+end;
+
+type
+  TMidiText = record
+    Tick: Int64;
+    Kind: Byte;     // 1 = text, 5 = lyric
+    Text: RawByteString;
+  end;
+  TTempo = record
+    Tick: Int64;
+    Usq: Int64;     // micro giây / phách
+  end;
+
+function LoadMidi(const FN: string; out L: TKarLines; var Meta: TKarMeta): Boolean;
+var
+  fs: TFileStream;
+  buf: array of Byte;
+  pos, trackEnd, ntrk, division, tr, i, j: Integer;
+  tick: Int64;
+  status, typ: Byte;
+  len: Int64;
+  texts: array of TMidiText;
+  tempos: array of TTempo;
+  tmp: TTempo;
+  useKind: Byte;
+  ws: TKarWords;
+  s: RawByteString;
+  t: Double;
+  hasLyric: Boolean;
+  syl: string;
+  newWord: Boolean;
+
+  function U8: Byte;
+  begin
+    if pos < Length(buf) then Result := buf[pos] else Result := 0;
+    Inc(pos);
+  end;
+
+  function U16: Integer;
+  begin
+    Result := U8 shl 8;
+    Result := Result or U8;
+  end;
+
+  function U32: Int64;
+  begin
+    Result := Int64(U16) shl 16;
+    Result := Result or U16;
+  end;
+
+  function VLQ: Int64;
+  var
+    b: Byte;
+  begin
+    Result := 0;
+    repeat
+      b := U8;
+      Result := (Result shl 7) or (b and $7F);
+    until (b and $80 = 0) or (pos >= Length(buf));
+  end;
+
+  { tick → giây theo bản đồ nhịp (tempo) }
+  function Sec(T: Int64): Double;
+  var
+    k: Integer;
+    lastTick, usq: Int64;
+  begin
+    Result := 0;
+    lastTick := 0;
+    usq := 500000;
+    for k := 0 to High(tempos) do
+    begin
+      if tempos[k].Tick >= T then
+        Break;
+      Result := Result + (tempos[k].Tick - lastTick) * usq / 1e6 / division;
+      lastTick := tempos[k].Tick;
+      usq := tempos[k].Usq;
+    end;
+    Result := Result + (T - lastTick) * usq / 1e6 / division;
+  end;
+
+  procedure Flush;
+  begin
+    AddLine(L, ws);
+    ws := nil;
+  end;
+
+begin
+  L := nil;
+  Result := False;
+  fs := TFileStream.Create(FN, fmOpenRead or fmShareDenyNone);
+  try
+    SetLength(buf, fs.Size);
+    if fs.Size > 0 then
+      fs.ReadBuffer(buf[0], fs.Size);
+  finally
+    fs.Free;
+  end;
+  pos := 0;
+  if (Length(buf) < 14) or (buf[0] <> Ord('M')) or (buf[1] <> Ord('T')) or (buf[2] <> Ord('h')) or (buf[3] <> Ord('d')) then
+    Exit;
+  pos := 4;
+  len := U32;
+  U16;                 // định dạng
+  ntrk := U16;
+  division := U16;
+  if (division and $8000) <> 0 then
+    Exit;              // nhịp SMPTE – chưa hỗ trợ
+  pos := 8 + len;
+  texts := nil;
+  tempos := nil;
+  for tr := 1 to ntrk do
+  begin
+    if pos + 8 > Length(buf) then
+      Break;
+    if not ((buf[pos] = Ord('M')) and (buf[pos + 1] = Ord('T')) and (buf[pos + 2] = Ord('r')) and (buf[pos + 3] = Ord('k'))) then
+      Break;
+    pos := pos + 4;
+    len := U32;
+    trackEnd := pos + len;
+    tick := 0;
+    status := 0;
+    while pos < trackEnd do
+    begin
+      tick := tick + VLQ;
+      typ := U8;
+      if typ = $FF then
+      begin
+        typ := U8;
+        len := VLQ;
+        if (typ = $51) and (len = 3) then
+        begin
+          SetLength(tempos, Length(tempos) + 1);
+          tempos[High(tempos)].Tick := tick;
+          tempos[High(tempos)].Usq := (Int64(buf[pos]) shl 16) or (Int64(buf[pos + 1]) shl 8) or buf[pos + 2];
+        end
+        else if (typ = 1) or (typ = 5) then
+        begin
+          SetLength(s, len);
+          if len > 0 then
+            Move(buf[pos], s[1], len);
+          SetLength(texts, Length(texts) + 1);
+          texts[High(texts)].Tick := tick;
+          texts[High(texts)].Kind := typ;
+          texts[High(texts)].Text := s;
+        end;
+        pos := pos + len;
+        if typ = $2F then
+          Break;
+      end
+      else if (typ = $F0) or (typ = $F7) then
+      begin
+        len := VLQ;
+        pos := pos + len;
+      end
+      else
+      begin
+        if (typ and $80) <> 0 then
+          status := typ
+        else
+          Dec(pos);   // running status: byte vừa đọc là dữ liệu
+        case status and $F0 of
+          $C0, $D0: pos := pos + 1;
+        else
+          pos := pos + 2;
+        end;
+      end;
+    end;
+    pos := trackEnd;
+  end;
+  // sắp bản đồ nhịp theo tick (chèn đơn giản)
+  for i := 1 to High(tempos) do
+    for j := i downto 1 do
+      if tempos[j].Tick < tempos[j - 1].Tick then
+      begin
+        tmp := tempos[j];
+        tempos[j] := tempos[j - 1];
+        tempos[j - 1] := tmp;
+      end;
+  hasLyric := False;
+  for i := 0 to High(texts) do
+    if (texts[i].Kind = 5) and (Trim(texts[i].Text) <> '') then
+      hasLyric := True;
+  if hasLyric then useKind := 5 else useKind := 1;
+  ws := nil;
+  for i := 0 to High(texts) do
+  begin
+    if texts[i].Kind <> useKind then
+      Continue;
+    s := texts[i].Text;
+    if (useKind = 1) and (s <> '') and (s[1] = '@') then
+    begin
+      // @T tên bài, @L ngôn ngữ, @I thông tin… (chuẩn .kar)
+      if (Length(s) > 2) and (s[2] = 'T') then
+      begin
+        if Meta.Title = '' then Meta.Title := Trim(ToUtf8(Copy(s, 3, MaxInt)))
+        else if Meta.Artist = '' then Meta.Artist := Trim(ToUtf8(Copy(s, 3, MaxInt)));
+      end;
+      Continue;
+    end;
+    t := Sec(texts[i].Tick);
+    // "/" hoặc "\" đầu chuỗi (KAR), CR / LF (lyric) = xuống dòng
+    if (s <> '') and (s[1] in ['/', '\']) then
+    begin
+      Flush;
+      Delete(s, 1, 1);
+    end;
+    newWord := (Length(ws) = 0) or ((s <> '') and (s[1] = ' '));
+    if (Length(ws) > 0) and (ws[High(ws)].Text <> '') and (ws[High(ws)].Text[Length(ws[High(ws)].Text)] = ' ') then
+      newWord := True;
+    syl := ToUtf8(s);
+    j := Length(syl);
+    while (j > 0) and (syl[j] in [#10, #13]) do
+      Dec(j);
+    if j < Length(syl) then
+    begin
+      syl := Copy(syl, 1, j);
+      if Trim(syl) <> '' then
+      begin
+        if newWord or (Length(ws) = 0) then
+        begin
+          SetLength(ws, Length(ws) + 1);
+          ws[High(ws)].Text := Trim(syl);
+          ws[High(ws)].T0 := t;
+          ws[High(ws)].T1 := -1;
+        end
+        else
+          ws[High(ws)].Text := ws[High(ws)].Text + Trim(syl);
+      end;
+      Flush;
+      Continue;
+    end;
+    if Trim(syl) = '' then
+      Continue;
+    if newWord then
+    begin
+      // chữ trước kết thúc bằng khoảng trắng → bỏ khoảng trắng đó
+      if Length(ws) > 0 then
+        ws[High(ws)].Text := Trim(ws[High(ws)].Text);
+      SetLength(ws, Length(ws) + 1);
+      ws[High(ws)].Text := TrimLeft(syl);
+      ws[High(ws)].T0 := t;
+      ws[High(ws)].T1 := -1;
+    end
+    else
+      ws[High(ws)].Text := ws[High(ws)].Text + syl;
+  end;
+  Flush;
+  for i := 0 to High(L) do
+    for j := 0 to High(L[i].Words) do
+      L[i].Words[j].Text := Trim(L[i].Words[j].Text);
+  Result := Length(L) > 0;
+end;
+
+function KarLoadEx(const FN: string; out L: TKarLines; out Meta: TKarMeta; out Err: string): Boolean;
+var
+  e, head: string;
   sl: TStringList;
 begin
   Err := '';
   L := nil;
+  Meta := Default(TKarMeta);
   e := LowerCase(ExtractFileExt(FN));
   try
     if e = '.lrc' then
@@ -538,17 +1159,30 @@ begin
       Result := LoadAss(FN, L)
     else if e = '.srt' then
       Result := LoadSrt(FN, L)
+    else if e = '.ksc' then
+      Result := LoadKsc(FN, L)
+    else if (e = '.kar') or (e = '.mid') or (e = '.midi') then
+      Result := LoadMidi(FN, L, Meta)
     else
     begin
       sl := TStringList.Create;
       try
         sl.LoadFromFile(FN);
-        L := KarFromText(sl.Text);
+        head := UpperCase(Copy(sl.Text, 1, 2000));
+        if Pos('#BPM:', head) > 0 then
+          Result := LoadUltraStar(FN, L, Meta)
+        else
+        begin
+          L := KarFromText(sl.Text);
+          Result := Length(L) > 0;
+        end;
       finally
         sl.Free;
       end;
-      Result := Length(L) > 0;
     end;
+    // file nhạc ghi trong UltraStar là đường dẫn tương đối
+    if (Meta.Audio <> '') and not FileExists(Meta.Audio) then
+      Meta.Audio := ExtractFilePath(ExpandFileName(FN)) + Meta.Audio;
   except
     on Ex: Exception do
     begin
@@ -558,6 +1192,13 @@ begin
   end;
   if (not Result) and (Err = '') then
     Err := 'empty';   {noi18n}
+end;
+
+function KarLoad(const FN: string; out L: TKarLines; out Err: string): Boolean;
+var
+  meta: TKarMeta;
+begin
+  Result := KarLoadEx(FN, L, meta, Err);
 end;
 
 { ───────── ghi ───────── }
@@ -594,17 +1235,35 @@ begin
   Result.ColSung := '#FDE047';
   Result.ColUnsung := '#FFFFFF';
   Result.ColOutline := '#0F172A';
+  Result.ColMale := '#60A5FA';
+  Result.ColFemale := '#F472B6';
+  Result.ColBoth := '#FDE047';
   Result.Title := '';
   Result.Artist := '';
+  Result.Countdown := True;
 end;
 
+{ một chấm tròn bán kính 13 tâm (X, 0) – lệnh vẽ ASS (\p1) }
+function DotPath(X: Integer): string;
+begin
+  Result := Format('m %d -13 b %d -13 %d -7 %d 0 b %d 7 %d 13 %d 13 b %d 13 %d 7 %d 0 b %d -7 %d -13 %d -13',
+    [X, X + 7, X + 13, X + 13, X + 13, X + 7, X, X - 7, X - 13, X - 13, X - 13, X - 7, X]);
+end;
+
+{ ASS karaoke: dòng chẵn ở trên (KaraTop), dòng lẻ ở dưới (KaraBot); mỗi vai song ca một cặp kiểu chữ (màu chữ đã hát).
+  Đếm nhịp: 3 chấm tròn (vẽ bằng \p1 – không phụ thuộc phông) tắt dần mỗi giây trước câu đầu và câu sau nhạc dạo ≥ 8 giây. }
 function KarSaveAss(const FN: string; const L: TKarLines; const St: TKarStyle): Boolean;
 var
   sl: TStringList;
-  i, j, cs: Integer;
-  a, b, show, hide, prevStart, firstStart, t: Double;
-  txt, style: string;
+  i, j, cs, r, k, n: Integer;
+  a, b, show, hide, prevStart, prevEnd, firstStart, t, c0: Double;
+  txt, style, sung, dots: string;
+  cols: array[0..3] of string;
 begin
+  cols[ROLE_NONE] := St.ColSung;
+  cols[ROLE_MALE] := St.ColMale;
+  cols[ROLE_FEMALE] := St.ColFemale;
+  cols[ROLE_BOTH] := St.ColBoth;
   sl := TStringList.Create;
   try
     sl.Add('[Script Info]');
@@ -618,11 +1277,15 @@ begin
     sl.Add('[V4+ Styles]');
     sl.Add('Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, ' +
       'Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding');
-    // \kf: chữ chưa hát = Secondary, đã hát = Primary
-    sl.Add(Format('Style: KaraTop,%s,%d,%s,%s,%s,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,1,140,140,250,1',
-      [St.Font, St.Size, AssColor(St.ColSung), AssColor(St.ColUnsung), AssColor(St.ColOutline)]));
-    sl.Add(Format('Style: KaraBot,%s,%d,%s,%s,%s,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,3,140,140,120,1',
-      [St.Font, St.Size, AssColor(St.ColSung), AssColor(St.ColUnsung), AssColor(St.ColOutline)]));
+    // \kf: chữ chưa hát = Secondary, đã hát = Primary. Vai 0 giữ tên KaraTop / KaraBot (tương thích bản trước)
+    for r := 0 to 3 do
+    begin
+      if r = 0 then sung := '' else sung := IntToStr(r);
+      sl.Add(Format('Style: KaraTop%s,%s,%d,%s,%s,%s,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,1,140,140,250,1',
+        [sung, St.Font, St.Size, AssColor(cols[r]), AssColor(St.ColUnsung), AssColor(St.ColOutline)]));
+      sl.Add(Format('Style: KaraBot%s,%s,%d,%s,%s,%s,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,3,140,140,120,1',
+        [sung, St.Font, St.Size, AssColor(cols[r]), AssColor(St.ColUnsung), AssColor(St.ColOutline)]));
+    end;
     sl.Add(Format('Style: Title,%s,%d,&H00FFFFFF,&H00FFFFFF,%s,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,5,80,80,80,1',
       [St.Font, St.Size + 18, AssColor(St.ColOutline)]));
     sl.Add('');
@@ -644,23 +1307,35 @@ begin
       sl.Add(Format('Dialogue: 0,%s,%s,Title,,0,0,0,,%s', [AssTime(0.3), AssTime(firstStart - 1.5), txt]));
     end;
     prevStart := 0;
+    prevEnd := -100;
+    n := 0;
     for i := 0 to High(L) do
     begin
       a := KarLineStart(L[i]);
       b := KarLineEnd(L[i]);
       if (a < 0) or (b <= a) then
         Continue;
+      r := EnsureRange(L[i].Role, 0, 3);
+      // đếm nhịp: câu đầu (cách đầu bài ≥ 3 giây) hoặc sau nhạc dạo ≥ 8 giây
+      if St.Countdown and (a >= 3) and ((n = 0) or (a - prevEnd >= 8)) then
+        for k := 3 downto 1 do
+        begin
+          dots := '';
+          for j := 1 to k do
+            dots := dots + DotPath((j - 1) * 48) + ' ';
+          c0 := a - k;
+          sl.Add(Format('Dialogue: 1,%s,%s,Title,,0,0,0,,{\an7\pos(140,%d)\1c%s\3c%s\bord3\shad0\p1}%s{\p0}',
+            [AssTime(c0), AssTime(c0 + 1), 1080 - 250 - St.Size - 70, AssColor(cols[r]), AssColor(St.ColOutline), Trim(dots)]));
+        end;
       // hiện trước khi hát: từ lúc câu trước bắt đầu (2 dòng xen kẽ), tối đa 4 giây trước
       show := Max(Max(0, a - 4), prevStart);
-      if i = 0 then
+      if n = 0 then
         show := Max(0, a - 3);
       hide := b + 0.4;
-      if Odd(i) then
-        style := 'KaraBot'
-      else
-        style := 'KaraTop';
+      if Odd(n) then style := 'KaraBot' else style := 'KaraTop';
+      if r > 0 then
+        style := style + IntToStr(r);
       txt := '';
-      t := show;
       cs := Round((a - show) * 100);
       if cs > 0 then
         txt := txt + Format('{\k%d}', [cs]);
@@ -679,6 +1354,8 @@ begin
       end;
       sl.Add(Format('Dialogue: 0,%s,%s,%s,,0,0,0,,%s', [AssTime(show), AssTime(hide), style, txt]));
       prevStart := a;
+      prevEnd := b;
+      Inc(n);
     end;
     try
       sl.SaveToFile(FN);
