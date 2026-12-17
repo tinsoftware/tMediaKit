@@ -6,6 +6,7 @@ pkg/
 assets/gen/
 *.res
 !assets/tmk_assets.res
+!assets/tmk_guide.res
 *.lps
 *.o
 *.ppu
