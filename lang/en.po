@@ -186,8 +186,8 @@ msgid "Cách dùng:"
 msgstr "Usage:"
 
 #: src/tmk_cli.pas:39
-msgid "in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra"
-msgstr "print the mode for each file (tvid / tkar / twav / tpix); exit code 1 if a file is not recognized"
+msgid "in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra"
+msgstr ""
 
 #: src/tmk_cli.pas:41
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
@@ -201,25 +201,33 @@ msgstr "Missing file path after --detect."
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr "Unknown argument: %s (see --help)"
 
-#: src/tmk_main.pas:177
+#: src/tmk_main.pas:195
 msgid "Bạn muốn làm gì?"
 msgstr "What would you like to do?"
 
-#: src/tmk_main.pas:192
+#: src/tmk_main.pas:210
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr "Or drag a video, music, image, karaoke file or project into the window – tMediaKit opens the right mode."
 
-#: src/tmk_main.pas:240
+#: src/tmk_main.pas:258
 msgid "Chưa nhận ra loại file: %s"
 msgstr "Unrecognized file type: %s"
 
-#: src/tmk_main.pas:258
-msgid "%s · %s đang được phát triển."
-msgstr "%s · %s is under development."
+#: src/tmk_media.pas:144 src/tmk_media.pas:469
+msgid "Chưa có ffmpeg."
+msgstr ""
 
-#: src/tmk_main.pas:260
-msgid "File sẽ mở bằng chế độ này: %s"
-msgstr "This file will open in this mode: %s"
+#: src/tmk_media.pas:244
+msgid "Không lấy được khung hình."
+msgstr ""
+
+#: src/tmk_media.pas:313
+msgid "Chưa có ffplay (đi kèm ffmpeg) để phát thử."
+msgstr ""
+
+#: src/tmk_media.pas:490
+msgid "Đã dừng."
+msgstr ""
 
 #: src/tmk_modes.pas:42
 msgid "Dựng video"
@@ -252,6 +260,206 @@ msgstr "Cut, join, reduce noise, normalize loudness, change speed and pitch, bat
 #: src/tmk_modes.pas:55
 msgid "Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, đổi định dạng và kích thước hàng loạt."
 msgstr "Instant image viewing, crop, rotate, color adjust, add text, batch resize and convert."
+
+#: src/tmk_pix.pas:175
+msgid "Mở ảnh"
+msgstr ""
+
+#: src/tmk_pix.pas:176
+msgid "Ảnh trước"
+msgstr ""
+
+#: src/tmk_pix.pas:177
+msgid "Ảnh sau"
+msgstr ""
+
+#: src/tmk_pix.pas:179
+msgid "Lưu bản sao"
+msgstr ""
+
+#: src/tmk_pix.pas:180
+msgid "Lưu đè"
+msgstr ""
+
+#: src/tmk_pix.pas:181
+msgid "Hàng loạt…"
+msgstr ""
+
+#: src/tmk_pix.pas:193
+msgid "tPix · Mở ảnh hoặc kéo thả ảnh vào cửa sổ. ← → chuyển ảnh, R xoay, Ctrl+S lưu bản sao."
+msgstr ""
+
+#: src/tmk_pix.pas:254
+msgid "Xoay & lật"
+msgstr ""
+
+#: src/tmk_pix.pas:255
+msgid "Trái"
+msgstr ""
+
+#: src/tmk_pix.pas:256
+msgid "Phải"
+msgstr ""
+
+#: src/tmk_pix.pas:258
+msgid "Lật ngang"
+msgstr ""
+
+#: src/tmk_pix.pas:259
+msgid "Lật dọc"
+msgstr ""
+
+#: src/tmk_pix.pas:262
+msgid "Cắt theo tỉ lệ"
+msgstr ""
+
+#: src/tmk_pix.pas:266
+msgid "Không cắt"
+msgstr ""
+
+#: src/tmk_pix.pas:274
+msgid "Độ sáng"
+msgstr ""
+
+#: src/tmk_pix.pas:277
+msgid "Tương phản"
+msgstr ""
+
+#: src/tmk_pix.pas:280
+msgid "Bão hòa màu"
+msgstr ""
+
+#: src/tmk_pix.pas:284
+msgid "Kích thước (cạnh dài)"
+msgstr ""
+
+#: src/tmk_pix.pas:288
+msgid "Giữ nguyên"
+msgstr ""
+
+#: src/tmk_pix.pas:296
+msgid "Đặt lại"
+msgstr ""
+
+#: src/tmk_pix.pas:345
+msgid "Kéo thả ảnh vào đây hoặc bấm Mở ảnh"
+msgstr ""
+
+#: src/tmk_pix.pas:467
+msgid "Không đọc được ảnh: "
+msgstr ""
+
+#: src/tmk_pix.pas:511
+msgid "Ảnh"
+msgstr ""
+
+#: src/tmk_pix.pas:512
+msgid "Mọi file"
+msgstr ""
+
+#: src/tmk_pix.pas:520 src/tmk_pix.pas:532
+msgid "Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?"
+msgstr ""
+
+#: src/tmk_pix.pas:601
+msgid "Đang lưu ảnh"
+msgstr ""
+
+#: src/tmk_pix.pas:608
+msgid "Không lưu được ảnh: "
+msgstr ""
+
+#: src/tmk_pix.pas:616
+msgid "Không thay được file gốc: "
+msgstr ""
+
+#: src/tmk_pix.pas:621
+msgid "Đã lưu: "
+msgstr ""
+
+#: src/tmk_pix.pas:646
+msgid "sửa"
+msgstr ""
+
+#: src/tmk_pix.pas:663
+msgid "Ảnh chưa có chỉnh sửa nào."
+msgstr ""
+
+#: src/tmk_pix.pas:671
+msgid "Ghi đè ảnh gốc %s? Không hoàn tác được."
+msgstr ""
+
+#: src/tmk_pix.pas:693
+msgid "Chọn thư mục ảnh cần xử lý"
+msgstr ""
+
+#: src/tmk_pix.pas:703
+msgid "Xử lý hàng loạt"
+msgstr ""
+
+#: src/tmk_pix.pas:704
+msgid "Định dạng kết quả (jpg, png, webp, avif). Chỉnh sửa đang chọn (xoay, cắt, màu, kích thước) áp cho mọi ảnh:"
+msgstr ""
+
+#: src/tmk_pix.pas:709
+msgid "Định dạng chưa hỗ trợ: "
+msgstr ""
+
+#: src/tmk_pix.pas:724
+msgid "Thư mục không có ảnh."
+msgstr ""
+
+#: src/tmk_pix.pas:732
+msgid "Đang xử lý %d ảnh → %s"
+msgstr ""
+
+#: src/tmk_pix.pas:774
+msgid "Xong: %d ảnh, lỗi %d. Kết quả ở %s"
+msgstr ""
+
+#: src/tmk_pix.pas:775
+msgid "Hàng loạt: %d xong, %d lỗi"
+msgstr ""
+
+#: src/tmk_tools.pas:83
+msgid "Đang tải %s …"
+msgstr ""
+
+#: src/tmk_tools.pas:87
+msgid "Lỗi tải: "
+msgstr ""
+
+#: src/tmk_tools.pas:183
+msgid "Đang giải nén ffmpeg…"
+msgstr ""
+
+#: src/tmk_tools.pas:187 src/tmk_tools.pas:201
+msgid "Không tìm thấy đủ file trong gói tải về."
+msgstr ""
+
+#: src/tmk_tools.pas:204 src/tmk_view.pas:374
+msgid "Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại."
+msgstr ""
+
+#: src/tmk_tools.pas:247
+msgid "Không tải được whisper.cpp – thử lại sau."
+msgstr ""
+
+#: src/tmk_tools.pas:252
+msgid "macOS: cài whisper.cpp bằng Homebrew: brew install whisper-cpp – rồi mở lại app."
+msgstr ""
+
+#: src/tmk_tools.pas:254
+msgid "Linux: cài whisper.cpp (gói whisper-cpp) để có lệnh whisper-cli."
+msgstr ""
+
+#: src/tmk_tools.pas:294
+msgid "Đang tải mô hình nhận dạng giọng nói %s (%d MB)…"
+msgstr ""
+
+#: src/tmk_tools.pas:303
+msgid "Không tải được mô hình: "
+msgstr ""
 
 #: src/tmk_ui.pas:162
 msgid "&Có"
@@ -321,7 +529,60 @@ msgstr "Hide app spotlight"
 msgid "%s – %s"
 msgstr "%s – %s"
 
+#: src/tmk_view.pas:142
+msgid "Trang chính"
+msgstr ""
+
+#: src/tmk_view.pas:143
+msgid "Về màn hình chính (Esc)"
+msgstr ""
+
+#: src/tmk_view.pas:254 src/tmk_view.pas:268
+msgid "Đang có việc chạy – chờ xong hoặc bấm Dừng."
+msgstr ""
+
+#: src/tmk_view.pas:319
+msgid "xong"
+msgstr ""
+
+#: src/tmk_view.pas:321
+msgid "lỗi"
+msgstr ""
+
+#: src/tmk_view.pas:376
+msgid "tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?"
+msgstr ""
+
+#: src/tmk_view.pas:381
+msgid "Đang tải ffmpeg"
+msgstr ""
+
+#: src/tmk_view.pas:392
+msgid "Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?"
+msgstr ""
+
+#: src/tmk_view.pas:397
+msgid "Đang tải whisper.cpp và mô hình"
+msgstr ""
+
+#: src/tmk_view.pas:462
+msgid "Đang có việc chạy. Dừng việc đó và rời chế độ này?"
+msgstr ""
+
+#: src/tmk_view.pas:467
+msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
+msgstr ""
+
 #: tmk.lpr:27
 msgid "tMediaKit đang chạy."
 msgstr "tMediaKit is already running."
+
+#~ msgid "%s · %s đang được phát triển."
+#~ msgstr "%s · %s is under development."
+
+#~ msgid "File sẽ mở bằng chế độ này: %s"
+#~ msgstr "This file will open in this mode: %s"
+
+#~ msgid "in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra"
+#~ msgstr "print the mode for each file (tvid / tkar / twav / tpix); exit code 1 if a file is not recognized"
 

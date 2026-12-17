@@ -1,4 +1,4 @@
-{ tMediaKit – 4 chế độ (tVid · tKar · tWav · tPix): tên, mô tả, biểu tượng và nhận chế độ theo đuôi file.
+{ tMediaKit – 4 chế độ (tVid · tKar · tAud · tPix): tên, mô tả, biểu tượng và nhận chế độ theo đuôi file.
   Không phụ thuộc LCL – dùng chung cho bản giao diện và tMediaKit-cli (--detect). }
 unit tmk_modes;
 
@@ -7,11 +7,11 @@ unit tmk_modes;
 interface
 
 type
-  TMode = (mdVid, mdKar, mdWav, mdPix);
+  TMode = (mdVid, mdKar, mdAud, mdPix);
 
 const
-  MODE_KEYS: array[TMode] of string = ('tvid', 'tkar', 'twav', 'tpix');
-  MODE_NAMES: array[TMode] of string = ('tVid', 'tKar', 'tWav', 'tPix');
+  MODE_KEYS: array[TMode] of string = ('tvid', 'tkar', 'taud', 'tpix');
+  MODE_NAMES: array[TMode] of string = ('tVid', 'tKar', 'tAud', 'tPix');
   { biểu tượng Lucide (scripts/gen_assets.py, màu D + B) }
   MODE_ICONS: array[TMode] of string = ('film', 'mic-vocal', 'audio-waveform', 'image');
 
@@ -33,7 +33,7 @@ const
   { project / lời karaoke trước, vì .mid, .kar, .ass… không phải "audio" hay "video" thông thường }
   EXT_KAR = '.kar .mid .midi .kfn .ksc .lrc .ass .ssa .cdg';
   EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .edl .xml .fcpxml .otio .prproj';
-  EXT_WAV = '.mp3 .wav .flac .m4a .aac .ogg .opus .wma .aif .aiff .amr';
+  EXT_AUD = '.mp3 .wav .flac .m4a .aac .ogg .opus .wma .aif .aiff .amr';
   EXT_PIX = '.jpg .jpeg .png .gif .webp .heic .heif .avif .bmp .tif .tiff .ico .svg .cr2 .cr3 .nef .arw .dng .orf .rw2 .raf';
 
 function ModeTitle(M: TMode): string;
@@ -41,7 +41,7 @@ begin
   case M of
     mdVid: Result := _('Dựng video');
     mdKar: Result := _('Làm karaoke');
-    mdWav: Result := _('Sửa audio');
+    mdAud: Result := _('Sửa audio');
     mdPix: Result := _('Xem & sửa ảnh');
   end;
 end;
@@ -51,7 +51,7 @@ begin
   case M of
     mdVid: Result := _('Cắt ghép nhiều track, chữ, phụ đề tự động, xuất cho TikTok / YouTube. Mở project Premiere, DaVinci, CapCut.');
     mdKar: Result := _('Tách giọng, tự canh lời từng chữ, xuất MP4 karaoke. Mở file Aegisub, Sayatoo, KaraFun, KAR / MIDI.');
-    mdWav: Result := _('Cắt, ghép, giảm ồn, chuẩn hóa âm lượng, đổi tốc độ và tông, chuyển định dạng hàng loạt.');
+    mdAud: Result := _('Cắt, ghép, giảm ồn, chuẩn hóa âm lượng, đổi tốc độ và tông, chuyển định dạng hàng loạt.');
     mdPix: Result := _('Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, đổi định dạng và kích thước hàng loạt.');
   end;
 end;
@@ -71,8 +71,8 @@ begin
     M := mdKar
   else if InList(ext, EXT_VID) then
     M := mdVid
-  else if InList(ext, EXT_WAV) then
-    M := mdWav
+  else if InList(ext, EXT_AUD) then
+    M := mdAud
   else if InList(ext, EXT_PIX) then
     M := mdPix
   else

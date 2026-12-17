@@ -1,4 +1,5 @@
-{ tMediaKit – cửa sổ chính (giai đoạn khung): thanh đầu tGKIT + màn hình chính 4 thẻ chế độ.
+{ tMediaKit – cửa sổ chính: thanh đầu tGKIT + màn hình chính 4 thẻ chế độ; bấm thẻ / kéo thả file → mở chế độ
+  (TModeView: tmk_pix, tmk_aud, tmk_kar, tmk_vid) – mỗi chế độ tạo một lần, giữ trạng thái khi về Trang chính.
   Kéo thả file (hoặc mở bằng "tMediaKit <file>") → nhận chế độ theo đuôi file (tmk_modes).
   Giao diện dựng bằng code, không .lfm; mọi kích thước qua S() / FS() (tGKIT mục 3). }
 unit tmk_main;
@@ -9,7 +10,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes;
+  tmk_ui, tmk_modes, tmk_view;
 
 type
   { TModeCard – thẻ chọn chế độ: biểu tượng, tên (tVid…), tiêu đề, mô tả; rê chuột viền xanh }
@@ -37,7 +38,12 @@ type
     LblAsk: TLabel;
     LblDrop: TLabel;
     Cards: array[TMode] of TModeCard;
+    Views: array[TMode] of TModeView;
+    Active: TModeView;
     procedure BuildUI;
+    procedure GoHome(Sender: TObject);
+    procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure BodyResize(Sender: TObject);
     procedure CardClick(Sender: TObject);
     procedure FormDropFiles(Sender: TObject; const FileNames: array of string);
@@ -53,7 +59,16 @@ var
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_sys;
+  tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix;
+
+function ViewClassOf(M: TMode): TModeViewClass;
+begin
+  case M of
+    mdPix: Result := TPixView;
+  else
+    Result := TModeView;
+  end;
+end;
 
 { TModeCard }
 
@@ -160,6 +175,9 @@ begin
   AllowDropFiles := True;
   OnDropFiles := @FormDropFiles;
   OnShow := @FormShowFirst;
+  KeyPreview := True;
+  OnKeyDown := @FormKey;
+  OnCloseQuery := @FormCloseQuery;
 
   Header := TTmkHeader.Create(Self);
   Header.Parent := Self;
@@ -246,19 +264,73 @@ var
   m: TMode;
 begin
   OnShow := nil;
+  CleanTemp;
   if (ArgCount >= 1) and FileExists(Arg(1)) and ModeOfFile(Arg(1), m) then
     OpenMode(m, Arg(1));
 end;
 
-{ giai đoạn khung: chế độ chưa có giao diện riêng → báo đang phát triển (PRD: docs/prd.md) }
 procedure TMainForm.OpenMode(AMode: TMode; const FileName: string);
 var
-  msg: string;
+  v: TModeView;
 begin
-  msg := Format(_('%s · %s đang được phát triển.'), [MODE_NAMES[AMode], ModeTitle(AMode)]);
+  if (Active <> nil) and (Active.Mode <> AMode) then
+  begin
+    if not Active.CanLeave then
+      Exit;
+    Active.Visible := False;
+    Active := nil;
+  end;
+  v := Views[AMode];
+  if v = nil then
+  begin
+    v := ViewClassOf(AMode).Create(Self, AMode);
+    v.Parent := Self;
+    v.Align := alClient;
+    v.OnHome := @GoHome;
+    Views[AMode] := v;
+  end;
+  Body.Visible := False;
+  v.Visible := True;
+  v.BringToFront;
+  Active := v;
+  Caption := AppName + ' – ' + MODE_NAMES[AMode] + ' · ' + ModeTitle(AMode);
   if FileName <> '' then
-    msg := msg + LineEnding + LineEnding + Format(_('File sẽ mở bằng chế độ này: %s'), [ExtractFileName(FileName)]);
-  MessageDlg(AppName, msg, mtInformation, [mbOK], 0);
+    v.OpenFile(FileName);
+end;
+
+procedure TMainForm.GoHome(Sender: TObject);
+begin
+  if Active = nil then
+    Exit;
+  StopPlay;
+  Active.Visible := False;
+  Active := nil;
+  Body.Visible := True;
+  Caption := AppName + ' – ' + _(AppTagline);
+end;
+
+{ phím tắt của chế độ – trừ khi đang gõ chữ trong ô nhập (chỉ Esc và Ctrl+… đi tiếp) }
+procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  typing: Boolean;
+begin
+  if Active = nil then
+    Exit;
+  typing := (ActiveControl is TCustomEdit) or (ActiveControl is TCustomComboBox);
+  if typing and (Key <> VK_ESCAPE) and not (ssCtrl in Shift) then
+    Exit;
+  if Active.HandleKey(Key, Shift) then
+    Key := 0;
+end;
+
+procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := (Active = nil) or Active.CanLeave;
+  if CanClose then
+  begin
+    StopPlay;
+    CleanTemp;
+  end;
 end;
 
 end.

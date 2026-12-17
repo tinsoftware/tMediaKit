@@ -5,7 +5,7 @@ các quyết định để phát triển.
 
 ## Định vị
 
-Một app máy tính nhẹ, gộp 4 chế độ – **tVid** (dựng video), **tKar** (karaoke), **tWav** (audio), **tPix** (ảnh) – cho người
+Một app máy tính nhẹ, gộp 4 chế độ – **tVid** (dựng video), **tKar** (karaoke), **tAud** (audio), **tPix** (ảnh) – cho người
 dùng phổ thông; mở được project của phần mềm quen thuộc để không phải làm lại từ đầu. Không cạnh tranh mảng chuyên nghiệp
 (chỉnh màu node, motion graphics), không hứa chuyển 100% hiệu ứng khi nhập project.
 
@@ -29,7 +29,7 @@ dùng phổ thông; mở được project của phần mềm quen thuộc để 
 ## Lộ trình
 
 1. **Nền tảng** – vỏ app, lõi chép từ tKit, bộ file mẫu kiểm thử. Cổng: mở & phát đúng mọi file mẫu.
-2. **tPix + tWav** – beta công khai lần 1. Cổng: đạt tiêu chí chấp nhận của hai chế độ.
+2. **tPix + tAud** – beta công khai lần 1. Cổng: đạt tiêu chí chấp nhận của hai chế độ.
 3. **tKar** – tách giọng, canh lời, xuất MP4. Cổng: canh lời đúng ≥ 90% trên 50 bài Việt.
 4. **tVid** – timeline nhiều track, phụ đề tự động, nhập project. Cổng: xem trước 1080p ≥ 25 khung/giây → bản 1.0.
 

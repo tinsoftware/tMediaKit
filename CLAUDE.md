@@ -25,8 +25,8 @@
 
 ## Sản phẩm
 
-Một app, 4 chế độ (`tmk_modes`): **tVid** dựng video · **tKar** karaoke · **tWav** audio · **tPix** ảnh. Tóm tắt kế hoạch và
-lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tWav → tKar → tVid.
+Một app, 4 chế độ (`tmk_modes`): **tVid** dựng video · **tKar** karaoke · **tAud** audio · **tPix** ảnh. Tóm tắt kế hoạch và
+lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tKar → tVid.
 
 ## Kiến trúc (src/)
 

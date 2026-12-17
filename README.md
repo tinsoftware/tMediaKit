@@ -12,7 +12,7 @@ Bộ công cụ media nhẹ, dễ dùng cho **Windows** (macOS / Linux build t�
 |---|---|---|
 | **tVid** · Dựng video | Cắt ghép nhiều track, chữ, phụ đề tự động, xuất theo preset TikTok / YouTube / Facebook | Video thường; project qua EDL, FCP XML, FCPXML, OTIO, Premiere `.prproj` |
 | **tKar** · Làm karaoke | Tách giọng bằng AI, tự canh lời từng chữ, đổi tông, xuất MP4 karaoke | Aegisub `.ass`, Sayatoo `.ksc`, KaraFun `.kfn`, `.kar` / MIDI, `.lrc`, CD+G |
-| **tWav** · Sửa audio | Sửa trên dạng sóng: cắt, ghép, fade, chuẩn hóa, giảm ồn, đổi tốc độ / tông, chuyển định dạng hàng loạt | MP3, WAV, FLAC, M4A, OGG, OPUS… |
+| **tAud** · Sửa audio | Sửa trên dạng sóng: cắt, ghép, fade, chuẩn hóa, giảm ồn, đổi tốc độ / tông, chuyển định dạng hàng loạt | MP3, WAV, FLAC, M4A, OGG, OPUS… |
 | **tPix** · Xem & sửa ảnh | Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, xử lý hàng loạt | JPEG, PNG, WebP, HEIC, AVIF, RAW… |
 
 Kéo thả file bất kỳ vào cửa sổ (hoặc *Mở bằng › tMediaKit*) – app tự chọn đúng chế độ.
@@ -22,7 +22,7 @@ Kéo thả file bất kỳ vào cửa sổ (hoặc *Mở bằng › tMediaKit*) 
 ```
 tMediaKit-cli --version
 tMediaKit-cli --help
-tMediaKit-cli --detect <file> [file…]     # in chế độ hợp với từng file: tvid / tkar / twav / tpix
+tMediaKit-cli --detect <file> [file…]     # in chế độ hợp với từng file: tvid / tkar / taud / tpix
 ```
 
 ## Dữ liệu & quyền riêng tư

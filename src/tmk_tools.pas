@@ -1,0 +1,313 @@
+{ tMediaKit – công cụ ngoài, app tự tải về ToolsDir (theo khuôn tva_ytdlp.InstallTools + tva_subs của tVideoAuto):
+  - ffmpeg + ffprobe + ffplay (Windows: gói yt-dlp/FFmpeg-Builds; macOS: evermeet.cx; Linux: trình quản lý gói).
+  - whisper.cpp (whisper-cli) + mô hình ggml – phụ đề tự động (tVid), canh lời (tKar).
+  - Tách giọng: công cụ ngoài nếu có trên máy (demucs / audio-separator); không có thì dùng bộ lọc ffmpeg (khử giọng giữa).
+  Không phụ thuộc LCL. Thử: TMK_FFMPEG_DIR (thư mục có ffmpeg sẵn), TMK_WHISPER (whisper giả). }
+unit tmk_tools;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils;
+
+type
+  TToolLog = procedure(const Msg: string) of object;
+
+const
+  WHISPER_MODELS: array[0..2] of string = ('base', 'small', 'turbo');
+  WHISPER_FILES: array[0..2] of string = ('ggml-base.bin', 'ggml-small.bin', 'ggml-large-v3-turbo-q5_0.bin');
+  WHISPER_MB: array[0..2] of Integer = (142, 466, 547);
+  WHISPER_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/';
+
+function FFmpegExe: string;
+function FFprobeExe: string;
+function FFplayExe: string;
+function FFmpegReady: Boolean;
+{ tải ffmpeg / ffprobe / ffplay về ToolsDir (curl có sẵn trong Windows 10+ / macOS) }
+function InstallFFmpeg(Log: TToolLog; out Err: string): Boolean;
+
+function WhisperExe: string;
+function InstallWhisper(Log: TToolLog; out Err: string): Boolean;
+function WhisperModelPath(I: Integer): string;
+function WhisperModelReady(I: Integer): Boolean;
+{ mô hình nhỏ nhất đã có (0..2), -1 nếu chưa có }
+function WhisperModelAny: Integer;
+function DownloadWhisperModel(I: Integer; Log: TToolLog; out Err: string): Boolean;
+
+{ công cụ tách giọng ngoài (demucs / audio-separator) trên máy – '' nếu không có }
+function SeparatorExe: string;
+
+implementation
+
+uses
+  StrUtils, zipper, tmk_sys, tmk_i18n;
+
+function ToolPath(const Base: string): string;
+var
+  d: string;
+begin
+  d := GetEnvironmentVariable('TMK_FFMPEG_DIR');
+  if (d <> '') and FileExists(IncludeTrailingPathDelimiter(d) + ExeName(Base)) then
+    Exit(IncludeTrailingPathDelimiter(d) + ExeName(Base));
+  Result := FindTool(Base);
+end;
+
+function FFmpegExe: string;
+begin
+  Result := ToolPath('ffmpeg');
+end;
+
+function FFprobeExe: string;
+begin
+  Result := ToolPath('ffprobe');
+end;
+
+function FFplayExe: string;
+begin
+  Result := ToolPath('ffplay');
+end;
+
+function FFmpegReady: Boolean;
+begin
+  Result := (FFmpegExe <> '') and (FFprobeExe <> '');
+end;
+
+function Fetch(const Url, Dest: string; Log: TToolLog; out Err: string): Boolean;
+var
+  o: string;
+begin
+  Err := '';
+  if Assigned(Log) then
+    Log(Format(_('Đang tải %s …'), [Url]));
+  Result := (RunCapture(CurlExe, ['-L', '--fail', '--retry', '3', '-sS', '-o', Dest, Url], o, 0) = 0) and
+    (FileSizeOf(Dest) > 0);
+  if not Result then
+    Err := _('Lỗi tải: ') + Trim(o);
+end;
+
+procedure RemoveDir(const Dir: string);
+var
+  o: string;
+begin
+  {$IFDEF WINDOWS}
+  RunCapture('cmd', ['/c', 'rmdir', '/s', '/q', Dir], o, 30000);
+  {$ELSE}
+  RunCapture('rm', ['-rf', Dir], o, 30000);
+  {$ENDIF}
+end;
+
+{ giải nén Zip rồi chuyển các file tên Wanted (ở thư mục con bất kỳ) vào Dest; trả về số file lấy được }
+function UnzipPick(const Zip, Dest: string; const Wanted: array of string): Integer;
+var
+  uz: TUnZipper;
+  tmp: string;
+  found: Integer;
+
+  procedure Scan(const Dir: string);
+  var
+    s: TSearchRec;
+    w: string;
+  begin
+    if FindFirst(Dir + '*', faAnyFile, s) = 0 then
+    try
+      repeat
+        if (s.Name = '.') or (s.Name = '..') then
+          Continue;
+        if (s.Attr and faDirectory) <> 0 then
+          Scan(Dir + s.Name + PathDelim)
+        else
+          for w in Wanted do
+            if SameText(s.Name, w) then
+            begin
+              if FileExists(Dest + w) then
+                DeleteFile(Dest + w);
+              if RenameFile(Dir + s.Name, Dest + w) then
+                Inc(found);
+            end;
+      until FindNext(s) <> 0;
+    finally
+      FindClose(s);
+    end;
+  end;
+
+begin
+  found := 0;
+  tmp := Dest + 'unzip' + PathDelim;
+  ForceDirectories(tmp);
+  uz := TUnZipper.Create;
+  try
+    uz.FileName := Zip;
+    uz.OutputPath := tmp;
+    uz.Examine;
+    uz.UnZipAllFiles;
+  finally
+    uz.Free;
+  end;
+  Scan(tmp);
+  RemoveDir(tmp);
+  DeleteFile(Zip);
+  Result := found;
+end;
+
+procedure MakeExec(const FN: string);
+{$IFNDEF WINDOWS}
+var
+  o: string;
+{$ENDIF}
+begin
+  {$IFNDEF WINDOWS}
+  RunCapture('chmod', ['+x', FN], o, 5000);
+  {$IFDEF DARWIN}
+  RunCapture('xattr', ['-d', 'com.apple.quarantine', FN], o, 5000);
+  {$ENDIF}
+  {$ENDIF}
+end;
+
+function InstallFFmpeg(Log: TToolLog; out Err: string): Boolean;
+var
+  d: string;
+begin
+  Err := '';
+  if FFmpegReady then
+    Exit(True);
+  d := ToolsDir;
+  ForceDirectories(d);
+  {$IF defined(WINDOWS)}
+  Result := Fetch('https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip',
+    d + 'ffmpeg.zip', Log, Err);
+  if Result then
+  begin
+    if Assigned(Log) then
+      Log(_('Đang giải nén ffmpeg…'));
+    UnzipPick(d + 'ffmpeg.zip', d, ['ffmpeg.exe', 'ffprobe.exe', 'ffplay.exe']);
+    Result := FileExists(d + 'ffmpeg.exe') and FileExists(d + 'ffprobe.exe');
+    if not Result then
+      Err := _('Không tìm thấy đủ file trong gói tải về.');
+  end;
+  {$ELSEIF defined(DARWIN)}
+  Result := Fetch('https://evermeet.cx/ffmpeg/getrelease/zip', d + 'ffmpeg.zip', Log, Err) and
+    (UnzipPick(d + 'ffmpeg.zip', d, ['ffmpeg']) = 1);
+  if Result and Fetch('https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip', d + 'ffprobe.zip', Log, Err) then
+    UnzipPick(d + 'ffprobe.zip', d, ['ffprobe']);
+  if Fetch('https://evermeet.cx/ffmpeg/getrelease/ffplay/zip', d + 'ffplay.zip', Log, Err) then
+    UnzipPick(d + 'ffplay.zip', d, ['ffplay']);
+  MakeExec(d + 'ffmpeg');
+  MakeExec(d + 'ffprobe');
+  MakeExec(d + 'ffplay');
+  Result := FFmpegReady;
+  if not Result and (Err = '') then
+    Err := _('Không tìm thấy đủ file trong gói tải về.');
+  {$ELSE}
+  Result := False;
+  Err := _('Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại.');
+  {$ENDIF}
+end;
+
+{ ───────── whisper.cpp ───────── }
+
+function WhisperExe: string;
+begin
+  Result := GetEnvironmentVariable('TMK_WHISPER');
+  if Result <> '' then
+    Exit;
+  Result := ToolsDir + 'whisper' + PathDelim + ExeName('whisper-cli');
+  if FileExists(Result) then
+    Exit;
+  Result := FindTool('whisper-cli');
+  if Result = '' then
+    Result := FindTool('whisper-cpp');
+end;
+
+function InstallWhisper(Log: TToolLog; out Err: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  o, zip, dir: string;
+{$ENDIF}
+begin
+  Err := '';
+  if WhisperExe <> '' then
+    Exit(True);
+  {$IFDEF WINDOWS}
+  o := '';
+  dir := ToolsDir + 'whisper' + PathDelim;
+  ForceDirectories(dir);
+  zip := dir + 'whisper.zip';
+  Result := Fetch('https://github.com/ggml-org/whisper.cpp/releases/latest/download/whisper-bin-x64.zip', zip, Log, Err);
+  if Result then
+  begin
+    // whisper-cli.exe cần các DLL đi kèm → giải nén cả gói rồi dồn .exe / .dll về tools/whisper/
+    RunCapture('tar', ['-xf', zip, '-C', dir], o, 120000);
+    DeleteFile(zip);
+    if not FileExists(dir + 'whisper-cli.exe') then
+      RunCapture('cmd', ['/c', 'for /r "' + dir + '" %f in (*.exe *.dll) do move /y "%f" "' + dir + '" >nul'], o, 60000);   {noi18n}
+    Result := FileExists(dir + 'whisper-cli.exe');
+    if not Result then
+      Err := _('Không tải được whisper.cpp – thử lại sau.') + ' ' + Trim(o);
+  end;
+  {$ELSE}
+  Result := False;
+  {$IFDEF DARWIN}
+  Err := _('macOS: cài whisper.cpp bằng Homebrew: brew install whisper-cpp – rồi mở lại app.');
+  {$ELSE}
+  Err := _('Linux: cài whisper.cpp (gói whisper-cpp) để có lệnh whisper-cli.');
+  {$ENDIF}
+  {$ENDIF}
+end;
+
+function ModelDir: string;
+begin
+  Result := DataDir + 'models' + PathDelim;
+end;
+
+function WhisperModelPath(I: Integer): string;
+begin
+  Result := ModelDir + WHISPER_FILES[I];
+end;
+
+function WhisperModelReady(I: Integer): Boolean;
+begin
+  Result := FileSizeOf(WhisperModelPath(I)) > 1024 * 1024;
+end;
+
+function WhisperModelAny: Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(WHISPER_FILES) do
+    if WhisperModelReady(i) then
+      Exit(i);
+  Result := -1;
+end;
+
+function DownloadWhisperModel(I: Integer; Log: TToolLog; out Err: string): Boolean;
+var
+  part, o: string;
+begin
+  Err := '';
+  if WhisperModelReady(I) then
+    Exit(True);
+  ForceDirectories(ModelDir);
+  part := WhisperModelPath(I) + '.part';
+  if Assigned(Log) then
+    Log(Format(_('Đang tải mô hình nhận dạng giọng nói %s (%d MB)…'), [WHISPER_MODELS[I], WHISPER_MB[I]]));
+  Result := (RunCapture(CurlExe, ['-L', '--fail', '--retry', '3', '-sS', '-C', '-', '-o', part,
+    WHISPER_URL + WHISPER_FILES[I]], o, 0) = 0) and (FileSizeOf(part) > 1024 * 1024);
+  if Result then
+  begin
+    DeleteFile(WhisperModelPath(I));
+    Result := RenameFile(part, WhisperModelPath(I));
+  end;
+  if not Result then
+    Err := _('Không tải được mô hình: ') + Trim(o);
+end;
+
+function SeparatorExe: string;
+begin
+  Result := FindTool('audio-separator');
+  if Result = '' then
+    Result := FindTool('demucs');
+end;
+
+end.

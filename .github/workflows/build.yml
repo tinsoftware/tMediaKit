@@ -46,7 +46,7 @@ jobs:
           grep -q $'^tvid\t.*dự án.prproj' out/detect.txt
           grep -q $'^tkar\t.*bài hát.kar' out/detect.txt
           grep -q $'^tkar\t.*lời.ass' out/detect.txt
-          grep -q $'^twav\t.*ghi âm.flac' out/detect.txt
+          grep -q $'^taud\t.*ghi âm.flac' out/detect.txt
           grep -q $'^tpix\t.*ảnh.heic' out/detect.txt
           # file lạ → mã thoát 1
           : > out/mau/khac.xyz

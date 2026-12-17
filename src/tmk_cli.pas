@@ -36,7 +36,7 @@ begin
   WriteLn('  tMediaKit-cli --version');   {noi18n}
   WriteLn('  tMediaKit-cli --help');      {noi18n}
   WriteLn('  tMediaKit-cli --detect <file> [file…]');   {noi18n}
-  WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra'));
+  WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
   WriteLn;
   WriteLn(_('Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ.'));
 end;

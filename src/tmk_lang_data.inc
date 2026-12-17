@@ -3,11 +3,9 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..157] of string = (
+  EMB_EN: array[0..151] of string = (
     '%s chưa có trên máy này.',
     '%s is not on this machine.',
-    '%s · %s đang được phát triển.',
-    '%s · %s is under development.',
     '%s – %s',
     '%s – %s',
     '&Bỏ qua',
@@ -58,8 +56,6 @@ const
     'Edit video',
     'Dựng video, karaoke, audio, ảnh',
     'Video editing, karaoke, audio, images',
-    'File sẽ mở bằng chế độ này: %s',
-    'This file will open in this mode: %s',
     'Giải nén: ',
     'Unzip: ',
     'Giới thiệu',
@@ -130,8 +126,6 @@ const
     'View & edit images',
     'Xác nhận',
     'Confirm',
-    'in chế độ hợp với từng file (tvid / tkar / twav / tpix); mã thoát 1 nếu có file không nhận ra',
-    'print the mode for each file (tvid / tkar / twav / tpix); exit code 1 if a file is not recognized',
     'tKit Trọn bộ',
     'tKit Suite',
     'tMediaKit chạy hoàn toàn trên máy này. Video, nhạc, ảnh và project của bạn không được gửi về tinsoftware.',
