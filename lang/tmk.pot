@@ -982,91 +982,103 @@ msgstr ""
 msgid "Kích hoạt: Cài đặt › Bản quyền & cập nhật › Kích hoạt Pro."
 msgstr ""
 
-#: src/tmk_main.pas:275 src/tmk_settings.pas:338
+#: src/tmk_main.pas:277 src/tmk_settings.pas:338
 msgid "Cỡ chữ & giao diện"
 msgstr ""
 
-#: src/tmk_main.pas:276 src/tmk_settings.pas:840
+#: src/tmk_main.pas:278 src/tmk_settings.pas:840
 msgid "Hướng dẫn sử dụng (F1)"
 msgstr ""
 
-#: src/tmk_main.pas:277
+#: src/tmk_main.pas:279
 msgid "Giới thiệu, kiểm tra bản mới, phím tắt"
 msgstr ""
 
-#: src/tmk_main.pas:278
+#: src/tmk_main.pas:280
 msgid "Cài đặt (Ctrl+,)"
 msgstr ""
 
-#: src/tmk_main.pas:288 src/tmk_settings.pas:330
+#: src/tmk_main.pas:290 src/tmk_settings.pas:330
 msgid "Theo hệ thống"
 msgstr ""
 
-#: src/tmk_main.pas:329
+#: src/tmk_main.pas:331
 msgid "Kéo thả file vào cửa sổ để mở đúng chế độ"
 msgstr ""
 
-#: src/tmk_main.pas:332
+#: src/tmk_main.pas:334
 msgid "Tải, ghi live, xử lý & đăng video tự động"
 msgstr ""
 
-#: src/tmk_main.pas:333
+#: src/tmk_main.pas:335
 msgid "Dung lượng & phân quyền thư mục"
 msgstr ""
 
-#: src/tmk_main.pas:334
+#: src/tmk_main.pas:336
 msgid "Quét mạng & kiểm kê thiết bị cho IT"
 msgstr ""
 
-#: src/tmk_main.pas:335
+#: src/tmk_main.pas:337
 msgid "Dọn rác máy tính, rác AI & ứng dụng an toàn"
 msgstr ""
 
-#: src/tmk_main.pas:349
+#: src/tmk_main.pas:351
 msgid "Bạn muốn làm gì?"
 msgstr ""
 
-#: src/tmk_main.pas:364
+#: src/tmk_main.pas:366
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr ""
 
-#: src/tmk_main.pas:509
+#: src/tmk_main.pas:511
 msgid "Chưa nhận ra loại file: %s"
 msgstr ""
 
-#: src/tmk_main.pas:525
+#: src/tmk_main.pas:527
 msgid "Đã mở bằng %s. Các file không hợp chế độ này được bỏ qua:"
 msgstr ""
 
-#: src/tmk_main.pas:724 src/tmk_settings.pas:579
+#: src/tmk_main.pas:730 src/tmk_settings.pas:579
 msgid "Mở lại tMediaKit ngay để áp dụng?"
 msgstr ""
 
-#: src/tmk_main.pas:821
+#: src/tmk_main.pas:789
+msgid "Có lỗi xảy ra: "
+msgstr ""
+
+#: src/tmk_main.pas:790
+msgid "Chi tiết đã ghi vào: "
+msgstr ""
+
+#: src/tmk_main.pas:790
+msgid "Gửi file này cho tinsoftware để sửa nhanh."
+msgstr ""
+
+#: src/tmk_main.pas:860
 msgid "Không kiểm tra được bản mới: "
 msgstr ""
 
-#: src/tmk_main.pas:827
+#: src/tmk_main.pas:866
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr ""
 
-#: src/tmk_main.pas:830
+#: src/tmk_main.pas:869
 msgid "Có bản %s"
 msgstr ""
 
-#: src/tmk_main.pas:846
+#: src/tmk_main.pas:885
 msgid "Không tải được bản cập nhật: "
 msgstr ""
 
-#: src/tmk_main.pas:889
+#: src/tmk_main.pas:928
 msgid "Đang tải bản %s…"
 msgstr ""
 
-#: src/tmk_main.pas:899
+#: src/tmk_main.pas:938
 msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
 msgstr ""
 
-#: src/tmk_main.pas:905
+#: src/tmk_main.pas:944
 msgid "Không cài được bản cập nhật: "
 msgstr ""
 
@@ -1570,7 +1582,7 @@ msgstr ""
 msgid "Không tìm thấy đủ file trong gói tải về."
 msgstr ""
 
-#: src/tmk_tools.pas:214 src/tmk_view.pas:378
+#: src/tmk_tools.pas:214 src/tmk_view.pas:382
 msgid "Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại."
 msgstr ""
 
@@ -2118,47 +2130,47 @@ msgstr ""
 msgid "Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?"
 msgstr ""
 
-#: src/tmk_view.pas:146
+#: src/tmk_view.pas:150
 msgid "Trang chính"
 msgstr ""
 
-#: src/tmk_view.pas:147
+#: src/tmk_view.pas:151
 msgid "Về màn hình chính (Esc)"
 msgstr ""
 
-#: src/tmk_view.pas:258 src/tmk_view.pas:272
+#: src/tmk_view.pas:262 src/tmk_view.pas:276
 msgid "Đang có việc chạy – chờ xong rồi thử lại."
 msgstr ""
 
-#: src/tmk_view.pas:323
+#: src/tmk_view.pas:327
 msgid "xong"
 msgstr ""
 
-#: src/tmk_view.pas:325
+#: src/tmk_view.pas:329
 msgid "lỗi"
 msgstr ""
 
-#: src/tmk_view.pas:380
+#: src/tmk_view.pas:384
 msgid "tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?"
 msgstr ""
 
-#: src/tmk_view.pas:385
+#: src/tmk_view.pas:389
 msgid "Đang tải ffmpeg"
 msgstr ""
 
-#: src/tmk_view.pas:396
+#: src/tmk_view.pas:400
 msgid "Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?"
 msgstr ""
 
-#: src/tmk_view.pas:401
+#: src/tmk_view.pas:405
 msgid "Đang tải whisper.cpp và mô hình"
 msgstr ""
 
-#: src/tmk_view.pas:479
+#: src/tmk_view.pas:483
 msgid "Đang có việc chạy. Dừng việc đó và rời chế độ này?"
 msgstr ""
 
-#: src/tmk_view.pas:484
+#: src/tmk_view.pas:488
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr ""
 

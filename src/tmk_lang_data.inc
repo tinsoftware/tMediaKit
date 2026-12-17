@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1077] of string = (
+  EMB_EN: array[0..1083] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -84,6 +84,8 @@ const
     'Sync each word with Space',
     'Canh bằng phím Space',
     'Sync with Space key',
+    'Chi tiết đã ghi vào: ',
+    'Details were saved to: ',
     'Chung',
     'General',
     'Chuyển cảnh vào',
@@ -162,6 +164,8 @@ const
     'Update available: %s %s',
     'Có gì mới',
     'What''s new',
+    'Có lỗi xảy ra: ',
+    'An error occurred: ',
     'Có mã trọn bộ tKit (TKS-… / TKS1-…)? Nhập ở đây – mở Pro mọi app tKit trên máy này, app tKit khác tự nhận.',
     'Have a tKit Suite key (TKS-… / TKS1-…)? Enter it here – it unlocks Pro in every tKit app on this computer; other tKit apps pick it up automatically.',
     'Có thay đổi chưa lưu. Bỏ và mở file khác?',
@@ -286,6 +290,8 @@ const
     'Remove key from this computer',
     'Gỡ mã kích hoạt Pro khỏi máy này? Các tính năng PRO sẽ khóa lại.',
     'Remove the Pro activation key from this computer? PRO features will be locked.',
+    'Gửi file này cho tinsoftware để sửa nhanh.',
+    'Send this file to tinsoftware for a quick fix.',
     'Hiện trong bao nhiêu giây?',
     'Show for how many seconds?',
     'Hiện ô giới thiệu app tinsoftware ở thanh trạng thái',
