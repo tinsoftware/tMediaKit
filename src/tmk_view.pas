@@ -50,6 +50,7 @@ type
     procedure WorkInstallFF;
     procedure WorkInstallWhisper;
     procedure ToolsDone(Ok: Boolean; const Err: string);
+    procedure BarResize(Sender: TObject);
   protected
     FMode: TMode;
     Bar: TPanel;
@@ -92,6 +93,9 @@ type
 
 { ô nhập số / chữ nhanh: True nếu người dùng bấm OK }
 function AskText(const Caption, Prompt: string; var Value: string): Boolean;
+
+{ thanh nút co giãn (dùng cho thanh nút chính và hàng nút phụ của chế độ): nút phụ thu còn biểu tượng từ phải sang khi chật }
+procedure FitButtonBar(ABar: TPanel; X0: Integer);
 
 implementation
 
@@ -146,6 +150,7 @@ begin
   Bar.Color := clWhite;
   Bar.ChildSizing.LeftRightSpacing := S(10);
   Bar.ChildSizing.HorizontalSpacing := S(6);
+  Bar.OnResize := @BarResize;
 
   b := AddBtn(_('Trang chính'), 'arrow-left', bkGhost, @HomeClick);
   b.Hint := _('Về màn hình chính (Esc)');
@@ -191,10 +196,9 @@ begin
   Result.Caption := Cap;
   Result.IconOnly := IconOnly;
   if IconOnly then
-  begin
-    Result.Hint := Cap;
-    Result.ShowHint := True;
-  end;
+    Result.Tag := 1;           // nút chỉ biểu tượng do chế độ chọn – BarResize không hiện chữ
+  Result.Hint := Cap;
+  Result.ShowHint := IconOnly;
   Result.OnClick := Ev;
   Result.FitWidth;
   // xếp từ trái sang theo thứ tự thêm
@@ -203,6 +207,81 @@ begin
     if (Bar.Controls[i] <> Result) and Bar.Controls[i].Visible then
       x := Max(x, Bar.Controls[i].Left + Bar.Controls[i].Width + S(6));
   Result.SetBounds(x, (Bar.Height - Result.Height) div 2, Result.Width, Result.Height);
+end;
+
+{ thanh nút co giãn: cửa sổ hẹp (1280 px, cỡ chữ lớn) thì nút phụ chỉ còn biểu tượng (chữ chuyển thành gợi ý),
+  từ phải sang trái; vẫn chật mới thu nút chính (Mở, Xuất…). Nút luôn theo thứ tự thêm. }
+procedure TModeView.BarResize(Sender: TObject);
+begin
+  FitButtonBar(TPanel(Sender), S(10));
+end;
+
+procedure FitButtonBar(ABar: TPanel; X0: Integer);
+var
+  Bar: TPanel;
+  i, pass: Integer;
+  b: TTmkButton;
+
+  function Layout: Integer;
+  var
+    j, x: Integer;
+    c: TControl;
+  begin
+    x := X0;
+    for j := 0 to Bar.ControlCount - 1 do
+    begin
+      c := Bar.Controls[j];
+      if not c.Visible then
+        Continue;
+      if c is TTmkButton then
+      begin
+        c.Left := x;
+        x := x + c.Width + S(6);
+      end
+      else
+      begin
+        c.Left := x + S(4);
+        x := c.Left + c.Width + S(6);
+      end;
+    end;
+    Result := x + S(4);
+  end;
+
+  procedure SetIcon(Btn: TTmkButton; On: Boolean);
+  begin
+    if Btn.IconOnly = On then
+      Exit;
+    Btn.IconOnly := On;
+    Btn.ShowHint := On;
+    Btn.FitWidth;
+    Btn.Invalidate;
+  end;
+
+begin
+  Bar := ABar;
+  if Bar.ClientWidth <= 0 then
+    Exit;
+  for i := 0 to Bar.ControlCount - 1 do
+    if (Bar.Controls[i] is TTmkButton) and (Bar.Controls[i].Tag = 0) then
+      SetIcon(TTmkButton(Bar.Controls[i]), False);
+  if Layout <= Bar.ClientWidth then
+    Exit;
+  for pass := 0 to 1 do
+    for i := Bar.ControlCount - 1 downto 1 do      // 0 = Trang chính – thu cuối cùng
+      if Bar.Controls[i] is TTmkButton then
+      begin
+        b := TTmkButton(Bar.Controls[i]);
+        if (b.Tag <> 0) or b.IconOnly then
+          Continue;
+        if (pass = 0) and (b.Kind in [bkPrimary, bkOk]) then
+          Continue;
+        SetIcon(b, True);
+        if Layout <= Bar.ClientWidth then
+          Exit;
+      end;
+  if Bar.Controls[0] is TTmkButton then
+    SetIcon(TTmkButton(Bar.Controls[0]), True);
+  Layout;
 end;
 
 procedure TModeView.AddGap;

@@ -27,13 +27,16 @@ Click one of the four cards, or **drop files / folders** into the window – the
 
 **Home** (or Esc) goes back; each mode keeps its work while you switch.
 
+In a narrow window or with large text, less used buttons show only their icon – hover to see the name.
+
 **Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings**
 (Ctrl+,). **Update available** only shows when there is a new version.
 
 **Settings** pages:
 - **General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
 - **Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
-- **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);
+- **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open
+  tMediaKit with `tMediaKit "<file>"` (right mode chosen automatically) or `tMediaKit --mode tvid|tkar|taud|tpix`;
 - **License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.
 
 ## 3. tPix – view & edit images
@@ -43,7 +46,10 @@ Click one of the four cards, or **drop files / folders** into the window – the
 | View | Open or drag in an image. ← → (Page Up / Page Down, Space) move through the folder |
 | Rotate, flip | Right panel, or **R** (rotate right), **Shift+R** (rotate left) |
 | Crop to ratio | 1:1, 4:3, 3:2, 16:9, 9:16, 4:5 – centered |
-| Color | Brightness, Contrast, Saturation sliders |
+| Color | Brightness, Contrast, Saturation, **Color temperature** (cool – warm) sliders |
+| Sharpness | Right to sharpen, left to blur |
+| Color filter | Black & white, Sepia, Vintage, Strong contrast, Cross process, Lighter, Negative |
+| Vignette, border | **Vignette**; thin / thick **White border** (relative to the long edge) |
 | Resize | Long edge 3840 … 800 px |
 | Save | **Save a copy** (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or **Overwrite** the original |
 | Batch | **Batch…** → folder → format. The current edits apply to every image; output goes to a `tMediaKit` subfolder |
@@ -56,7 +62,10 @@ Click one of the four cards, or **drop files / folders** into the window – the
 4. Selection commands: **Cut** (Delete), **Keep selection**, **Silence**, **Fade in / out**, **Volume…** (±dB).
    Whole-file commands: **Normalize loudness** (-16 LUFS), **Reduce noise**, **Speed…** (pitch kept), **Change pitch…**
    (semitones, speed kept), **Reverse**.
-5. **Ctrl+Z** undo (30 steps). **Save as…** (Ctrl+S): MP3, M4A, FLAC, WAV, OGG, OPUS. **Batch…** converts a whole folder.
+   **More effects** (on the selection if there is one, otherwise the whole file): **Bass boost**, **Treble boost**, **Echo**,
+   **Room** (light reverb), **Compressor**, **Voice filter** (cut rumble and hiss), **Remove vocals** (stereo); **Trim silence at
+   start and end**; **Insert silence** and **Mix in a file** at the cursor (click the waveform to place it); **Append a file**.
+5. **Ctrl+Z** undo (30 steps), **Ctrl+Y** redo. **Save as…** (Ctrl+S): MP3, M4A, FLAC, WAV, OGG, OPUS. **Batch…** converts a whole folder.
 
 ## 5. tKar – make karaoke
 
@@ -71,7 +80,9 @@ Click one of the four cards, or **drop files / folders** into the window – the
    waveform plus one block per word – **drag block edges** to fix timing, double-click a word to listen, scroll to zoom;
    **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts everything.
 4. **Options:** Vocals – keep / **Remove vocals (filter)** / **AI vocal separation (Demucs**, `pip install demucs`); Key ±6;
-   Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist; background image or looping video.
+   Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist. **Text style & background:** text size (small / medium / large /
+   extra large), sung-text colour (yellow, orange, green, cyan, pink, red), background image or looping video / dark colour.
+   Saved in the `.tmkk` project and used by **Save lyrics** (ASS) too.
 5. **Preview** 20 seconds, then **Export MP4** (1920 × 1080, two alternating lines, word-by-word colour fill), or
    **Export backing track** (MP3 / M4A / WAV / FLAC).
 6. **Save lyrics** as ASS (Aegisub), enhanced LRC or plain text.
@@ -92,7 +103,8 @@ Click one of the four cards, or **drop files / folders** into the window – the
    - **text:** position, size, colour, **text background**, animation (fade, pop). Double-click to edit the words;
    - **overlay:** position (corners, centre), size 10 – 100 %;
    - **audio:** volume, fade in / out.
-5. **Split (S)**, **Delete**, **Move clip left / right**.
+5. **Split (S)**, **Delete**, **Move clip left / right**, **Duplicate clip** (Ctrl+D). **Undo** (Ctrl+Z) / **Redo** (Ctrl+Y)
+   any timeline or option change. **Save frame** at the playhead as a PNG / JPG image (source resolution, colour / rotation / flip applied).
 6. **Text:** move the playhead → **Text** → content and seconds.
 7. **Overlay:** logo / image (top right, until the end) or a small video (picture-in-picture, bottom right).
 8. **Audio:** voice-over or sound effects at the playhead. Dropping music into tVid also adds it here.

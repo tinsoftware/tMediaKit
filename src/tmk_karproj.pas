@@ -29,7 +29,13 @@ type
     Tempo: Double;          // 0.8..1.2
     Countdown: Boolean;
     Duration: Double;       // giây (nhạc gốc)
+    FontSize: Integer;      // KAR_SIZES – 0 = mặc định (78 ở khung 1080p)
+    SungColor: Integer;     // chỉ số KAR_COLORS – màu chữ đã hát (lời không chia vai)
   end;
+
+const
+  KAR_SIZES: array[0..3] of Integer = (64, 78, 92, 108);
+  KAR_COLORS: array[0..5] of string = ('#FDE047', '#FB923C', '#4ADE80', '#22D3EE', '#F472B6', '#F87171');
 
 function NewKarProject: TKarProject;
 function KarSaveProject(const FN: string; const P: TKarProject): Boolean;
@@ -47,6 +53,8 @@ function KarRenderArgs(const P: TKarProject; const Dst, AssFile, FontDir: string
 function KarBeatArgs(const P: TKarProject; const Dst: string): TStringArray;
 { thời lượng video (giây) sau khi đổi tốc độ }
 function KarOutDuration(const P: TKarProject): Double;
+{ kiểu chữ ASS theo project (cỡ chữ, màu, tên bài, ca sĩ, đếm nhịp) }
+function KarProjStyle(const P: TKarProject): TKarStyle;
 
 implementation
 
@@ -94,6 +102,8 @@ begin
     root.Add('key', P.Key);
     root.Add('tempo', P.Tempo);
     root.Add('countdown', P.Countdown);
+    root.Add('fontSize', P.FontSize);
+    root.Add('sungColor', P.SungColor);
     root.Add('duration', P.Duration);
     lines := TJSONArray.Create;
     for i := 0 to High(P.Lines) do
@@ -169,6 +179,8 @@ begin
       P.Key := EnsureRange(root.Get('key', 0), -6, 6);
       P.Tempo := EnsureRange(root.Get('tempo', 1.0), 0.5, 2.0);
       P.Countdown := root.Get('countdown', True);
+      P.FontSize := root.Get('fontSize', 0);
+      P.SungColor := EnsureRange(root.Get('sungColor', 0), 0, High(KAR_COLORS));
       P.Duration := root.Get('duration', 0.0);
       lines := root.Find('lines', jtArray) as TJSONArray;
       if lines <> nil then
@@ -271,11 +283,19 @@ begin
   KarFillTimes(L, P.Duration);
   if (P.Tempo > 0) and (Abs(P.Tempo - 1) > 0.001) then
     KarScale(L, 1 / P.Tempo);
-  st := KarDefaultStyle;
-  st.Title := P.Title;
-  st.Artist := P.Artist;
-  st.Countdown := P.Countdown;
+  st := KarProjStyle(P);
   Result := KarSaveAss(FN, L, st);
+end;
+
+function KarProjStyle(const P: TKarProject): TKarStyle;
+begin
+  Result := KarDefaultStyle;
+  if P.FontSize > 0 then
+    Result.Size := EnsureRange(P.FontSize, 40, 140);
+  Result.ColSung := KAR_COLORS[EnsureRange(P.SungColor, 0, High(KAR_COLORS))];
+  Result.Title := P.Title;
+  Result.Artist := P.Artist;
+  Result.Countdown := P.Countdown;
 end;
 
 { đường dẫn trong bộ lọc ffmpeg: C:\a b\x.ass → 'C\:/a b/x.ass' }

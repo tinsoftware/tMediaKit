@@ -80,12 +80,13 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>file đuôi lạ: app hỏi ffmpeg – có hình thì mở tVid, chỉ có tiếng thì mở tAud.</li>
 </ul>
 <p>Nút <strong>Trang chính</strong> (hoặc phím Esc) để quay lại; mỗi chế độ giữ nguyên việc đang làm khi bạn chuyển qua lại.</p>
+<p>Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng – rê chuột lên để xem tên.</p>
 <p><strong>Thanh đầu</strong> (bên phải): <strong>Ngôn ngữ</strong> (VI / EN) · <strong>Cỡ chữ</strong> (Aa, 90 – 175 %) · <strong>Hướng dẫn</strong> (F1) · <strong>Giới thiệu</strong> · <strong>Cài đặt</strong> (Ctrl+,). Nút <strong>Có bản mới</strong> chỉ hiện khi có bản cập nhật.</p>
 <p><strong>Cài đặt</strong> gồm các trang:</p>
 <ul>
 <li><strong>Chung:</strong> ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;</li>
 <li><strong>Công cụ:</strong> tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
-<li><strong>Ứng dụng liên kết:</strong> mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);</li>
+<li><strong>Ứng dụng liên kết:</strong> mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi tMediaKit bằng <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (tự vào đúng chế độ) hoặc <code>tMediaKit --mode tvid|tkar|taud|tpix</code>;</li>
 <li><strong>Bản quyền &amp; cập nhật:</strong> kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ.</li>
 </ul>
 <h2 id="3-tpix--xem--sửa-ảnh">3. tPix – Xem &amp; sửa ảnh</h2>
@@ -93,7 +94,10 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td>Xem ảnh</td><td>Mở ảnh / kéo thả. ← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục</td></tr>
 <tr><td>Xoay, lật</td><td>Bảng bên phải, hoặc phím <strong>R</strong> (xoay phải), <strong>Shift+R</strong> (xoay trái)</td></tr>
 <tr><td>Cắt theo tỉ lệ</td><td>Chọn 1:1, 4:3, 3:2, 16:9, 9:16, 4:5 – lấy phần giữa ảnh</td></tr>
-<tr><td>Chỉnh màu</td><td>Kéo Độ sáng, Tương phản, Bão hòa màu</td></tr>
+<tr><td>Chỉnh màu</td><td>Kéo Độ sáng, Tương phản, Bão hòa màu, <strong>Nhiệt độ màu</strong> (lạnh – ấm)</td></tr>
+<tr><td>Độ nét</td><td>Kéo sang phải để làm nét, sang trái để làm mờ</td></tr>
+<tr><td>Bộ lọc màu</td><td>Đen trắng, Nâu cổ điển, Hoài cổ, Tương phản mạnh, Phim màu, Sáng nhẹ, Âm bản</td></tr>
+<tr><td>Tối góc, viền</td><td><strong>Tối góc ảnh</strong>; <strong>Viền trắng</strong> mảnh / dày (theo cạnh dài)</td></tr>
 <tr><td>Đổi kích thước</td><td>Chọn cạnh dài 3840 … 800 px</td></tr>
 <tr><td>Lưu</td><td><strong>Lưu bản sao</strong> (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc <strong>Lưu đè</strong> ảnh gốc</td></tr>
 <tr><td>Hàng loạt</td><td><strong>Hàng loạt…</strong> → chọn thư mục → định dạng. Chỉnh sửa đang chọn áp cho mọi ảnh; kết quả ở thư mục con <code>tMediaKit</code></td></tr>
@@ -107,8 +111,9 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>Áp lệnh:<ul>
 <li>Cho đoạn chọn: <strong>Cắt bỏ</strong> (Delete), <strong>Giữ đoạn chọn</strong>, <strong>Im lặng</strong>, <strong>Fade vào / ra</strong>, <strong>Âm lượng…</strong> (±dB).</li>
 <li>Cho cả file: <strong>Chuẩn hóa âm lượng</strong> (-16 LUFS – chuẩn YouTube / podcast), <strong>Giảm ồn</strong>, <strong>Tốc độ…</strong> (giữ tông), <strong>Đổi tông…</strong> (± nửa cung, giữ tốc độ), <strong>Đảo ngược</strong>.</li>
+<li><strong>Hiệu ứng khác</strong> (có đoạn chọn thì chỉ áp cho đoạn đó, không thì cả file): <strong>Tăng bass</strong>, <strong>Tăng treble</strong>, <strong>Vang</strong>, <strong>Phòng hát</strong> (reverb nhẹ), <strong>Nén dải động</strong> (giọng đều hơn), <strong>Lọc giọng nói</strong> (bỏ ù, bỏ rít), <strong>Bỏ giọng ca</strong> (bản stereo); <strong>Cắt khoảng lặng đầu và cuối</strong>; <strong>Chèn im lặng</strong>, <strong>Trộn thêm file</strong> tại vị trí con trỏ (bấm lên dạng sóng để đặt); <strong>Nối thêm file vào cuối</strong>.</li>
 </ul></li>
-<li><strong>Ctrl+Z</strong> hoàn tác (tối đa 30 bước). <strong>Lưu thành…</strong> (Ctrl+S) MP3, M4A, FLAC, WAV, OGG, OPUS.</li>
+<li><strong>Ctrl+Z</strong> hoàn tác (tối đa 30 bước), <strong>Ctrl+Y</strong> làm lại. <strong>Lưu thành…</strong> (Ctrl+S) MP3, M4A, FLAC, WAV, OGG, OPUS.</li>
 </ol>
 <p><strong>Hàng loạt…</strong> chuyển cả thư mục sang một định dạng, có thể kèm chuẩn hóa âm lượng.</p>
 <h2 id="5-tkar--làm-karaoke">5. tKar – Làm karaoke</h2>
@@ -132,7 +137,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Giọng ca:</strong> Giữ nguyên / <strong>Khử giọng (lọc)</strong> (nhanh, hợp với bản thu stereo) / <strong>Tách giọng AI (Demucs)</strong> (sạch hơn nhiều; cần cài <code>pip install demucs</code>).</li>
 <li><strong>Tông</strong> ±6, <strong>Tốc độ</strong> ×0,8 – ×1,2 (lời tự khớp theo).</li>
 <li><strong>Đếm nhịp:</strong> 3 chấm đếm ngược trước câu đầu và sau đoạn nhạc dạo dài.</li>
-<li>Tên bài / Ca sĩ (hiện ở đầu video), Ảnh nền (ảnh hoặc video lặp).</li>
+<li>Tên bài / Ca sĩ (hiện ở đầu video).</li>
+<li><strong>Kiểu chữ &amp; nền:</strong> cỡ chữ (nhỏ / vừa / lớn / rất lớn), màu chữ đã hát (vàng, cam, xanh lá, xanh ngọc, hồng, đỏ), ảnh hoặc video lặp làm nền / nền màu tối. Lưu cùng project <code>.tmkk</code> và áp cho cả <strong>Lưu lời</strong> ASS.</li>
 </ul></li>
 <li><strong>Xem thử</strong> 20 giây từ câu đang chọn, rồi <strong>Xuất MP4</strong> (1920 × 1080, chữ 2 dòng xen kẽ, đổi màu theo từng chữ). <strong>Xuất beat</strong> ra MP3 / M4A / WAV / FLAC (đã khử giọng, đổi tông, tốc độ).</li>
 <li><strong>Lưu lời</strong> ra ASS (mở tiếp được bằng Aegisub), LRC nâng cao, hoặc lời thường.</li>
@@ -153,7 +159,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>lớp phủ:</strong> vị trí (4 góc, giữa), cỡ 10 – 100 %;</li>
 <li><strong>âm thanh:</strong> âm lượng, fade vào / ra.</li>
 </ul></li>
-<li><strong>Tách (S)</strong> tại đầu đọc, <strong>Xóa</strong> (Delete), <strong>Đưa clip sang trái / phải</strong>.</li>
+<li><strong>Tách (S)</strong> tại đầu đọc, <strong>Xóa</strong> (Delete), <strong>Đưa clip sang trái / phải</strong>, <strong>Nhân đôi clip</strong> (Ctrl+D). <strong>Hoàn tác</strong> (Ctrl+Z) / <strong>Làm lại</strong> (Ctrl+Y) mọi thao tác trên timeline và tùy chọn. <strong>Lưu khung hình</strong> tại đầu đọc thành ảnh PNG / JPG (độ phân giải gốc của clip, đã áp màu / xoay / lật).</li>
 <li><strong>Chữ:</strong> đặt đầu đọc → <strong>Chữ</strong> → nhập nội dung và số giây.</li>
 <li><strong>Lớp phủ:</strong> logo / ảnh (mặc định góc phải trên, hiện tới hết video) hoặc video nhỏ (hình trong hình, góc phải dưới).</li>
 <li><strong>Âm thanh:</strong> lồng tiếng, hiệu ứng – đặt tại đầu đọc. Kéo thả file nhạc vào tVid cũng thêm vào hàng âm thanh.</li>

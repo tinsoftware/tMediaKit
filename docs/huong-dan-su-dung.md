@@ -27,13 +27,16 @@ Bấm một trong 4 thẻ, hoặc **kéo thả file / thư mục** vào cửa s�
 
 Nút **Trang chính** (hoặc phím Esc) để quay lại; mỗi chế độ giữ nguyên việc đang làm khi bạn chuyển qua lại.
 
+Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng – rê chuột lên để xem tên.
+
 **Thanh đầu** (bên phải): **Ngôn ngữ** (VI / EN) · **Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** ·
 **Cài đặt** (Ctrl+,). Nút **Có bản mới** chỉ hiện khi có bản cập nhật.
 
 **Cài đặt** gồm các trang:
 - **Chung:** ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;
 - **Công cụ:** tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;
-- **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);
+- **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi
+  tMediaKit bằng `tMediaKit "<file>"` (tự vào đúng chế độ) hoặc `tMediaKit --mode tvid|tkar|taud|tpix`;
 - **Bản quyền & cập nhật:** kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ.
 
 ## 3. tPix – Xem & sửa ảnh
@@ -43,7 +46,10 @@ Nút **Trang chính** (hoặc phím Esc) để quay lại; mỗi chế độ gi�
 | Xem ảnh | Mở ảnh / kéo thả. ← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục |
 | Xoay, lật | Bảng bên phải, hoặc phím **R** (xoay phải), **Shift+R** (xoay trái) |
 | Cắt theo tỉ lệ | Chọn 1:1, 4:3, 3:2, 16:9, 9:16, 4:5 – lấy phần giữa ảnh |
-| Chỉnh màu | Kéo Độ sáng, Tương phản, Bão hòa màu |
+| Chỉnh màu | Kéo Độ sáng, Tương phản, Bão hòa màu, **Nhiệt độ màu** (lạnh – ấm) |
+| Độ nét | Kéo sang phải để làm nét, sang trái để làm mờ |
+| Bộ lọc màu | Đen trắng, Nâu cổ điển, Hoài cổ, Tương phản mạnh, Phim màu, Sáng nhẹ, Âm bản |
+| Tối góc, viền | **Tối góc ảnh**; **Viền trắng** mảnh / dày (theo cạnh dài) |
 | Đổi kích thước | Chọn cạnh dài 3840 … 800 px |
 | Lưu | **Lưu bản sao** (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc **Lưu đè** ảnh gốc |
 | Hàng loạt | **Hàng loạt…** → chọn thư mục → định dạng. Chỉnh sửa đang chọn áp cho mọi ảnh; kết quả ở thư mục con `tMediaKit` |
@@ -59,7 +65,11 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
    - Cho đoạn chọn: **Cắt bỏ** (Delete), **Giữ đoạn chọn**, **Im lặng**, **Fade vào / ra**, **Âm lượng…** (±dB).
    - Cho cả file: **Chuẩn hóa âm lượng** (-16 LUFS – chuẩn YouTube / podcast), **Giảm ồn**, **Tốc độ…** (giữ tông),
      **Đổi tông…** (± nửa cung, giữ tốc độ), **Đảo ngược**.
-5. **Ctrl+Z** hoàn tác (tối đa 30 bước). **Lưu thành…** (Ctrl+S) MP3, M4A, FLAC, WAV, OGG, OPUS.
+   - **Hiệu ứng khác** (có đoạn chọn thì chỉ áp cho đoạn đó, không thì cả file): **Tăng bass**, **Tăng treble**, **Vang**,
+     **Phòng hát** (reverb nhẹ), **Nén dải động** (giọng đều hơn), **Lọc giọng nói** (bỏ ù, bỏ rít), **Bỏ giọng ca** (bản stereo);
+     **Cắt khoảng lặng đầu và cuối**; **Chèn im lặng**, **Trộn thêm file** tại vị trí con trỏ (bấm lên dạng sóng để đặt);
+     **Nối thêm file vào cuối**.
+5. **Ctrl+Z** hoàn tác (tối đa 30 bước), **Ctrl+Y** làm lại. **Lưu thành…** (Ctrl+S) MP3, M4A, FLAC, WAV, OGG, OPUS.
 
 **Hàng loạt…** chuyển cả thư mục sang một định dạng, có thể kèm chuẩn hóa âm lượng.
 
@@ -88,7 +98,9 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
      cần cài `pip install demucs`).
    - **Tông** ±6, **Tốc độ** ×0,8 – ×1,2 (lời tự khớp theo).
    - **Đếm nhịp:** 3 chấm đếm ngược trước câu đầu và sau đoạn nhạc dạo dài.
-   - Tên bài / Ca sĩ (hiện ở đầu video), Ảnh nền (ảnh hoặc video lặp).
+   - Tên bài / Ca sĩ (hiện ở đầu video).
+   - **Kiểu chữ & nền:** cỡ chữ (nhỏ / vừa / lớn / rất lớn), màu chữ đã hát (vàng, cam, xanh lá, xanh ngọc, hồng, đỏ),
+     ảnh hoặc video lặp làm nền / nền màu tối. Lưu cùng project `.tmkk` và áp cho cả **Lưu lời** ASS.
 5. **Xem thử** 20 giây từ câu đang chọn, rồi **Xuất MP4** (1920 × 1080, chữ 2 dòng xen kẽ, đổi màu theo từng chữ).
    **Xuất beat** ra MP3 / M4A / WAV / FLAC (đã khử giọng, đổi tông, tốc độ).
 6. **Lưu lời** ra ASS (mở tiếp được bằng Aegisub), LRC nâng cao, hoặc lời thường.
@@ -110,7 +122,9 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
    - **chữ:** vị trí, cỡ, màu chữ, **nền chữ**, hiệu ứng (mờ dần, bật lên). Bấm đúp vào chữ để sửa nội dung;
    - **lớp phủ:** vị trí (4 góc, giữa), cỡ 10 – 100 %;
    - **âm thanh:** âm lượng, fade vào / ra.
-5. **Tách (S)** tại đầu đọc, **Xóa** (Delete), **Đưa clip sang trái / phải**.
+5. **Tách (S)** tại đầu đọc, **Xóa** (Delete), **Đưa clip sang trái / phải**, **Nhân đôi clip** (Ctrl+D).
+   **Hoàn tác** (Ctrl+Z) / **Làm lại** (Ctrl+Y) mọi thao tác trên timeline và tùy chọn. **Lưu khung hình** tại đầu đọc thành ảnh
+   PNG / JPG (độ phân giải gốc của clip, đã áp màu / xoay / lật).
 6. **Chữ:** đặt đầu đọc → **Chữ** → nhập nội dung và số giây.
 7. **Lớp phủ:** logo / ảnh (mặc định góc phải trên, hiện tới hết video) hoặc video nhỏ (hình trong hình, góc phải dưới).
 8. **Âm thanh:** lồng tiếng, hiệu ứng – đặt tại đầu đọc. Kéo thả file nhạc vào tVid cũng thêm vào hàng âm thanh.

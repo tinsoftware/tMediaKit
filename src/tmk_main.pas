@@ -347,6 +347,8 @@ begin
   Body.OnResize := @BodyResize;
 
   LblAsk := TLabel.Create(Self);
+
+  LblAsk.ShowAccelChar := False;
   LblAsk.Parent := Body;
   LblAsk.Caption := _('Bạn muốn làm gì?');
   LblAsk.Font.Name := UIFontHead;
@@ -362,6 +364,8 @@ begin
   end;
 
   LblDrop := TLabel.Create(Self);
+
+  LblDrop.ShowAccelChar := False;
   LblDrop.Parent := Body;
   LblDrop.Caption := _('Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ.');
   LblDrop.Font.Color := ClrMuted;

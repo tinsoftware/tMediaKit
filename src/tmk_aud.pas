@@ -11,7 +11,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view, tmk_media;
+  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_menu, Menus;
 
 type
   { TWaveView – dạng sóng + vùng chọn + con trỏ phát; thời gian tính bằng giây }
@@ -61,6 +61,10 @@ type
     FWork: string;          // bản làm việc hiện tại (WAV)
     FNext: string;          // bản đang được tạo
     FUndo: TStringList;
+    FRedo: TStringList;     // làm lại (Ctrl+Y) – xóa khi có lệnh mới
+    FFxMenu: TTmkPopup;
+    FFxBtn: TTmkButton;
+    FOther: string;         // file trộn / nối thêm
     FPeaksTmp: TPeaks;
     FDurTmp: Double;
     FPlayT0: QWord;
@@ -74,6 +78,7 @@ type
     FBatchDone, FBatchFail: Integer;
     procedure WaveChange(Sender: TObject);
     procedure Bar2Btn(const Cap, AIcon: string; Ev: TNotifyEvent);
+    procedure Bar2Resize(Sender: TObject);
     procedure ShowInfo;
     procedure LoadWork(const FN: string);
     procedure ConvertDone(Ok: Boolean; const Err: string);
@@ -91,6 +96,13 @@ type
     procedure OpenAfterFF(Sender: TObject);
     procedure PlayClick(Sender: TObject);
     procedure UndoClick(Sender: TObject);
+    procedure RedoClick(Sender: TObject);
+    procedure ClearRedo;
+    procedure ApplySel(const AF, Msg: string);
+    procedure FxClick(Sender: TObject);
+    procedure FxItem(Sender: TObject);
+    procedure InsertSilence;
+    procedure MixOrAppend(Append: Boolean);
     procedure CutClick(Sender: TObject);
     procedure TrimClick(Sender: TObject);
     procedure SilenceClick(Sender: TObject);
@@ -125,7 +137,7 @@ function AtempoChain(F: Double): string;
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_tools, tmk_sys;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys;
 
 const
   WORK_RATE = 44100;
@@ -394,11 +406,13 @@ constructor TAudView.Create(AOwner: TComponent; AMode: TMode);
 begin
   inherited Create(AOwner, AMode);
   FUndo := TStringList.Create;
+  FRedo := TStringList.Create;
   FBatch := TStringList.Create;
 
   AddBtn(_('Mở'), 'folder-open', bkPrimary, @OpenClick);
   AddBtn(_('Phát / dừng (Space)'), 'play', bkLight, @PlayClick, True);
   AddBtn(_('Hoàn tác (Ctrl+Z)'), 'rotate-ccw', bkLight, @UndoClick, True);
+  AddBtn(_('Làm lại (Ctrl+Y)'), 'redo-2', bkLight, @RedoClick, True);
   AddGap;
   AddBtn(_('Cắt bỏ'), 'scissors', bkLight, @CutClick);
   AddBtn(_('Giữ đoạn chọn'), 'arrow-left-to-line', bkLight, @TrimClick);
@@ -417,11 +431,14 @@ begin
   FBar2.Height := S(48);
   FBar2.BevelOuter := bvNone;
   FBar2.Color := ClrBg;
+  FBar2.OnResize := @Bar2Resize;
   Bar2Btn(_('Chuẩn hóa âm lượng'), 'wand-sparkles', @NormClick);
   Bar2Btn(_('Giảm ồn'), 'eraser', @DenoiseClick);
   Bar2Btn(_('Tốc độ…'), 'zap', @SpeedClick);
   Bar2Btn(_('Đổi tông…'), 'arrow-up-down', @PitchClick);
   Bar2Btn(_('Đảo ngược'), 'refresh-cw', @ReverseClick);
+  Bar2Btn(_('Hiệu ứng khác'), 'sparkles', @FxClick);
+  FFxBtn := TTmkButton(FBar2.Controls[FBar2.ControlCount - 1]);
   Bar2Btn(_('Phóng to đoạn chọn'), 'scan-search', @ZoomSelClick);
   Bar2Btn(_('Xem cả file'), 'layout-list', @ZoomAllClick);
 
@@ -445,9 +462,11 @@ begin
   StopPlay;
   for i := 0 to FUndo.Count - 1 do
     DeleteFile(FUndo[i]);
+  ClearRedo;
   if FWork <> '' then
     DeleteFile(FWork);
   FUndo.Free;
+  FRedo.Free;
   FBatch.Free;
   inherited Destroy;
 end;
@@ -467,7 +486,13 @@ begin
   b.Icon := AIcon;
   b.OnClick := Ev;
   b.FitWidth;
+  b.Hint := Cap;
   b.SetBounds(x, (FBar2.Height - b.Height) div 2, b.Width, b.Height);
+end;
+
+procedure TAudView.Bar2Resize(Sender: TObject);
+begin
+  FitButtonBar(FBar2, S(12));
 end;
 
 function TAudView.NeedFile: Boolean;
@@ -568,6 +593,7 @@ begin
   for i := 0 to FUndo.Count - 1 do
     DeleteFile(FUndo[i]);
   FUndo.Clear;
+  ClearRedo;
   if FWork <> '' then
     DeleteFile(FWork);
   FWork := FNext;
@@ -624,6 +650,7 @@ begin
     Exit;
   end;
   FUndo.Add(FWork);
+  ClearRedo;
   while FUndo.Count > MAX_UNDO do
   begin
     DeleteFile(FUndo[0]);
@@ -640,11 +667,189 @@ begin
   if Busy or (FUndo.Count = 0) then
     Exit;
   StopPlay;
-  DeleteFile(FWork);
+  FRedo.Add(FWork);
   FWork := FUndo[FUndo.Count - 1];
   FUndo.Delete(FUndo.Count - 1);
   FDirty := FUndo.Count > 0;
   RunWork(@PeaksWork, _('Hoàn tác'), @PeaksDone);
+end;
+
+procedure TAudView.RedoClick(Sender: TObject);
+begin
+  if Busy or (FRedo.Count = 0) then
+    Exit;
+  StopPlay;
+  FUndo.Add(FWork);
+  FWork := FRedo[FRedo.Count - 1];
+  FRedo.Delete(FRedo.Count - 1);
+  FDirty := True;
+  RunWork(@PeaksWork, _('Làm lại'), @PeaksDone);
+end;
+
+procedure TAudView.ClearRedo;
+var
+  i: Integer;
+begin
+  for i := 0 to FRedo.Count - 1 do
+    DeleteFile(FRedo[i]);
+  FRedo.Clear;
+end;
+
+{ áp bộ lọc AF cho đoạn chọn (cắt 3 phần → lọc phần giữa → nối lại); không chọn thì cả file }
+procedure TAudView.ApplySel(const AF, Msg: string);
+const
+  FMT = 'aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo';   {noi18n}
+var
+  g, cat: string;
+  n: Integer;
+  a, b: Double;
+begin
+  if not Wave.HasSel then
+  begin
+    Apply(AF, Msg + ' · ' + _('cả file'));
+    Exit;
+  end;
+  if Busy then
+    Exit;
+  a := Wave.SelA;
+  b := Wave.SelB;
+  g := '';
+  cat := '';
+  n := 0;
+  if a > 0.005 then
+  begin
+    g := g + Format('[0:a]atrim=end=%s,asetpts=PTS-STARTPTS,%s[p0];', [FNum(a), FMT]);
+    cat := cat + '[p0]';
+    Inc(n);
+  end;
+  g := g + Format('[0:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,%s[p1];', [FNum(a), FNum(b), AF, FMT]);
+  cat := cat + '[p1]';
+  Inc(n);
+  if b < Wave.Duration - 0.005 then
+  begin
+    g := g + Format('[0:a]atrim=start=%s,asetpts=PTS-STARTPTS,%s[p2];', [FNum(b), FMT]);
+    cat := cat + '[p2]';
+    Inc(n);
+  end;
+  g := g + cat + Format('concat=n=%d:v=0:a=1[out]', [n]);
+  FNext := TempName('.wav');
+  ApplyArgs(['-i', FWork, '-filter_complex', g, '-map', '[out]', '-ar', IntToStr(WORK_RATE), '-c:a', 'pcm_s16le', FNext],
+    Msg + ' · ' + _('đoạn chọn'));
+end;
+
+{ ───────── menu Hiệu ứng khác ───────── }
+
+const
+  FX_COUNT = 12;
+
+procedure TAudView.FxClick(Sender: TObject);
+var
+  i: Integer;
+  mi: TMenuItem;
+  p: TPoint;
+  caps: array[0..FX_COUNT - 1] of string;
+begin
+  if not NeedFile then
+    Exit;
+  if FFxMenu = nil then
+  begin
+    caps[0] := _('Tăng bass');
+    caps[1] := _('Tăng treble (trong hơn)');
+    caps[2] := _('Vang (echo)');
+    caps[3] := _('Phòng hát (reverb nhẹ)');
+    caps[4] := _('Nén dải động (giọng đều hơn)');
+    caps[5] := _('Lọc giọng nói (bỏ ù, bỏ rít)');
+    caps[6] := _('Bỏ giọng ca (bản stereo)');
+    caps[7] := '-';
+    caps[8] := _('Cắt khoảng lặng đầu và cuối');
+    caps[9] := _('Chèn im lặng tại vị trí con trỏ…');
+    caps[10] := _('Trộn thêm file tại vị trí con trỏ…');
+    caps[11] := _('Nối thêm file vào cuối…');
+    FFxMenu := TTmkPopup.Create(Self);
+    for i := 0 to FX_COUNT - 1 do
+    begin
+      mi := TMenuItem.Create(FFxMenu);
+      mi.Caption := caps[i];
+      mi.Tag := i;
+      if caps[i] <> '-' then
+        mi.OnClick := @FxItem;
+      FFxMenu.Items.Add(mi);
+    end;
+    FFxMenu.SetIcons(['volume-2', 'sun', 'refresh-cw', 'radio', 'sliders-horizontal', 'mic-vocal', 'eraser', '',
+      'scissors', 'plus', 'layers', 'file-plus']);
+  end;
+  p := FFxBtn.ClientToScreen(Point(0, FFxBtn.Height + S(2)));
+  FFxMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TAudView.FxItem(Sender: TObject);
+begin
+  if Busy then
+    Exit;
+  case TMenuItem(Sender).Tag of
+    0: ApplySel('bass=g=6:f=110', _('Tăng bass'));
+    1: ApplySel('treble=g=5:f=4500', _('Tăng treble'));
+    2: ApplySel('aecho=1:0.9:140|280:0.3|0.18', _('Thêm vang'));
+    3: ApplySel('aecho=1:0.92:45|80|120:0.22|0.16|0.1', _('Thêm reverb'));
+    4: ApplySel('acompressor=threshold=-18dB:ratio=3:attack=10:release=200:makeup=2', _('Nén dải động'));
+    5: ApplySel('highpass=f=90,lowpass=f=9000', _('Lọc giọng nói'));
+    6: ApplySel('pan=stereo|c0=c0-c1|c1=c1-c0', _('Bỏ giọng ca'));
+    8: Apply('silenceremove=start_periods=1:start_threshold=-50dB,areverse,' +
+         'silenceremove=start_periods=1:start_threshold=-50dB,areverse', _('Cắt khoảng lặng đầu và cuối'));
+    9: InsertSilence;
+    10: MixOrAppend(False);
+    11: MixOrAppend(True);
+  end;
+end;
+
+procedure TAudView.InsertSilence;
+var
+  v: string;
+  d, t: Double;
+  ms: string;
+begin
+  v := '2';
+  if not AskText(_('Chèn im lặng'), _('Chèn bao nhiêu giây im lặng tại vị trí con trỏ (bấm lên dạng sóng để đặt con trỏ):'), v) then
+    Exit;
+  d := StrToFloatDef(StringReplace(Trim(v), ',', '.', []), 0, DotFmt);
+  if (d <= 0) or (d > 3600) then
+    Exit;
+  t := Max(0, Min(Wave.Duration, Wave.Cursor_));
+  ms := IntToStr(Round(d * 1000));
+  FNext := TempName('.wav');
+  if t <= 0.005 then
+    ApplyArgs(['-i', FWork, '-af', 'adelay=' + ms + ':all=1', '-c:a', 'pcm_s16le', FNext], _('Chèn im lặng'))
+  else if t >= Wave.Duration - 0.005 then
+    ApplyArgs(['-i', FWork, '-af', 'apad=pad_dur=' + FNum(d), '-c:a', 'pcm_s16le', FNext], _('Chèn im lặng'))
+  else
+    ApplyArgs(['-i', FWork, '-filter_complex',
+      Format('[0:a]atrim=end=%s,asetpts=PTS-STARTPTS[a];[0:a]atrim=start=%s,asetpts=PTS-STARTPTS,adelay=%s:all=1[b];' +
+        '[a][b]concat=n=2:v=0:a=1[out]', [FNum(t), FNum(t), ms]),
+      '-map', '[out]', '-c:a', 'pcm_s16le', FNext], _('Chèn im lặng'));
+end;
+
+{ Append: nối file khác vào cuối; không thì trộn chồng lên bắt đầu tại con trỏ (giữ độ dài bản đang sửa) }
+procedure TAudView.MixOrAppend(Append: Boolean);
+const
+  FMT = 'aresample=44100,aformat=sample_fmts=s16:channel_layouts=stereo';   {noi18n}
+var
+  g: string;
+  ms: Integer;
+begin
+  if not AskOpen(_('Audio / video') + '|*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.opus;*.wma;*.aif;*.aiff;*.mp4;*.mkv;*.mov;*.webm|' +
+    _('Mọi file') + '|*.*', FOther) then
+    Exit;
+  if Append then
+    g := Format('[0:a]%s[a];[1:a]%s[b];[a][b]concat=n=2:v=0:a=1[out]', [FMT, FMT])
+  else
+  begin
+    ms := Round(Max(0, Wave.Cursor_) * 1000);
+    g := Format('[1:a]%s,adelay=%d:all=1[b];[0:a]%s[a];[a][b]amix=inputs=2:duration=first:normalize=0[out]', [FMT, ms, FMT]);
+  end;
+  FNext := TempName('.wav');
+  ApplyArgs(['-i', FWork, '-i', FOther, '-filter_complex', g, '-map', '[out]', '-ar', IntToStr(WORK_RATE),
+    '-ac', '2', '-c:a', 'pcm_s16le', FNext],
+    IfThen(Append, _('Đang nối thêm file'), _('Đang trộn thêm file')));
 end;
 
 procedure TAudView.CutClick(Sender: TObject);
@@ -969,6 +1174,8 @@ begin
     PlayClick(nil)
   else if (Key = VK_Z) and (Shift = [ssCtrl]) then
     UndoClick(nil)
+  else if ((Key = VK_Y) and (Shift = [ssCtrl])) or ((Key = VK_Z) and (Shift = [ssCtrl, ssShift])) then
+    RedoClick(nil)
   else if (Key = VK_DELETE) and (Shift = []) then
     CutClick(nil)
   else if (Key = VK_S) and (Shift = [ssCtrl]) then

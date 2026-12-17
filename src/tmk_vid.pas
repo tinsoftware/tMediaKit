@@ -77,6 +77,9 @@ type
     Opts, PnlClip, PnlText, PnlOver, PnlAudio, PnlNone: TPanel;
     Prev: TPaintBox;
     Tl: TTimeline;
+    FHist: TStringList;     // lịch sử project (file .tmkv tạm) – hoàn tác / làm lại
+    FHistPos: Integer;
+    FRestoring: Boolean;
     CbAspect, CbRes, CbFps, CbMusic: TComboBox;
     CbSpeed, CbVol, CbTrans, CbTransDur, CbBright, CbContrast, CbSat, CbRotate: TComboBox;
     CbTextPos, CbTextSize, CbTextColor, CbTextAnim: TComboBox;
@@ -95,6 +98,14 @@ type
     FGpuUsed: Boolean;
     FFmt: TExportFmt;
     procedure BuildOpts;
+    procedure ClearHist;
+    procedure Snap;
+    procedure RestoreHist;
+    procedure UndoClick(Sender: TObject);
+    procedure RedoClick(Sender: TObject);
+    procedure DupClick(Sender: TObject);
+    procedure FrameShotClick(Sender: TObject);
+    procedure WorkResize(Sender: TObject);
     function MkPanel(ATop: Integer): TPanel;
     function OptCombo(AParent: TPanel; const Cap: string; var X: Integer; W: Integer; const Items: array of string): TComboBox;
     function OptCheck(AParent: TPanel; const Cap: string; var X: Integer; W: Integer): TCheckBox;
@@ -699,6 +710,9 @@ constructor TVidView.Create(AOwner: TComponent; AMode: TMode);
 begin
   inherited Create(AOwner, AMode);
   FProj := NewProject;
+  FHist := TStringList.Create;
+  FHistPos := -1;
+  Snap;
   FPic := TPicture.Create;
   FPending := TStringList.Create;
   FOverPics := TStringList.Create;
@@ -708,11 +722,15 @@ begin
   AddBtn(_('Mở project'), 'folder-open', bkLight, @OpenProjClick, True);
   AddBtn(_('Lưu project (Ctrl+S)'), 'save', bkLight, @SaveProjClick, True);
   AddBtn(_('Nhập project (Premiere, DaVinci, Final Cut, CapCut, OTIO, EDL)'), 'file-down', bkLight, @ImportClick, True);
+  AddBtn(_('Hoàn tác (Ctrl+Z)'), 'rotate-ccw', bkLight, @UndoClick, True);
+  AddBtn(_('Làm lại (Ctrl+Y)'), 'redo-2', bkLight, @RedoClick, True);
   AddGap;
   AddBtn(_('Tách (S)'), 'scissors', bkLight, @SplitClick);
   AddBtn(_('Xóa (Delete)'), 'trash-2', bkLight, @DeleteClick, True);
   AddBtn(_('Đưa clip sang trái'), 'arrow-left', bkLight, @LeftClick, True);
   AddBtn(_('Đưa clip sang phải'), 'arrow-right', bkLight, @RightClick, True);
+  AddBtn(_('Nhân đôi clip (Ctrl+D)'), 'copy', bkLight, @DupClick, True);
+  AddBtn(_('Lưu khung hình tại đầu đọc thành ảnh'), 'image-plus', bkLight, @FrameShotClick, True);
   AddGap;
   AddBtn(_('Chữ'), 'text-cursor-input', bkLight, @TextClick);
   AddBtn(_('Lớp phủ'), 'layers', bkLight, @OverlayClick);
@@ -738,6 +756,7 @@ begin
   Prev.Parent := Work;
   Prev.Align := alClient;
   Prev.OnPaint := @PaintPrev;
+  Work.OnResize := @WorkResize;
 
   FFrameTimer := TTimer.Create(Self);
   FFrameTimer.Enabled := False;
@@ -752,6 +771,8 @@ begin
   FPic.Free;
   FPending.Free;
   FOverPics.Free;
+  ClearHist;
+  FHist.Free;
   inherited Destroy;
 end;
 
@@ -770,6 +791,7 @@ var
   s_: string;
 begin
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := AParent;
   l.Caption := Cap;
   l.Font.Color := ClrText;
@@ -786,11 +808,25 @@ begin
   X := X + W + S(12);
 end;
 
+{ cửa sổ thấp (1280×620): timeline co lại để khung xem trước còn chỗ }
+procedure TVidView.WorkResize(Sender: TObject);
+var
+  h: Integer;
+begin
+  h := Work.ClientHeight - Opts.Height - S(200);
+  h := Max(S(150), Min(S(200), h));
+  if Tl.Height <> h then
+    Tl.Height := h;
+end;
+
 function TVidView.OptCheck(AParent: TPanel; const Cap: string; var X: Integer; W: Integer): TCheckBox;
 begin
   Result := TCheckBox.Create(Self);
   Result.Parent := AParent;
   Result.Caption := Cap;
+  // dịch sang ngôn ngữ khác / cỡ chữ lớn: đủ rộng cho chữ, không đè ô kế bên
+  Canvas.Font.Assign(Result.Font);
+  W := Max(W, Canvas.TextWidth(Cap) + S(30));
   Result.SetBounds(X, S(10), W, S(24));
   Result.OnChange := @SelChange;
   X := X + W + S(8);
@@ -833,6 +869,7 @@ begin
   // hàng 2 – theo mục đang chọn
   PnlNone := MkPanel(S(44));
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := PnlNone;
   l.Font.Color := ClrMuted;
   l.Caption := _('Bấm chọn một clip, chữ, lớp phủ hoặc âm thanh trên timeline để chỉnh.');
@@ -872,6 +909,7 @@ begin
   ChkTextBox := OptCheck(PnlText, _('Nền chữ'), x, S(90));
   CbTextAnim := OptCombo(PnlText, _('Hiệu ứng'), x, S(100), [_('Không'), _('Mờ dần'), _('Bật lên')]);
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := PnlText;
   l.Font.Color := ClrMuted;
   l.Caption := _('Bấm đúp vào chữ trên timeline để sửa nội dung.');
@@ -882,6 +920,7 @@ begin
   CbOverPos := OptCombo(PnlOver, _('Vị trí'), x, S(120), [_('Trên trái'), _('Trên phải'), _('Dưới trái'), _('Dưới phải'), _('Giữa')]);
   CbOverSize := OptCombo(PnlOver, _('Cỡ'), x, S(80), ['10%', '15%', '20%', '30%', '40%', '50%', '100%']);   {noi18n}
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := PnlOver;
   l.Font.Color := ClrMuted;
   l.Caption := _('Kéo lớp phủ trên timeline để dời, kéo mép để đổi thời gian hiện.');
@@ -892,6 +931,7 @@ begin
   CbAudVol := OptCombo(PnlAudio, _('Âm lượng'), x, S(70), ['0%', '50%', '100%', '150%', '200%']);   {noi18n}
   ChkAudFade := OptCheck(PnlAudio, _('Fade vào / ra'), x, S(130));
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := PnlAudio;
   l.Font.Color := ClrMuted;
   l.Caption := _('Kéo đoạn âm thanh để dời, kéo mép để cắt đầu / đuôi.');
@@ -1103,6 +1143,7 @@ end;
 
 procedure TVidView.Changed;
 begin
+  Snap;
   FDirty := True;
   Tl.Changed;
   FFrameTimer.Enabled := False;
@@ -1428,6 +1469,7 @@ begin
     end;
     FProj := p;
     FProjFile := FN;
+    ClearHist;
     Tl.Select(thNone, -1);
     SyncOpts;
     Changed;
@@ -1525,6 +1567,7 @@ begin
     end;
   FProj := p;
   FProjFile := '';
+  ClearHist;
   Tl.Select(thNone, -1);
   SyncOpts;
   Changed;
@@ -1942,8 +1985,157 @@ begin
   end
   else if (Key = VK_S) and (Shift = [ssCtrl]) then
     SaveProjClick(nil)
+  else if (Key = VK_Z) and (Shift = [ssCtrl]) then
+    UndoClick(nil)
+  else if ((Key = VK_Y) and (Shift = [ssCtrl])) or ((Key = VK_Z) and (Shift = [ssCtrl, ssShift])) then
+    RedoClick(nil)
+  else if (Key = VK_D) and (Shift = [ssCtrl]) then
+    DupClick(nil)
   else
     Result := inherited HandleKey(Key, Shift);
+end;
+
+{ ───────── hoàn tác / làm lại: chụp project (.tmkv tạm) sau mỗi thay đổi ───────── }
+
+const
+  MAX_HIST = 60;
+
+procedure TVidView.ClearHist;
+var
+  i: Integer;
+begin
+  for i := 0 to FHist.Count - 1 do
+    DeleteFile(FHist[i]);
+  FHist.Clear;
+  FHistPos := -1;
+end;
+
+function FileText(const FN: string): string;
+var
+  sl: TStringList;
+begin
+  sl := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile(FN);
+      Result := sl.Text;
+    except
+      Result := '';
+    end;
+  finally
+    sl.Free;
+  end;
+end;
+
+procedure TVidView.Snap;
+var
+  fn: string;
+begin
+  if FRestoring then
+    Exit;
+  fn := TempName('.tmkv');
+  if not SaveProject(fn, FProj) then
+    Exit;
+  // giống bản trước (chỉ đổi đầu đọc, chọn mục…) thì bỏ
+  if (FHistPos >= 0) and (FileText(fn) = FileText(FHist[FHistPos])) then
+  begin
+    DeleteFile(fn);
+    Exit;
+  end;
+  while FHist.Count - 1 > FHistPos do
+  begin
+    DeleteFile(FHist[FHist.Count - 1]);
+    FHist.Delete(FHist.Count - 1);
+  end;
+  FHist.Add(fn);
+  while FHist.Count > MAX_HIST do
+  begin
+    DeleteFile(FHist[0]);
+    FHist.Delete(0);
+  end;
+  FHistPos := FHist.Count - 1;
+end;
+
+procedure TVidView.RestoreHist;
+var
+  p: TVidProject;
+  err: string;
+begin
+  if not LoadProject(FHist[FHistPos], p, err) then
+  begin
+    Fail(err);
+    Exit;
+  end;
+  FProj := p;
+  Tl.Select(thNone, -1);
+  FRestoring := True;
+  try
+    Changed;
+  finally
+    FRestoring := False;
+  end;
+  SyncOpts;
+  TlChange(nil);
+end;
+
+procedure TVidView.UndoClick(Sender: TObject);
+begin
+  if FHistPos <= 0 then
+  begin
+    SetStatus(_('Không còn gì để hoàn tác.'));
+    Exit;
+  end;
+  Dec(FHistPos);
+  RestoreHist;
+end;
+
+procedure TVidView.RedoClick(Sender: TObject);
+begin
+  if FHistPos >= FHist.Count - 1 then
+    Exit;
+  Inc(FHistPos);
+  RestoreHist;
+end;
+
+procedure TVidView.DupClick(Sender: TObject);
+begin
+  if Tl.SelKind <> thClip then
+  begin
+    Info(_('Bấm chọn một clip trên timeline trước.'));
+    Exit;
+  end;
+  DuplicateClip(FProj, Tl.SelIdx);
+  Tl.Select(thClip, Tl.SelIdx + 1);
+  Changed;
+  TlChange(nil);
+end;
+
+{ ảnh khung hình tại đầu đọc (clip gốc + màu / xoay / lật, chưa gồm chữ và lớp phủ), độ phân giải gốc }
+procedure TVidView.FrameShotClick(Sender: TObject);
+var
+  i: Integer;
+  st: Double;
+  fn, err: string;
+begin
+  if not NeedClips or not FFmpegReady then
+    Exit;
+  i := ClipAt(FProj, Min(Tl.Head, Max(0, ProjDur(FProj) - 0.05)), st);
+  if i < 0 then
+    Exit;
+  if not AskSave(ChangeFileExt(ExtractFileName(FProj.Clips[i].Src), '') + '_' +
+    StringReplace(TimeStr(Tl.Head), ':', '-', [rfReplaceAll]) + '.png', 'PNG|*.png|JPEG|*.jpg', fn) then   {noi18n}
+    Exit;
+  if ExtractFileExt(fn) = '' then
+    fn := fn + '.png';
+  Screen.Cursor := crHourGlass;
+  try
+    if GrabFrame(FProj.Clips[i].Src, st, ClipVf(FProj.Clips[i]), 7680, 4320, fn, err) then
+      SetStatus(_('Đã lưu khung hình: ') + fn)
+    else
+      Fail(_('Không lưu được khung hình: ') + err);
+  finally
+    Screen.Cursor := crDefault;
+  end;
 end;
 
 end.

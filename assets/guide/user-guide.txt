@@ -13,18 +13,22 @@ LI	if the mode you are in can use the dropped files, it **stays**: in tVid, musi
 LI	mixed files: the mode that fits most of them opens (projects win) and skipped files are listed;
 LI	unknown extensions: ffmpeg is asked – video opens in tVid, audio-only in tAud.
 P	**Home** (or Esc) goes back; each mode keeps its work while you switch.
+P	In a narrow window or with large text, less used buttons show only their icon – hover to see the name.
 P	**Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings** (Ctrl+,). **Update available** only shows when there is a new version.
 P	**Settings** pages:
 LI	**General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
 LI	**Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
-LI	**Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);
+LI	**Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open tMediaKit with `tMediaKit "<file>"` (right mode chosen automatically) or `tMediaKit --mode tvid|tkar|taud|tpix`;
 LI	**License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.
 H2	3-tpix--view--edit-images	3. tPix – view & edit images
 TR	Task	How
 TR	View	Open or drag in an image. ← → (Page Up / Page Down, Space) move through the folder
 TR	Rotate, flip	Right panel, or **R** (rotate right), **Shift+R** (rotate left)
 TR	Crop to ratio	1:1, 4:3, 3:2, 16:9, 9:16, 4:5 – centered
-TR	Color	Brightness, Contrast, Saturation sliders
+TR	Color	Brightness, Contrast, Saturation, **Color temperature** (cool – warm) sliders
+TR	Sharpness	Right to sharpen, left to blur
+TR	Color filter	Black & white, Sepia, Vintage, Strong contrast, Cross process, Lighter, Negative
+TR	Vignette, border	**Vignette**; thin / thick **White border** (relative to the long edge)
 TR	Resize	Long edge 3840 … 800 px
 TR	Save	**Save a copy** (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or **Overwrite** the original
 TR	Batch	**Batch…** → folder → format. The current edits apply to every image; output goes to a `tMediaKit` subfolder
@@ -33,13 +37,13 @@ H2	4-taud--edit-audio	4. tAud – edit audio
 OL	1.	**Open** an audio or video file.
 OL	2.	**Drag** on the waveform to select; Shift+click extends. **Scroll** to zoom.
 OL	3.	**Space** plays / stops the selection (or from the cursor).
-OL	4.	Selection commands: **Cut** (Delete), **Keep selection**, **Silence**, **Fade in / out**, **Volume…** (±dB). Whole-file commands: **Normalize loudness** (-16 LUFS), **Reduce noise**, **Speed…** (pitch kept), **Change pitch…** (semitones, speed kept), **Reverse**.
-OL	5.	**Ctrl+Z** undo (30 steps). **Save as…** (Ctrl+S): MP3, M4A, FLAC, WAV, OGG, OPUS. **Batch…** converts a whole folder.
+OL	4.	Selection commands: **Cut** (Delete), **Keep selection**, **Silence**, **Fade in / out**, **Volume…** (±dB). Whole-file commands: **Normalize loudness** (-16 LUFS), **Reduce noise**, **Speed…** (pitch kept), **Change pitch…** (semitones, speed kept), **Reverse**. **More effects** (on the selection if there is one, otherwise the whole file): **Bass boost**, **Treble boost**, **Echo**, **Room** (light reverb), **Compressor**, **Voice filter** (cut rumble and hiss), **Remove vocals** (stereo); **Trim silence at start and end**; **Insert silence** and **Mix in a file** at the cursor (click the waveform to place it); **Append a file**.
+OL	5.	**Ctrl+Z** undo (30 steps), **Ctrl+Y** redo. **Save as…** (Ctrl+S): MP3, M4A, FLAC, WAV, OGG, OPUS. **Batch…** converts a whole folder.
 H2	5-tkar--make-karaoke	5. tKar – make karaoke
 OL	1.	**Open music.**
 OL	2.	**Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics**: `.txt`, `.lrc` (incl. enhanced), `.srt`, `.ass` / `.ssa` (Aegisub, word timing kept), `.ksc` (Kara Title Maker / Sayatoo, experimental), `.kar` / `.mid` (MIDI lyrics – if the MIDI has no audio the app offers to render it with FluidSynth, a one-time ~35 MB download) and UltraStar `.txt`. **Duets:** start a line with `[Male]`, `[Female]` or `[Duet]` (Vietnamese `[Nam]`, `[Nữ]`, `[Song ca]` also work); `[Chung]` returns to the normal colour.
 OL	3.	**Sync:** **Auto-sync lyrics** (whisper.cpp listens and matches each word), or **Sync with Space** – press Space as each line starts (tick **Sync each word with Space** to tap every word), Esc to stop. Click a line to open the **word editor**: waveform plus one block per word – **drag block edges** to fix timing, double-click a word to listen, scroll to zoom; **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts everything.
-OL	4.	**Options:** Vocals – keep / **Remove vocals (filter)** / **AI vocal separation (Demucs**, `pip install demucs`); Key ±6; Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist; background image or looping video.
+OL	4.	**Options:** Vocals – keep / **Remove vocals (filter)** / **AI vocal separation (Demucs**, `pip install demucs`); Key ±6; Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist. **Text style & background:** text size (small / medium / large / extra large), sung-text colour (yellow, orange, green, cyan, pink, red), background image or looping video / dark colour. Saved in the `.tmkk` project and used by **Save lyrics** (ASS) too.
 OL	5.	**Preview** 20 seconds, then **Export MP4** (1920 × 1080, two alternating lines, word-by-word colour fill), or **Export backing track** (MP3 / M4A / WAV / FLAC).
 OL	6.	**Save lyrics** as ASS (Aegisub), enhanced LRC or plain text.
 OL	7.	**Save project (Ctrl+S)** as `.tmkk`; **Batch export…** renders every `.tmkk` project in a folder.
@@ -55,7 +59,7 @@ LI2	**clip:** speed, volume, **transition in** (fade, dissolve, through black / 
 LI2	**text:** position, size, colour, **text background**, animation (fade, pop). Double-click to edit the words;
 LI2	**overlay:** position (corners, centre), size 10 – 100 %;
 LI2	**audio:** volume, fade in / out.
-OL	5.	**Split (S)**, **Delete**, **Move clip left / right**.
+OL	5.	**Split (S)**, **Delete**, **Move clip left / right**, **Duplicate clip** (Ctrl+D). **Undo** (Ctrl+Z) / **Redo** (Ctrl+Y) any timeline or option change. **Save frame** at the playhead as a PNG / JPG image (source resolution, colour / rotation / flip applied).
 OL	6.	**Text:** move the playhead → **Text** → content and seconds.
 OL	7.	**Overlay:** logo / image (top right, until the end) or a small video (picture-in-picture, bottom right).
 OL	8.	**Audio:** voice-over or sound effects at the playhead. Dropping music into tVid also adds it here.

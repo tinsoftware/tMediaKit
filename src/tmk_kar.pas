@@ -11,7 +11,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_karcore, tmk_karproj, tmk_karline;
+  Menus, tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_menu, tmk_karcore, tmk_karproj, tmk_karline;
 
 type
   { TKarView }
@@ -25,6 +25,9 @@ type
     CbVocal, CbKey, CbTempo: TComboBox;
     ChkCount, ChkWordTap: TCheckBox;
     EdTitle, EdArtist: TEdit;
+    LblArtist: TLabel;
+    BtnBg: TTmkButton;
+    FStyleMenu: TTmkPopup;
     FP: TKarProject;           // project (FP.Lines là lời đang làm)
     FProjFile: string;
     FMemoSync: string;
@@ -45,6 +48,9 @@ type
     FBatchDone, FBatchFail: Integer;
     FBatchLog: string;
     procedure BuildOpts;
+    procedure OptsResize(Sender: TObject);
+    procedure StyleItem(Sender: TObject);
+    procedure BgPick;
     procedure BuildRight;
     function OptLabel(const Cap: string; X: Integer): Integer;
     function OptCombo(var X: Integer; W: Integer; const Items: array of string): TComboBox;
@@ -186,11 +192,13 @@ var
   l: TLabel;
 begin
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := Opts;
   l.Caption := Cap;
   l.Font.Color := ClrText;
   l.Left := X;
   l.Top := S(18);
+  LblArtist := l;              // nhãn cuối cùng tạo là "Ca sĩ" – OptsResize dời theo
   Result := X + l.Canvas.TextWidth(Cap) + S(8);
 end;
 
@@ -256,11 +264,36 @@ begin
 
   b := TTmkButton.Create(Self);
   b.Parent := Opts;
-  b.Caption := _('Ảnh nền…');
+  b.Caption := _('Kiểu chữ & nền');
   b.Icon := 'layout-grid';
   b.OnClick := @BgClick;
   b.FitWidth;
   b.SetBounds(x, S(9), b.Width, b.Height);
+  BtnBg := b;
+  Opts.OnResize := @OptsResize;
+end;
+
+{ cửa sổ hẹp: thu ô Tên bài / Ca sĩ để nút Ảnh nền không bị cắt }
+procedure TKarView.OptsResize(Sender: TObject);
+var
+  wT, wA, need, over, lw: Integer;
+begin
+  if (BtnBg = nil) or (Opts.ClientWidth <= 0) then
+    Exit;
+  wT := S(170);
+  wA := S(140);
+  lw := EdArtist.Left - LblArtist.Left;
+  need := EdTitle.Left + wT + S(12) + lw + wA + S(12) + BtnBg.Width + S(12);
+  over := need - Opts.ClientWidth;
+  if over > 0 then
+  begin
+    wT := Max(S(90), wT - over * 17 div 31);
+    wA := Max(S(90), wA - over * 14 div 31);
+  end;
+  EdTitle.Width := wT;
+  LblArtist.Left := EdTitle.Left + wT + S(12);
+  EdArtist.SetBounds(LblArtist.Left + lw, EdArtist.Top, wA, EdArtist.Height);
+  BtnBg.Left := EdArtist.Left + wA + S(12);
 end;
 
 procedure TKarView.BuildRight;
@@ -319,6 +352,8 @@ begin
   ChkWordTap.SetBounds(S(560), S(10), S(240), S(24));
 
   lb := TLabel.Create(Self);
+
+  lb.ShowAccelChar := False;
   lb.Parent := RightP;
   lb.Align := alTop;
   lb.Caption := '  ' + _('Thời gian từng câu – bấm để sửa từng chữ bên dưới, bấm đúp để nghe');
@@ -1024,7 +1059,70 @@ begin
   ListClick(nil);
 end;
 
+{ menu Kiểu chữ & nền: cỡ chữ (✓), màu chữ đã hát (✓), ảnh / video nền }
 procedure TKarView.BgClick(Sender: TObject);
+var
+  i: Integer;
+  mi: TMenuItem;
+  p: TPoint;
+  icons: array of string;
+
+  procedure Add(const Cap, AIcon: string; ATag: Integer; Chk: Boolean);
+  begin
+    mi := TMenuItem.Create(FStyleMenu);
+    mi.Caption := Cap;
+    mi.Tag := ATag;
+    mi.Checked := Chk;
+    if Cap <> '-' then
+      mi.OnClick := @StyleItem;
+    FStyleMenu.Items.Add(mi);
+    SetLength(icons, Length(icons) + 1);
+    icons[High(icons)] := AIcon;
+  end;
+
+begin
+  FreeAndNil(FStyleMenu);
+  FStyleMenu := TTmkPopup.Create(Self);
+  icons := nil;
+  Add(_('Chữ nhỏ'), 'type', 100, FP.FontSize = KAR_SIZES[0]);
+  Add(_('Chữ vừa'), 'type', 101, (FP.FontSize = 0) or (FP.FontSize = KAR_SIZES[1]));
+  Add(_('Chữ lớn'), 'type', 102, FP.FontSize = KAR_SIZES[2]);
+  Add(_('Chữ rất lớn'), 'type', 103, FP.FontSize = KAR_SIZES[3]);
+  Add('-', '', 0, False);
+  Add(_('Chữ đã hát: vàng'), 'blend', 200, FP.SungColor = 0);
+  Add(_('Chữ đã hát: cam'), 'blend', 201, FP.SungColor = 1);
+  Add(_('Chữ đã hát: xanh lá'), 'blend', 202, FP.SungColor = 2);
+  Add(_('Chữ đã hát: xanh ngọc'), 'blend', 203, FP.SungColor = 3);
+  Add(_('Chữ đã hát: hồng'), 'blend', 204, FP.SungColor = 4);
+  Add(_('Chữ đã hát: đỏ'), 'blend', 205, FP.SungColor = 5);
+  Add('-', '', 0, False);
+  Add(_('Ảnh / video nền…'), 'image', 300, FP.Bg <> '');
+  Add(_('Nền màu tối (bỏ ảnh nền)'), 'square', 301, FP.Bg = '');
+  FStyleMenu.SetIcons(icons);
+  p := BtnBg.ClientToScreen(Point(0, BtnBg.Height + S(2)));
+  FStyleMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TKarView.StyleItem(Sender: TObject);
+var
+  t: Integer;
+begin
+  t := TMenuItem(Sender).Tag;
+  case t of
+    100..103: FP.FontSize := KAR_SIZES[t - 100];
+    200..205: FP.SungColor := t - 200;
+    300:
+      begin
+        BgPick;
+        Exit;
+      end;
+    301: FP.Bg := '';
+  end;
+  FDirty := True;
+  SetStatus(_('Đã đổi kiểu chữ / nền – bấm Xem thử để xem.'));
+end;
+
+procedure TKarView.BgPick;
 var
   fn: string;
 begin
@@ -1033,9 +1131,7 @@ begin
     FP.Bg := fn;
     FDirty := True;
     SetStatus(_('Nền: ') + ExtractFileName(fn));
-  end
-  else if (FP.Bg <> '') and (MessageDlg(AppName, _('Bỏ ảnh nền, dùng nền màu?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes) then
-    FP.Bg := '';
+  end;
 end;
 
 { ───────── tách giọng AI ───────── }
@@ -1229,10 +1325,7 @@ begin
   end
   else
   begin
-    st := KarDefaultStyle;
-    st.Title := FP.Title;
-    st.Artist := FP.Artist;
-    st.Countdown := FP.Countdown;
+    st := KarProjStyle(FP);
     ok := KarSaveAss(fn, FP.Lines, st);
   end;
   if ok then

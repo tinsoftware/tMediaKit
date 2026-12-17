@@ -45,7 +45,7 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_media` | `Probe` (ffprobe), `FFRun`, `GrabFrame`, `AudioPeaks` (PCM 8 kHz), `FilterPath` (đường dẫn trong bộ lọc), `TempName` / `CleanTemp` (`DataDir/tmp`), `PlayFile` / `StopPlay` (ffplay), `TFFTask` (ffmpeg trong luồng nền, tiến độ từ `-progress`) | không |
 | `tmk_karcore` | lõi karaoke: dòng / chữ có thời gian, đọc LRC (cả nâng cao) / ASS `\k` / SRT / txt, `KarFillTimes`, ghi ASS karaoke 2 dòng `\kf` + LRC nâng cao, `KarAlign` (so khớp lời với từ whisper, Needleman–Wunsch, có / không dấu) | không |
 | `tmk_vidcore` | lõi tVid: `TVidProject` (clip, chữ, phụ đề, nhạc nền, khung, nền mờ), tách / xóa / đổi chỗ, `.tmkv` (JSON), `ImportEdl` (CMX 3600), `SaveTextsAss`, `ExportArgs` (filter_complex: trim + tốc độ + khung → concat → ass → amix) | không |
-| `tmk_view` | `TModeView` – khung chung mỗi chế độ: thanh nút (Trang chính đầu tiên), dòng trạng thái, một việc nền (`RunFF` / `RunWork`, hỏi theo bộ đếm giờ), `NeedFF` / `NeedWhisper` (hỏi rồi tải), hộp thoại mở / lưu | có |
+| `tmk_view` | `TModeView` – khung chung mỗi chế độ: thanh nút (Trang chính đầu tiên; `FitButtonBar` – chật thì nút phụ chỉ còn biểu tượng), dòng trạng thái, một việc nền (`RunFF` / `RunWork`, hỏi theo bộ đếm giờ), `NeedFF` / `NeedWhisper` (hỏi rồi tải), hộp thoại mở / lưu | có |
 | `tmk_pix` | tPix – xem & sửa ảnh (chuỗi bộ lọc `PixVF`), hàng loạt | có |
 | `tmk_aud` | tAud – `TWaveView` + sửa trên bản làm việc WAV, hoàn tác bằng chồng file tạm, hàng loạt | có |
 | `tmk_kar` | tKar – soạn / canh lời, xem thử, xuất MP4 (`RenderArgs`) | có |
@@ -81,7 +81,7 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
   mới phải thêm tên vào `ICONS` trong `scripts/gen_assets.py`**. Job CI `assets` chạy `scripts/build-assets.sh` mỗi lần build
   (ghi `.res` bằng `scripts/make_res.py` khi không có lazres) và commit lại `.res` + `tmk.ico` vào main khi đổi;
   máy dev: `bash scripts/build-assets.sh` (cần python3-cairosvg, pillow, npm). Tài nguyên thiếu thì không vẽ, không lỗi.
-- **Phát hành:** đẩy thẻ `v0.2.N` (hoặc Actions › Run workflow › Phát hành) → Release ở kho này + `tinsoftware/tMediaKit-releases`
+- **Phát hành:** đẩy thẻ `v<VERSION>.N` (VD `v0.4.0`) (hoặc Actions › Run workflow › Phát hành) → Release ở kho này + `tinsoftware/tMediaKit-releases`
   (secret `RELEASES_TOKEN`), kèm `tMediaKit-update.json`, README và `docs/huong-dan-su-dung.md` / `docs/user-guide.md`.
   Sửa tính năng thì sửa cả hai file hướng dẫn.
 - Lõi không phụ thuộc LCL để `tMediaKit-cli` build bằng `fpc` thường. Biến cục bộ không đặt tên `s`/`Icon`/`Hint`/`Text`/`Monitor`

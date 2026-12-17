@@ -21,6 +21,11 @@ type
     Crop: string;          // '' | '1:1' | '4:3' | '3:2' | '16:9' | '9:16' | '4:5'
     Bright, Contrast, Sat: Integer;   // -100..100
     LongEdge: Integer;     // 0 = giữ nguyên
+    Look: Integer;         // bộ lọc màu (LOOKS), 0 = không
+    Temp: Integer;         // -100 lạnh .. 100 ấm
+    Sharp: Integer;        // -100 mờ .. 100 nét
+    Vignette: Boolean;     // tối góc
+    Border: Integer;       // viền trắng: 0 không, 1 mảnh, 2 dày
   end;
 
   { TPixView }
@@ -29,8 +34,9 @@ type
   private
     Canvas_: TPaintBox;
     Side: TScrollBox;
-    TbBright, TbContrast, TbSat: TTrackBar;
-    CbCrop, CbSize: TComboBox;
+    TbBright, TbContrast, TbSat, TbTemp, TbSharp: TTrackBar;
+    CbCrop, CbSize, CbLook, CbBorder: TComboBox;
+    ChkVig: TCheckBox;
     FPic: TPicture;
     FFiles: TStringList;
     FIdx: Integer;
@@ -94,6 +100,15 @@ uses
 const
   CROPS: array[0..6] of string = ('', '1:1', '4:3', '3:2', '16:9', '9:16', '4:5');
   SIZES: array[0..6] of Integer = (0, 3840, 2560, 1920, 1280, 1080, 800);
+  { bộ lọc màu – thứ tự trùng danh sách trong BuildSide }
+  LOOKS: array[0..7] of string = ('',
+    'hue=s=0',                                                              // đen trắng
+    'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131',  // nâu cổ điển
+    'curves=preset=vintage',                                                // hoài cổ
+    'curves=preset=strong_contrast',                                        // tương phản mạnh
+    'curves=preset=cross_process',                                          // phim màu
+    'curves=preset=lighter',                                                // sáng nhẹ
+    'negate');                                                              // âm bản
 
 function PixVF(const E: TPixEdit): string;
 var
@@ -123,8 +138,24 @@ begin
     if (E.Bright <> 0) or (E.Contrast <> 0) or (E.Sat <> 0) then
       f.Add(Format('eq=brightness=%s:contrast=%s:saturation=%s',
         [FNum(E.Bright / 100 * 0.35), FNum(1 + E.Contrast / 100), FNum(1 + E.Sat / 100)]));
+    if E.Temp <> 0 then
+      f.Add(Format('colortemperature=temperature=%d', [6500 - E.Temp * 30]));   // ấm = nhiệt độ màu thấp
+    if (E.Look > 0) and (E.Look <= High(LOOKS)) then
+      f.Add(LOOKS[E.Look]);
+    if E.Sharp > 0 then
+      f.Add(Format('unsharp=5:5:%s', [FNum(E.Sharp / 100 * 1.5)]))
+    else if E.Sharp < 0 then
+      f.Add(Format('gblur=sigma=%s', [FNum(-E.Sharp / 100 * 8)]));
+    if E.Vignette then
+      f.Add('vignette=PI/4.5');
     if E.LongEdge > 0 then
       f.Add(Format('scale=w=''if(gt(iw,ih),min(iw,%d),-2)'':h=''if(gt(iw,ih),-2,min(ih,%d))''', [E.LongEdge, E.LongEdge]));
+    if E.Border > 0 then
+    begin
+      a := IntToStr(IfThen(E.Border = 1, 2, 5));   // % cạnh dài
+      f.Add('pad=w=''iw+2*trunc(max(iw,ih)*' + a + '/200)'':h=''ih+2*trunc(max(iw,ih)*' + a + '/200)'':x=''trunc(max(iw,ih)*' +
+        a + '/200)'':y=''trunc(max(iw,ih)*' + a + '/200)'':color=white');
+    end;
     Result := '';
     for p := 0 to f.Count - 1 do
     begin
@@ -206,6 +237,7 @@ var
   l: TLabel;
 begin
   l := TLabel.Create(Self);
+  l.ShowAccelChar := False;
   l.Parent := Side;
   l.Caption := Cap;
   l.Font.Name := UIFontHead;
@@ -281,6 +313,49 @@ begin
   TbSat := SideTrack(y);
   y := y + S(46);
 
+  y := SideLabel(_('Nhiệt độ màu (lạnh – ấm)'), y);
+  TbTemp := SideTrack(y);
+  y := y + S(40);
+  y := SideLabel(_('Độ nét (mờ – nét)'), y);
+  TbSharp := SideTrack(y);
+  y := y + S(46);
+
+  y := SideLabel(_('Bộ lọc màu'), y);
+  CbLook := TComboBox.Create(Self);
+  CbLook.Parent := Side;
+  CbLook.Style := csDropDownList;
+  CbLook.Items.Add(_('Không'));
+  CbLook.Items.Add(_('Đen trắng'));
+  CbLook.Items.Add(_('Nâu cổ điển'));
+  CbLook.Items.Add(_('Hoài cổ'));
+  CbLook.Items.Add(_('Tương phản mạnh'));
+  CbLook.Items.Add(_('Phim màu'));
+  CbLook.Items.Add(_('Sáng nhẹ'));
+  CbLook.Items.Add(_('Âm bản'));
+  CbLook.ItemIndex := 0;
+  CbLook.SetBounds(S(14), y, S(234), S(28));
+  CbLook.OnChange := @ComboChange;
+  y := y + S(40);
+
+  ChkVig := TCheckBox.Create(Self);
+  ChkVig.Parent := Side;
+  ChkVig.Caption := _('Tối góc ảnh');
+  ChkVig.SetBounds(S(14), y, S(234), S(24));
+  ChkVig.OnChange := @ComboChange;
+  y := y + S(34);
+
+  y := SideLabel(_('Viền trắng'), y);
+  CbBorder := TComboBox.Create(Self);
+  CbBorder.Parent := Side;
+  CbBorder.Style := csDropDownList;
+  CbBorder.Items.Add(_('Không'));
+  CbBorder.Items.Add(_('Mảnh'));
+  CbBorder.Items.Add(_('Dày'));
+  CbBorder.ItemIndex := 0;
+  CbBorder.SetBounds(S(14), y, S(234), S(28));
+  CbBorder.OnChange := @ComboChange;
+  y := y + S(46);
+
   y := SideLabel(_('Kích thước (cạnh dài)'), y);
   CbSize := TComboBox.Create(Self);
   CbSize.Parent := Side;
@@ -306,8 +381,13 @@ begin
     TbBright.Position := 0;
     TbContrast.Position := 0;
     TbSat.Position := 0;
+    TbTemp.Position := 0;
+    TbSharp.Position := 0;
     CbCrop.ItemIndex := 0;
     CbSize.ItemIndex := 0;
+    CbLook.ItemIndex := 0;
+    CbBorder.ItemIndex := 0;
+    ChkVig.Checked := False;
   finally
     FLock := False;
   end;
@@ -492,6 +572,8 @@ begin
   FEdit.Bright := TbBright.Position;
   FEdit.Contrast := TbContrast.Position;
   FEdit.Sat := TbSat.Position;
+  FEdit.Temp := TbTemp.Position;
+  FEdit.Sharp := TbSharp.Position;
   EditChanged;
 end;
 
@@ -501,6 +583,9 @@ begin
     Exit;
   FEdit.Crop := CROPS[Max(0, CbCrop.ItemIndex)];
   FEdit.LongEdge := SIZES[Max(0, CbSize.ItemIndex)];
+  FEdit.Look := Max(0, CbLook.ItemIndex);
+  FEdit.Border := Max(0, CbBorder.ItemIndex);
+  FEdit.Vignette := ChkVig.Checked;
   EditChanged;
 end;
 

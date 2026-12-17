@@ -79,12 +79,13 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>unknown extensions: ffmpeg is asked – video opens in tVid, audio-only in tAud.</li>
 </ul>
 <p><strong>Home</strong> (or Esc) goes back; each mode keeps its work while you switch.</p>
+<p>In a narrow window or with large text, less used buttons show only their icon – hover to see the name.</p>
 <p><strong>Header</strong> (right): <strong>Language</strong> (VI / EN) · <strong>Text size</strong> (Aa, 90 – 175 %) · <strong>Guide</strong> (F1) · <strong>About</strong> · <strong>Settings</strong> (Ctrl+,). <strong>Update available</strong> only shows when there is a new version.</p>
 <p><strong>Settings</strong> pages:</p>
 <ul>
 <li><strong>General:</strong> language, text size, app suggestions in the status bar, data folder, clear temporary files;</li>
 <li><strong>Tools:</strong> status of ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
-<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit);</li>
+<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open tMediaKit with <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (right mode chosen automatically) or <code>tMediaKit --mode tvid|tkar|taud|tpix</code>;</li>
 <li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.</li>
 </ul>
 <h2 id="3-tpix--view--edit-images">3. tPix – view &amp; edit images</h2>
@@ -92,7 +93,10 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td>View</td><td>Open or drag in an image. ← → (Page Up / Page Down, Space) move through the folder</td></tr>
 <tr><td>Rotate, flip</td><td>Right panel, or <strong>R</strong> (rotate right), <strong>Shift+R</strong> (rotate left)</td></tr>
 <tr><td>Crop to ratio</td><td>1:1, 4:3, 3:2, 16:9, 9:16, 4:5 – centered</td></tr>
-<tr><td>Color</td><td>Brightness, Contrast, Saturation sliders</td></tr>
+<tr><td>Color</td><td>Brightness, Contrast, Saturation, <strong>Color temperature</strong> (cool – warm) sliders</td></tr>
+<tr><td>Sharpness</td><td>Right to sharpen, left to blur</td></tr>
+<tr><td>Color filter</td><td>Black &amp; white, Sepia, Vintage, Strong contrast, Cross process, Lighter, Negative</td></tr>
+<tr><td>Vignette, border</td><td><strong>Vignette</strong>; thin / thick <strong>White border</strong> (relative to the long edge)</td></tr>
 <tr><td>Resize</td><td>Long edge 3840 … 800 px</td></tr>
 <tr><td>Save</td><td><strong>Save a copy</strong> (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or <strong>Overwrite</strong> the original</td></tr>
 <tr><td>Batch</td><td><strong>Batch…</strong> → folder → format. The current edits apply to every image; output goes to a <code>tMediaKit</code> subfolder</td></tr>
@@ -102,15 +106,15 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Open</strong> an audio or video file.</li>
 <li><strong>Drag</strong> on the waveform to select; Shift+click extends. <strong>Scroll</strong> to zoom.</li>
 <li><strong>Space</strong> plays / stops the selection (or from the cursor).</li>
-<li>Selection commands: <strong>Cut</strong> (Delete), <strong>Keep selection</strong>, <strong>Silence</strong>, <strong>Fade in / out</strong>, <strong>Volume…</strong> (±dB). Whole-file commands: <strong>Normalize loudness</strong> (-16 LUFS), <strong>Reduce noise</strong>, <strong>Speed…</strong> (pitch kept), <strong>Change pitch…</strong> (semitones, speed kept), <strong>Reverse</strong>.</li>
-<li><strong>Ctrl+Z</strong> undo (30 steps). <strong>Save as…</strong> (Ctrl+S): MP3, M4A, FLAC, WAV, OGG, OPUS. <strong>Batch…</strong> converts a whole folder.</li>
+<li>Selection commands: <strong>Cut</strong> (Delete), <strong>Keep selection</strong>, <strong>Silence</strong>, <strong>Fade in / out</strong>, <strong>Volume…</strong> (±dB). Whole-file commands: <strong>Normalize loudness</strong> (-16 LUFS), <strong>Reduce noise</strong>, <strong>Speed…</strong> (pitch kept), <strong>Change pitch…</strong> (semitones, speed kept), <strong>Reverse</strong>. <strong>More effects</strong> (on the selection if there is one, otherwise the whole file): <strong>Bass boost</strong>, <strong>Treble boost</strong>, <strong>Echo</strong>, <strong>Room</strong> (light reverb), <strong>Compressor</strong>, <strong>Voice filter</strong> (cut rumble and hiss), <strong>Remove vocals</strong> (stereo); <strong>Trim silence at start and end</strong>; <strong>Insert silence</strong> and <strong>Mix in a file</strong> at the cursor (click the waveform to place it); <strong>Append a file</strong>.</li>
+<li><strong>Ctrl+Z</strong> undo (30 steps), <strong>Ctrl+Y</strong> redo. <strong>Save as…</strong> (Ctrl+S): MP3, M4A, FLAC, WAV, OGG, OPUS. <strong>Batch…</strong> converts a whole folder.</li>
 </ol>
 <h2 id="5-tkar--make-karaoke">5. tKar – make karaoke</h2>
 <ol>
 <li><strong>Open music.</strong></li>
 <li><strong>Lyrics:</strong> paste on the left, <strong>one line per sung line</strong>; or <strong>Open lyrics</strong>: <code>.txt</code>, <code>.lrc</code> (incl. enhanced), <code>.srt</code>, <code>.ass</code> / <code>.ssa</code> (Aegisub, word timing kept), <code>.ksc</code> (Kara Title Maker / Sayatoo, experimental), <code>.kar</code> / <code>.mid</code> (MIDI lyrics – if the MIDI has no audio the app offers to render it with FluidSynth, a one-time ~35 MB download) and UltraStar <code>.txt</code>. <strong>Duets:</strong> start a line with <code>[Male]</code>, <code>[Female]</code> or <code>[Duet]</code> (Vietnamese <code>[Nam]</code>, <code>[Nữ]</code>, <code>[Song ca]</code> also work); <code>[Chung]</code> returns to the normal colour.</li>
 <li><strong>Sync:</strong> <strong>Auto-sync lyrics</strong> (whisper.cpp listens and matches each word), or <strong>Sync with Space</strong> – press Space as each line starts (tick <strong>Sync each word with Space</strong> to tap every word), Esc to stop. Click a line to open the <strong>word editor</strong>: waveform plus one block per word – <strong>drag block edges</strong> to fix timing, double-click a word to listen, scroll to zoom; <strong>Play line</strong>, <strong>Play slow ×0.75</strong> and <strong>Loop line</strong> help you check. <strong>0.1 s earlier / later</strong> shifts everything.</li>
-<li><strong>Options:</strong> Vocals – keep / <strong>Remove vocals (filter)</strong> / <strong>AI vocal separation (Demucs</strong>, <code>pip install demucs</code>); Key ±6; Speed ×0.8 – ×1.2; <strong>Countdown</strong> dots; Title / Artist; background image or looping video.</li>
+<li><strong>Options:</strong> Vocals – keep / <strong>Remove vocals (filter)</strong> / <strong>AI vocal separation (Demucs</strong>, <code>pip install demucs</code>); Key ±6; Speed ×0.8 – ×1.2; <strong>Countdown</strong> dots; Title / Artist. <strong>Text style &amp; background:</strong> text size (small / medium / large / extra large), sung-text colour (yellow, orange, green, cyan, pink, red), background image or looping video / dark colour. Saved in the <code>.tmkk</code> project and used by <strong>Save lyrics</strong> (ASS) too.</li>
 <li><strong>Preview</strong> 20 seconds, then <strong>Export MP4</strong> (1920 × 1080, two alternating lines, word-by-word colour fill), or <strong>Export backing track</strong> (MP3 / M4A / WAV / FLAC).</li>
 <li><strong>Save lyrics</strong> as ASS (Aegisub), enhanced LRC or plain text.</li>
 <li><strong>Save project (Ctrl+S)</strong> as <code>.tmkk</code>; <strong>Batch export…</strong> renders every <code>.tmkk</code> project in a folder.</li>
@@ -130,7 +134,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>overlay:</strong> position (corners, centre), size 10 – 100 %;</li>
 <li><strong>audio:</strong> volume, fade in / out.</li>
 </ul></li>
-<li><strong>Split (S)</strong>, <strong>Delete</strong>, <strong>Move clip left / right</strong>.</li>
+<li><strong>Split (S)</strong>, <strong>Delete</strong>, <strong>Move clip left / right</strong>, <strong>Duplicate clip</strong> (Ctrl+D). <strong>Undo</strong> (Ctrl+Z) / <strong>Redo</strong> (Ctrl+Y) any timeline or option change. <strong>Save frame</strong> at the playhead as a PNG / JPG image (source resolution, colour / rotation / flip applied).</li>
 <li><strong>Text:</strong> move the playhead → <strong>Text</strong> → content and seconds.</li>
 <li><strong>Overlay:</strong> logo / image (top right, until the end) or a small video (picture-in-picture, bottom right).</li>
 <li><strong>Audio:</strong> voice-over or sound effects at the playhead. Dropping music into tVid also adds it here.</li>

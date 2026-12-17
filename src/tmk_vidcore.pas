@@ -117,6 +117,8 @@ procedure AddClip(var P: TVidProject; const C: TVidClip);
 { tách clip tại thời điểm T trên timeline; False nếu T sát mép clip }
 function SplitAt(var P: TVidProject; T: Double): Boolean;
 procedure DeleteClip(var P: TVidProject; Idx: Integer);
+{ chèn bản sao clip Idx ngay sau nó }
+procedure DuplicateClip(var P: TVidProject; Idx: Integer);
 procedure MoveClip(var P: TVidProject; Idx, Delta: Integer);
 procedure AddText(var Arr: TVidTexts; const Txt: string; T0, T1: Double; APos: TTextPos);
 procedure DeleteText(var Arr: TVidTexts; Idx: Integer);
@@ -327,6 +329,19 @@ begin
   for j := Idx to High(P.Clips) - 1 do
     P.Clips[j] := P.Clips[j + 1];
   SetLength(P.Clips, Length(P.Clips) - 1);
+end;
+
+procedure DuplicateClip(var P: TVidProject; Idx: Integer);
+var
+  i: Integer;
+begin
+  if (Idx < 0) or (Idx > High(P.Clips)) then
+    Exit;
+  SetLength(P.Clips, Length(P.Clips) + 1);
+  for i := High(P.Clips) downto Idx + 2 do
+    P.Clips[i] := P.Clips[i - 1];
+  P.Clips[Idx + 1] := P.Clips[Idx];
+  P.Clips[Idx + 1].Trans := '';
 end;
 
 procedure MoveClip(var P: TVidProject; Idx, Delta: Integer);
