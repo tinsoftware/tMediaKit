@@ -210,7 +210,7 @@ procedure TKarView.BuildOpts;
 var
   x, k: Integer;
   b: TTmkButton;
-  keys, tempos: array of string;
+  keys, tlist: array of string;
 begin
   Opts := TPanel.Create(Self);
   Opts.Parent := Work;
@@ -227,10 +227,10 @@ begin
     if k > 0 then keys[k + 6] := '+' + IntToStr(k) else keys[k + 6] := IntToStr(k);
   CbKey := OptCombo(x, S(64), keys);
   x := OptLabel(_('Tốc độ'), x);
-  SetLength(tempos, Length(TEMPOS));
+  SetLength(tlist, Length(TEMPOS));
   for k := 0 to High(TEMPOS) do
-    tempos[k] := '×' + FormatFloat('0.00', TEMPOS[k], DotFmt);
-  CbTempo := OptCombo(x, S(80), tempos);
+    tlist[k] := '×' + FormatFloat('0.00', TEMPOS[k], DotFmt);
+  CbTempo := OptCombo(x, S(80), tlist);
 
   ChkCount := TCheckBox.Create(Self);
   ChkCount.Parent := Opts;
