@@ -41,12 +41,19 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tkit_link`, `tkit_license`, `tkit_ed25519`, `tkit_sha256` | lõi chung tKit – **chép y nguyên** từ tFolderAudit / tVideoAuto, không sửa ở đây | không |
 | `tmk_ui` | màu, `S()` / `FS()`, phông, biểu tượng Lucide, `TTmkButton`, `TTmkHeader`, `TTmkPromo` – chép từ `tva_ui` | có |
 | `tmk_field`, `tmk_menu` | ô nhập, ô số, thẻ trang, ô tích, menu tự vẽ – chép từ `tva_field`, `tva_menu` | có |
-| `tmk_main` | cửa sổ chính: thanh đầu + 4 thẻ chế độ, kéo thả file → `OpenMode` | có |
+| `tmk_tools` | tải ffmpeg / ffprobe / ffplay, whisper.cpp + mô hình ggml về `ToolsDir` / `DataDir/models` (theo `tva_ytdlp`, `tva_subs`); `TMK_FFMPEG_DIR`, `TMK_WHISPER` khi thử | không |
+| `tmk_media` | `Probe` (ffprobe), `FFRun`, `GrabFrame`, `AudioPeaks` (PCM 8 kHz), `FilterPath` (đường dẫn trong bộ lọc), `TempName` / `CleanTemp` (`DataDir/tmp`), `PlayFile` / `StopPlay` (ffplay), `TFFTask` (ffmpeg trong luồng nền, tiến độ từ `-progress`) | không |
+| `tmk_karcore` | lõi karaoke: dòng / chữ có thời gian, đọc LRC (cả nâng cao) / ASS `\k` / SRT / txt, `KarFillTimes`, ghi ASS karaoke 2 dòng `\kf` + LRC nâng cao, `KarAlign` (so khớp lời với từ whisper, Needleman–Wunsch, có / không dấu) | không |
+| `tmk_vidcore` | lõi tVid: `TVidProject` (clip, chữ, phụ đề, nhạc nền, khung, nền mờ), tách / xóa / đổi chỗ, `.tmkv` (JSON), `ImportEdl` (CMX 3600), `SaveTextsAss`, `ExportArgs` (filter_complex: trim + tốc độ + khung → concat → ass → amix) | không |
+| `tmk_view` | `TModeView` – khung chung mỗi chế độ: thanh nút (Trang chính đầu tiên), dòng trạng thái, một việc nền (`RunFF` / `RunWork`, hỏi theo bộ đếm giờ), `NeedFF` / `NeedWhisper` (hỏi rồi tải), hộp thoại mở / lưu | có |
+| `tmk_pix` | tPix – xem & sửa ảnh (chuỗi bộ lọc `PixVF`), hàng loạt | có |
+| `tmk_aud` | tAud – `TWaveView` + sửa trên bản làm việc WAV, hoàn tác bằng chồng file tạm, hàng loạt | có |
+| `tmk_kar` | tKar – soạn / canh lời, xem thử, xuất MP4 (`RenderArgs`) | có |
+| `tmk_vid` | tVid – `TTimeline`, khung xem trước, chữ / phụ đề / nhạc, xuất | có |
+| `tmk_main` | cửa sổ chính: thanh đầu + 4 thẻ; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
 
-Sắp có (theo `docs/prd.md`): `tmk_tools` (tải ffmpeg / mpv / whisper.cpp về `tools/`, theo `tva_ytdlp`), `tmk_proc`
-(chuỗi xử lý ffmpeg, từ `tva_proc`), `tmk_player` (mpv nhúng `--wid` + JSON IPC), `tmk_wave` (dạng sóng: ffmpeg → PCM),
-`tmk_kar*` (đọc / ghi ASS, KSC, KFN, KAR, LRC), `tmk_subs` (whisper.cpp, từ `tva_subs`), `tmk_license`, `tmk_update`,
-`tmk_kitlink`, `tmk_mcp`.
+Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – xem trước thời gian thực), tách giọng AI
+(demucs.cpp / ONNX), đọc KFN / KSC / KAR / `.prproj` / FCPXML, `tmk_license`, `tmk_update`, `tmk_kitlink`, `tmk_mcp`.
 
 - Luồng nền **không gọi ngược** vào giao diện: giao diện hỏi trạng thái theo bộ đếm giờ rồi vẽ lại (như `JobMgr.Version` của tVideoAuto).
 - Không giữ khóa trong lúc chờ mạng / tiến trình con.
@@ -64,10 +71,16 @@ Sắp có (theo `docs/prd.md`): `tmk_tools` (tải ffmpeg / mpv / whisper.cpp v�
   `lang/en.po`** theo `docs/thuat-ngu.md` (commit `.pot`, `.po`, `src/tmk_lang_data.inc`). Chuỗi kỹ thuật không dịch: thêm
   `{noi18n}` cuối dòng. CI chạy `scripts/i18n.py --check`.
 - Lỗi của công cụ ngoài (ffmpeg…) giữ nguyên văn để dò; chỉ dịch khi hiển thị.
+- **Tên trùng:** Pascal không phân biệt hoa thường – biến cục bộ / trường của chế độ không được trùng thành viên của
+  TPanel / TControl / TModeView (`Info`, `Font`, `Active`, `Cursor`… – CI đã bắt các lỗi này). Trường riêng của control tự vẽ
+  tránh tên trường private của LCL (`FCursor`…).
+- Việc nặng (ffmpeg, whisper, tải công cụ) luôn qua `RunFF` / `RunWork` của `TModeView`; thủ tục chạy nền chỉ ghi vào trường
+  của chế độ, không đụng control – kết quả xử lý ở hàm `…Done` trên luồng giao diện.
 
 ## Kiểm tra
 
 - Windows: `lazbuild tmk.lpi`; Linux: `lazbuild --ws=gtk2 tmk.lpi`; dòng lệnh `fpc -O2 -dTMK_CONSOLE -Fusrc -FUlib/cli -FEbin tmkcli.lpr`.
-- `tMediaKit-cli --detect` với bộ file mẫu (CI kiểm tra mỗi chế độ nhận đúng đuôi file).
+- CI (Linux) chạy thử `--detect`, `--kar-convert` (LRC nâng cao ↔ ASS `\kf`) và `--vid-args` + dựng thật video 2 clip từ EDL
+  bằng ffmpeg rồi kiểm thời lượng. Lỗi biên dịch hiện thành annotation `::error::` (đọc được qua API không cần quyền quản trị).
 - Giao diện: thử ở **1400×1000** và **1280×620**, cỡ 90–175% (tGKIT mục 1).
 - CI: `.github/workflows/build.yml` – build Linux + Windows, chạy thử CLI, đóng gói `tMediaKit-win64.zip`.

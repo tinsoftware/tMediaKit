@@ -670,10 +670,6 @@ msgstr ""
 msgid "Đã lưu lời: "
 msgstr ""
 
-#: src/tmk_karcore.pas:80
-msgid "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
-msgstr ""
-
 #: src/tmk_main.pas:198
 msgid "Bạn muốn làm gì?"
 msgstr ""
@@ -1191,7 +1187,7 @@ msgid "Về màn hình chính (Esc)"
 msgstr ""
 
 #: src/tmk_view.pas:254 src/tmk_view.pas:268
-msgid "Đang có việc chạy – chờ xong hoặc bấm Dừng."
+msgid "Đang có việc chạy – chờ xong rồi thử lại."
 msgstr ""
 
 #: src/tmk_view.pas:319

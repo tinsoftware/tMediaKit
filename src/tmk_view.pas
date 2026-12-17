@@ -251,7 +251,7 @@ begin
   Result := not Busy;
   if not Result then
   begin
-    Info(_('Đang có việc chạy – chờ xong hoặc bấm Dừng.'));
+    Info(_('Đang có việc chạy – chờ xong rồi thử lại.'));
     Exit;
   end;
   FJobMsg := Msg;
@@ -265,7 +265,7 @@ begin
   Result := not Busy;
   if not Result then
   begin
-    Info(_('Đang có việc chạy – chờ xong hoặc bấm Dừng.'));
+    Info(_('Đang có việc chạy – chờ xong rồi thử lại.'));
     Exit;
   end;
   FJobMsg := Msg;

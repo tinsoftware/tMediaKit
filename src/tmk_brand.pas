@@ -10,7 +10,7 @@ interface
 const
   AppName      = 'tMediaKit';
   AppNameRest  = 'MediaKit';               // phần sau chữ "t" (màu xanh #3d9bff)
-  AppVersion   = '0.1.0';
+  AppVersion   = '0.2.0';
   { nguồn cập nhật, hỏi lần lượt (như tVideoAuto): 1. kho chỉ chứa bản phát hành (công khai) · 2. kho mã nguồn ·
     3. tệp JSON trên tinsoftware.net }
   UpdateRepo   = 'tinsoftware/tMediaKit-releases';
