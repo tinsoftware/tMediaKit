@@ -44,6 +44,7 @@ type
     // việc nền
     FMatched: Integer;
     FOut, FPreview, FMidiSrc, FMidiWav: string;
+    FCdg, FCdgAudio, FCdgOut: string;   // CD+G (MP3+G) → MP4
     FBatch: TStringList;
     FBatchDone, FBatchFail: Integer;
     FBatchLog: string;
@@ -80,6 +81,9 @@ type
     procedure MidiAfterTools(Sender: TObject);
     procedure MidiWork;
     procedure MidiDone(Ok: Boolean; const Err: string);
+    procedure OpenCdg(const FN: string);
+    procedure CdgAfterFF(Sender: TObject);
+    procedure CdgDone(Ok: Boolean; const Err: string);
     procedure OpenProjClick(Sender: TObject);
     procedure SaveProjClick(Sender: TObject);
     procedure AutoClick(Sender: TObject);
@@ -716,7 +720,9 @@ procedure TKarView.OpenLyricsClick(Sender: TObject);
 var
   fn: string;
 begin
-  if AskOpen(_('Lời bài hát') + '|*.txt;*.lrc;*.ass;*.ssa;*.srt;*.ksc;*.kar;*.mid;*.midi|' + _('Mọi file') + '|*.*', fn) then
+  if AskOpen(_('Lời / file karaoke') + '|*.txt;*.lrc;*.ass;*.ssa;*.srt;*.ksc;*.kar;*.mid;*.midi;*.kfn;*.kbp;*.cdg;*.zip|' +
+    'KaraFun (.kfn)|*.kfn|KAR / MIDI|*.kar;*.mid;*.midi|Aegisub (.ass)|*.ass;*.ssa|Karaoke Builder (.kbp)|*.kbp|' +   {noi18n}
+    'CD+G / MP3+G (.cdg, .zip)|*.cdg;*.zip|' + _('Mọi file') + '|*.*', fn) then   {noi18n}
     LoadLyrics(fn);
 end;
 
@@ -726,9 +732,19 @@ var
   L: TKarLines;
   meta: TKarMeta;
 begin
+  e := LowerCase(ExtractFileExt(FN));
+  if (e = '.cdg') or (e = '.zip') then
+  begin
+    OpenCdg(FN);
+    Exit;
+  end;
   if not KarLoadEx(FN, L, meta, err) then
   begin
-    Fail(_('Không đọc được lời: ') + err);
+    if err = 'encrypted' then   {noi18n}
+      Fail(_('File KaraFun này được mã hóa. tMediaKit chỉ đọc file KFN không mã hóa (không bẻ khóa nội dung có bản quyền).') + ' ' +
+        _('Nếu là bài của bạn, hãy lưu lại trong KaraFun Studio mà không bật mã hóa, hoặc xuất lời ra LRC / ASS rồi mở.'))
+    else
+      Fail(_('Không đọc được lời: ') + err);
     Exit;
   end;
   FP.Lines := L;
@@ -741,10 +757,13 @@ begin
   SetMemoFromLines;
   RefreshList;
   FDirty := True;
+  if (meta.Bg <> '') and FileExists(meta.Bg) and (FP.Bg = '') then
+    FP.Bg := meta.Bg;
   if (meta.Audio <> '') and FileExists(meta.Audio) and (FP.Audio = '') then
-    OpenFile(meta.Audio);
+    OpenFile(meta.Audio)
+  else if (e = '.kfn') and (FP.Audio = '') then
+    Info(_('Đã mở lời từ file KaraFun. Nhạc trong file này được mã hóa hoặc không có – hãy bấm Mở nhạc để chọn file nhạc.'));
   // KAR / MIDI chưa có nhạc → phát MIDI ra âm thanh bằng FluidSynth
-  e := LowerCase(ExtractFileExt(FN));
   if ((e = '.kar') or (e = '.mid') or (e = '.midi')) and (FP.Audio = '') then
   begin
     FMidiSrc := FN;
@@ -752,6 +771,63 @@ begin
       mtConfirmation, [mbYes, mbNo], 0) = mrYes then
       NeedFF(@MidiAfterTools);
   end;
+end;
+
+{ CD+G (MP3+G): hình karaoke dựng sẵn từng điểm ảnh, không có lời dạng chữ để sửa → chuyển thẳng thành video MP4 }
+procedure TKarView.OpenCdg(const FN: string);
+var
+  dir, aud: string;
+begin
+  if SameText(ExtractFileExt(FN), '.zip') then
+  begin
+    dir := IncludeTrailingPathDelimiter(DataDir) + 'cdg' + PathDelim + ChangeFileExt(ExtractFileName(FN), '');
+    try
+      if not KarMp3gUnzip(FN, dir, FCdg, aud) then
+      begin
+        Fail(_('Gói .zip không có file .cdg (MP3+G).'));
+        Exit;
+      end;
+    except
+      on Ex: Exception do
+      begin
+        Fail(_('Không giải nén được: ') + Ex.Message);
+        Exit;
+      end;
+    end;
+  end
+  else
+  begin
+    FCdg := FN;
+    aud := KarCdgAudio(FN);
+  end;
+  if aud = '' then
+  begin
+    Info(_('Không thấy file nhạc cùng tên cạnh file .cdg. Chọn file nhạc của bài (MP3…).'));
+    if not AskOpen(_('Nhạc') + '|*.mp3;*.ogg;*.wav;*.flac;*.m4a|' + _('Mọi file') + '|*.*', aud) then
+      Exit;
+  end;
+  FCdgAudio := aud;
+  if MessageDlg(AppName, _('CD+G (MP3+G) là karaoke dựng sẵn dạng hình, không có lời dạng chữ để sửa. Chuyển thành video MP4 (1920 × 1080)?'),
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    Exit;
+  if not AskSave(ChangeFileExt(ExtractFileName(FCdg), '.mp4'), 'MP4|*.mp4', FCdgOut) then   {noi18n}
+    Exit;
+  if ExtractFileExt(FCdgOut) = '' then
+    FCdgOut := FCdgOut + '.mp4';
+  NeedFF(@CdgAfterFF);
+end;
+
+procedure TKarView.CdgAfterFF(Sender: TObject);
+begin
+  RunFF(KarCdgArgs(FCdg, FCdgAudio, FCdgOut), Probe(FCdgAudio).Duration, _('Đang chuyển CD+G sang MP4'), @CdgDone);
+end;
+
+procedure TKarView.CdgDone(Ok: Boolean; const Err: string);
+begin
+  if Ok then
+    SetStatus(_('Đã xuất: ') + FCdgOut)
+  else
+    Fail(_('Không chuyển được CD+G: ') + Err);
 end;
 
 procedure TKarView.MidiAfterTools(Sender: TObject);

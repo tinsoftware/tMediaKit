@@ -15,7 +15,7 @@ function RunCli: Integer;
 implementation
 
 uses
-  SysUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink;
+  SysUtils, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink;
 
 function KarProject(const Lyr, Audio, Dst: string): Integer;
 var
@@ -46,8 +46,33 @@ end;
 function KarRender(const Src, Dst: string): Integer;
 var
   p: TKarProject;
-  err, ass, e: string;
+  err, ass, e, cdg, aud: string;
 begin
+  // CD+G / gói MP3+G (.zip) → MP4
+  e := LowerCase(ExtractFileExt(Src));
+  if (e = '.cdg') or (e = '.zip') then
+  begin
+    if e = '.zip' then
+    begin
+      if not KarMp3gUnzip(Src, TempName(''), cdg, aud) then
+      begin
+        WriteLn(StdErr, Format(_('Gói không có file .cdg: %s'), [Src]));
+        Exit(1);
+      end;
+    end
+    else
+    begin
+      cdg := Src;
+      aud := KarCdgAudio(Src);
+    end;
+    if (FFmpegExe = '') or not FFRun(KarCdgArgs(cdg, aud, Dst), err) then
+    begin
+      WriteLn(StdErr, IfThen(FFmpegExe = '', _('Chưa có ffmpeg.'), err));
+      Exit(1);
+    end;
+    WriteLn(Dst);
+    Exit(0);
+  end;
   if not KarLoadProject(Src, p, err) then
   begin
     WriteLn(StdErr, Format(_('Không đọc được project: %s (%s)'), [Src, err]));
@@ -136,7 +161,7 @@ begin
   WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
   WriteLn('  tMediaKit-cli --kar-project <lời> <nhạc> <project.tmkk>');   {noi18n}
   WriteLn('      ', _('tạo project karaoke từ file lời (có thời gian) và file nhạc'));
-  WriteLn('  tMediaKit-cli --kar-render <project.tmkk> <kết quả.mp4|mp3|m4a|wav>');   {noi18n}
+  WriteLn('  tMediaKit-cli --kar-render <project.tmkk|bài.cdg|bài.zip> <kết quả.mp4|mp3|m4a|wav>');   {noi18n}
   WriteLn('      ', _('dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg'));
   WriteLn('  tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <kết quả.tmkv>');   {noi18n}
   WriteLn('      ', _('nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut thành project tVid'));

@@ -1476,6 +1476,10 @@ begin
     FDirty := False;
     Tl.SetHead(0);
   end
+  else if e = '.prproj' then
+    Info(_('File .prproj là project Premiere Pro (định dạng riêng, đổi theo từng phiên bản).') + ' ' +
+      _('Trong Premiere: chọn sequence › File › Export › Final Cut Pro XML…, rồi bấm Nhập project và chọn file .xml đó.') + ' ' +
+      _('tVid lấy được clip, tốc độ, chuyển cảnh, lớp phủ, âm thanh và chữ.'))
   else if IsImportable(FN) then
     LoadImport(FN)
   else

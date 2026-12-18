@@ -210,6 +210,8 @@ jobs:
           ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 out/karaoke.mp4 | grep -q '1920,1080'
           ./bin/tMediaKit-cli --kar-render out/bai.tmkk out/beat.mp3
           test -s out/beat.mp3
+          # định dạng karaoke khác: KAR mã VNI / TCVN3 / bọc RIFF, KaraFun .kfn (thường + mã hóa), .kbp, CD+G, MP3+G .zip
+          TMK_DATA=out/data python3 scripts/test_kar_formats.py ./bin/tMediaKit-cli out/fmt
           # tVid: EDL (CMX 3600) → lệnh ffmpeg; dựng thật 2 clip từ video mẫu do ffmpeg tạo
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=d=6:s=640x360:r=25 -f lavfi -i sine=d=6 -shortest -c:v libx264 -c:a aac -y out/mau/clip.mp4
           printf 'TITLE: thu\nFCM: NON-DROP FRAME\n\n001  AX  V  C  00:00:01:00 00:00:03:00 00:00:00:00 00:00:02:00\n* FROM CLIP NAME: clip.mp4\n002  AX  V  C  00:00:04:00 00:00:05:12 00:00:02:00 00:00:03:12\n* FROM CLIP NAME: clip.mp4\n' > out/mau/thu.edl

@@ -41,6 +41,7 @@ type
   { thông tin đi kèm file lời (UltraStar, KAR): tên bài, ca sĩ, file nhạc }
   TKarMeta = record
     Title, Artist, Audio: string;
+    Bg: string;            // ảnh nền đi kèm (KFN)
   end;
 
   { từ nhận dạng (whisper) }
@@ -89,7 +90,7 @@ function NormWord(const S: string; Fold: Boolean): string;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser;
+  StrUtils, Math, RegExpr, fpjson, jsonparser, tmk_vnenc, tmk_kfn, tmk_sys;
 
 function DotFS: TFormatSettings;
 begin
@@ -310,6 +311,38 @@ end;
 { ───────── đọc ───────── }
 
 { "01:02.50" / "1:02:03.5" → giây; -1 nếu sai }
+{ đọc file chữ: BOM UTF-8 / UTF-16 LE / BE, còn lại đoán UTF-8 / TCVN3 / VNI / Windows-1252 → UTF-8 }
+procedure LoadTextFile(SL: TStrings; const FN: string);
+var
+  fs: TFileStream;
+  b: RawByteString;
+  u: UnicodeString;
+  i: Integer;
+begin
+  fs := TFileStream.Create(FN, fmOpenRead or fmShareDenyNone);
+  try
+    SetLength(b, fs.Size);
+    if fs.Size > 0 then
+      fs.ReadBuffer(b[1], fs.Size);
+  finally
+    fs.Free;
+  end;
+  if (Length(b) >= 2) and (((b[1] = #$FF) and (b[2] = #$FE)) or ((b[1] = #$FE) and (b[2] = #$FF))) then
+  begin
+    SetLength(u, (Length(b) - 2) div 2);
+    for i := 1 to Length(u) do
+      if b[1] = #$FF then
+        u[i] := WideChar(Ord(b[2 * i + 1]) or (Ord(b[2 * i + 2]) shl 8))
+      else
+        u[i] := WideChar((Ord(b[2 * i + 1]) shl 8) or Ord(b[2 * i + 2]));
+    SL.Text := UTF8Encode(u);
+    Exit;
+  end;
+  if (Length(b) >= 3) and (b[1] = #$EF) and (b[2] = #$BB) and (b[3] = #$BF) then
+    Delete(b, 1, 3);
+  SL.Text := VnDecode(b);
+end;
+
 function ClockSec(const S: string): Double;
 var
   n, i: Integer;
@@ -349,7 +382,7 @@ begin
   role := ROLE_NONE;
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(FN);
+    LoadTextFile(sl, FN);
     for i := 0 to sl.Count - 1 do
     begin
       s := Trim(sl[i]);
@@ -431,7 +464,7 @@ begin
   L := nil;
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(FN);
+    LoadTextFile(sl, FN);
     for i := 0 to sl.Count - 1 do
     begin
       s := sl[i];
@@ -544,7 +577,7 @@ begin
   L := nil;
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(FN);
+    LoadTextFile(sl, FN);
     i := 0;
     while i < sl.Count do
     begin
@@ -661,7 +694,7 @@ begin
   gap := 0;
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(FN);
+    LoadTextFile(sl, FN);
     for i := 0 to sl.Count - 1 do
     begin
       s := TrimRight(sl[i]);
@@ -770,7 +803,7 @@ begin
   L := nil;
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(FN);
+    LoadTextFile(sl, FN);
     for i := 0 to sl.Count - 1 do
     begin
       s := Trim(sl[i]);
@@ -843,52 +876,10 @@ end;
 { ───────── KAR / MIDI (lời trong sự kiện meta) ───────── }
 
 { chuỗi không phải UTF-8 hợp lệ → coi là Windows-1252 (KAR cũ) }
+{ chuỗi byte (UTF-8, Windows-1252, TCVN3 hoặc VNI) → UTF-8 }
 function ToUtf8(const S: RawByteString): string;
-const
-  CP1252: array[$80..$9F] of Word = ($20AC, $81, $201A, $192, $201E, $2026, $2020, $2021, $2C6, $2030, $160, $2039, $152, $8D,
-    $17D, $8F, $90, $2018, $2019, $201C, $201D, $2022, $2013, $2014, $2DC, $2122, $161, $203A, $153, $9D, $17E, $178);
-var
-  i, n: Integer;
-  u: UnicodeString;
-  c: Byte;
-  ok: Boolean;
 begin
-  // kiểm tra UTF-8
-  ok := True;
-  i := 1;
-  while ok and (i <= Length(S)) do
-  begin
-    c := Ord(S[i]);
-    if c < $80 then n := 0
-    else if (c and $E0) = $C0 then n := 1
-    else if (c and $F0) = $E0 then n := 2
-    else if (c and $F8) = $F0 then n := 3
-    else
-    begin
-      ok := False;
-      Break;
-    end;
-    Inc(i);
-    while (n > 0) and ok do
-    begin
-      if (i > Length(S)) or ((Ord(S[i]) and $C0) <> $80) then
-        ok := False;
-      Inc(i);
-      Dec(n);
-    end;
-  end;
-  if ok then
-    Exit(S);
-  u := '';
-  for i := 1 to Length(S) do
-  begin
-    c := Ord(S[i]);
-    if (c >= $80) and (c <= $9F) then
-      u := u + WideChar(CP1252[c])
-    else
-      u := u + WideChar(c);
-  end;
-  Result := UTF8Encode(u);
+  Result := VnDecode(S);
 end;
 
 type
@@ -920,6 +911,7 @@ var
   hasLyric: Boolean;
   syl: string;
   newWord: Boolean;
+  enc: TVnEnc;
 
   function U8: Byte;
   begin
@@ -988,6 +980,22 @@ begin
     fs.Free;
   end;
   pos := 0;
+  // vỏ RIFF RMID (một số .mid / .kar): "RIFF" <cỡ> "RMID" "data" <cỡ> <MIDI chuẩn>
+  if (Length(buf) > 20) and (buf[0] = Ord('R')) and (buf[1] = Ord('I')) and (buf[2] = Ord('F')) and (buf[3] = Ord('F')) and
+    (buf[8] = Ord('R')) and (buf[9] = Ord('M')) and (buf[10] = Ord('I')) and (buf[11] = Ord('D')) then
+  begin
+    i := 12;
+    while i + 8 <= Length(buf) do
+    begin
+      len := buf[i + 4] or (buf[i + 5] shl 8) or (buf[i + 6] shl 16) or (Int64(buf[i + 7]) shl 24);
+      if (buf[i] = Ord('d')) and (buf[i + 1] = Ord('a')) and (buf[i + 2] = Ord('t')) and (buf[i + 3] = Ord('a')) then
+      begin
+        buf := Copy(buf, i + 8, len);
+        Break;
+      end;
+      i := i + 8 + len + (len and 1);
+    end;
+  end;
   if (Length(buf) < 14) or (buf[0] <> Ord('M')) or (buf[1] <> Ord('T')) or (buf[2] <> Ord('h')) or (buf[3] <> Ord('d')) then
     Exit;
   pos := 4;
@@ -1068,11 +1076,20 @@ begin
         tempos[j] := tempos[j - 1];
         tempos[j - 1] := tmp;
       end;
-  hasLyric := False;
+  // lời ở sự kiện lyric (5) hay text (1, chuẩn .kar Soft Karaoke): chọn loại có nhiều mẩu lời hơn
+  // (nhiều file có cả hai – một loại chỉ chứa tên bài / bản quyền)
+  j := 0;
   for i := 0 to High(texts) do
-    if (texts[i].Kind = 5) and (Trim(texts[i].Text) <> '') then
-      hasLyric := True;
+    if (Trim(texts[i].Text) <> '') and ((texts[i].Text[1] <> '@') or (texts[i].Kind = 5)) then
+      if texts[i].Kind = 5 then Inc(j) else Dec(j);
+  hasLyric := j > 0;
   if hasLyric then useKind := 5 else useKind := 1;
+  // bảng mã đoán trên toàn bộ lời (một mẩu ngắn không đủ để đoán)
+  s := '';
+  for i := 0 to High(texts) do
+    if texts[i].Kind = useKind then
+      s := s + texts[i].Text + ' ';
+  enc := VnGuess(s);
   ws := nil;
   for i := 0 to High(texts) do
   begin
@@ -1084,8 +1101,8 @@ begin
       // @T tên bài, @L ngôn ngữ, @I thông tin… (chuẩn .kar)
       if (Length(s) > 2) and (s[2] = 'T') then
       begin
-        if Meta.Title = '' then Meta.Title := Trim(ToUtf8(Copy(s, 3, MaxInt)))
-        else if Meta.Artist = '' then Meta.Artist := Trim(ToUtf8(Copy(s, 3, MaxInt)));
+        if Meta.Title = '' then Meta.Title := Trim(VnDecodeAs(Copy(s, 3, MaxInt), enc))
+        else if Meta.Artist = '' then Meta.Artist := Trim(VnDecodeAs(Copy(s, 3, MaxInt), enc));
       end;
       Continue;
     end;
@@ -1099,7 +1116,7 @@ begin
     newWord := (Length(ws) = 0) or ((s <> '') and (s[1] = ' '));
     if (Length(ws) > 0) and (ws[High(ws)].Text <> '') and (ws[High(ws)].Text[Length(ws[High(ws)].Text)] = ' ') then
       newWord := True;
-    syl := ToUtf8(s);
+    syl := VnDecodeAs(s, enc);
     j := Length(syl);
     while (j > 0) and (syl[j] in [#10, #13]) do
       Dec(j);
@@ -1143,6 +1160,72 @@ begin
   Result := Length(L) > 0;
 end;
 
+{ Karaoke Builder Studio (.kbp): mỗi âm tiết một dòng "chữ/ bắt đầu/ kết thúc/ kiểu" (1/100 giây); âm tiết kết thúc
+  bằng dấu cách là hết chữ; dòng tiêu đề (C1/A/…), PAGEV2, dòng trống là sang câu mới; dòng ' là chú thích }
+function LoadKbp(const FN: string; out L: TKarLines): Boolean;
+var
+  sl: TStringList;
+  re: TRegExpr;
+  i: Integer;
+  ws: TKarWords;
+  syl: string;
+  a, b: Double;
+  endWord: Boolean;
+
+  procedure Flush;
+  begin
+    if Length(ws) > 0 then
+    begin
+      ws[High(ws)].Text := Trim(ws[High(ws)].Text);
+      AddLine(L, ws);
+    end;
+    ws := nil;
+  end;
+
+begin
+  L := nil;
+  ws := nil;
+  endWord := True;
+  sl := TStringList.Create;
+  re := TRegExpr.Create('^([^/]*)/\s*(\d+)/\s*(\d+)/\s*(-?\d+)\s*$');
+  try
+    LoadTextFile(sl, FN);
+    for i := 0 to sl.Count - 1 do
+    begin
+      if (sl[i] <> '') and (sl[i][1] = '''') then
+        Continue;
+      if re.Exec(sl[i]) and (Trim(re.Match[1]) <> '') then
+      begin
+        syl := re.Match[1];
+        a := StrToIntDef(re.Match[2], 0) / 100;
+        b := StrToIntDef(re.Match[3], 0) / 100;
+        if endWord or (Length(ws) = 0) then
+        begin
+          SetLength(ws, Length(ws) + 1);
+          ws[High(ws)].Text := TrimLeft(syl);
+          ws[High(ws)].T0 := a;
+        end
+        else
+          ws[High(ws)].Text := ws[High(ws)].Text + syl;
+        ws[High(ws)].T1 := b;
+        endWord := (syl <> '') and (syl[Length(syl)] = ' ');
+        if endWord then
+          ws[High(ws)].Text := Trim(ws[High(ws)].Text);
+      end
+      else
+      begin
+        Flush;
+        endWord := True;
+      end;
+    end;
+    Flush;
+  finally
+    re.Free;
+    sl.Free;
+  end;
+  Result := Length(L) > 0;
+end;
+
 function KarLoadEx(const FN: string; out L: TKarLines; out Meta: TKarMeta; out Err: string): Boolean;
 var
   e, head: string;
@@ -1163,11 +1246,22 @@ begin
       Result := LoadKsc(FN, L)
     else if (e = '.kar') or (e = '.mid') or (e = '.midi') then
       Result := LoadMidi(FN, L, Meta)
+    else if e = '.kfn' then
+      // nhạc / ảnh nền trong gói giải ra DataDir/kfn/<tên bài> (giữ lại – project .tmkk trỏ tới đó)
+      Result := KfnLoad(FN, IncludeTrailingPathDelimiter(DataDir) + 'kfn' + PathDelim + ChangeFileExt(ExtractFileName(FN), ''),
+        L, Meta, Err)
+    else if e = '.kbp' then
+      Result := LoadKbp(FN, L)
+    else if e = '.cdg' then
+    begin
+      Err := 'cdg';   {noi18n}   // CD+G là hình, không có lời dạng chữ – giao diện chuyển sang MP4
+      Result := False;
+    end
     else
     begin
       sl := TStringList.Create;
       try
-        sl.LoadFromFile(FN);
+        LoadTextFile(sl, FN);
         head := UpperCase(Copy(sl.Text, 1, 2000));
         if Pos('#BPM:', head) > 0 then
           Result := LoadUltraStar(FN, L, Meta)

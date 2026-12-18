@@ -33,18 +33,41 @@ function FileKindOf(const FileName: string): TFileKind;
 implementation
 
 uses
-  SysUtils, tmk_i18n;
+  SysUtils, Classes, zipper, tmk_i18n;
+
+{ gói .zip có file .cdg (MP3+G karaoke) không – chỉ đọc danh mục, không giải nén }
+function ZipHasCdg(const FN: string): Boolean;
+var
+  uz: TUnZipper;
+  i: Integer;
+begin
+  Result := False;
+  uz := TUnZipper.Create;
+  try
+    try
+      uz.FileName := FN;
+      uz.Examine;
+      for i := 0 to uz.Entries.Count - 1 do
+        if SameText(ExtractFileExt(uz.Entries[i].ArchiveFileName), '.cdg') then
+          Exit(True);
+    except
+      Result := False;
+    end;
+  finally
+    uz.Free;
+  end;
+end;
 
 const
   { project / lời karaoke trước, vì .mid, .kar, .ass… không phải "audio" hay "video" thông thường }
-  EXT_KAR = '.kar .mid .midi .kfn .ksc .lrc .ass .ssa .cdg .tmkk .txt .srt';
+  EXT_KAR = '.kar .mid .midi .kfn .kbp .ksc .lrc .ass .ssa .cdg .tmkk .txt .srt';
   EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .3g2 .mpg .mpeg .vob .mxf .ogv .f4v .asf .rm .rmvb ' +
     '.divx .dv .edl .xml .fcpxml .fcpxmld .otio .prproj .tmkv';
   EXT_AUD = '.mp3 .wav .flac .m4a .aac .ogg .oga .opus .wma .aif .aiff .amr .ac3 .eac3 .dts .mka .mp2 .ape .wv .m4b .caf .au';
   EXT_PIX = '.jpg .jpeg .jfif .png .gif .webp .heic .heif .avif .jxl .bmp .tif .tiff .ico .svg .tga .ppm .pgm .pcx .dds ' +
     '.cr2 .cr3 .nef .arw .dng .orf .rw2 .raf';
   EXT_VIDPROJ = '.edl .xml .fcpxml .fcpxmld .otio .prproj .tmkv';
-  EXT_LYR = '.lrc .txt .ksc .kfn .cdg';
+  EXT_LYR = '.lrc .txt .ksc .kfn .kbp .cdg';
   EXT_SUB = '.srt .ass .ssa';
   EXT_MIDI = '.kar .mid .midi';
 
@@ -62,7 +85,7 @@ function ModeDesc(M: TMode): string;
 begin
   case M of
     mdVid: Result := _('Cắt ghép nhiều track, chữ, phụ đề tự động, xuất cho TikTok / YouTube. Mở project Premiere, DaVinci, CapCut.');
-    mdKar: Result := _('Tách giọng, tự canh lời từng chữ, xuất MP4 karaoke. Mở file Aegisub, Sayatoo, KaraFun, KAR / MIDI.');
+    mdKar: Result := _('Tách giọng, tự canh lời từng chữ, xuất MP4 karaoke. Mở file KaraFun, KAR / MIDI, Aegisub, Sayatoo, Karaoke Builder, CD+G.');
     mdAud: Result := _('Cắt, ghép, giảm ồn, chuẩn hóa âm lượng, đổi tốc độ và tông, chuyển định dạng hàng loạt.');
     mdPix: Result := _('Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, đổi định dạng và kích thước hàng loạt.');
   end;
@@ -89,7 +112,7 @@ begin
     Result := fkMidi
   else if InList(ext, EXT_SUB) then
     Result := fkSubtitle
-  else if InList(ext, EXT_LYR) then
+  else if InList(ext, EXT_LYR) or ((ext = '.zip') and ZipHasCdg(FileName)) then
     Result := fkLyrics
   else if InList(ext, EXT_VID) then
     Result := fkVideo
@@ -109,7 +132,7 @@ begin
   ext := LowerCase(ExtractFileExt(FileName));
   if FileKindOf(FileName) = fkVidProject then
     M := mdVid
-  else if InList(ext, EXT_KAR) then
+  else if InList(ext, EXT_KAR) or ((ext = '.zip') and ZipHasCdg(FileName)) then
     M := mdKar
   else if InList(ext, EXT_VID) then
     M := mdVid

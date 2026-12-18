@@ -80,9 +80,15 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
    - `.txt`, `.lrc` (cả LRC nâng cao), `.srt`;
    - `.ass` / `.ssa` (Aegisub – giữ nguyên thời gian từng chữ);
    - `.ksc` (Kara Title Maker / Sayatoo – thử nghiệm);
-   - `.kar` / `.mid` (lời trong file MIDI). File MIDI chưa có nhạc thì app hỏi để **phát MIDI ra âm thanh** bằng FluidSynth
-     (tải một lần khoảng 35 MB);
+   - `.kar` / `.mid` (lời trong file MIDI, cả file bọc RIFF). File MIDI chưa có nhạc thì app hỏi để **phát MIDI ra âm thanh**
+     bằng FluidSynth (tải một lần khoảng 35 MB);
+   - `.kfn` (KaraFun): lấy lời + mốc từng âm tiết, nhạc và ảnh nền trong gói. File KFN **mã hóa** không mở được (app không
+     bẻ khóa) – lưu lại trong KaraFun Studio mà không mã hóa, hoặc xuất lời ra LRC / ASS;
+   - `.kbp` (Karaoke Builder Studio – lời có mốc từng âm tiết);
+   - **CD+G / MP3+G** (`.cdg` + nhạc cùng tên, hoặc gói `.zip`): đây là karaoke dựng sẵn dạng hình, không có lời dạng chữ –
+     app **chuyển thẳng thành video MP4** 1920 × 1080;
    - UltraStar `.txt` (có dòng `#BPM:`).
+   - Lời viết bằng **bảng mã cũ TCVN3 (.VnTime) hoặc VNI (VNI-Times)** được tự nhận và đổi sang Unicode.
    - **Song ca:** đặt `[Nam]`, `[Nữ]` hoặc `[Song ca]` ở đầu câu. Các câu sau giữ vai đó tới khi đổi; `[Chung]` để về màu thường.
      Mỗi vai một màu chữ (xanh / hồng / vàng).
 3. **Canh lời** (gắn thời gian):
@@ -145,6 +151,9 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
     | CapCut | `draft_content.json` trong thư mục project | clip, chuyển cảnh, track phụ → lớp phủ, âm thanh, chữ |
     | Premiere, DaVinci, Vegas | **EDL** (`.edl`) | đoạn cắt của track hình |
 
+    File `.prproj` của Premiere là định dạng riêng, đổi theo phiên bản – trong Premiere chọn sequence › **File › Export ›
+    Final Cut Pro XML…** rồi nhập file `.xml`.
+
     Đặt file video gốc cạnh file project nếu đường dẫn khác máy. Hiệu ứng màu, keyframe, mặt nạ không chuyển sang.
     CapCut bản mới mã hóa file project – khi đó xuất XML rồi nhập.
 
@@ -156,6 +165,7 @@ tMediaKit-cli --detect <file> [file…]              # chế độ hợp với t
 tMediaKit-cli --kar-convert <lời> <kết quả.ass|lrc> # đổi lời karaoke (lrc, ass, srt, txt, ksc, kar, mid, UltraStar)
 tMediaKit-cli --kar-project <lời> <nhạc> <bài.tmkk> # tạo project karaoke
 tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> # dựng video karaoke (đuôi .mp3/.m4a/.wav = xuất beat)
+tMediaKit-cli --kar-render <bài.cdg|bài.zip> <kết quả.mp4> # CD+G / MP3+G → MP4
 tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <bài.tmkv>   # nhập project
 tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>   # dựng project tVid / project nhập được
 tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project

@@ -53,13 +53,19 @@ function KarRenderArgs(const P: TKarProject; const Dst, AssFile, FontDir: string
 function KarBeatArgs(const P: TKarProject; const Dst: string): TStringArray;
 { thời lượng video (giây) sau khi đổi tốc độ }
 function KarOutDuration(const P: TKarProject): Double;
+{ CD+G (MP3+G): file nhạc cùng tên cạnh .cdg ('' nếu không có) }
+function KarCdgAudio(const Cdg: string): string;
+{ gói .zip MP3+G → giải ra OutDir; True nếu có .cdg (Audio có thể '') }
+function KarMp3gUnzip(const Zip, OutDir: string; out Cdg, Audio: string): Boolean;
+{ lệnh ffmpeg dựng MP4 1920 × 1080 từ CD+G + nhạc (hình CD+G phóng to giữ điểm ảnh, viền đen hai bên) }
+function KarCdgArgs(const Cdg, Audio, Dst: string): TStringArray;
 { kiểu chữ ASS theo project (cỡ chữ, màu, tên bài, ca sĩ, đếm nhịp) }
 function KarProjStyle(const P: TKarProject): TKarStyle;
 
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser;
+  StrUtils, Math, fpjson, jsonparser, zipper;
 
 function DotFS: TFormatSettings;
 begin
@@ -400,6 +406,76 @@ begin
   finally
     a.Free;
   end;
+end;
+
+const
+  CDG_AUDIO: array[0..5] of string = ('.mp3', '.ogg', '.wav', '.flac', '.m4a', '.wma');
+
+function KarCdgAudio(const Cdg: string): string;
+var
+  sr: TSearchRec;
+  base, dir: string;
+  i: Integer;
+begin
+  Result := '';
+  base := ChangeFileExt(ExtractFileName(Cdg), '');
+  dir := ExtractFilePath(ExpandFileName(Cdg));
+  // tên giống hệt (không phân biệt hoa thường – đĩa Windows / Linux)
+  if FindFirst(dir + '*', faAnyFile, sr) = 0 then
+  try
+    repeat
+      if SameText(ChangeFileExt(sr.Name, ''), base) then
+        for i := 0 to High(CDG_AUDIO) do
+          if SameText(ExtractFileExt(sr.Name), CDG_AUDIO[i]) then
+            Exit(dir + sr.Name);
+    until FindNext(sr) <> 0;
+  finally
+    FindClose(sr);
+  end;
+end;
+
+function KarMp3gUnzip(const Zip, OutDir: string; out Cdg, Audio: string): Boolean;
+var
+  uz: TUnZipper;
+  sr: TSearchRec;
+begin
+  Cdg := '';
+  Audio := '';
+  ForceDirectories(OutDir);
+  uz := TUnZipper.Create;
+  try
+    uz.FileName := Zip;
+    uz.OutputPath := OutDir;
+    uz.UnZipAllFiles;
+  finally
+    uz.Free;
+  end;
+  if FindFirst(IncludeTrailingPathDelimiter(OutDir) + '*', faAnyFile, sr) = 0 then
+  try
+    repeat
+      if SameText(ExtractFileExt(sr.Name), '.cdg') then
+      begin
+        Cdg := IncludeTrailingPathDelimiter(OutDir) + sr.Name;
+        Break;
+      end;
+    until FindNext(sr) <> 0;
+  finally
+    FindClose(sr);
+  end;
+  Result := Cdg <> '';
+  if Result then
+    Audio := KarCdgAudio(Cdg);
+end;
+
+function KarCdgArgs(const Cdg, Audio, Dst: string): TStringArray;
+const
+  VF = 'fps=30,scale=-2:1080:flags=neighbor,pad=1920:1080:(ow-iw)/2:0:black,setsar=1,format=yuv420p';   {noi18n}
+begin
+  if Audio <> '' then
+    Result := ['-i', Cdg, '-i', Audio, '-map', '0:v', '-map', '1:a', '-vf', VF, '-c:v', 'libx264', '-preset', 'veryfast',
+      '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', Dst]
+  else
+    Result := ['-i', Cdg, '-vf', VF, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-movflags', '+faststart', Dst];
 end;
 
 end.
