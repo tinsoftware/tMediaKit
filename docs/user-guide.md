@@ -75,7 +75,8 @@ In a narrow window or with large text, less used buttons show only their icon �
    RIFF-wrapped files too – if the MIDI has no audio the app offers to render it with FluidSynth, a one-time ~35 MB download),
    `.kfn` (KaraFun: lyrics with syllable timing, music and background from the package; **encrypted** KFN files are not opened –
    the app does not break encryption), `.kbp` (Karaoke Builder Studio) and UltraStar `.txt`. Lyrics written in the legacy
-   Vietnamese **TCVN3 or VNI** encodings are detected and converted to Unicode. **CD+G / MP3+G** (`.cdg` + same-name audio, or a
+   Vietnamese **TCVN3, VNI or Windows-1258** encodings are detected and converted to Unicode (KaraFun files made from VNI lyrics
+   too), and KAR files that store **one letter per event** are joined back into words. **CD+G / MP3+G** (`.cdg` + same-name audio, or a
    `.zip`) is pre-rendered graphics with no text lyrics – the app converts it straight to a 1920 × 1080 MP4.
    **Duets:** start a line with `[Male]`, `[Female]` or `[Duet]` (Vietnamese `[Nam]`, `[Nữ]`, `[Song ca]` also work); `[Chung]`
    returns to the normal colour.
@@ -129,7 +130,8 @@ In a narrow window or with large text, less used buttons show only their icon �
     | Premiere, DaVinci, Vegas | **EDL** (`.edl`) | cuts of the video track |
 
     Premiere `.prproj` files are a private format that changes between versions – in Premiere select the sequence ›
-    **File › Export › Final Cut Pro XML…** and import the `.xml`.
+    **File › Export › Final Cut Pro XML…** and import the `.xml`. Vegas Pro `.veg` files are an undocumented binary format –
+    in Vegas use **File › Export › Final Cut Pro 7 / DaVinci Resolve (\*.xml)** and import the `.xml`.
 
     Put the source media next to the project file if paths differ. Colour effects, keyframes and masks are not carried over.
     Newer CapCut versions encrypt projects – export XML instead.

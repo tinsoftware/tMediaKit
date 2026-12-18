@@ -88,7 +88,8 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
    - **CD+G / MP3+G** (`.cdg` + nhạc cùng tên, hoặc gói `.zip`): đây là karaoke dựng sẵn dạng hình, không có lời dạng chữ –
      app **chuyển thẳng thành video MP4** 1920 × 1080;
    - UltraStar `.txt` (có dòng `#BPM:`).
-   - Lời viết bằng **bảng mã cũ TCVN3 (.VnTime) hoặc VNI (VNI-Times)** được tự nhận và đổi sang Unicode.
+   - Lời viết bằng **bảng mã cũ TCVN3 (.VnTime), VNI (VNI-Times) hoặc Windows-1258** (dấu thanh tách rời) được tự nhận và đổi
+     sang Unicode – kể cả file KaraFun làm từ lời gõ phông VNI. File KAR ghi **từng chữ cái** một vẫn được ghép đúng thành chữ.
    - **Song ca:** đặt `[Nam]`, `[Nữ]` hoặc `[Song ca]` ở đầu câu. Các câu sau giữ vai đó tới khi đổi; `[Chung]` để về màu thường.
      Mỗi vai một màu chữ (xanh / hồng / vàng).
 3. **Canh lời** (gắn thời gian):
@@ -152,7 +153,8 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
     | Premiere, DaVinci, Vegas | **EDL** (`.edl`) | đoạn cắt của track hình |
 
     File `.prproj` của Premiere là định dạng riêng, đổi theo phiên bản – trong Premiere chọn sequence › **File › Export ›
-    Final Cut Pro XML…** rồi nhập file `.xml`.
+    Final Cut Pro XML…** rồi nhập file `.xml`. File `.veg` của Vegas Pro là định dạng nhị phân không công bố – trong Vegas chọn
+    **File › Export › Final Cut Pro 7 / DaVinci Resolve (\*.xml)** rồi nhập file `.xml`.
 
     Đặt file video gốc cạnh file project nếu đường dẫn khác máy. Hiệu ứng màu, keyframe, mặt nạ không chuyển sang.
     CapCut bản mới mã hóa file project – khi đó xuất XML rồi nhập.

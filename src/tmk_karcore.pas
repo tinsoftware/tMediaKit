@@ -912,6 +912,7 @@ var
   syl: string;
   newWord: Boolean;
   enc: TVnEnc;
+  gap: Boolean;           // vừa gặp mẩu chỉ có dấu cách (file ghi từng chữ cái một) → chữ mới
 
   function U8: Byte;
   begin
@@ -1088,8 +1089,9 @@ begin
   s := '';
   for i := 0 to High(texts) do
     if texts[i].Kind = useKind then
-      s := s + texts[i].Text + ' ';
+      s := s + texts[i].Text;   // nối liền: dấu thanh rời (Windows-1258) có thể nằm ở mẩu sau
   enc := VnGuess(s);
+  gap := False;
   ws := nil;
   for i := 0 to High(texts) do
   begin
@@ -1113,7 +1115,8 @@ begin
       Flush;
       Delete(s, 1, 1);
     end;
-    newWord := (Length(ws) = 0) or ((s <> '') and (s[1] = ' '));
+    newWord := (Length(ws) = 0) or ((s <> '') and (s[1] = ' ')) or gap;
+    gap := False;
     if (Length(ws) > 0) and (ws[High(ws)].Text <> '') and (ws[High(ws)].Text[Length(ws[High(ws)].Text)] = ' ') then
       newWord := True;
     syl := VnDecodeAs(s, enc);
@@ -1139,7 +1142,11 @@ begin
       Continue;
     end;
     if Trim(syl) = '' then
+    begin
+      if syl <> '' then
+        gap := True;
       Continue;
+    end;
     if newWord then
     begin
       // chữ trước kết thúc bằng khoảng trắng → bỏ khoảng trắng đó
@@ -1156,7 +1163,7 @@ begin
   Flush;
   for i := 0 to High(L) do
     for j := 0 to High(L[i].Words) do
-      L[i].Words[j].Text := Trim(L[i].Words[j].Text);
+      L[i].Words[j].Text := Trim(VnCompose(L[i].Words[j].Text));
   Result := Length(L) > 0;
 end;
 

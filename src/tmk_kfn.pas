@@ -43,7 +43,7 @@ function KfnExtract(const FN: string; const Info: TKfnInfo; Idx: Integer; const 
 { lời có thời gian từ Song.ini; Meta.Audio / Meta.Bg = nhạc / ảnh nền đã giải ra OutDir (nếu không mã hóa).
   Err = 'encrypted' khi lời bị mã hóa. }
 function KfnLoad(const FN, OutDir: string; out L: TKarLines; var Meta: TKarMeta; out Err: string): Boolean;
-{ lời từ nội dung Song.ini (UTF-8) – tách riêng để kiểm thử }
+{ lời từ nội dung Song.ini (byte gốc – bảng mã đoán trên riêng các dòng lời) – tách riêng để kiểm thử }
 function KfnParseSongIni(const Ini: string; out L: TKarLines; var Meta: TKarMeta): Boolean;
 
 implementation
@@ -177,6 +177,7 @@ var
   ws: TKarWords;
   sects: TStringList;
   wordsInLine: TStringArray;
+  enc: TVnEnc;
 
   procedure AddSync(const S: string);
   var
@@ -220,8 +221,8 @@ begin
       val := Copy(line, p + 1, MaxInt);
       if SameText(sect, 'General') then
       begin
-        if SameText(key, 'Title') and (Meta.Title = '') then Meta.Title := Trim(val);
-        if SameText(key, 'Artist') and (Meta.Artist = '') then Meta.Artist := Trim(val);
+        if SameText(key, 'Title') and (Meta.Title = '') then Meta.Title := Trim(VnDecode(val));
+        if SameText(key, 'Artist') and (Meta.Artist = '') then Meta.Artist := Trim(VnDecode(val));
       end
       else if AnsiStartsText('Text', key) and (Trim(val) <> '') then
       begin
@@ -266,6 +267,13 @@ begin
       else if AnsiStartsText('Sync', key) and (StrToIntDef(Copy(key, 5, MaxInt), -1) >= 0) then
         AddSync(val);
     end;
+    // bảng mã (UTF-8, VNI, Windows-1258…) đoán trên lời nối liền – phần cấu hình tiếng Anh của Song.ini làm loãng dấu hiệu
+    tok := '';
+    for i := 0 to texts.Count - 1 do
+      tok := tok + StringReplace(texts[i], '/', '', [rfReplaceAll]) + ' ';
+    enc := VnGuess(tok);
+    for i := 0 to texts.Count - 1 do
+      texts[i] := VnDecodeAs(texts[i], enc);
     // mỗi âm tiết (tách bởi dấu cách và "/") lấy một mốc theo thứ tự
     si := 0;
     for i := 0 to texts.Count - 1 do
@@ -368,7 +376,7 @@ begin
   Meta.Artist := info.Artist;
   sl := TStringList.Create;
   try
-    if not KfnParseSongIni(VnDecode(b), L, Meta) then
+    if not KfnParseSongIni(b, L, Meta) then
     begin
       Err := 'empty';   {noi18n}
       Exit;

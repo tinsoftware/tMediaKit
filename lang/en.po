@@ -869,7 +869,7 @@ msgstr "Could not unzip: "
 msgid "Không thấy file nhạc cùng tên cạnh file .cdg. Chọn file nhạc của bài (MP3…)."
 msgstr "No audio file with the same name was found next to the .cdg. Choose the song's audio (MP3…)."
 
-#: src/tmk_kar.pas:806 src/tmk_vid.pas:1840
+#: src/tmk_kar.pas:806 src/tmk_vid.pas:1844
 msgid "Nhạc"
 msgstr "Music"
 
@@ -881,7 +881,7 @@ msgstr "CD+G (MP3+G) is pre-rendered karaoke graphics with no editable text lyri
 msgid "Đang chuyển CD+G sang MP4"
 msgstr "Converting CD+G to MP4"
 
-#: src/tmk_kar.pas:828 src/tmk_kar.pas:1344 src/tmk_vid.pas:1953
+#: src/tmk_kar.pas:828 src/tmk_kar.pas:1344 src/tmk_vid.pas:1957
 msgid "Đã xuất: "
 msgstr "Exported: "
 
@@ -901,7 +901,7 @@ msgstr "Karaoke project"
 msgid "Không mở được project: "
 msgstr "Could not open the project: "
 
-#: src/tmk_kar.pas:916 src/tmk_vid.pas:1516
+#: src/tmk_kar.pas:916 src/tmk_vid.pas:1520
 msgid "Đã lưu project: "
 msgstr "Project saved: "
 
@@ -921,11 +921,11 @@ msgstr "The lyrics have no timing – use Auto-sync lyrics or Sync with Space fi
 msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
 msgstr "Listening to the song and syncing lyrics (may take a few minutes)"
 
-#: src/tmk_kar.pas:981 src/tmk_vid.pas:1807
+#: src/tmk_kar.pas:981 src/tmk_vid.pas:1811
 msgid "Không tách được tiếng: "
 msgstr "Could not extract audio: "
 
-#: src/tmk_kar.pas:988 src/tmk_vid.pas:1814
+#: src/tmk_kar.pas:988 src/tmk_vid.pas:1818
 msgid "whisper.cpp lỗi: "
 msgstr "whisper.cpp error: "
 
@@ -1029,7 +1029,7 @@ msgstr "Vocals separated. Click Preview / Export MP4 / Export backing track agai
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr "Rendering a 20-second preview"
 
-#: src/tmk_kar.pas:1301 src/tmk_vid.pas:1896
+#: src/tmk_kar.pas:1301 src/tmk_vid.pas:1900
 msgid "Không dựng được bản xem thử: "
 msgstr "Could not render the preview: "
 
@@ -1041,11 +1041,11 @@ msgstr "Only %d / %d lines are synced – unsynced lines will not show. Export a
 msgid "Đang xuất video karaoke"
 msgstr "Exporting karaoke video"
 
-#: src/tmk_kar.pas:1341 src/tmk_vid.pas:1950
+#: src/tmk_kar.pas:1341 src/tmk_vid.pas:1954
 msgid "Không xuất được video: "
 msgstr "Could not export the video: "
 
-#: src/tmk_kar.pas:1344 src/tmk_vid.pas:1953
+#: src/tmk_kar.pas:1344 src/tmk_vid.pas:1957
 msgid "Mở thư mục chứa file?"
 msgstr "Open the containing folder?"
 
@@ -2073,11 +2073,11 @@ msgstr "Duplicate clip (Ctrl+D)"
 msgid "Lưu khung hình tại đầu đọc thành ảnh"
 msgstr "Save frame at playhead as image"
 
-#: src/tmk_vid.pas:736 src/tmk_vid.pas:1696
+#: src/tmk_vid.pas:736 src/tmk_vid.pas:1700
 msgid "Lớp phủ"
 msgstr "Overlay"
 
-#: src/tmk_vid.pas:737 src/tmk_vid.pas:1768
+#: src/tmk_vid.pas:737 src/tmk_vid.pas:1772
 msgid "Âm thanh"
 msgstr "Audio"
 
@@ -2293,7 +2293,7 @@ msgstr "%d clips · length %s · playhead %s"
 msgid "Timeline chưa có clip nào – bấm Thêm clip."
 msgstr "The timeline has no clips – click Add clip."
 
-#: src/tmk_vid.pas:1405 src/tmk_vid.pas:1751
+#: src/tmk_vid.pas:1405 src/tmk_vid.pas:1755
 msgid "Không dùng được các file sau:"
 msgstr "These files could not be used:"
 
@@ -2309,135 +2309,143 @@ msgstr "A .prproj file is a Premiere Pro project (a private format that changes 
 msgid "Trong Premiere: chọn sequence › File › Export › Final Cut Pro XML…, rồi bấm Nhập project và chọn file .xml đó."
 msgstr "In Premiere: select the sequence › File › Export › Final Cut Pro XML…, then click Import project and choose that .xml file."
 
-#: src/tmk_vid.pas:1482
+#: src/tmk_vid.pas:1482 src/tmk_vid.pas:1486
 msgid "tVid lấy được clip, tốc độ, chuyển cảnh, lớp phủ, âm thanh và chữ."
 msgstr "tVid imports clips, speed, transitions, overlays, audio and text."
 
-#: src/tmk_vid.pas:1497 src/tmk_vid.pas:1508
+#: src/tmk_vid.pas:1484
+msgid "File .veg là project Vegas Pro (định dạng nhị phân riêng, không công bố)."
+msgstr "A .veg file is a Vegas Pro project (a private, undocumented binary format)."
+
+#: src/tmk_vid.pas:1485
+msgid "Trong Vegas: File › Export › Final Cut Pro 7 / DaVinci Resolve (*.xml), rồi bấm Nhập project và chọn file .xml đó."
+msgstr "In Vegas: File › Export › Final Cut Pro 7 / DaVinci Resolve (*.xml), then click Import project and choose that .xml file."
+
+#: src/tmk_vid.pas:1501 src/tmk_vid.pas:1512
 msgid "Project tVid"
 msgstr "tVid project"
 
-#: src/tmk_vid.pas:1526
+#: src/tmk_vid.pas:1530
 msgid "Project phần mềm khác"
 msgstr "Projects from other editors"
 
-#: src/tmk_vid.pas:1553
+#: src/tmk_vid.pas:1557
 msgid "Nhập EDL"
 msgstr "Import EDL"
 
-#: src/tmk_vid.pas:1553
+#: src/tmk_vid.pas:1557
 msgid "Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):"
 msgstr "Frame rate of the original timeline (e.g. 25, 30, 29.97, 24):"
 
-#: src/tmk_vid.pas:1560
+#: src/tmk_vid.pas:1564
 msgid "Không đọc được project CapCut. CapCut bản mới mã hóa file project – hãy dùng bản CapCut cũ hơn, hoặc xuất XML từ CapCut / DaVinci rồi nhập."
 msgstr "Could not read the CapCut project. Newer CapCut versions encrypt project files – use an older CapCut, or export XML from CapCut / DaVinci and import that."
 
-#: src/tmk_vid.pas:1562
+#: src/tmk_vid.pas:1566
 msgid "Project không có clip hình nào đọc được."
 msgstr "The project has no readable video clips."
 
-#: src/tmk_vid.pas:1580
+#: src/tmk_vid.pas:1584
 msgid "Đã nhập project. Không tìm thấy các file nguồn sau (đặt cạnh file project rồi nhập lại):"
 msgstr "Project imported. These source files were not found (put them next to the project file and import again):"
 
-#: src/tmk_vid.pas:1582
+#: src/tmk_vid.pas:1586
 msgid "Đã nhập %d clip, %d lớp phủ, %d âm thanh, %d chữ. Hiệu ứng màu, keyframe, mặt nạ của phần mềm gốc không chuyển sang."
 msgstr "Imported %d clips, %d overlays, %d audio, %d texts. Colour effects, keyframes and masks from the original editor are not carried over."
 
-#: src/tmk_vid.pas:1595
+#: src/tmk_vid.pas:1599
 msgid "Không tách được: đầu đọc phải nằm trong một clip, cách mép clip ít nhất 0,1 giây."
 msgstr "Cannot split: the playhead must be inside a clip, at least 0.1 s from its edges."
 
-#: src/tmk_vid.pas:1607
+#: src/tmk_vid.pas:1611
 msgid "Bấm chọn một clip, chữ, lớp phủ, âm thanh hoặc phụ đề trên timeline trước."
 msgstr "Click a clip, text, overlay, audio or subtitle on the timeline first."
 
-#: src/tmk_vid.pas:1645 src/tmk_vid.pas:1648
+#: src/tmk_vid.pas:1649 src/tmk_vid.pas:1652
 msgid "Thêm chữ"
 msgstr "Add text"
 
-#: src/tmk_vid.pas:1645
+#: src/tmk_vid.pas:1649
 msgid "Nội dung chữ (hiện tại đầu đọc):"
 msgstr "Text (shown at the playhead):"
 
-#: src/tmk_vid.pas:1648 src/tmk_vid.pas:1696
+#: src/tmk_vid.pas:1652 src/tmk_vid.pas:1700
 msgid "Hiện trong bao nhiêu giây?"
 msgstr "Show for how many seconds?"
 
-#: src/tmk_vid.pas:1666
+#: src/tmk_vid.pas:1670
 msgid "Sửa chữ"
 msgstr "Edit text"
 
-#: src/tmk_vid.pas:1666 src/tmk_vid.pas:1681
+#: src/tmk_vid.pas:1670 src/tmk_vid.pas:1685
 msgid "Nội dung (để trống = xóa):"
 msgstr "Text (leave empty to delete):"
 
-#: src/tmk_vid.pas:1681
+#: src/tmk_vid.pas:1685
 msgid "Sửa phụ đề"
 msgstr "Edit subtitle"
 
-#: src/tmk_vid.pas:1713
+#: src/tmk_vid.pas:1717
 msgid "Logo / ảnh / video"
 msgstr "Logo / image / video"
 
-#: src/tmk_vid.pas:1782
+#: src/tmk_vid.pas:1786
 msgid "Thay phụ đề hiện có bằng phụ đề nhận dạng mới?"
 msgstr "Replace the current subtitles with newly recognized ones?"
 
-#: src/tmk_vid.pas:1795
+#: src/tmk_vid.pas:1799
 msgid "Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)"
 msgstr "Recognizing speech for subtitles (may take a few minutes)"
 
-#: src/tmk_vid.pas:1817
+#: src/tmk_vid.pas:1821
 msgid "Không nhận ra lời nói nào."
 msgstr "No speech was recognized."
 
-#: src/tmk_vid.pas:1833
+#: src/tmk_vid.pas:1837
 msgid "Đã tạo %d dòng phụ đề. Bấm đúp vào phụ đề trên timeline để sửa chữ."
 msgstr "Created %d subtitle lines. Double-click a subtitle on the timeline to edit it."
 
-#: src/tmk_vid.pas:1845
+#: src/tmk_vid.pas:1849
 msgid "Bỏ nhạc nền?"
 msgstr "Remove the background music?"
 
-#: src/tmk_vid.pas:1887
+#: src/tmk_vid.pas:1891
 msgid "Đang dựng bản xem thử 8 giây"
 msgstr "Rendering an 8-second preview"
 
-#: src/tmk_vid.pas:1918
+#: src/tmk_vid.pas:1922
 msgid "Video MP4"
 msgstr "MP4 video"
 
-#: src/tmk_vid.pas:1918
+#: src/tmk_vid.pas:1922
 msgid "Ảnh động GIF"
 msgstr "Animated GIF"
 
-#: src/tmk_vid.pas:1918
+#: src/tmk_vid.pas:1922
 msgid "Âm thanh MP3"
 msgstr "MP3 audio"
 
-#: src/tmk_vid.pas:1936
+#: src/tmk_vid.pas:1940
 msgid "Đang xuất video"
 msgstr "Exporting video"
 
-#: src/tmk_vid.pas:1943
+#: src/tmk_vid.pas:1947
 msgid "Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?"
 msgstr "GPU export failed (this computer may not have an NVIDIA card). Export again with the CPU?"
 
-#: src/tmk_vid.pas:2089
+#: src/tmk_vid.pas:2093
 msgid "Không còn gì để hoàn tác."
 msgstr "Nothing to undo."
 
-#: src/tmk_vid.pas:2108
+#: src/tmk_vid.pas:2112
 msgid "Bấm chọn một clip trên timeline trước."
 msgstr "Select a clip on the timeline first."
 
-#: src/tmk_vid.pas:2137
+#: src/tmk_vid.pas:2141
 msgid "Đã lưu khung hình: "
 msgstr "Frame saved: "
 
-#: src/tmk_vid.pas:2139
+#: src/tmk_vid.pas:2143
 msgid "Không lưu được khung hình: "
 msgstr "Could not save frame: "
 

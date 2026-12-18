@@ -1480,6 +1480,10 @@ begin
     Info(_('File .prproj là project Premiere Pro (định dạng riêng, đổi theo từng phiên bản).') + ' ' +
       _('Trong Premiere: chọn sequence › File › Export › Final Cut Pro XML…, rồi bấm Nhập project và chọn file .xml đó.') + ' ' +
       _('tVid lấy được clip, tốc độ, chuyển cảnh, lớp phủ, âm thanh và chữ.'))
+  else if e = '.veg' then
+    Info(_('File .veg là project Vegas Pro (định dạng nhị phân riêng, không công bố).') + ' ' +
+      _('Trong Vegas: File › Export › Final Cut Pro 7 / DaVinci Resolve (*.xml), rồi bấm Nhập project và chọn file .xml đó.') + ' ' +
+      _('tVid lấy được clip, tốc độ, chuyển cảnh, lớp phủ, âm thanh và chữ.'))
   else if IsImportable(FN) then
     LoadImport(FN)
   else

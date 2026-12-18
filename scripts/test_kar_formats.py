@@ -73,6 +73,14 @@ for name, table in (('vni', VNI), ('tcvn3', TCVN3)):
     open(fn, 'wb').write(kar(texts))
     rc, out = run('--kar-convert', fn, fn + '.lrc')
     check('KAR ' + name, rc == 0 and 'Mùa' in lrc_text(fn + '.lrc') and 'đến' in lrc_text(fn + '.lrc'), out)
+# KAR Windows-1258 (dấu thanh rời), mỗi chữ cái một sự kiện, dấu cách là sự kiện riêng
+cp = [b'H', b'a\xcc', b'n', b'g', b' ', b'g', b'h', b'\xea\xec', b' ', b'\xf0', b'a\xec', b'\r\n',
+      b't', b'r', b'\xfd', b'\xf5\xcc', b'n', b'g']
+fn = os.path.join(OUT, 'cp1258.kar')
+open(fn, 'wb').write(kar(cp))
+rc, out = run('--kar-convert', fn, fn + '.lrc')
+t = lrc_text(fn + '.lrc') if rc == 0 else ''
+check('KAR Windows-1258, từng chữ cái', rc == 0 and '>Hàng <' in t and '>ghế <' in t and '>đá' in t and 'trường' in t, out + t)
 fn = os.path.join(OUT, 'rmid.mid')
 open(fn, 'wb').write(kar([b'\\Hello ', b'world ', b'/again'], riff=True))
 rc, out = run('--kar-convert', fn, fn + '.lrc')
@@ -88,7 +96,7 @@ ini = ('[General]\nTitle=Mùa xuân\nArtist=Ca sĩ\n[Eff1]\nID=1\n[Eff2]\nID=51\
 music = open(mp3, 'rb').read()
 
 
-def kfn(path, encrypted):
+def kfn(path, encrypted, song_ini=None):
     def tag_i(n, v):
         return n.encode() + b'\x01' + struct.pack('<I', v)
 
@@ -96,7 +104,7 @@ def kfn(path, encrypted):
         b = s.encode('utf-8')
         return n.encode() + b'\x02' + struct.pack('<I', len(b)) + b
     head = b'KFNB' + tag_i('DIFM', 0) + tag_s('TITL', 'Mùa xuân') + tag_i('ENDH', 0xFFFFFFFF)
-    files = [('Song.ini', 1, ini, 1 if encrypted else 0), ('nhac.mp3', 2, music, 0)]
+    files = [('Song.ini', 1, song_ini or ini, 1 if encrypted else 0), ('nhac.mp3', 2, music, 0)]
     d = struct.pack('<I', len(files))
     off, data = 0, b''
     for nm, kind, b, flag in files:
@@ -111,6 +119,14 @@ kfn(fn, False)
 rc, out = run('--kar-convert', fn, fn + '.lrc')
 t = lrc_text(fn + '.lrc') if rc == 0 else ''
 check('KFN lời + mốc âm tiết', rc == 0 and '[00:01.00]' in t and 'xuân' in t and '<00:03.50>nở' in t, out + t)
+# KaraFun làm từ lời gõ phông VNI: Song.ini là UTF-8 nhưng chữ là VNI đọc theo Windows-1252 ("Haøng gheá ñaù"), tách từng chữ cái
+vni_ini = ('[General]\nTitle=TI\u00ccNH TH\u00d5\n[Eff2]\nID=51\nText0=H/a\u00f8/n/g g/h/e\u00e1 \u00f1/a\u00f9\n'
+           'Sync0=100,110,120,130,150,160,170,200,210\n').encode('utf-8')
+fn = os.path.join(OUT, 'vni.kfn')
+kfn(fn, False, vni_ini)
+rc, out = run('--kar-convert', fn, fn + '.lrc')
+t = lrc_text(fn + '.lrc') if rc == 0 else ''
+check('KFN lời VNI lưu dạng Unicode', rc == 0 and 'Hàng' in t and '<00:01.50>ghế' in t and '<00:02.00>đá' in t, out + t)
 fn = os.path.join(OUT, 'enc.kfn')
 kfn(fn, True)
 rc, out = run('--kar-convert', fn, fn + '.lrc')

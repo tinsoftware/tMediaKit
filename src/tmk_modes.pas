@@ -62,11 +62,11 @@ const
   { project / lời karaoke trước, vì .mid, .kar, .ass… không phải "audio" hay "video" thông thường }
   EXT_KAR = '.kar .mid .midi .kfn .kbp .ksc .lrc .ass .ssa .cdg .tmkk .txt .srt';
   EXT_VID = '.mp4 .mov .mkv .avi .webm .m4v .wmv .flv .ts .mts .m2ts .3gp .3g2 .mpg .mpeg .vob .mxf .ogv .f4v .asf .rm .rmvb ' +
-    '.divx .dv .edl .xml .fcpxml .fcpxmld .otio .prproj .tmkv';
+    '.divx .dv .edl .xml .fcpxml .fcpxmld .otio .prproj .veg .tmkv';
   EXT_AUD = '.mp3 .wav .flac .m4a .aac .ogg .oga .opus .wma .aif .aiff .amr .ac3 .eac3 .dts .mka .mp2 .ape .wv .m4b .caf .au';
   EXT_PIX = '.jpg .jpeg .jfif .png .gif .webp .heic .heif .avif .jxl .bmp .tif .tiff .ico .svg .tga .ppm .pgm .pcx .dds ' +
     '.cr2 .cr3 .nef .arw .dng .orf .rw2 .raf';
-  EXT_VIDPROJ = '.edl .xml .fcpxml .fcpxmld .otio .prproj .tmkv';
+  EXT_VIDPROJ = '.edl .xml .fcpxml .fcpxmld .otio .prproj .veg .tmkv';
   EXT_LYR = '.lrc .txt .ksc .kfn .kbp .cdg';
   EXT_SUB = '.srt .ass .ssa';
   EXT_MIDI = '.kar .mid .midi';

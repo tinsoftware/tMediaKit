@@ -1,6 +1,8 @@
 { tMediaKit – đổi chữ tiếng Việt bảng mã cũ (TCVN3 / ABC, VNI-Windows) sang UTF-8.
-  File karaoke cũ (.kar, .ksc, Song.ini của KFN…) hay ghi lời bằng phông .VnTime / VNI-Times – đọc như Windows-1252 thì ra chữ lỗi.
-  VnDecode tự nhận: UTF-8 hợp lệ → giữ nguyên; nhiều cặp chữ + dấu VNI → VNI; nhiều chữ có dấu TCVN3 → TCVN3; còn lại Windows-1252.
+  File karaoke cũ (.kar, .ksc, Song.ini của KFN…) hay ghi lời bằng phông .VnTime / VNI-Times hoặc Windows-1258 (dấu thanh
+  tách rời) – đọc như Windows-1252 thì ra chữ lỗi. VnDecode tự nhận: nhiều cặp chữ + dấu VNI → VNI; nhiều dấu thanh rời sau nguyên
+  âm → Windows-1258; nhiều chữ có dấu TCVN3 → TCVN3; còn lại Windows-1252. UTF-8 hợp lệ giữ nguyên – trừ khi chỉ gồm chữ Latin-1
+  mà thực chất là VNI / Windows-1258 đã bị đổi sang Unicode theo Windows-1252 (Song.ini của KaraFun làm từ file VNI).
   Không phụ thuộc LCL. }
 unit tmk_vnenc;
 
@@ -9,13 +11,15 @@ unit tmk_vnenc;
 interface
 
 type
-  TVnEnc = (veUtf8, veCp1252, veTcvn3, veVni);
+  TVnEnc = (veUtf8, veCp1252, veTcvn3, veVni, veCp1258);
 
 { đoán bảng mã của chuỗi byte }
 function VnGuess(const S: RawByteString): TVnEnc;
 { chuỗi byte → UTF-8 theo bảng mã đoán được (hoặc chỉ định) }
 function VnDecode(const S: RawByteString): string;
 function VnDecodeAs(const S: RawByteString; E: TVnEnc): string;
+{ ghép chữ gốc + dấu thanh rời (U+0300 / 0301 / 0303 / 0309 / 0323) thành chữ dựng sẵn – chuỗi UTF-8 }
+function VnCompose(const S: string): string;
 
 implementation
 
@@ -55,6 +59,35 @@ const
     ($D1, $0110), ($F1, $0111), ($C6, $1EC8), ($E6, $1EC9), ($D3, $0128), ($F3, $0129),
     ($D2, $1ECA), ($F2, $1ECB), ($D4, $01A0), ($F4, $01A1), ($D6, $01AF), ($F6, $01B0),
     ($CE, $1EF4), ($EE, $1EF5));
+  { chữ gốc + dấu thanh tách rời (Windows-1258) → chữ dựng sẵn }
+  VN_COMPOSE: array[0..119] of array[0..2] of Word = (
+    ($0061, $0300, $00E0), ($0061, $0301, $00E1), ($0061, $0303, $00E3), ($0061, $0309, $1EA3), ($0061, $0323, $1EA1),
+    ($0103, $0300, $1EB1), ($0103, $0301, $1EAF), ($0103, $0303, $1EB5), ($0103, $0309, $1EB3), ($0103, $0323, $1EB7),
+    ($00E2, $0300, $1EA7), ($00E2, $0301, $1EA5), ($00E2, $0303, $1EAB), ($00E2, $0309, $1EA9), ($00E2, $0323, $1EAD),
+    ($0065, $0300, $00E8), ($0065, $0301, $00E9), ($0065, $0303, $1EBD), ($0065, $0309, $1EBB), ($0065, $0323, $1EB9),
+    ($00EA, $0300, $1EC1), ($00EA, $0301, $1EBF), ($00EA, $0303, $1EC5), ($00EA, $0309, $1EC3), ($00EA, $0323, $1EC7),
+    ($0069, $0300, $00EC), ($0069, $0301, $00ED), ($0069, $0303, $0129), ($0069, $0309, $1EC9), ($0069, $0323, $1ECB),
+    ($006F, $0300, $00F2), ($006F, $0301, $00F3), ($006F, $0303, $00F5), ($006F, $0309, $1ECF), ($006F, $0323, $1ECD),
+    ($00F4, $0300, $1ED3), ($00F4, $0301, $1ED1), ($00F4, $0303, $1ED7), ($00F4, $0309, $1ED5), ($00F4, $0323, $1ED9),
+    ($01A1, $0300, $1EDD), ($01A1, $0301, $1EDB), ($01A1, $0303, $1EE1), ($01A1, $0309, $1EDF), ($01A1, $0323, $1EE3),
+    ($0075, $0300, $00F9), ($0075, $0301, $00FA), ($0075, $0303, $0169), ($0075, $0309, $1EE7), ($0075, $0323, $1EE5),
+    ($01B0, $0300, $1EEB), ($01B0, $0301, $1EE9), ($01B0, $0303, $1EEF), ($01B0, $0309, $1EED), ($01B0, $0323, $1EF1),
+    ($0079, $0300, $1EF3), ($0079, $0301, $00FD), ($0079, $0303, $1EF9), ($0079, $0309, $1EF7), ($0079, $0323, $1EF5),
+    ($0041, $0300, $00C0), ($0041, $0301, $00C1), ($0041, $0303, $00C3), ($0041, $0309, $1EA2), ($0041, $0323, $1EA0),
+    ($0102, $0300, $1EB0), ($0102, $0301, $1EAE), ($0102, $0303, $1EB4), ($0102, $0309, $1EB2), ($0102, $0323, $1EB6),
+    ($00C2, $0300, $1EA6), ($00C2, $0301, $1EA4), ($00C2, $0303, $1EAA), ($00C2, $0309, $1EA8), ($00C2, $0323, $1EAC),
+    ($0045, $0300, $00C8), ($0045, $0301, $00C9), ($0045, $0303, $1EBC), ($0045, $0309, $1EBA), ($0045, $0323, $1EB8),
+    ($00CA, $0300, $1EC0), ($00CA, $0301, $1EBE), ($00CA, $0303, $1EC4), ($00CA, $0309, $1EC2), ($00CA, $0323, $1EC6),
+    ($0049, $0300, $00CC), ($0049, $0301, $00CD), ($0049, $0303, $0128), ($0049, $0309, $1EC8), ($0049, $0323, $1ECA),
+    ($004F, $0300, $00D2), ($004F, $0301, $00D3), ($004F, $0303, $00D5), ($004F, $0309, $1ECE), ($004F, $0323, $1ECC),
+    ($00D4, $0300, $1ED2), ($00D4, $0301, $1ED0), ($00D4, $0303, $1ED6), ($00D4, $0309, $1ED4), ($00D4, $0323, $1ED8),
+    ($01A0, $0300, $1EDC), ($01A0, $0301, $1EDA), ($01A0, $0303, $1EE0), ($01A0, $0309, $1EDE), ($01A0, $0323, $1EE2),
+    ($0055, $0300, $00D9), ($0055, $0301, $00DA), ($0055, $0303, $0168), ($0055, $0309, $1EE6), ($0055, $0323, $1EE4),
+    ($01AF, $0300, $1EEA), ($01AF, $0301, $1EE8), ($01AF, $0303, $1EEE), ($01AF, $0309, $1EEC), ($01AF, $0323, $1EF0),
+    ($0059, $0300, $1EF2), ($0059, $0301, $00DD), ($0059, $0303, $1EF8), ($0059, $0309, $1EF6), ($0059, $0323, $1EF4));
+  { Windows-1258: khác Windows-1252 ở các mã này }
+  CP1258_DIFF: array[0..13] of array[0..1] of Word = (($C3, $0102), ($CC, $0300), ($D0, $0110), ($D2, $0309), ($D5, $01A0),
+    ($DD, $01AF), ($DE, $0303), ($E3, $0103), ($EC, $0301), ($F0, $0111), ($F2, $0323), ($F5, $01A1), ($FD, $01B0), ($FE, $20AB));
   CP1252: array[$80..$9F] of Word = ($20AC, $81, $201A, $192, $201E, $2026, $2020, $2021, $2C6, $2030, $160, $2039, $152, $8D,
     $17D, $8F, $90, $2018, $2019, $201C, $201D, $2022, $2013, $2014, $2DC, $2122, $161, $203A, $153, $9D, $17E, $178);
 
@@ -115,17 +148,33 @@ begin
     Result := B;
 end;
 
-function VnGuess(const S: RawByteString): TVnEnc;
+function Cp1258Char(B: Byte): Word;
 var
-  i, letters, high, vniHits, tcvnHits: Integer;
+  k: Integer;
+begin
+  for k := 0 to High(CP1258_DIFF) do
+    if CP1258_DIFF[k][0] = B then
+      Exit(CP1258_DIFF[k][1]);
+  Result := Cp1252Char(B);
+end;
+
+{ nguyên âm (Windows-1258) – dấu thanh rời đứng sau }
+function IsVowel1258(B: Byte): Boolean;
+begin
+  Result := (Chr(B) in ['a', 'e', 'i', 'o', 'u', 'y', 'A', 'E', 'I', 'O', 'U', 'Y']) or
+    (B in [$C2, $C3, $CA, $D4, $D5, $DD, $E2, $E3, $EA, $F4, $F5, $FD]);
+end;
+
+function GuessBytes(const S: RawByteString): TVnEnc;
+var
+  i, letters, high, vniHits, tcvnHits, markHits: Integer;
   c: Byte;
 begin
-  if IsUtf8(S) then
-    Exit(veUtf8);
   letters := 0;
   high := 0;
   vniHits := 0;
   tcvnHits := 0;
+  markHits := 0;
   for i := 1 to Length(S) do
   begin
     c := Ord(S[i]);
@@ -138,6 +187,8 @@ begin
         Inc(vniHits);
       if (c >= $A1) and (TCVN3_MAP[c] <> 0) then
         Inc(tcvnHits);
+      if (c in [$CC, $D2, $DE, $EC, $F2]) and (i > 1) and IsVowel1258(Ord(S[i - 1])) then
+        Inc(markHits);
     end;
   end;
   Result := veCp1252;
@@ -146,8 +197,54 @@ begin
     Exit;
   if vniHits * 2 >= high then
     Result := veVni
+  else if markHits * 3 >= high then
+    Result := veCp1258
   else if tcvnHits * 10 >= high * 8 then
     Result := veTcvn3;
+end;
+
+{ UTF-8 chỉ gồm chữ Windows-1252 → lại thành byte (False nếu có chữ ngoài bảng – Unicode tiếng Việt thật) }
+function Utf8ToCp1252(const S: string; out B: RawByteString): Boolean;
+var
+  u: UnicodeString;
+  i, k: Integer;
+  w: Word;
+  found: Boolean;
+begin
+  u := UTF8Decode(S);
+  SetLength(B, Length(u));
+  for i := 1 to Length(u) do
+  begin
+    w := Ord(u[i]);
+    if (w < $80) or ((w >= $A0) and (w <= $FF)) then
+      B[i] := Chr(w)
+    else
+    begin
+      found := False;
+      for k := $80 to $9F do
+        if CP1252[k] = w then
+        begin
+          B[i] := Chr(k);
+          found := True;
+          Break;
+        end;
+      if not found then
+        Exit(False);
+    end;
+  end;
+  Result := True;
+end;
+
+function VnGuess(const S: RawByteString): TVnEnc;
+var
+  b: RawByteString;
+begin
+  if not IsUtf8(S) then
+    Exit(GuessBytes(S));
+  Result := veUtf8;
+  // VNI / Windows-1258 đã bị đổi sang Unicode như Windows-1252 (chỉ nhận hai bảng mã có dấu hiệu chắc chắn)
+  if Utf8ToCp1252(S, b) and (b <> S) and (GuessBytes(b) in [veVni, veCp1258]) then
+    Result := GuessBytes(b);
 end;
 
 function VnDecodeAs(const S: RawByteString; E: TVnEnc): string;
@@ -156,9 +253,13 @@ var
   i: Integer;
   c: Byte;
   w: Word;
+  b: RawByteString;
 begin
   if E = veUtf8 then
     Exit(S);
+  // chuỗi UTF-8 mà bảng mã thật là VNI / Windows-1258 (xem VnGuess): đổi lại thành byte trước
+  if IsUtf8(S) and Utf8ToCp1252(S, b) and (b <> S) then
+    Exit(VnDecodeAs(b, E));
   u := '';
   i := 1;
   while i <= Length(S) do
@@ -178,6 +279,8 @@ begin
           else
             w := VniSingle(c);
         end;
+      veCp1258:
+        w := Cp1258Char(c);
     end;
     if w = 0 then
       w := Cp1252Char(c);
@@ -185,6 +288,38 @@ begin
     Inc(i);
   end;
   Result := UTF8Encode(u);
+  if E = veCp1258 then
+    Result := VnCompose(Result);
+end;
+
+function IsToneMark(W: Word): Boolean;
+begin
+  Result := (W = $0300) or (W = $0301) or (W = $0303) or (W = $0309) or (W = $0323);
+end;
+
+function VnCompose(const S: string): string;
+var
+  u, r: UnicodeString;
+  i, k: Integer;
+  done: Boolean;
+begin
+  u := UTF8Decode(S);
+  r := '';
+  for i := 1 to Length(u) do
+  begin
+    done := False;
+    if (r <> '') and IsToneMark(Ord(u[i])) then
+      for k := 0 to High(VN_COMPOSE) do
+        if (VN_COMPOSE[k][0] = Ord(r[Length(r)])) and (VN_COMPOSE[k][1] = Ord(u[i])) then
+        begin
+          r[Length(r)] := WideChar(VN_COMPOSE[k][2]);
+          done := True;
+          Break;
+        end;
+    if not done then
+      r := r + u[i];
+  end;
+  Result := UTF8Encode(r);
 end;
 
 function VnDecode(const S: RawByteString): string;

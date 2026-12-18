@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1239] of string = (
+  EMB_EN: array[0..1243] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -296,6 +296,8 @@ const
     'Fade in over the first 3 seconds',
     'File .prproj là project Premiere Pro (định dạng riêng, đổi theo từng phiên bản).',
     'A .prproj file is a Premiere Pro project (a private format that changes between versions).',
+    'File .veg là project Vegas Pro (định dạng nhị phân riêng, không công bố).',
+    'A .veg file is a Vegas Pro project (a private, undocumented binary format).',
     'File KaraFun này được mã hóa. tMediaKit chỉ đọc file KFN không mã hóa (không bẻ khóa nội dung có bản quyền).',
     'This KaraFun file is encrypted. tMediaKit only opens unencrypted KFN files (it does not break copy protection).',
     'File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?',
@@ -814,6 +816,8 @@ const
     'Home',
     'Trong Premiere: chọn sequence › File › Export › Final Cut Pro XML…, rồi bấm Nhập project và chọn file .xml đó.',
     'In Premiere: select the sequence › File › Export › Final Cut Pro XML…, then click Import project and choose that .xml file.',
+    'Trong Vegas: File › Export › Final Cut Pro 7 / DaVinci Resolve (*.xml), rồi bấm Nhập project và chọn file .xml đó.',
+    'In Vegas: File › Export › Final Cut Pro 7 / DaVinci Resolve (*.xml), then click Import project and choose that .xml file.',
     'Trái',
     'Left',
     'Trên phải',
