@@ -95,7 +95,7 @@ function PixEncArgs(const Ext: string): TStringArray;
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_media, tmk_tools, tmk_sys;
+  tmk_brand, tmk_i18n, tmk_media, tmk_tools, tmk_sys, tmk_recent;
 
 const
   CROPS: array[0..6] of string = ('', '1:1', '4:3', '3:2', '16:9', '9:16', '4:5');
@@ -466,6 +466,7 @@ procedure TPixView.OpenFile(const FN: string);
 begin
   if not FileExists(FN) then
     Exit;
+  RecentAdd(mdPix, FN);
   ScanFolder(FN);
   ResetEdit;
   LoadCurrent;

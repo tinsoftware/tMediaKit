@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1243] of string = (
+  EMB_EN: array[0..1247] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -630,6 +630,8 @@ const
     'Open a file in the app: tMediaKit <file> – the right mode is picked automatically.',
     'Mở giữa',
     'Split open',
+    'Mở gần đây',
+    'Recent',
     'Mở lại tMediaKit ngay để áp dụng?',
     'Restart tMediaKit now to apply?',
     'Mở lời',
@@ -942,6 +944,8 @@ const
     'Confirm',
     'Xóa (Delete)',
     'Delete',
+    'Xóa danh sách',
+    'Clear list',
     'Xử lý hàng loạt',
     'Batch processing',
     'Zoom chậm (ảnh)',

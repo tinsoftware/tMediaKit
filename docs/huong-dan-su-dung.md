@@ -27,6 +27,11 @@ Bấm một trong 4 thẻ, hoặc **kéo thả file / thư mục** vào cửa s�
 
 Nút **Trang chính** (hoặc phím Esc) để quay lại; mỗi chế độ giữ nguyên việc đang làm khi bạn chuyển qua lại.
 
+- Khi đang ở một chế độ, **thanh đầu** hiện tên chế độ đang mở (VD *tVid · Dựng video*) cùng nút chuyển thẳng sang tVid,
+  tKar, tAud, tPix – hoặc bấm **Ctrl+1 … Ctrl+4**. Chuyển qua lại không mất việc đang làm.
+- Màn hình chính có mục **Mở gần đây**: file / project vừa mở hoặc lưu ở mỗi chế độ – bấm một dòng để mở lại đúng chế độ;
+  **Xóa danh sách** để xóa.
+
 Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng – rê chuột lên để xem tên.
 
 **Thanh đầu** (bên phải): **Ngôn ngữ** (VI / EN) · **Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** ·

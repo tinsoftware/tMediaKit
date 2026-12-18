@@ -125,7 +125,7 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_recent;
 
 const
   TAP_LATENCY = 0.15;   // giây – bù độ trễ khởi động ffplay + phản xạ khi gõ phím
@@ -732,6 +732,7 @@ var
   L: TKarLines;
   meta: TKarMeta;
 begin
+  RecentAdd(mdKar, FN);
   e := LowerCase(ExtractFileExt(FN));
   if (e = '.cdg') or (e = '.zip') then
   begin
@@ -879,6 +880,7 @@ begin
   end;
   FP := p;
   FProjFile := fn;
+  RecentAdd(mdKar, fn);
   WriteOpts;
   SetMemoFromLines;
   FDirty := False;
@@ -911,6 +913,7 @@ begin
     fn := fn + '.tmkk';
   if KarSaveProject(fn, FP) then
   begin
+    RecentAdd(mdKar, fn);
     FProjFile := fn;
     FDirty := False;
     SetStatus(_('Đã lưu project: ') + fn);

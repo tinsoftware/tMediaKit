@@ -161,7 +161,7 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport, tmk_recent;
 
 const
   SPEEDS: array[0..6] of Double = (0.25, 0.5, 0.75, 1, 1.25, 1.5, 2);
@@ -1408,7 +1408,10 @@ end;
 procedure TVidView.AddPending(Sender: TObject);
 begin
   if FPending.Count > 0 then
+  begin
+    RecentAdd(mdVid, FPending[0]);   // ghi file đầu của lượt thêm vào danh sách Mở gần đây
     AddFiles(FPending);
+  end;
   FPending.Clear;
 end;
 
@@ -1469,6 +1472,7 @@ begin
     end;
     FProj := p;
     FProjFile := FN;
+    RecentAdd(mdVid, FN);
     ClearHist;
     Tl.Select(thNone, -1);
     SyncOpts;
@@ -1515,6 +1519,7 @@ begin
     fn := fn + '.tmkv';
   if SaveProject(fn, FProj) then
   begin
+    RecentAdd(mdVid, fn);
     FProjFile := fn;
     FDirty := False;
     SetStatus(_('Đã lưu project: ') + fn);
@@ -1575,6 +1580,7 @@ begin
     end;
   FProj := p;
   FProjFile := '';
+  RecentAdd(mdVid, FImportFile);
   ClearHist;
   Tl.Select(thNone, -1);
   SyncOpts;

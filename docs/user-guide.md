@@ -27,6 +27,11 @@ Click one of the four cards, or **drop files / folders** into the window – the
 
 **Home** (or Esc) goes back; each mode keeps its work while you switch.
 
+- Inside a mode the **header** shows which mode is open (e.g. *tVid · Edit video*) with buttons to jump straight to tVid,
+  tKar, tAud or tPix – or press **Ctrl+1 … Ctrl+4**. Switching never loses your work.
+- The home screen lists **Recent** files and projects opened or saved in each mode – click one to reopen it in the right
+  mode; **Clear list** empties it.
+
 In a narrow window or with large text, less used buttons show only their icon – hover to see the name.
 
 **Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings**

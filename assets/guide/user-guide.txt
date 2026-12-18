@@ -13,6 +13,8 @@ LI	if the mode you are in can use the dropped files, it **stays**: in tVid, musi
 LI	mixed files: the mode that fits most of them opens (projects win) and skipped files are listed;
 LI	unknown extensions: ffmpeg is asked – video opens in tVid, audio-only in tAud.
 P	**Home** (or Esc) goes back; each mode keeps its work while you switch.
+LI	Inside a mode the **header** shows which mode is open (e.g. *tVid · Edit video*) with buttons to jump straight to tVid, tKar, tAud or tPix – or press **Ctrl+1 … Ctrl+4**. Switching never loses your work.
+LI	The home screen lists **Recent** files and projects opened or saved in each mode – click one to reopen it in the right mode; **Clear list** empties it.
 P	In a narrow window or with large text, less used buttons show only their icon – hover to see the name.
 P	**Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings** (Ctrl+,). **Update available** only shows when there is a new version.
 P	**Settings** pages:

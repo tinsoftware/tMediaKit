@@ -137,7 +137,7 @@ function AtempoChain(F: Double): string;
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_recent;
 
 const
   WORK_RATE = 44100;
@@ -551,6 +551,7 @@ begin
   if FDirty and (MessageDlg(AppName, _('Có thay đổi chưa lưu. Bỏ và mở file khác?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
     Exit;
   FSrc := ExpandFileName(FN);
+  RecentAdd(mdAud, FSrc);
   if not FFmpegReady then
   begin
     NeedFF(@OpenAfterFF);

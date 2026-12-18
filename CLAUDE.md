@@ -43,6 +43,9 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_field`, `tmk_menu` | ô nhập, ô số, thẻ trang, ô tích, menu tự vẽ – chép từ `tva_field`, `tva_menu` | có |
 | `tmk_tools` | tải ffmpeg / ffprobe / ffplay, whisper.cpp + mô hình ggml về `ToolsDir` / `DataDir/models` (theo `tva_ytdlp`, `tva_subs`); `TMK_FFMPEG_DIR`, `TMK_WHISPER` khi thử | không |
 | `tmk_media` | `Probe` (ffprobe), `FFRun`, `GrabFrame`, `AudioPeaks` (PCM 8 kHz), `FilterPath` (đường dẫn trong bộ lọc), `TempName` / `CleanTemp` (`DataDir/tmp`), `PlayFile` / `StopPlay` (ffplay), `TFFTask` (ffmpeg trong luồng nền, tiến độ từ `-progress`) | không |
+| `tmk_vnenc` | đoán & đổi bảng mã lời tiếng Việt: UTF-8, TCVN3, VNI, Windows-1258 (ghép dấu rời), cả VNI / 1258 đã bị đổi sang Unicode như Windows-1252 | không |
+| `tmk_kfn` | đọc KaraFun `.kfn` (gói + Song.ini, mốc từng âm tiết) – **chỉ phần không mã hóa** | không |
+| `tmk_recent` | danh sách Mở gần đây (`DataDir/recent.txt`) – `RecentAdd` ở chỗ mở / lưu file của từng chế độ | không |
 | `tmk_karcore` | lõi karaoke: dòng / chữ có thời gian, đọc LRC (cả nâng cao) / ASS `\k` / SRT / txt, `KarFillTimes`, ghi ASS karaoke 2 dòng `\kf` + LRC nâng cao, `KarAlign` (so khớp lời với từ whisper, Needleman–Wunsch, có / không dấu) | không |
 | `tmk_vidcore` | lõi tVid: `TVidProject` (clip, chữ, phụ đề, nhạc nền, khung, nền mờ), tách / xóa / đổi chỗ, `.tmkv` (JSON), `ImportEdl` (CMX 3600), `SaveTextsAss`, `ExportArgs` (filter_complex: trim + tốc độ + khung → concat → ass → amix) | không |
 | `tmk_view` | `TModeView` – khung chung mỗi chế độ: thanh nút (Trang chính đầu tiên; `FitButtonBar` – chật thì nút phụ chỉ còn biểu tượng), dòng trạng thái, một việc nền (`RunFF` / `RunWork`, hỏi theo bộ đếm giờ), `NeedFF` / `NeedWhisper` (hỏi rồi tải), hộp thoại mở / lưu | có |
@@ -50,7 +53,7 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_aud` | tAud – `TWaveView` + sửa trên bản làm việc WAV, hoàn tác bằng chồng file tạm, hàng loạt | có |
 | `tmk_kar` | tKar – soạn / canh lời, xem thử, xuất MP4 (`RenderArgs`) | có |
 | `tmk_vid` | tVid – `TTimeline`, khung xem trước, chữ / phụ đề / nhạc, xuất | có |
-| `tmk_main` | cửa sổ chính: thanh đầu + 4 thẻ; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
+| `tmk_main` | cửa sổ chính: thanh đầu (+ `TModeSwitch` chuyển chế độ khi đang ở một chế độ, Ctrl+1…4) + 4 thẻ + `TRecentList` Mở gần đây; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
 
 Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – xem trước thời gian thực), tách giọng AI
 (demucs.cpp / ONNX), đọc KFN / KSC / KAR / `.prproj` / FCPXML, `tmk_license`, `tmk_update`, `tmk_kitlink`, `tmk_mcp`.
