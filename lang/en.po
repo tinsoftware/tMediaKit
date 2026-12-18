@@ -1261,55 +1261,55 @@ msgstr "Recent"
 msgid "Xóa danh sách"
 msgstr "Clear list"
 
-#: src/tmk_main.pas:943
+#: src/tmk_main.pas:951
 msgid "Chưa nhận ra loại file: %s"
 msgstr "Unrecognized file type: %s"
 
-#: src/tmk_main.pas:959
+#: src/tmk_main.pas:967
 msgid "Đã mở bằng %s. Các file không hợp chế độ này được bỏ qua:"
 msgstr "Opened in %s. Files that do not fit this mode were skipped:"
 
-#: src/tmk_main.pas:1189 src/tmk_settings.pas:579
+#: src/tmk_main.pas:1197 src/tmk_settings.pas:579
 msgid "Mở lại tMediaKit ngay để áp dụng?"
 msgstr "Restart tMediaKit now to apply?"
 
-#: src/tmk_main.pas:1248
+#: src/tmk_main.pas:1256
 msgid "Có lỗi xảy ra: "
 msgstr "An error occurred: "
 
-#: src/tmk_main.pas:1249
+#: src/tmk_main.pas:1257
 msgid "Chi tiết đã ghi vào: "
 msgstr "Details were saved to: "
 
-#: src/tmk_main.pas:1249
+#: src/tmk_main.pas:1257
 msgid "Gửi file này cho tinsoftware để sửa nhanh."
 msgstr "Send this file to tinsoftware for a quick fix."
 
-#: src/tmk_main.pas:1319
+#: src/tmk_main.pas:1327
 msgid "Không kiểm tra được bản mới: "
 msgstr "Could not check for updates: "
 
-#: src/tmk_main.pas:1325
+#: src/tmk_main.pas:1333
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr "You are using the latest version (%s)."
 
-#: src/tmk_main.pas:1328
+#: src/tmk_main.pas:1336
 msgid "Có bản %s"
 msgstr "Version %s available"
 
-#: src/tmk_main.pas:1344
+#: src/tmk_main.pas:1352
 msgid "Không tải được bản cập nhật: "
 msgstr "Could not download the update: "
 
-#: src/tmk_main.pas:1387
+#: src/tmk_main.pas:1395
 msgid "Đang tải bản %s…"
 msgstr "Downloading version %s…"
 
-#: src/tmk_main.pas:1397
+#: src/tmk_main.pas:1405
 msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
 msgstr "The new version is downloaded – it will be installed when you click the update button again."
 
-#: src/tmk_main.pas:1403
+#: src/tmk_main.pas:1411
 msgid "Không cài được bản cập nhật: "
 msgstr "Could not install the update: "
 
