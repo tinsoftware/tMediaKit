@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
 import { SLUGS, SITE } from '../src/page.js';
+import { ARTICLES, TOPICS, artPath, topicPath, articleById } from '../src/articles.js';
 import * as K from '../public/js/kar-core.js';
 
 const get = (path) => worker.fetch(new Request('https://tmediakit.tinsoftware.net' + path), {});
@@ -43,7 +44,8 @@ test('trang công cụ: tiêu đề riêng, HowTo, nạp đúng file JS, chữ g
 
 test('sitemap, robots, chính sách, đường dẫn lạ', async () => {
   const sm = await (await get('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, (SLUGS.length + 1) * 2);
+  assert.equal((sm.match(/<url>/g) || []).length, (SLUGS.length + 1 + 1 + TOPICS.length + ARTICLES.length) * 2);
+  assert.ok(sm.includes(`${SITE}/blog/`) && sm.includes(`${SITE}/en/blog/category/`));
   assert.match(await (await get('/robots.txt')).text(), /Sitemap: https:\/\/tmediakit\.tinsoftware\.net\/sitemap\.xml/);
   const pv = await get('/privacy');
   assert.equal(pv.status, 302);
@@ -69,4 +71,60 @@ test('lõi karaoke JS cho kết quả giống tMediaKit-cli --kar-convert', () =
   const S = K.load('1\n00:00:01,000 --> 00:00:03,000\nXin chào\n', 'srt');
   assert.equal(K.lineStart(S[0]), 1);
   assert.equal(K.fromText('a b\n\nc').length, 2);
+});
+
+test('blog: dữ liệu bài viết đủ trường, slug không trùng, rel đúng, độ dài title / desc', () => {
+  const seen = new Set();
+  for (const a of ARTICLES) {
+    assert.ok(a.id && a.topic && a.icon && Array.isArray(a.rel), a.id);
+    assert.ok(TOPICS.some((t) => t.id === a.topic), a.id);
+    assert.ok(a.tool === '' || SLUGS.includes(a.tool), a.id);
+    for (const r of a.rel) assert.ok(articleById(r) && r !== a.id, `${a.id} → ${r}`);
+    for (const L of ['vi', 'en']) {
+      const c = a[L];
+      for (const k of ['slug', 'name', 'title', 'desc', 'lead', 'cta']) assert.ok(c[k], `${a.id} ${L} ${k}`);
+      assert.ok(c.s.length >= 2 && c.faq.length >= 2, `${a.id} ${L}`);
+      assert.ok(c.title.length <= 70, `${a.id} ${L} title ${c.title.length}`);
+      assert.ok(c.desc.length <= 165, `${a.id} ${L} desc ${c.desc.length}`);
+      assert.match(c.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+      assert.ok(!['chuyen-muc', 'category'].includes(c.slug));
+      const key = L + ':' + c.slug;
+      assert.ok(!seen.has(key), key);
+      seen.add(key);
+    }
+  }
+});
+
+test('blog: trang Blog, chuyên mục, bài viết (vi / en) – canonical, hreflang, JSON-LD, liên kết', async () => {
+  for (const L of ['vi', 'en']) {
+    const hub = await get(artPath(L));
+    assert.equal(hub.status, 200);
+    const h = await hub.text();
+    assert.ok(h.includes(`<link rel="canonical" href="${SITE}${artPath(L)}">`));
+    assert.ok(h.includes('"CollectionPage"'));
+    for (const a of ARTICLES) assert.ok(h.includes(`href="${artPath(L, a)}"`), a.id);
+    for (const tp of TOPICS) {
+      const r = await get(topicPath(L, tp));
+      assert.equal(r.status, 200, tp.id);
+      assert.ok((await r.text()).includes(`<link rel="canonical" href="${SITE}${topicPath(L, tp)}">`));
+    }
+    for (const a of ARTICLES) {
+      const r = await get(artPath(L, a));
+      assert.equal(r.status, 200, a.id);
+      const x = await r.text();
+      assert.match(x, new RegExp(`<html lang="${L}">`));
+      assert.ok(x.includes(`<link rel="canonical" href="${SITE}${artPath(L, a)}">`), a.id);
+      assert.ok(x.includes(`hreflang="${L === 'vi' ? 'en' : 'vi'}" href="${SITE}${artPath(L === 'vi' ? 'en' : 'vi', a)}"`), a.id);
+      assert.ok(x.includes('"TechArticle"') && x.includes('"FAQPage"') && x.includes('"BreadcrumbList"'), a.id);
+      if (a.tool) assert.ok(x.includes(`href="${L === 'en' ? '/en' : ''}/${a.tool}"`), a.id);
+    }
+  }
+  // chuyên mục sai ngôn ngữ, bài không có → về trang Blog
+  assert.equal((await get('/blog/category/karaoke')).status, 301);
+  assert.equal((await get('/blog/khong-co-bai')).status, 301);
+  assert.equal((await get('/en/blog/khong-co')).headers.get('location'), 'https://tmediakit.tinsoftware.net/en/blog');
+  // trang chủ và trang công cụ dẫn sang bài viết
+  assert.ok((await (await get('/')).text()).includes('href="/blog"'));
+  const tool = await (await get('/lam-karaoke')).text();
+  assert.ok(ARTICLES.filter((a) => a.tool === 'lam-karaoke').every((a) => tool.includes(`href="${artPath('vi', a)}"`)));
 });

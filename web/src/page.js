@@ -149,7 +149,7 @@ export const T = {
     deskH: 'tMediaKit bản máy tính (Windows)', deskBtn: 'Tải tMediaKit miễn phí', deskNote: 'Windows 10/11 64-bit, chạy luôn không cần cài.', about: 'Giới thiệu tMediaKit',
     desk: ['tVid – dựng video: cắt ghép, chữ, phụ đề tự động, nhạc nền, khung TikTok 9:16, nhập EDL từ Premiere / DaVinci / Vegas.', 'tKar – karaoke: tách giọng, tự canh lời từng chữ, đổi tông, xuất MP4 karaoke.', 'tAud – audio: sửa trên dạng sóng, chuẩn hóa âm lượng, giảm ồn, đổi tốc độ / tông, chuyển hàng loạt.', 'tPix – ảnh: xem tức thì, cắt, xoay, chỉnh màu, HEIC / RAW, xử lý hàng loạt.'],
     rights: 'Chỉ dùng nhạc, lời, hình ảnh bạn sở hữu hoặc được phép sử dụng.', local: 'Xử lý ngay trên trình duyệt – không tải file lên máy chủ.',
-    theme: 'Giao diện sáng / tối', langBtn: 'English', privacy: 'Quyền riêng tư', terms: 'Điều khoản', home: 'Tất cả công cụ',
+    theme: 'Giao diện sáng / tối', langBtn: 'English', blog: 'Blog – hướng dẫn', privacy: 'Quyền riêng tư', terms: 'Điều khoản', home: 'Tất cả công cụ',
     faq: [
       ['tMediaKit web có miễn phí không?', 'Có. Các công cụ trên trang này miễn phí, không cần tài khoản.'],
       ['File của tôi có bị tải lên máy chủ không?', 'Không. Nhạc, lời, ảnh được xử lý ngay trên trình duyệt của bạn.'],
@@ -165,7 +165,7 @@ export const T = {
     deskH: 'tMediaKit for desktop (Windows)', deskBtn: 'Download tMediaKit free', deskNote: 'Windows 10/11 64-bit, portable – no installer.', about: 'About tMediaKit',
     desk: ['tVid – video: cut, text, auto subtitles, music, 9:16 TikTok frames, EDL import from Premiere / DaVinci / Vegas.', 'tKar – karaoke: vocal removal, word-by-word auto-sync, key change, karaoke MP4 export.', 'tAud – audio: waveform editing, loudness normalization, noise reduction, speed / pitch, batch conversion.', 'tPix – images: instant viewer, crop, rotate, color, HEIC / RAW, batch processing.'],
     rights: 'Only use music, lyrics and images you own or have permission to use.', local: 'Runs in your browser – nothing is uploaded.',
-    theme: 'Light / dark', langBtn: 'Tiếng Việt', privacy: 'Privacy', terms: 'Terms', home: 'All tools',
+    theme: 'Light / dark', langBtn: 'Tiếng Việt', blog: 'Blog – guides', privacy: 'Privacy', terms: 'Terms', home: 'All tools',
     faq: [
       ['Is tMediaKit web free?', 'Yes. The tools on this site are free and need no account.'],
       ['Are my files uploaded?', 'No. Music, lyrics and images are processed in your browser.'],
@@ -200,10 +200,10 @@ export const UI = {
   },
 };
 
-const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const pathOf = (lang, slug) => (lang === 'en' ? '/en' : '') + (slug ? '/' + slug : '') || '/';
 export const abs = (lang, slug) => SITE + pathOf(lang, slug);
-const ldj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+export const ldj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
 const CSS = `:root{--c:#2563eb;--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#5b6474;--line:#dfe5ee;--ok:#3E8C66;--err:#c81e1e;--t:#F87171;--brand:#3d9bff;--sung:#d97706;color-scheme:light}
 :root[data-theme=dark]{--c:#60a5fa;--bg:#0b1220;--card:#121a2b;--ink:#e6ecf5;--muted:#9aa6b8;--line:#243049;--ok:#5fbf8f;--err:#f87171;--t:#FDE047;--sung:#FDE047;color-scheme:dark}
@@ -229,7 +229,12 @@ canvas.wave{width:100%;height:160px;border:1px solid var(--line);border-radius:1
 .imgs{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.imgs li{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:13px;color:var(--muted)}.imgs img{width:100%;height:120px;object-fit:contain;background:var(--bg);border-radius:8px}
 .steps{padding-left:22px}.steps li{margin:4px 0}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}details p{color:var(--muted);margin:8px 0 0}
 .desk ul{padding-left:20px}.note{color:var(--muted);font-size:14px}.rights{color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
-footer{max-width:1040px;margin:0 auto;padding:20px 18px 40px;color:var(--muted);font-size:14px}footer a{color:var(--muted)}.zone{margin:16px 0}`;
+footer{max-width:1040px;margin:0 auto;padding:20px 18px 40px;color:var(--muted);font-size:14px}footer a{color:var(--muted)}.zone{margin:16px 0}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.tchips a{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:14px}.tchips a[aria-current]{border-color:var(--c);color:var(--c)}
+.atopic{margin:26px 0}.atopic h2{display:flex;gap:8px;align-items:center;font-size:22px;margin:0 0 4px}.atopic h2 a{color:var(--ink);text-decoration:none}.acard h3{font-size:17px}
+article h1{max-width:820px}.ameta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:14px}.tag{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid var(--line)}.tag.web{color:var(--ok);border-color:var(--ok)}.tag.pc{color:var(--c);border-color:var(--c)}
+.toc ol{margin:6px 0 0;padding-left:22px}.toc li{margin:3px 0}.asec{max-width:820px;margin:22px 0}.asec h2{font-size:22px;margin:0 0 8px}.asec ul{padding-left:22px}.asec li{margin:4px 0}
+.tip{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--c) 8%,transparent);border-left:3px solid var(--c);padding:10px 12px;border-radius:8px}.cta{border-color:var(--c)}.arel ul{padding-left:22px}`;
 
 /** khung công cụ: các ô có id cố định – public/js/<tool>.js gắn xử lý */
 function toolBox(tool, u) {
@@ -271,8 +276,8 @@ function toolBox(tool, u) {
   return '';
 }
 
-/** lang: vi | en · slug: '' (trang chủ) hoặc một TOOLS[].slug */
-export function renderPage(lang, slug = '') {
+/** lang: vi | en · slug: '' (trang chủ) hoặc một TOOLS[].slug · extra: HTML chèn trước Hỏi đáp (bài viết liên quan – artpage.articlesBox) */
+export function renderPage(lang, slug = '', extra = '') {
   const t = T[lang] || T.vi;
   const tool = TOOLS.find((x) => x.slug === slug) || null;
   const tt = tool ? tool[t.lang] : null;
@@ -309,11 +314,33 @@ export function renderPage(lang, slug = '') {
     : `<h1><span class="app"><b>t</b>MediaKit</span> • ${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p><!--z:top-->
 <section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section><!--z:mid-->`;
   const cta = tt ? tt.cta : '';
+  const main = `${body}
+${tt ? `<section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section>` : ''}
+${extra}
+<section class="box faq" id="faq"><h2>${ic('circle-help')}${esc(t.faqH)}</h2>${faq.map(([q, a], i) => `<details${i === 0 && tt ? ' open' : ''}><summary><span>${esc(q)}</span>${ic('chevron-down')}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+${deskBox(t, cta)}<!--z:foot-->`;
+  return layout({ lang: t.lang, title, desc, canon, alt: { vi: abs('vi', slug), en: abs('en', slug) }, other, ld, main,
+    tail: tool ? `<script type="application/json" id="tmk-ui">${ldj(u)}</script><script type="module" src="/js/${tool.js}.js"></script>` : '' });
+}
+
+/** ô giới thiệu bản máy tính (cuối mọi trang) */
+export function deskBox(t, cta = '') {
+  const intro = t.lang === 'en' ? INTRO_URL_EN : INTRO_URL;
+  return `<section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2>${cta ? `<p>${esc(cta)}</p>` : ''}<ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
+<div class="row"><a class="btn pri" href="${DOWNLOAD_URL}" rel="noopener">${ic('download')}<span>${esc(t.deskBtn)}</span></a><a class="btn" href="${intro}">${ic('info')}<span>${esc(t.about)}</span></a><span class="note">${esc(t.deskNote)}</span></div></section>`;
+}
+
+/** khung chung mọi trang HTML: head (SEO, hreflang, OG, JSON-LD), thanh đầu, chân trang, nút sáng / tối.
+ *  alt = { vi, en } URL tuyệt đối từng ngôn ngữ (x-default = vi) · other = đường dẫn bản ngôn ngữ kia · ld = mảng JSON-LD */
+export function layout({ lang, title, desc, canon, alt, other, ld, main, ogType = 'website', tail = '' }) {
+  const t = T[lang] || T.vi;
+  const intro = t.lang === 'en' ? INTRO_URL_EN : INTRO_URL;
+  const home = pathOf(t.lang, '');
   return `<!doctype html>
 <html lang="${t.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${abs('vi', slug)}"><link rel="alternate" hreflang="en" href="${abs('en', slug)}"><link rel="alternate" hreflang="x-default" href="${abs('vi', slug)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="tMediaKit"><meta property="og:locale" content="${t.lang === 'en' ? 'en_US' : 'vi_VN'}">
+<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${alt.vi}"><link rel="alternate" hreflang="en" href="${alt.en}"><link rel="alternate" hreflang="x-default" href="${alt.vi}">
+<meta property="og:type" content="${ogType}"><meta property="og:site_name" content="tMediaKit"><meta property="og:locale" content="${t.lang === 'en' ? 'en_US' : 'vi_VN'}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css">
@@ -321,22 +348,24 @@ export function renderPage(lang, slug = '') {
 <script>try{var m=localStorage.getItem('tmk-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=m}catch(e){}</script>
 <style>${CSS}</style></head><body>
 <header><a class="brand" href="${home}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>MediaKit</i><small>${esc(t.sub)}</small></span></a>
-<nav class="eco-ics"><a class="eco-ic" href="${other}" hreflang="${t.lang === 'en' ? 'vi' : 'en'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
-<main>${body}
-${tt ? `<section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section>` : ''}
-<section class="box faq" id="faq"><h2>${ic('circle-help')}${esc(t.faqH)}</h2>${faq.map(([q, a], i) => `<details${i === 0 && tt ? ' open' : ''}><summary><span>${esc(q)}</span>${ic('chevron-down')}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-<section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2>${cta ? `<p>${esc(cta)}</p>` : ''}<ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
-<div class="row"><a class="btn pri" href="${DOWNLOAD_URL}" rel="noopener">${ic('download')}<span>${esc(t.deskBtn)}</span></a><a class="btn" href="${intro}">${ic('info')}<span>${esc(t.about)}</span></a><span class="note">${esc(t.deskNote)}</span></div></section><!--z:foot--></main>
-<footer><a href="https://tinsoftware.net">tinsoftware</a> · <a href="${home}">${esc(t.home)}</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
+<nav class="eco-ics"><a class="eco-ic" href="${blogPath(t.lang)}" title="${esc(t.blog)}" aria-label="${esc(t.blog)}">${ic('book-open')}</a><a class="eco-ic" href="${other}" hreflang="${t.lang === 'en' ? 'vi' : 'en'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
+<main>${main}</main>
+<footer><a href="https://tinsoftware.net">tinsoftware</a> · <a href="${home}">${esc(t.home)}</a> · <a href="${blogPath(t.lang)}">${esc(t.blog)}</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
 <script>(()=>{const th=document.getElementById('th'),S=${JSON.stringify(ic('sun'))},M=${JSON.stringify(ic('moon'))},set=()=>{th.innerHTML=document.documentElement.dataset.theme==='dark'?M:S};set();th.onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('tmk-theme',n)}catch(e){}set()}})()</script>
-${tool ? `<script type="application/json" id="tmk-ui">${ldj(u)}</script><script type="module" src="/js/${tool.js}.js"></script>` : ''}
+${tail}
 </body></html>`;
 }
 
-export function sitemap() {
-  const xs = ['', ...SLUGS].map((s) => {
-    const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${abs('vi', s)}"/><xhtml:link rel="alternate" hreflang="en" href="${abs('en', s)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${abs('vi', s)}"/>`;
-    return ['vi', 'en'].map((l) => `<url><loc>${abs(l, s)}</loc>${alt}<changefreq>weekly</changefreq><priority>${s ? '0.8' : '1.0'}</priority></url>`).join('');
-  });
+/** đường dẫn blog (như tFolderAudit): /blog · /blog/<slug> · /en/blog · /en/blog/<slug> */
+export const blogPath = (lang, slug = '') => (lang === 'en' ? '/en/blog' : '/blog') + (slug ? '/' + slug : '');
+
+/** extra = [[đường dẫn vi, đường dẫn en]] thêm vào (blog – artpage.blogUrls) */
+export function sitemap(extra = []) {
+  const pair = (vi, en, pri) => {
+    const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE + vi}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE + en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE + vi}"/>`;
+    return [vi, en].map((x) => `<url><loc>${SITE + x}</loc>${alt}<changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join('');
+  };
+  const xs = ['', ...SLUGS].map((s) => pair(pathOf('vi', s), pathOf('en', s), s ? '0.8' : '1.0'))
+    .concat(extra.map(([vi, en]) => pair(vi, en, '0.7')));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${xs.join('')}</urlset>\n`;
 }

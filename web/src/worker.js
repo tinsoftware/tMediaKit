@@ -1,9 +1,12 @@
 // tMediaKit – bản web (Cloudflare Worker): tmediakit.tinsoftware.net
 //  - Trang HTML dựng sẵn cho SEO: / · /en · /<công cụ> · /en/<công cụ> (page.js); công cụ chạy trên trình duyệt (public/js).
+//  - Blog (như tFolderAudit): /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> · /en/blog · /en/blog/<slug> · /en/blog/category/<topic>
+//    (articles.js + artpage.js).
 //  - Quản trị từ tVietCalendar › Quản trị › tMediaKit › Thiết lập (basic.js): SEO trang chủ, robots, sitemap, ads.txt, mã chèn, khu vực chèn.
 //  - /privacy, /terms → trang chính sách của tMediaKit trên tinsoftware.net.
 //  - Không nhận file của người dùng, không lưu gì.
 import { renderPage, sitemap, SLUGS, SITE, INTRO_URL } from './page.js';
+import { renderHub, renderTopic, renderArticle, matchBlog, articlesBox, blogUrls } from './artpage.js';
 import { getBasic, getZones, zonesWith, cspWith, htmlWith, robotsTxt, sitemapWith } from './basic.js';
 
 export const VERSION = '0.1.0';
@@ -21,19 +24,26 @@ export default {
     if (p === '/api/v1/status') return json({ ok: true, app: 'tMediaKit', version: VERSION, tools: SLUGS });
     if (p.startsWith('/api/')) return json({ ok: false, code: 'notfound' }, 404);
     if (p === '/privacy' || p === '/terms') return Response.redirect(INTRO_URL + p, 302);
-    if (p === '/sitemap.xml') return new Response(sitemapWith(sitemap(), await getBasic(env), SITE), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+    if (p === '/sitemap.xml') return new Response(sitemapWith(sitemap(blogUrls()), await getBasic(env), SITE), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (p === '/robots.txt') return new Response(robotsTxt(await getBasic(env), SITE), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
     if (p === '/ads.txt') {
       const ads = String((await getBasic(env)).adsTxt || '').trim();
       return ads ? new Response(ads + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }) : new Response('Not found', { status: 404 });
     }
-    const m = /^(?:\/(en))?(?:\/([a-z0-9-]+))?$/.exec(p === '/' ? '' : p);
-    if (m && (!m[2] || SLUGS.includes(m[2]))) {
+    const html = async (h, home = false) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       const b = await getBasic(env), z = await getZones(env);
-      return new Response(zonesWith(htmlWith(renderPage(m[1] ? 'en' : 'vi', m[2] || ''), b, !m[1] && !m[2]), z), {
+      return new Response(zonesWith(htmlWith(h, b, home), z), {
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': cspWith(CSP, b, z), ...SEC },
       });
+    };
+    const bl = matchBlog(p);
+    if (bl) return html(bl.kind === 'hub' ? renderHub(bl.lang) : bl.kind === 'topic' ? renderTopic(bl.lang, bl.item) : renderArticle(bl.lang, bl.item));
+    if (/^(\/en)?\/blog\//.test(p)) return Response.redirect(url.origin + (p.startsWith('/en/') ? '/en/blog' : '/blog'), 301);
+    const m = /^(?:\/(en))?(?:\/([a-z0-9-]+))?$/.exec(p === '/' ? '' : p);
+    if (m && (!m[2] || SLUGS.includes(m[2]))) {
+      const L = m[1] ? 'en' : 'vi';
+      return html(renderPage(L, m[2] || '', articlesBox(L, m[2] || '')), !m[1] && !m[2]);
     }
     // đường dẫn lạ dưới /en → trang chủ tiếng Anh; còn lại: file tĩnh (js, phông, ảnh) hoặc 404
     if (p.startsWith('/en/') && !p.startsWith('/en/fonts')) return Response.redirect(url.origin + '/en', 301);
