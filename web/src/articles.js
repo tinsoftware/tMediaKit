@@ -1,5 +1,6 @@
-// tMediaKit web – blog theo chuyên mục (SEO), cùng kiểu đường dẫn với tFolderAudit / tinsoftware.net:
-// /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (vi) · /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (en).
+// tMediaKit web – blog theo chuyên mục (SEO), đường dẫn chung tinsoftware (TS-SKILL mục 5, như tFolderAudit):
+// /blog · /blog/<slug> · /blog/cat/<chuyên mục> (vi) · /en/blog · /en/blog/<slug> · /en/blog/cat/<category> (en).
+// Đường dẫn cũ /chuyen-muc/ · /category/ và slug của ngôn ngữ kia → 301 (artpage.resolveBlog).
 // NỘI DUNG CÔNG KHAI: chỉ mô tả tính năng thật của tMediaKit (đối chiếu docs/huong-dan-su-dung.md và các công cụ web), không ghi
 // thông tin nội bộ, không dùng media / tên thật của khách. Nhắc người dùng chỉ dùng nhạc, lời, hình ảnh mình sở hữu hoặc được phép.
 // Mỗi bài: id cố định (khoá nội bộ, liên kết `rel`), topic, icon, tool = slug công cụ web làm được ngay ('' = cần bản máy tính),
@@ -10,7 +11,7 @@
 
 export const ART_DATE = '2026-12-20';
 
-/** chuyên mục – thứ tự hiện ở trang Blog; slug: /blog/chuyen-muc/<vi> · /en/blog/category/<en> */
+/** chuyên mục – thứ tự hiện ở trang Blog; slug: /blog/cat/<vi> · /en/blog/cat/<en> */
 export const TOPICS = [
   { id: 'karaoke', slug: { vi: 'karaoke', en: 'karaoke' }, icon: 'mic-vocal',
     vi: ['Karaoke', 'Làm video karaoke, tách giọng, canh lời, mở file KAR / MIDI / KFN, sửa lỗi font lời tiếng Việt.'],
@@ -599,11 +600,462 @@ export const ARTICLES = [
       cta: 'tPix: ratio crop, color adjustments, 7 filters, vignette, white border, batch processing.',
     },
   },
+  /* ───── Dựng video (thêm 21/12/2026) ───── */
+  {
+    id: 'v-text', topic: 'video', icon: 'type', tool: '', date: '2026-12-21', rel: ['v-subs', 'v-overlay', 'v-vertical'],
+    vi: {
+      slug: 'chen-chu-tieu-de-vao-video', name: 'Chèn chữ, tiêu đề vào video',
+      title: 'Cách chèn chữ, tiêu đề vào video: vị trí, màu, nền chữ, hiệu ứng',
+      desc: 'Thêm tiêu đề, chú thích, tên người nói vào video: vị trí trên / giữa / dưới, cỡ, màu, nền chữ, hiệu ứng mờ dần, bật lên – kéo trên timeline để đổi thời gian.',
+      lead: 'Chữ trên video giúp người xem nắm ý chính ngay cả khi tắt tiếng: tiêu đề mở đầu, tên người nói, giá sản phẩm, lời kêu gọi cuối video… Trong tVid, mỗi dòng chữ là một khối trên hàng Chữ của timeline.',
+      s: [
+        ['Thêm chữ', { ol: ['Bấm trên timeline để đặt đầu đọc tại lúc chữ cần hiện.', 'Bấm Chữ, nhập nội dung và số giây hiển thị.', 'Khối chữ xuất hiện ở hàng Chữ; kéo khối để dời, kéo mép để đổi độ dài.', 'Bấm đúp vào khối để sửa nội dung.'] }],
+        ['Định dạng chữ', ['Vị trí: dưới, giữa hoặc trên khung hình.', 'Cỡ chữ và Màu chữ: trắng, vàng, đỏ, xanh lá, xanh dương, đen.', 'Nền chữ: dải nền mờ phía sau giúp chữ đọc rõ trên hình sáng.', 'Hiệu ứng: mờ dần hoặc bật lên khi chữ xuất hiện.']],
+        ['Mẹo', ['Mỗi khối chữ ngắn gọn, đủ thời gian đọc (khoảng 1 giây cho 3–4 chữ).', 'Video dọc 9:16: đặt chữ ở giữa hoặc trên để không bị nút của ứng dụng che.', 'Cần cả đoạn hội thoại thì dùng Phụ đề tự động thay vì gõ từng khối chữ.']],
+      ],
+      faq: [['Chữ có dấu tiếng Việt hiển thị đúng không?', 'Có. Chữ được dựng bằng phông Unicode đi kèm, hiển thị đúng dấu tiếng Việt khi xuất video.'], ['Sửa chữ sau khi lưu project được không?', 'Được. Lưu project .tmkv, mở lại và bấm đúp vào khối chữ để sửa.']],
+      cta: 'tVid: hàng Chữ riêng trên timeline, vị trí, cỡ, màu, nền chữ, hiệu ứng mờ dần / bật lên.',
+    },
+    en: {
+      slug: 'add-text-and-titles-to-video', name: 'Add text and titles to a video',
+      title: 'How to add text and titles to a video: position, color, background',
+      desc: 'Add titles, captions or speaker names: top / middle / bottom, size, color, a text background, fade or pop animation – drag on the timeline to retime.',
+      lead: 'On-screen text tells viewers the key point even with the sound off: an opening title, a speaker name, a price, a call to action… In tVid every text is a block on the Text row of the timeline.',
+      s: [
+        ['Add text', { ol: ['Click the timeline to put the playhead where the text should appear.', 'Click Text, type the words and how many seconds to show them.', 'The block appears on the Text row; drag it to move, drag its edges to change the duration.', 'Double-click the block to edit the words.'] }],
+        ['Style the text', ['Position: bottom, middle or top of the frame.', 'Size and Text color: white, yellow, red, green, blue, black.', 'Text background: a translucent band behind the text keeps it readable on bright shots.', 'Animation: fade or pop when the text appears.']],
+        ['Tips', ['Keep each block short and on screen long enough (about 1 second per 3–4 words).', 'Vertical 9:16: keep text in the middle or top so app buttons don\'t cover it.', 'For whole conversations use Auto subtitles instead of typing blocks.']],
+      ],
+      faq: [['Do accented characters display correctly?', 'Yes. Text is rendered with a bundled Unicode font, so Vietnamese and other accents export correctly.'], ['Can I edit text after saving?', 'Yes. Save the .tmkv project, reopen it and double-click the text block.']],
+      cta: 'tVid: a dedicated Text row, position, size, color, text background, fade / pop animation.',
+    },
+  },
+  {
+    id: 'v-overlay', topic: 'video', icon: 'layers', tool: '', date: '2026-12-21', rel: ['v-text', 'v-cut'],
+    vi: {
+      slug: 'chen-logo-watermark-video-trong-video', name: 'Chèn logo, video trong video',
+      title: 'Chèn logo, watermark và video trong video (picture-in-picture)',
+      desc: 'Đóng dấu logo ở góc video, hoặc đặt video nhỏ đè lên video chính (hình trong hình): chọn góc, cỡ 10 – 100 %, thời gian hiện – bằng hàng Lớp phủ của tVid.',
+      lead: 'Logo ở góc giúp video không bị lấy mất nguồn khi chia sẻ; video nhỏ trong video (picture-in-picture) hợp cho video hướng dẫn, phản ứng, so sánh trước – sau.',
+      s: [
+        ['Chèn logo / ảnh', { ol: ['Chuẩn bị logo dạng PNG nền trong suốt.', 'tVid › Lớp phủ, chọn file logo – mặc định đặt góc trên phải, hiện tới hết video.', 'Chọn Vị trí (4 góc hoặc giữa) và Cỡ (10 – 100 % chiều rộng khung).', 'Kéo khối trên hàng Lớp phủ để đổi lúc bắt đầu, kéo mép để đổi thời gian hiện.'] }],
+        ['Video trong video', ['Lớp phủ là một video: mặc định đặt góc dưới phải, cỡ nhỏ – kiểu khung camera người nói.', 'Âm lượng của video phủ chỉnh riêng.', 'Có thể thêm nhiều lớp phủ ở các thời điểm khác nhau.']],
+      ],
+      faq: [['Logo có bị mờ khi xuất video không?', 'Không, nếu logo đủ lớn (rộng ít nhất bằng kích thước hiển thị trên khung 1080p). Dùng PNG để giữ nền trong suốt.'], ['tMediaKit có tự chèn logo của nó không?', 'Không. Video xuất ra không có logo hay watermark của tMediaKit.']],
+      cta: 'tVid: hàng Lớp phủ cho logo, ảnh, video nhỏ – 4 góc hoặc giữa, cỡ 10 – 100 %.',
+    },
+    en: {
+      slug: 'add-logo-watermark-picture-in-picture', name: 'Add a logo or picture-in-picture',
+      title: 'Add a logo, watermark and picture-in-picture video',
+      desc: 'Stamp your logo in a corner or put a small video on top of the main one (picture-in-picture): pick a corner, 10 – 100 % size and timing in tVid.',
+      lead: 'A corner logo keeps credit when a video is reshared; a small video inside the main one (picture-in-picture) suits tutorials, reactions and before / after comparisons.',
+      s: [
+        ['Add a logo / image', { ol: ['Prepare the logo as a PNG with a transparent background.', 'tVid › Overlay, choose the logo – by default it sits top right until the end.', 'Choose Position (four corners or center) and Size (10 – 100 % of the frame width).', 'Drag the block on the Overlay row to change when it starts; drag its edges to change how long it shows.'] }],
+        ['Picture-in-picture', ['An overlay can be a video: by default it goes bottom right at a small size – like a presenter camera.', 'The overlay video has its own volume.', 'Add several overlays at different times.']],
+      ],
+      faq: [['Will the logo look blurry?', 'Not if the image is large enough (at least as wide as it appears in a 1080p frame). Use PNG to keep transparency.'], ['Does tMediaKit add its own watermark?', 'No. Exported videos carry no tMediaKit logo or watermark.']],
+      cta: 'tVid: an Overlay row for logos, images and small videos – four corners or center, 10 – 100 % size.',
+    },
+  },
+  {
+    id: 'v-music', topic: 'video', icon: 'music', tool: '', date: '2026-12-21', rel: ['a-loud', 'v-cut'],
+    vi: {
+      slug: 'ghep-nhac-nen-vao-video-tu-nho-khi-noi', name: 'Ghép nhạc nền vào video',
+      title: 'Ghép nhạc nền vào video, tự nhỏ nhạc khi có tiếng nói',
+      desc: 'Thêm nhạc nền cho video: tự lặp khi nhạc ngắn, fade đầu cuối, mức nhạc 10 – 100 %, tự giảm nhạc khi có người nói (ducking), kèm lồng tiếng, hiệu ứng.',
+      lead: 'Nhạc nền làm video sống động hơn, nhưng nhạc to át tiếng nói là lỗi rất hay gặp. tVid tự hạ nhạc khi clip hoặc lồng tiếng có tiếng nói và đưa lên lại khi im lặng.',
+      s: [
+        ['Thêm nhạc nền', { ol: ['tVid › Nhạc nền, chọn file nhạc (MP3, M4A, WAV…).', 'Nhạc ngắn hơn video sẽ tự lặp.', 'Hàng tùy chọn trên: mức Nhạc nền (10 – 100 %), Fade nhạc ở đầu và cuối.', 'Bật Nhỏ nhạc khi có tiếng để nhạc tự lùi khi có người nói.'] }],
+        ['Lồng tiếng, hiệu ứng âm thanh', ['Âm thanh: đặt file lồng tiếng hoặc hiệu ứng tại đầu đọc; kéo thả file nhạc vào tVid cũng thêm vào hàng âm thanh.', 'Mỗi đoạn có âm lượng riêng và fade vào / ra.', 'Âm lượng từng clip chỉnh riêng (0 – 200 %), tắt tiếng clip gốc khi chỉ cần nhạc.']],
+        ['Nhắc về bản quyền', [{ tip: 'Chỉ dùng nhạc bạn sở hữu hoặc được phép sử dụng – nền tảng video có thể tắt tiếng hoặc gỡ video dùng nhạc có bản quyền.' }]],
+      ],
+      faq: [['Nhạc có bị cắt ngang khi hết video không?', 'Không đột ngột nếu bật Fade nhạc – nhạc nhỏ dần ở cuối video.'], ['Nhỏ nhạc khi có tiếng hoạt động thế nào?', 'tVid nghe tiếng của clip và lồng tiếng; khi có âm thanh lớn (người nói), nhạc nền được hạ xuống, im lặng thì lên lại.']],
+      cta: 'tVid: nhạc nền lặp, fade, nhỏ nhạc khi có tiếng nói, lồng tiếng và hiệu ứng ở hàng Âm thanh.',
+    },
+    en: {
+      slug: 'add-background-music-to-video-ducking', name: 'Add background music to a video',
+      title: 'Add background music to a video that ducks under speech',
+      desc: 'Add music to a video: auto-loop if short, fade in and out, 10 – 100 % level, automatic ducking when someone speaks – plus voice-overs and sound effects.',
+      lead: 'Music brings a video to life, but music drowning out the voice is a very common mistake. tVid lowers the music when a clip or voice-over has speech and brings it back up in the gaps.',
+      s: [
+        ['Add music', { ol: ['tVid › Music, choose a file (MP3, M4A, WAV…).', 'Music shorter than the video loops automatically.', 'Top option row: Music level (10 – 100 %), Fade music at start and end.', 'Turn on Duck music under speech so it steps back when someone talks.'] }],
+        ['Voice-over and sound effects', ['Audio: place a voice-over or effect at the playhead; dropping music on tVid also adds it to the Audio row.', 'Each piece has its own volume and fade in / out.', 'Each clip has its own volume (0 – 200 %); mute the original when you only want music.']],
+        ['A note on rights', [{ tip: 'Only use music you own or are allowed to use – video platforms may mute or remove videos with copyrighted music.' }]],
+      ],
+      faq: [['Does the music stop abruptly at the end?', 'Not with Fade music on – it fades out at the end of the video.'], ['How does ducking work?', 'tVid listens to clip audio and voice-overs; when there is loud sound (speech) the music is lowered, and raised again in silence.']],
+      cta: 'tVid: looping music, fades, ducking under speech, voice-overs and effects on the Audio row.',
+    },
+  },
+  {
+    id: 'v-photos', topic: 'video', icon: 'image', tool: '', date: '2026-12-21', rel: ['v-music', 'v-trans'],
+    vi: {
+      slug: 'lam-video-tu-anh-va-nhac', name: 'Làm video từ ảnh và nhạc',
+      title: 'Cách làm video từ ảnh và nhạc (slideshow có zoom chậm, chuyển cảnh)',
+      desc: 'Ghép nhiều ảnh thành video kỷ niệm, giới thiệu sản phẩm: mỗi ảnh 4 giây, zoom chậm kiểu phim tài liệu, chuyển cảnh, chữ, nhạc nền – xuất MP4.',
+      lead: 'Video từ ảnh (slideshow) là cách nhanh để làm video kỷ niệm, album cưới, giới thiệu sản phẩm. Thêm chuyển động nhẹ và nhạc nền là đủ để ảnh tĩnh trông như một đoạn phim.',
+      s: [
+        ['Các bước', { ol: ['tVid › Thêm clip, chọn nhiều ảnh cùng lúc (hoặc kéo thả cả thư mục ảnh).', 'Mỗi ảnh dài 4 giây; kéo mép để đổi thời gian từng ảnh.', 'Chọn ảnh › bật Zoom chậm để ảnh từ từ phóng to (kiểu Ken Burns).', 'Đặt Chuyển cảnh vào: hòa tan, mờ dần, trượt…', 'Thêm Nhạc nền, Chữ tiêu đề rồi Xuất.'] }],
+        ['Mẹo', ['Khung 16:9 cho YouTube, 9:16 cho TikTok; bật Nền mờ để ảnh dọc không có viền đen.', 'Ảnh điện thoại HEIC đổi sang JPG trước nếu không mở được (xem bài Đổi HEIC sang JPG).', 'Khớp số ảnh với độ dài bài nhạc: 3 phút nhạc ≈ 45 ảnh × 4 giây.']],
+      ],
+      faq: [['Có giới hạn số ảnh không?', 'Không giới hạn cứng; vài trăm ảnh vẫn dựng được, chỉ xuất lâu hơn.'], ['Ảnh dọc và ảnh ngang lẫn lộn thì sao?', 'Mỗi ảnh được đặt vừa khung; bật Nền mờ để phần trống được lấp bằng chính ảnh làm mờ.']],
+      cta: 'tVid: ảnh 4 giây, zoom chậm, chuyển cảnh, nền mờ, nhạc nền, chữ.',
+    },
+    en: {
+      slug: 'make-video-from-photos-and-music', name: 'Make a video from photos and music',
+      title: 'How to make a video from photos and music (slideshow with slow zoom)',
+      desc: 'Turn photos into a memory or product video: 4 seconds per photo, documentary-style slow zoom, transitions, text and music – exported as MP4.',
+      lead: 'A photo video (slideshow) is the quickest way to make a memory video, a wedding album or a product showcase. A little motion and some music make still photos feel like footage.',
+      s: [
+        ['Steps', { ol: ['tVid › Add clip and pick many photos at once (or drop a whole folder).', 'Each photo lasts 4 seconds; drag edges to change any of them.', 'Select a photo › turn on Slow zoom so it gently zooms in (Ken Burns style).', 'Set a Transition in: dissolve, fade, slide…', 'Add Music and a title Text, then Export.'] }],
+        ['Tips', ['16:9 for YouTube, 9:16 for TikTok; turn on Blurred fill so portrait photos have no black bars.', 'iPhone HEIC photos that won\'t open: convert to JPG first (see Convert HEIC to JPG).', 'Match photos to the song: 3 minutes of music ≈ 45 photos × 4 seconds.']],
+      ],
+      faq: [['Is there a photo limit?', 'No hard limit; hundreds of photos work, export just takes longer.'], ['Mixed portrait and landscape photos?', 'Each photo is fitted to the frame; Blurred fill fills the empty space with a blurred copy.']],
+      cta: 'tVid: 4-second photos, slow zoom, transitions, blurred fill, music and text.',
+    },
+  },
+  {
+    id: 'v-speed', topic: 'video', icon: 'gauge', tool: '', date: '2026-12-21', rel: ['v-cut', 'a-speed'],
+    vi: {
+      slug: 'lam-video-quay-cham-tua-nhanh', name: 'Video quay chậm, tua nhanh',
+      title: 'Làm video quay chậm (slow motion) hoặc tua nhanh từng đoạn',
+      desc: 'Đổi tốc độ từng clip từ ×0,25 (quay chậm) tới ×2 (tua nhanh), tiếng tự khớp tốc độ, timeline cập nhật độ dài – tách clip để chỉ làm chậm khoảnh khắc đẹp nhất.',
+      lead: 'Quay chậm nhấn mạnh khoảnh khắc đẹp (cú sút, cú nhảy, giọt nước), tua nhanh rút gọn đoạn dài (nấu ăn, đường đi, dựng đồ). Trong tVid, tốc độ đặt riêng cho từng clip.',
+      s: [
+        ['Đổi tốc độ một đoạn', { ol: ['Đặt đầu đọc ở đầu khoảnh khắc, bấm Tách (S); đặt ở cuối, Tách lần nữa.', 'Chọn đoạn giữa › Tốc độ: ×0,25, ×0,5, ×0,75 (chậm) hoặc ×1,25, ×1,5, ×2 (nhanh).', 'Độ dài clip trên timeline tự đổi theo; Xem thử 8 giây để kiểm tra.'] }],
+        ['Lưu ý', ['Video quay 60 khung hình / giây cho quay chậm mượt hơn video 30 khung hình / giây.', 'Âm thanh đổi tốc độ theo clip; khi tua nhanh có thể tắt tiếng clip (Âm lượng 0) và dùng nhạc nền.']],
+      ],
+      faq: [['Quay chậm có bị giật không?', 'Ở ×0,5 với video 60 fps thường mượt; ×0,25 với video 30 fps sẽ thấy rõ từng khung hình.'], ['Đổi tốc độ cả video được không?', 'Được – chọn từng clip và đặt cùng tốc độ, hoặc dùng tAud để đổi tốc độ riêng phần tiếng.']],
+      cta: 'tVid: tốc độ ×0,25 – ×2 từng clip, tách đoạn bằng phím S, xem thử trước khi xuất.',
+    },
+    en: {
+      slug: 'slow-motion-and-fast-forward-video', name: 'Slow motion and fast-forward',
+      title: 'Make slow-motion or fast-forward segments in a video',
+      desc: 'Change each clip\'s speed from ×0.25 (slow motion) to ×2 (fast forward); audio follows and the timeline updates – split a clip to slow down just the best moment.',
+      lead: 'Slow motion highlights a moment (a shot, a jump, a splash); fast forward shortens long parts (cooking, a drive, assembly). In tVid speed is set per clip.',
+      s: [
+        ['Change the speed of one part', { ol: ['Put the playhead at the start of the moment, press Split (S); at the end, Split again.', 'Select the middle part › Speed: ×0.25, ×0.5, ×0.75 (slow) or ×1.25, ×1.5, ×2 (fast).', 'The clip length on the timeline updates; Preview 8 seconds to check.'] }],
+        ['Notes', ['Footage shot at 60 fps gives smoother slow motion than 30 fps.', 'Audio changes speed with the clip; when fast-forwarding you may mute the clip (Volume 0) and use music.']],
+      ],
+      faq: [['Will slow motion stutter?', '×0.5 on 60 fps footage is usually smooth; ×0.25 on 30 fps shows individual frames.'], ['Can I change the speed of the whole video?', 'Yes – set the same speed on every clip, or use tAud to change only the audio speed.']],
+      cta: 'tVid: ×0.25 – ×2 speed per clip, split with S, preview before export.',
+    },
+  },
+  {
+    id: 'v-trans', topic: 'video', icon: 'replace', tool: '', date: '2026-12-21', rel: ['v-cut', 'v-photos'],
+    vi: {
+      slug: 'hieu-ung-chuyen-canh-video', name: 'Hiệu ứng chuyển cảnh video',
+      title: 'Thêm hiệu ứng chuyển cảnh giữa các đoạn video: chọn kiểu nào?',
+      desc: 'Mờ dần, hòa tan, qua màu đen / trắng, trượt, quét, mở tròn, ô vuông… Khi nào nên dùng chuyển cảnh nào, độ dài 0,3 – 2 giây, và cách đặt cho từng clip trong tVid.',
+      lead: 'Chuyển cảnh nối hai đoạn video cho mượt. Dùng đúng chỗ, video trông chuyên nghiệp hơn; dùng quá nhiều, video trở nên rối mắt. Đa số video hay chỉ dùng cắt thẳng và hòa tan.',
+      s: [
+        ['Chọn kiểu chuyển cảnh', ['Cắt thẳng (không chuyển cảnh): mặc định, hợp với đa số đoạn nối.', 'Hòa tan, Mờ dần: chuyển nhẹ, đổi bối cảnh hoặc thời gian.', 'Qua màu đen / trắng: mở đầu, kết thúc, chuyển phần lớn.', 'Trượt trái / phải, Quét ngang / lên, Mở tròn, Mở giữa, Ô vuông: vui, nhịp nhanh – dùng ít.']],
+        ['Đặt chuyển cảnh trong tVid', { ol: ['Chọn clip phía sau chỗ nối.', 'Chuyển cảnh vào: chọn kiểu.', 'Độ dài 0,3 – 2 giây (0,5 – 0,8 giây là vừa).', 'Xem thử 8 giây quanh chỗ nối.'] }],
+      ],
+      faq: [['Chuyển cảnh có làm video ngắn đi không?', 'Có, một chút: hai clip chồng lên nhau trong thời gian chuyển cảnh.'], ['Nhạc có bị ngắt ở chỗ chuyển cảnh không?', 'Nhạc nền chạy liên tục; tiếng của hai clip được nối theo chuyển cảnh.']],
+      cta: 'tVid: 12 kiểu chuyển cảnh, độ dài 0,3 – 2 giây cho từng clip.',
+    },
+    en: {
+      slug: 'video-transitions-which-to-use', name: 'Video transitions',
+      title: 'Add transitions between video clips: which one to use?',
+      desc: 'Fade, dissolve, through black / white, slide, wipe, circle, squares… When to use each, 0.3 – 2 second durations, and how to set them per clip in tVid.',
+      lead: 'Transitions smooth the join between clips. Used well, a video looks more polished; overused, it gets messy. Most good videos stick to straight cuts and dissolves.',
+      s: [
+        ['Picking a transition', ['Straight cut (no transition): the default, right for most joins.', 'Dissolve, Fade: gentle, for a change of place or time.', 'Through black / white: openings, endings, big section changes.', 'Slide left / right, Wipe horizontal / up, Circle, Center open, Squares: playful and fast – use sparingly.']],
+        ['Setting it in tVid', { ol: ['Select the clip after the join.', 'Transition in: pick a style.', 'Duration 0.3 – 2 seconds (0.5 – 0.8 s is a good default).', 'Preview 8 seconds around the join.'] }],
+      ],
+      faq: [['Do transitions shorten the video?', 'Slightly: the two clips overlap during the transition.'], ['Does music cut at transitions?', 'Background music plays continuously; clip audio is joined along with the transition.']],
+      cta: 'tVid: 12 transition styles, 0.3 – 2 s per clip.',
+    },
+  },
+  {
+    id: 'v-export', topic: 'video', icon: 'download', tool: '', date: '2026-12-21', rel: ['v-cut', 'v-gif'],
+    vi: {
+      slug: 'xuat-video-4k-1080p-bang-gpu-nvidia', name: 'Xuất video 1080p, 4K, dùng GPU',
+      title: 'Xuất video 1080p, 2K, 4K và tăng tốc bằng GPU NVIDIA',
+      desc: 'Chọn chất lượng 720p – 4K, 24 – 60 khung hình / giây, khung 16:9 / 9:16 / 1:1 / 4:5 và xuất nhanh hơn bằng GPU NVIDIA. Mức nào vừa đẹp vừa nhẹ.',
+      lead: 'Xuất video là bước cuối nhưng quyết định chất lượng và dung lượng file. Chọn đúng độ phân giải và số khung hình giúp video đẹp trên nền tảng đích mà không nặng thừa.',
+      s: [
+        ['Chọn thông số', ['Chất lượng: 720p (nhẹ, gửi chat), 1080p (YouTube, Facebook, TikTok), 2K / 4K (màn hình lớn, lưu trữ).', 'FPS: 24 (kiểu điện ảnh), 25 / 30 (thông thường), 60 (thể thao, game, quay chậm).', 'Khung: 16:9, 9:16, 1:1, 4:5 theo nơi đăng.']],
+        ['Xuất nhanh bằng GPU', ['Máy có card NVIDIA: tích Xuất bằng GPU (NVIDIA) để mã hóa H.264 trên card đồ họa – nhanh hơn nhiều so với CPU.', 'Nếu GPU không chạy được (driver cũ, card không hỗ trợ), app đề nghị xuất lại bằng CPU.']],
+        ['Định dạng khác', ['Đuôi .gif: ảnh động không tiếng; đuôi .mp3: chỉ lấy tiếng của cả timeline.']],
+      ],
+      faq: [['Quay 1080p mà xuất 4K có nét hơn không?', 'Không – video chỉ được phóng to. Chọn độ phân giải bằng hoặc thấp hơn video gốc.'], ['Card AMD, Intel có tăng tốc được không?', 'Hiện tMediaKit tăng tốc với NVIDIA (h264_nvenc); máy khác xuất bằng CPU.']],
+      cta: 'tVid: xuất MP4 720p – 4K, 24 – 60 fps, tăng tốc NVIDIA, GIF và MP3.',
+    },
+    en: {
+      slug: 'export-video-1080p-4k-nvidia-gpu', name: 'Export 1080p / 4K, GPU encoding',
+      title: 'Export video in 1080p, 2K or 4K and speed it up with an NVIDIA GPU',
+      desc: 'Pick 720p – 4K, 24 – 60 fps and a 16:9 / 9:16 / 1:1 / 4:5 frame, and export many times faster on an NVIDIA GPU. Which settings look good without wasting space.',
+      lead: 'Export is the last step but it decides quality and file size. The right resolution and frame rate make a video look good on its platform without extra weight.',
+      s: [
+        ['Choosing settings', ['Quality: 720p (light, for chat), 1080p (YouTube, Facebook, TikTok), 2K / 4K (big screens, archiving).', 'FPS: 24 (cinematic), 25 / 30 (standard), 60 (sports, games, slow motion).', 'Frame: 16:9, 9:16, 1:1, 4:5 for where it will be posted.']],
+        ['Faster export on a GPU', ['With an NVIDIA card, tick Export with GPU (NVIDIA) to encode H.264 on the graphics card – much faster than the CPU.', 'If the GPU fails (old driver, unsupported card), the app offers to export on the CPU instead.']],
+        ['Other formats', ['.gif: an animated image without sound; .mp3: only the audio of the whole timeline.']],
+      ],
+      faq: [['Is 1080p footage sharper exported at 4K?', 'No – it is only upscaled. Pick a resolution equal to or below your footage.'], ['Do AMD or Intel GPUs speed it up?', 'tMediaKit currently accelerates with NVIDIA (h264_nvenc); other computers export on the CPU.']],
+      cta: 'tVid: MP4 export 720p – 4K, 24 – 60 fps, NVIDIA acceleration, GIF and MP3.',
+    },
+  },
+
+  /* ───── Karaoke (thêm 21/12/2026) ───── */
+  {
+    id: 'k-duet', topic: 'karaoke', icon: 'mic-vocal', tool: '', date: '2026-12-21', rel: ['k-video', 'k-sync'],
+    vi: {
+      slug: 'lam-karaoke-song-ca-nam-nu', name: 'Làm karaoke song ca nam nữ',
+      title: 'Cách làm karaoke song ca nam nữ, mỗi giọng một màu chữ',
+      desc: 'Đánh dấu câu của giọng nam, giọng nữ và đoạn hát chung bằng [Nam], [Nữ], [Song ca] – video karaoke tự tô màu xanh / hồng / vàng để mỗi người biết lượt mình hát.',
+      lead: 'Bài song ca cần cho người hát biết câu nào của ai. Cách phổ biến là mỗi giọng một màu chữ: nam xanh, nữ hồng, hát chung vàng. tKar làm việc đó chỉ bằng vài nhãn trong lời bài hát.',
+      s: [
+        ['Đánh dấu vai trong lời', { ol: ['Dán lời vào tKar, mỗi câu một dòng.', 'Đặt [Nam] ở đầu câu đầu tiên của giọng nam; các câu sau giữ vai đó tới khi đổi.', 'Đặt [Nữ] khi tới lượt giọng nữ, [Song ca] cho đoạn hát chung.', 'Muốn về màu thường: [Chung].'] }],
+        ['Canh lời và xuất', ['Canh lời như bài thường (tự động hoặc phím Space).', 'Xuất MP4: chữ đã hát đổi màu theo vai – xanh (nam), hồng (nữ), vàng (song ca).', 'File KAR / KFN song ca đã có lời: mở rồi thêm nhãn vai cho các câu.']],
+      ],
+      faq: [['Dùng nhãn tiếng Anh được không?', 'Được: [Male], [Female], [Duet] cũng được nhận.'], ['Đổi màu từng vai được không?', 'Màu vai cố định để quen mắt người hát; màu chữ đã hát của lời không chia vai chỉnh ở Kiểu chữ & nền.']],
+      cta: 'tKar: vai [Nam] / [Nữ] / [Song ca] mỗi vai một màu, xuất MP4 song ca.',
+    },
+    en: {
+      slug: 'make-duet-karaoke-male-female', name: 'Make a duet karaoke',
+      title: 'How to make a male–female duet karaoke with a color per voice',
+      desc: 'Mark the male, female and shared lines with [Male], [Female], [Duet] – the karaoke video colors them blue / pink / yellow so each singer knows their turn.',
+      lead: 'A duet has to show who sings each line. The common way is one text color per voice: blue for male, pink for female, yellow for both. tKar does it with a few tags in the lyrics.',
+      s: [
+        ['Mark the roles in the lyrics', { ol: ['Paste the lyrics into tKar, one line each.', 'Put [Male] at the start of the first male line; following lines keep that role until it changes.', 'Put [Female] for the female turn and [Duet] for lines sung together.', 'Back to the normal color: [Chung].'] }],
+        ['Sync and export', ['Sync as usual (auto or Space key).', 'Export MP4: sung text fills in the role color – blue (male), pink (female), yellow (duet).', 'Duet KAR / KFN files with lyrics: open them and add role tags to the lines.']],
+      ],
+      faq: [['Can I use Vietnamese tags?', 'Yes: [Nam], [Nữ], [Song ca] work too.'], ['Can I change the role colors?', 'Role colors are fixed so singers recognize them; the sung color for untagged lyrics is set in Text style & background.']],
+      cta: 'tKar: [Male] / [Female] / [Duet] roles, one color each, duet MP4 export.',
+    },
+  },
+  {
+    id: 'k-midi', topic: 'karaoke', icon: 'disc-3', tool: '', date: '2026-12-21', rel: ['k-files', 'k-video'],
+    vi: {
+      slug: 'phat-file-midi-karaoke-thanh-mp3', name: 'Phát file MIDI karaoke ra MP3',
+      title: 'Phát file MIDI / KAR karaoke thành nhạc MP3, video karaoke',
+      desc: 'File .mid, .kar chỉ có nốt nhạc, không có tiếng thật. tMediaKit phát MIDI ra âm thanh bằng FluidSynth + soundfont, giữ lời đúng nhịp để xuất video karaoke MP4.',
+      lead: 'Kho karaoke MIDI (.kar, .mid) rất lớn và có sẵn lời đúng nhịp, nhưng file MIDI chỉ ghi nốt nhạc – cần một bộ tổng hợp âm thanh để biến thành tiếng đàn, trống thật.',
+      s: [
+        ['Cách làm', { ol: ['Kéo thả file .kar / .mid vào tMediaKit – tKar mở và đọc lời.', 'App hỏi phát MIDI ra âm thanh: đồng ý – lần đầu tải FluidSynth và soundfont GeneralUser GS (khoảng 35 MB, một lần).', 'Nhạc được phát ra file WAV và dùng làm nhạc cho bài.', 'Chọn nền, kiểu chữ, rồi Xuất MP4 hoặc Xuất beat.'] }],
+        ['Chất lượng tiếng', ['Tiếng phụ thuộc soundfont: GeneralUser GS cho tiếng đàn tự nhiên, nhẹ.', 'MIDI không có giọng ca nên không cần khử giọng.', 'Muốn đổi tông: chỉnh Tông trong tKar như bài thường.']],
+      ],
+      faq: [['FluidSynth có đi kèm app không?', 'Không đóng gói sẵn: app tự tải về thư mục công cụ khi cần và chạy như chương trình riêng.'], ['Lời trong file KAR bị lỗi chữ?', 'tMediaKit tự nhận bảng mã VNI, TCVN3, Windows-1258 và đổi sang Unicode.']],
+      cta: 'tKar: đọc lời KAR / MIDI, phát MIDI ra nhạc bằng FluidSynth, xuất video karaoke.',
+    },
+    en: {
+      slug: 'render-midi-karaoke-to-mp3', name: 'Render MIDI karaoke to audio',
+      title: 'Render MIDI / KAR karaoke files to MP3 audio and karaoke videos',
+      desc: '.mid and .kar files only hold notes, not real sound. tMediaKit renders MIDI to audio with FluidSynth and a soundfont, keeping the timed lyrics for a karaoke MP4.',
+      lead: 'MIDI karaoke libraries (.kar, .mid) are huge and already have timed lyrics, but MIDI only stores notes – a synthesizer is needed to turn them into instrument sounds.',
+      s: [
+        ['How', { ol: ['Drop the .kar / .mid file on tMediaKit – tKar opens it and reads the lyrics.', 'The app offers to render the MIDI to audio: accept – the first time FluidSynth and the GeneralUser GS soundfont are downloaded (about 35 MB, once).', 'The music is rendered to WAV and used as the song audio.', 'Choose a background and text style, then Export MP4 or Export backing track.'] }],
+        ['Sound quality', ['The sound depends on the soundfont: GeneralUser GS gives natural, lightweight instruments.', 'MIDI has no lead vocal, so no vocal removal is needed.', 'Change the key with Key in tKar as usual.']],
+      ],
+      faq: [['Is FluidSynth bundled?', 'Not bundled: the app downloads it to its tools folder when needed and runs it as a separate program.'], ['Garbled lyrics in a KAR file?', 'tMediaKit detects VNI, TCVN3 and Windows-1258 and converts to Unicode.']],
+      cta: 'tKar: reads KAR / MIDI lyrics, renders MIDI with FluidSynth, exports karaoke videos.',
+    },
+  },
+  {
+    id: 'k-batch', topic: 'karaoke', icon: 'layers', tool: '', date: '2026-12-21', rel: ['k-video', 'k-files'],
+    vi: {
+      slug: 'xuat-hang-loat-video-karaoke', name: 'Xuất hàng loạt video karaoke',
+      title: 'Xuất hàng loạt video karaoke cho cả thư mục bài hát',
+      desc: 'Làm kênh karaoke, quán karaoke nhiều bài? Lưu mỗi bài thành project .tmkk rồi dựng video cho cả thư mục một lần – hoặc tự động bằng dòng lệnh tMediaKit-cli.',
+      lead: 'Khi có hàng chục bài, mở từng bài để xuất video rất mất thời gian. tKar cho lưu mỗi bài thành project rồi dựng hàng loạt, chạy qua đêm.',
+      s: [
+        ['Chuẩn bị project', { ol: ['Với mỗi bài: mở nhạc, lời, canh lời, chọn nền và kiểu chữ.', 'Lưu project (Ctrl+S) ra file .tmkk trong cùng một thư mục.'] }],
+        ['Xuất hàng loạt', ['tKar › Xuất hàng loạt… › chọn thư mục: video MP4 được dựng cho mọi project .tmkk, nằm cạnh từng file project.', 'Dòng lệnh: tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> – dùng trong script để tự động hóa.']],
+      ],
+      faq: [['Đang xuất có dùng máy được không?', 'Được, nhưng máy sẽ chậm hơn vì ffmpeg dùng nhiều CPU; nên chạy lúc rảnh.'], ['Project có giữ đường dẫn nhạc không?', 'Có. Giữ nhạc, nền đúng chỗ (hoặc cùng thư mục) để dựng lại về sau.']],
+      cta: 'tKar: project .tmkk, Xuất hàng loạt cả thư mục, dòng lệnh --kar-render.',
+    },
+    en: {
+      slug: 'batch-export-karaoke-videos', name: 'Batch-export karaoke videos',
+      title: 'Batch-export karaoke videos for a whole folder of songs',
+      desc: 'Running a karaoke channel or venue? Save each song as a .tmkk project and render videos for the whole folder at once – or automate with tMediaKit-cli.',
+      lead: 'With dozens of songs, opening each one to export takes ages. tKar saves every song as a project and renders them in a batch, even overnight.',
+      s: [
+        ['Prepare projects', { ol: ['For each song: open music and lyrics, sync, choose background and text style.', 'Save project (Ctrl+S) as a .tmkk file in one folder.'] }],
+        ['Batch export', ['tKar › Batch export… › choose the folder: an MP4 is rendered for every .tmkk project, next to each project file.', 'Command line: tMediaKit-cli --kar-render <song.tmkk> <out.mp4> – use it in scripts for automation.']],
+      ],
+      faq: [['Can I use the computer while exporting?', 'Yes, but it will be slower since ffmpeg uses a lot of CPU; run it when idle.'], ['Do projects keep the music path?', 'Yes. Keep music and backgrounds where they are (or in the same folder) to re-render later.']],
+      cta: 'tKar: .tmkk projects, folder batch export, --kar-render on the command line.',
+    },
+  },
+
+  /* ───── Âm thanh (thêm 21/12/2026) ───── */
+  {
+    id: 'a-mix', topic: 'audio', icon: 'layers', tool: '', date: '2026-12-21', rel: ['a-cut', 'a-loud'],
+    vi: {
+      slug: 'ghep-noi-tron-nhieu-file-am-thanh', name: 'Ghép nối, trộn nhiều file âm thanh',
+      title: 'Ghép nối nhiều file âm thanh, trộn giọng nói với nhạc nền',
+      desc: 'Nối file nhạc vào cuối, trộn giọng đọc lên nhạc nền tại đúng vị trí, chèn khoảng lặng giữa các đoạn – trên dạng sóng của tAud, hoàn tác được, lưu MP3 / M4A / WAV.',
+      lead: 'Làm podcast, bài giảng, nhạc mở đầu cho video thường cần ghép nhiều đoạn âm thanh: nối tiếp nhau, hoặc đặt giọng nói lên trên nhạc. tAud làm cả hai ngay trên dạng sóng.',
+      s: [
+        ['Nối file vào cuối', { ol: ['tAud › Mở file đầu tiên.', 'Hiệu ứng khác › Nối thêm file vào cuối…, chọn file tiếp theo.', 'Lặp lại cho các file sau; Chèn im lặng tại vị trí con trỏ nếu cần khoảng nghỉ.'] }],
+        ['Trộn giọng lên nhạc (và ngược lại)', ['Bấm lên dạng sóng để đặt con trỏ tại chỗ cần bắt đầu.', 'Hiệu ứng khác › Trộn thêm file tại vị trí con trỏ… – file mới phát chồng lên, độ dài bản chính giữ nguyên.', 'Nhạc to quá: chọn đoạn nhạc › Âm lượng… giảm vài dB trước khi trộn.']],
+        ['Hoàn thiện', ['Chuẩn hóa âm lượng để cả bản đều tai.', 'Ctrl+Z / Ctrl+Y để thử lại; Lưu thành MP3, M4A, WAV, FLAC.']],
+      ],
+      faq: [['Các file khác định dạng, tần số mẫu có nối được không?', 'Được – tAud tự đưa về cùng định dạng làm việc (WAV stereo 44,1 kHz) trước khi nối, trộn.'], ['Có chỉnh vị trí sau khi trộn không?', 'Hoàn tác (Ctrl+Z), đặt lại con trỏ rồi trộn lại.']],
+      cta: 'tAud: nối file, trộn tại con trỏ, chèn im lặng, chuẩn hóa – hoàn tác / làm lại.',
+    },
+    en: {
+      slug: 'join-and-mix-audio-files', name: 'Join and mix audio files',
+      title: 'Join several audio files and mix a voice over background music',
+      desc: 'Append files at the end, mix a voice-over onto music at the exact spot, insert silence between parts – on tAud\'s waveform, with undo, saving MP3 / M4A / WAV.',
+      lead: 'Podcasts, lessons and video intros often need several audio parts: one after another, or a voice on top of music. tAud does both right on the waveform.',
+      s: [
+        ['Append files', { ol: ['tAud › Open the first file.', 'More effects › Append a file at the end…, choose the next file.', 'Repeat for the rest; Insert silence at cursor for pauses.'] }],
+        ['Mix a voice over music (or the reverse)', ['Click the waveform to place the cursor where it should start.', 'More effects › Mix in a file at cursor… – the new file plays on top; the main length stays the same.', 'Music too loud? Select it › Volume… lower by a few dB before mixing.']],
+        ['Finish', ['Normalize loudness so it sounds even.', 'Ctrl+Z / Ctrl+Y to retry; Save as MP3, M4A, WAV, FLAC.']],
+      ],
+      faq: [['Can files with different formats or sample rates be joined?', 'Yes – tAud converts everything to its working format (44.1 kHz stereo WAV) before joining or mixing.'], ['Can I move a mixed part afterwards?', 'Undo (Ctrl+Z), move the cursor and mix again.']],
+      cta: 'tAud: append, mix at cursor, insert silence, normalize – with undo / redo.',
+    },
+  },
+  {
+    id: 'a-fx', topic: 'audio', icon: 'sliders-horizontal', tool: '', date: '2026-12-21', rel: ['a-noise', 'k-vocal'],
+    vi: {
+      slug: 'them-vang-reverb-tang-bass-giong-hat', name: 'Thêm vang, reverb, tăng bass',
+      title: 'Thêm vang, reverb, tăng bass, treble cho giọng hát, bản thu',
+      desc: 'Làm giọng hát ấm và có không gian: tăng bass, tăng treble cho trong, vang (echo), phòng hát (reverb nhẹ), nén dải động – áp cho cả bài hoặc chỉ đoạn chọn trong tAud.',
+      lead: 'Giọng thu ở nhà thường "khô" và mỏng. Vài hiệu ứng cơ bản – thêm bass, chút vang, nén cho đều – làm bản thu nghe gần với phòng thu hơn nhiều.',
+      s: [
+        ['Các hiệu ứng trong tAud', ['Tăng bass: giọng, nhạc ấm và dày hơn.', 'Tăng treble: trong, rõ chữ hơn.', 'Vang (echo): tiếng lặp lại rõ – hợp đoạn cao trào.', 'Phòng hát (reverb nhẹ): thêm không gian như hát trong phòng.', 'Nén dải động: chỗ hát nhỏ to lên, chỗ to bớt chói – giọng đều hơn.']],
+        ['Cách áp', { ol: ['tAud › Mở bản thu.', 'Kéo chọn đoạn nếu chỉ muốn áp một phần (không chọn thì áp cả bài).', 'Hiệu ứng khác › chọn hiệu ứng.', 'Nghe lại, Ctrl+Z nếu quá tay; Lưu thành.'] }],
+      ],
+      faq: [['Nên áp theo thứ tự nào?', 'Giảm ồn → Lọc giọng nói → Nén dải động → Bass / Treble → Reverb, cuối cùng Chuẩn hóa âm lượng.'], ['Reverb có làm mất chữ không?', 'Nếu quá nhiều. Phòng hát của tAud là mức nhẹ; vẫn thấy đục thì Hoàn tác và chỉ áp cho đoạn điệp khúc.']],
+      cta: 'tAud: bass, treble, vang, reverb, nén dải động – áp cho đoạn chọn, hoàn tác / làm lại.',
+    },
+    en: {
+      slug: 'add-echo-reverb-bass-to-vocals', name: 'Add echo, reverb, bass boost',
+      title: 'Add echo, reverb, bass and treble to vocals and recordings',
+      desc: 'Give vocals warmth and space: bass boost, treble boost for clarity, echo, a light room reverb and a compressor – on the whole song or just a selection in tAud.',
+      lead: 'Home-recorded vocals often sound dry and thin. A few basic effects – some bass, a little reverb, compression – bring them much closer to a studio sound.',
+      s: [
+        ['Effects in tAud', ['Bass boost: warmer, fuller vocals and music.', 'Treble boost: clearer, crisper words.', 'Echo: a distinct repeat – good for big moments.', 'Room (light reverb): adds space like singing in a room.', 'Compressor: quiet parts come up, loud parts calm down – a more even voice.']],
+        ['Applying them', { ol: ['tAud › Open the recording.', 'Drag a selection to affect only part of it (no selection = the whole song).', 'More effects › pick the effect.', 'Listen, Ctrl+Z if it is too much; Save as.'] }],
+      ],
+      faq: [['In which order?', 'Reduce noise → Voice filter → Compressor → Bass / Treble → Reverb, and finally Normalize loudness.'], ['Does reverb blur the words?', 'Too much can. tAud\'s Room is light; if it still sounds muddy, Undo and apply it only to the chorus.']],
+      cta: 'tAud: bass, treble, echo, reverb, compressor – selection-only, with undo / redo.',
+    },
+  },
+  {
+    id: 'a-speed', topic: 'audio', icon: 'gauge', tool: '', date: '2026-12-21', rel: ['k-key', 'a-fx'],
+    vi: {
+      slug: 'doi-toc-do-bai-hat-khong-doi-tong', name: 'Đổi tốc độ bài hát không đổi tông',
+      title: 'Đổi tốc độ bài hát không đổi tông – nghe chậm để tập hát, tập đàn',
+      desc: 'Làm chậm bài hát ×0,5 – ×0,9 để tập hát, tập đàn, học ngoại ngữ mà giọng không bị trầm đi; hoặc tăng tốc bản thu bài giảng. Cách làm trong tAud và tKar.',
+      lead: 'Tập một đoạn nhanh, chép lời bài tiếng Anh, học hợp âm… nghe chậm lại là cách dễ nhất. Đổi tốc độ kiểu cũ làm giọng trầm như băng chạy chậm; tAud đổi tốc độ mà giữ nguyên tông.',
+      s: [
+        ['Trong tAud', { ol: ['tAud › Mở bài hát.', 'Tốc độ…: nhập hệ số, ví dụ 0.75 (chậm 25 %) hoặc 1.25 (nhanh 25 %).', 'Tông giọng giữ nguyên; muốn đổi tông riêng thì dùng Đổi tông….', 'Lưu thành MP3 để nghe trên điện thoại.'] }],
+        ['Trong tKar (karaoke)', ['Tốc độ ×0,8 – ×1,2: lời karaoke tự khớp theo nhạc mới – hợp làm bản tập hát chậm.', 'Khung sửa từng chữ có Nghe chậm ×0,75 để soát lời.']],
+      ],
+      faq: [['Làm chậm quá nhiều có méo không?', 'Dưới ×0,5 tiếng bắt đầu kém tự nhiên; ×0,7 – ×0,9 là tốt nhất để tập.'], ['Có làm nhanh bài giảng được không?', 'Được: hệ số 1.25 – 1.5 giữ giọng rõ, tiết kiệm thời gian nghe.']],
+      cta: 'tAud: đổi tốc độ giữ tông, đổi tông giữ tốc độ; tKar: tốc độ bản karaoke.',
+    },
+    en: {
+      slug: 'change-song-speed-without-pitch', name: 'Change song speed without pitch',
+      title: 'Change song speed without changing pitch – slow down to practice',
+      desc: 'Slow a song to ×0.5 – ×0.9 to practice singing, an instrument or a language without the pitch dropping; or speed up a lecture. How in tAud and tKar.',
+      lead: 'Practicing a fast passage, transcribing English lyrics, learning chords… slowing down is the easiest way. Old-style slowdown lowers the pitch like a slow tape; tAud changes speed and keeps the pitch.',
+      s: [
+        ['In tAud', { ol: ['tAud › Open the song.', 'Speed…: enter a factor, e.g. 0.75 (25 % slower) or 1.25 (25 % faster).', 'Pitch stays the same; to change pitch on its own use Change pitch….', 'Save as MP3 to listen on your phone.'] }],
+        ['In tKar (karaoke)', ['Speed ×0.8 – ×1.2: karaoke lyrics follow the new tempo – great for a slow practice version.', 'The word editor has Play slow ×0.75 for checking lyrics.']],
+      ],
+      faq: [['Does heavy slowdown distort?', 'Below ×0.5 it starts sounding unnatural; ×0.7 – ×0.9 is best for practice.'], ['Can I speed up a lecture?', 'Yes: 1.25 – 1.5 keeps speech clear and saves listening time.']],
+      cta: 'tAud: speed with pitch kept, pitch with speed kept; tKar: karaoke tempo.',
+    },
+  },
+
+  /* ───── Hình ảnh (thêm 21/12/2026) ───── */
+  {
+    id: 'i-viewer', topic: 'anh', icon: 'image', tool: '', date: '2026-12-21', rel: ['i-heic', 'i-color'],
+    vi: {
+      slug: 'phan-mem-xem-anh-nhanh-windows', name: 'Xem ảnh nhanh trên Windows',
+      title: 'Xem ảnh nhanh trên Windows: mở tức thì, lướt cả thư mục bằng phím',
+      desc: 'Mở ảnh tức thì, chuyển ảnh trong thư mục bằng ← →, xoay bằng phím R, xem cả HEIC, WebP, AVIF, TIFF – rồi cắt, chỉnh màu, lưu bản sao ngay trong một cửa sổ với tPix.',
+      lead: 'Lọc ảnh sau chuyến đi, chọn ảnh gửi khách, xem ảnh từ điện thoại… cần một trình xem ảnh mở nhanh và lướt mượt. tPix mở ảnh tức thì và cho sửa nhanh ngay tại chỗ.',
+      s: [
+        ['Xem nhanh', ['Mở ảnh hoặc kéo thả vào cửa sổ – JPG, PNG, BMP, GIF mở tức thì; WebP, HEIC, AVIF, TIFF mở qua ffmpeg.', '← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục.', 'R xoay phải, Shift+R xoay trái.']],
+        ['Sửa nhanh tại chỗ', ['Cắt theo tỉ lệ, chỉnh sáng / tương phản / màu, bộ lọc – xem kết quả ngay.', 'Lưu bản sao (Ctrl+S) giữ ảnh gốc, hoặc Lưu đè.', 'Mở gần đây ở màn hình chính để quay lại thư mục vừa xem.']],
+      ],
+      faq: [['tPix có thay được trình xem ảnh của Windows không?', 'Có thể dùng song song: mở tMediaKit bằng file ảnh hoặc kéo thả, app vào thẳng tPix.'], ['Xem ảnh RAW máy ảnh được không?', 'tPix đọc nhiều định dạng qua ffmpeg; với RAW, khả năng đọc tùy loại máy – nếu không mở được, xuất JPG từ phần mềm của máy ảnh.']],
+      cta: 'tPix: xem tức thì, lướt thư mục bằng phím, sửa nhanh và lưu bản sao.',
+    },
+    en: {
+      slug: 'fast-image-viewer-windows', name: 'Fast image viewer for Windows',
+      title: 'A fast image viewer for Windows: instant open, browse folders by key',
+      desc: 'Open images instantly, browse a folder with ← →, rotate with R, view HEIC, WebP, AVIF and TIFF – then crop, adjust color and save a copy with tPix.',
+      lead: 'Culling trip photos, picking shots for a client, viewing phone pictures… all need a viewer that opens fast and browses smoothly. tPix opens instantly and lets you fix things on the spot.',
+      s: [
+        ['Viewing', ['Open an image or drop it on the window – JPG, PNG, BMP, GIF open instantly; WebP, HEIC, AVIF, TIFF open through ffmpeg.', '← → (or Page Up / Page Down, Space) move through the folder.', 'R rotates right, Shift+R left.']],
+        ['Quick edits in place', ['Crop to ratio, brightness / contrast / color, filters – see the result immediately.', 'Save a copy (Ctrl+S) keeps the original, or Overwrite.', 'Recent on the home screen gets you back to the folder you viewed.']],
+      ],
+      faq: [['Can tPix replace the Windows photo viewer?', 'Use it alongside: open tMediaKit with an image or drop one and it goes straight to tPix.'], ['Does it open camera RAW?', 'tPix reads many formats through ffmpeg; RAW support depends on the camera – if one won\'t open, export JPG from the camera software.']],
+      cta: 'tPix: instant viewing, keyboard browsing, quick edits, save a copy.',
+    },
+  },
+  {
+    id: 'i-color', topic: 'anh', icon: 'sliders-horizontal', tool: '', date: '2026-12-21', rel: ['i-crop', 'i-resize'],
+    vi: {
+      slug: 'chinh-mau-anh-bo-loc-hang-loat', name: 'Chỉnh màu ảnh, bộ lọc hàng loạt',
+      title: 'Chỉnh màu ảnh và áp bộ lọc cho cả thư mục ảnh cùng lúc',
+      desc: 'Chỉnh sáng, tương phản, bão hòa, nhiệt độ màu, độ nét trên một ảnh mẫu rồi áp cho cả thư mục; 7 bộ lọc đen trắng, hoài cổ, phim màu… kèm tối góc, viền trắng.',
+      lead: 'Bộ ảnh sản phẩm, ảnh sự kiện chụp cùng điều kiện thường cần cùng một kiểu chỉnh màu. Chỉnh một lần trên ảnh mẫu rồi áp cho cả thư mục giúp bộ ảnh đồng đều và tiết kiệm hàng giờ.',
+      s: [
+        ['Chỉnh trên ảnh mẫu', { ol: ['tPix › Mở một ảnh tiêu biểu.', 'Độ sáng, Tương phản, Bão hòa màu; Nhiệt độ màu kéo sang ấm cho da người, sang lạnh cho trời biển.', 'Độ nét: kéo phải làm nét, kéo trái làm mờ (ảnh nền, ảnh mờ ảo).', 'Bộ lọc màu: đen trắng, nâu cổ điển, hoài cổ, tương phản mạnh, phim màu, sáng nhẹ, âm bản.', 'Tối góc ảnh, Viền trắng mảnh / dày nếu muốn.'] }],
+        ['Áp cho cả thư mục', ['Hàng loạt… › chọn thư mục › định dạng: chỉnh sửa đang chọn áp cho mọi ảnh, kết quả ở thư mục con tMediaKit, ảnh gốc giữ nguyên.']],
+      ],
+      faq: [['Chuyển sang ảnh khác có giữ chỉnh sửa không?', 'Không – chuyển ảnh thì chỉnh sửa được đặt lại. Vì vậy hãy chỉnh trên ảnh mẫu rồi bấm Hàng loạt… ngay để áp cho cả thư mục.'], ['Ảnh chụp khác điều kiện có hợp áp chung không?', 'Nên tách thư mục theo điều kiện ánh sáng và chỉnh mẫu riêng cho từng thư mục.']],
+      cta: 'tPix: chỉnh màu, nhiệt độ màu, độ nét, 7 bộ lọc, tối góc, viền – áp cho cả thư mục.',
+    },
+    en: {
+      slug: 'edit-photo-color-filters-in-batch', name: 'Batch color edits and filters',
+      title: 'Edit photo color and apply filters to a whole folder at once',
+      desc: 'Adjust brightness, contrast, color temperature and sharpness on one sample photo, then apply to a folder; 7 filters plus vignette and border.',
+      lead: 'Product shots or event photos taken in the same conditions usually need the same color treatment. Edit one sample and apply it to the folder for a consistent set and hours saved.',
+      s: [
+        ['Edit a sample photo', { ol: ['tPix › Open a representative photo.', 'Brightness, Contrast, Saturation; Color temperature toward warm for skin, cool for sky and sea.', 'Sharpness: right to sharpen, left to blur (backgrounds, dreamy shots).', 'Color filter: black & white, sepia, vintage, strong contrast, cross process, lighter, negative.', 'Vignette and a thin / thick White border if you like.'] }],
+        ['Apply to the folder', ['Batch… › choose the folder › format: the current edits apply to every photo; output goes to a tMediaKit subfolder, originals untouched.']],
+      ],
+      faq: [['Do edits carry over to the next photo?', 'No – moving to another photo resets the edits. Edit the sample, then run Batch… right away to apply them to the folder.'], ['Photos shot in different light?', 'Split them into folders by lighting and edit a sample for each.']],
+      cta: 'tPix: color, temperature, sharpness, 7 filters, vignette, border – applied to whole folders.',
+    },
+  },
+  {
+    id: 'i-webp', topic: 'anh', icon: 'file-down', tool: 'doi-dinh-dang-anh', date: '2026-12-21', rel: ['i-resize', 'i-heic'],
+    vi: {
+      slug: 'chuyen-anh-sang-webp-avif-cho-website', name: 'Chuyển ảnh sang WebP, AVIF cho web',
+      title: 'Chuyển ảnh sang WebP, AVIF để website tải nhanh, chuẩn SEO',
+      desc: 'Ảnh nặng làm website chậm và tụt điểm Google. Đổi JPG, PNG sang WebP (nhỏ hơn 25–35 %) hoặc AVIF (nhỏ hơn nữa), thu kích thước 1920 px – online hoặc cả thư mục.',
+      lead: 'Ảnh thường chiếm phần lớn dung lượng trang web. Định dạng mới WebP và AVIF giữ chất lượng tương đương JPG với dung lượng nhỏ hơn nhiều, giúp trang tải nhanh – một yếu tố Google đánh giá.',
+      s: [
+        ['Chọn định dạng', ['WebP: mọi trình duyệt hiện đại đều hỗ trợ, nhỏ hơn JPG khoảng 25–35 %, có nền trong suốt.', 'AVIF: nhỏ hơn WebP nữa nhưng mã hóa chậm hơn; hợp ảnh lớn, ảnh banner.', 'Giữ JPG cho nơi cần tương thích tuyệt đối (email, phần mềm cũ).']],
+        ['Đổi online', { ol: ['Mở công cụ Đổi định dạng ảnh, chọn ảnh.', 'Định dạng WebP, chất lượng 80, cạnh dài 1920 (hoặc 1280 cho ảnh trong bài).', 'Xử lý rồi Tải tất cả.'] }],
+        ['Cả thư mục bằng tPix', ['tPix › Hàng loạt… › chọn thư mục, định dạng WebP hoặc AVIF; đặt Kích thước (cạnh dài) trước trên ảnh mẫu.']],
+      ],
+      faq: [['WordPress có dùng được WebP không?', 'Có – WordPress hỗ trợ tải lên ảnh WebP từ bản 5.8.'], ['Có nên đổi logo sang WebP?', 'Logo nhỏ, ít màu dùng SVG hoặc PNG; WebP hợp nhất với ảnh chụp.']],
+      cta: 'tPix: đổi hàng loạt sang WebP, AVIF, JPG, PNG kèm thu kích thước.',
+    },
+    en: {
+      slug: 'convert-images-to-webp-avif-for-websites', name: 'Convert images to WebP, AVIF',
+      title: 'Convert images to WebP or AVIF for faster websites and better SEO',
+      desc: 'Heavy images slow sites and hurt Google scores. Convert JPG and PNG to WebP (25–35 % smaller) or AVIF and resize to 1920 px – online or a whole folder.',
+      lead: 'Images are usually most of a page\'s weight. WebP and AVIF keep JPG-like quality at a fraction of the size, so pages load faster – something Google measures.',
+      s: [
+        ['Choosing a format', ['WebP: supported by every modern browser, about 25–35 % smaller than JPG, supports transparency.', 'AVIF: smaller than WebP but slower to encode; good for large photos and banners.', 'Keep JPG where full compatibility matters (email, old software).']],
+        ['Convert online', { ol: ['Open the Image converter and choose images.', 'Format WebP, quality 80, long edge 1920 (or 1280 for in-article images).', 'Process, then Download all.'] }],
+        ['A whole folder with tPix', ['tPix › Batch… › choose the folder, format WebP or AVIF; set Size (long edge) on a sample first.']],
+      ],
+      faq: [['Does WordPress accept WebP?', 'Yes – WordPress supports WebP uploads since version 5.8.'], ['Should logos be WebP?', 'Small, flat logos are better as SVG or PNG; WebP suits photos best.']],
+      cta: 'tPix: batch-convert to WebP, AVIF, JPG, PNG with resizing.',
+    },
+  },
 ];
 
 export const articleById = (id) => ARTICLES.find((a) => a.id === id) || null;
 export const topicById = (id) => TOPICS.find((t) => t.id === id) || null;
 /** /blog · /blog/<slug> · /en/blog · /en/blog/<slug> */
 export const artPath = (L, a = null) => (L === 'en' ? '/en/blog' : '/blog') + (a ? '/' + a[L].slug : '');
-/** /blog/chuyen-muc/<slug> · /en/blog/category/<slug> */
-export const topicPath = (L, tp) => (L === 'en' ? '/en/blog/category/' : '/blog/chuyen-muc/') + tp.slug[L];
+/** /blog/cat/<slug> · /en/blog/cat/<slug> (TS-SKILL mục 5 – "cat" chung mọi site tinsoftware) */
+export const topicPath = (L, tp) => (L === 'en' ? '/en/blog/cat/' : '/blog/cat/') + tp.slug[L];
+export const topicBySlug = (L, s) => TOPICS.find((t) => t.slug[L] === s) || null;
+export const articleBySlug = (L, s) => ARTICLES.find((a) => a[L].slug === s) || null;

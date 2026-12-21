@@ -1,12 +1,12 @@
 // tMediaKit – bản web (Cloudflare Worker): tmediakit.tinsoftware.net
 //  - Trang HTML dựng sẵn cho SEO: / · /en · /<công cụ> · /en/<công cụ> (page.js); công cụ chạy trên trình duyệt (public/js).
-//  - Blog (như tFolderAudit): /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> · /en/blog · /en/blog/<slug> · /en/blog/category/<topic>
-//    (articles.js + artpage.js).
+//  - Blog (TS-SKILL mục 5, như tFolderAudit): /blog · /blog/<slug> · /blog/cat/<chuyên mục> · /en/blog · /en/blog/<slug> ·
+//    /en/blog/cat/<category> (articles.js + artpage.js); /chuyen-muc/, /category/ cũ và slug ngôn ngữ kia → 301; không có → 404.
 //  - Quản trị từ tVietCalendar › Quản trị › tMediaKit › Thiết lập (basic.js): SEO trang chủ, robots, sitemap, ads.txt, mã chèn, khu vực chèn.
 //  - /privacy, /terms → trang chính sách của tMediaKit trên tinsoftware.net.
 //  - Không nhận file của người dùng, không lưu gì.
 import { renderPage, sitemap, SLUGS, SITE, INTRO_URL } from './page.js';
-import { renderHub, renderTopic, renderArticle, matchBlog, articlesBox, blogUrls } from './artpage.js';
+import { renderHub, renderTopic, renderArticle, resolveBlog, articlesBox, blogUrls } from './artpage.js';
 import { getBasic, getZones, zonesWith, cspWith, htmlWith, robotsTxt, sitemapWith } from './basic.js';
 
 export const VERSION = '0.1.0';
@@ -37,9 +37,10 @@ export default {
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': cspWith(CSP, b, z), ...SEC },
       });
     };
-    const bl = matchBlog(p);
+    const bl = resolveBlog(p);
+    if (bl && bl.redirect) return Response.redirect(url.origin + bl.redirect, 301);
+    if (bl && bl.notFound) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC } });
     if (bl) return html(bl.kind === 'hub' ? renderHub(bl.lang) : bl.kind === 'topic' ? renderTopic(bl.lang, bl.item) : renderArticle(bl.lang, bl.item));
-    if (/^(\/en)?\/blog\//.test(p)) return Response.redirect(url.origin + (p.startsWith('/en/') ? '/en/blog' : '/blog'), 301);
     const m = /^(?:\/(en))?(?:\/([a-z0-9-]+))?$/.exec(p === '/' ? '' : p);
     if (m && (!m[2] || SLUGS.includes(m[2]))) {
       const L = m[1] ? 'en' : 'vi';

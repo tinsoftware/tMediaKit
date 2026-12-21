@@ -1,8 +1,8 @@
-// tMediaKit web – trang Blog (/blog, /en/blog), chuyên mục (/blog/chuyen-muc/<chủ đề>, /en/blog/category/<topic>) và từng bài
-// (/blog/<slug>, /en/blog/<slug>) – cùng kiểu với tFolderAudit. Nội dung ở articles.js; khung (head, thanh đầu, chân trang) là layout() của page.js.
+// tMediaKit web – trang Blog (/blog, /en/blog), chuyên mục (/blog/cat/<chủ đề>, /en/blog/cat/<topic>) và từng bài
+// (/blog/<slug>, /en/blog/<slug>) – đường dẫn chung tinsoftware (TS-SKILL mục 5), cùng kiểu tFolderAudit. Nội dung ở articles.js; khung (head, thanh đầu, chân trang) là layout() của page.js.
 import { ic } from './icons.js';
 import { T, SITE, TOOLS, esc, layout, pathOf, deskBox, DOWNLOAD_URL } from './page.js';
-import { TOPICS, ARTICLES, ART_UI, ART_DATE, articleById, artPath, topicPath, topicById } from './articles.js';
+import { TOPICS, ARTICLES, ART_UI, ART_DATE, articleById, artPath, topicPath, topicById, topicBySlug, articleBySlug } from './articles.js';
 
 const ORG = { '@type': 'Organization', '@id': 'https://tinsoftware.net/#org', name: 'tinsoftware', url: 'https://tinsoftware.net', logo: { '@type': 'ImageObject', url: SITE + '/icon-192.png' } };
 const graph = (g) => ({ '@context': 'https://schema.org', '@graph': g });
@@ -28,14 +28,18 @@ const chips = (L, cur = null) => `<nav class="tchips">${TOPICS.map((tp) => `<a h
 const crumbs = (L, items) => `<nav class="crumb"><a href="${pathOf(L, '')}">tMediaKit</a>${items.map(([n, h]) => ` › ${h ? `<a href="${h}">${esc(n)}</a>` : `<span>${esc(n)}</span>`}`).join('')}</nav>`;
 const bcLd = (L, items) => ({ '@type': 'BreadcrumbList', itemListElement: [['tMediaKit', SITE + pathOf(L, '')], ...items].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
 
-/** khối "Bài viết hướng dẫn" cho trang chủ / trang công cụ: các bài (lọc theo công cụ nếu có) + liên kết Blog */
+/** khối "Bài viết hướng dẫn": trang chủ – mọi bài theo chuyên mục (liên kết nội bộ cho SEO); trang công cụ – thẻ các bài dùng công cụ đó */
 export function articlesBox(lang, tool = '') {
   const L = lang === 'en' ? 'en' : 'vi', u = ART_UI[L];
-  let list = tool ? ARTICLES.filter((a) => a.tool === tool) : ARTICLES.filter((a, i, all) => all.findIndex((x) => x.topic === a.topic) === i || a.tool);
-  list = list.slice(0, 6);
+  const all = `<p><a class="btn" href="${artPath(L)}">${ic('book-open')}<span>${esc(u.homeAll)}</span></a></p>`;
+  if (!tool) {
+    const col = (tp) => `<div class="gtopic"><h3>${ic(tp.icon)}<a href="${topicPath(L, tp)}">${esc(tp[L][0])}</a></h3><ul>${ARTICLES.filter((a) => a.topic === tp.id)
+      .map((a) => `<li><a href="${artPath(L, a)}">${esc(a[L].name)}</a></li>`).join('')}</ul></div>`;
+    return `<section class="box"><h2>${ic('book-open')}${esc(u.homeH)}</h2><div class="gcols">${TOPICS.map(col).join('')}</div>${all}</section>`;
+  }
+  const list = ARTICLES.filter((a) => a.tool === tool);
   if (!list.length) return '';
-  return `<section class="box"><h2>${ic('book-open')}${esc(u.homeH)}</h2><div class="grid">${list.map((a) => card(a, L)).join('')}</div>
-<p><a class="btn" href="${artPath(L)}">${ic('book-open')}<span>${esc(u.homeAll)}</span></a></p></section>`;
+  return `<section class="box"><h2>${ic('book-open')}${esc(u.homeH)}</h2><div class="grid">${list.map((a) => card(a, L)).join('')}</div>${all}</section>`;
 }
 
 /** trang Blog: các chuyên mục, mỗi chuyên mục lưới thẻ bài */
@@ -113,19 +117,24 @@ ${more.length ? `<section class="arel"><h2>${esc(u.more)}</h2><ul>${more.map((x)
     alt: { vi: SITE + artPath('vi', a), en: SITE + artPath('en', a) }, other: artPath(L === 'en' ? 'vi' : 'en', a), ld, main });
 }
 
-/** /blog… → { kind: 'hub' | 'topic' | 'article', lang, item } hoặc null */
-export function matchBlog(p) {
-  const m = /^(\/en)?\/blog(?:\/(chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p);
-  if (!m) return null;
-  const L = m[1] ? 'en' : 'vi';
+/** /blog… → null (không phải blog) · { redirect } (301) · { notFound } · { kind: 'hub' | 'topic' | 'article', lang, item }.
+ *  TS-SKILL mục 5: chuyên mục /cat/; đường dẫn cũ /chuyen-muc/, /category/ và slug của ngôn ngữ kia → 301 về đúng trang. */
+export function resolveBlog(p) {
+  const m = /^(\/en)?\/blog(?:\/(cat|chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p);
+  if (!m) return /^(\/en)?\/blog\//.test(p) ? { notFound: true } : null;
+  const L = m[1] ? 'en' : 'vi', O = L === 'en' ? 'vi' : 'en';
   if (!m[2] && !m[3]) return { kind: 'hub', lang: L };
   if (m[2]) {
-    if ((m[2] === 'category') !== (L === 'en') || !m[3]) return null;
-    const tp = TOPICS.find((x) => x.slug[L] === m[3]);
-    return tp ? { kind: 'topic', lang: L, item: tp } : null;
+    if (!m[3]) return { redirect: artPath(L) };
+    const tp = topicBySlug(L, m[3]) || topicBySlug(O, m[3]);
+    if (!tp) return { notFound: true };
+    if (m[2] !== 'cat' || tp.slug[L] !== m[3]) return { redirect: topicPath(L, tp) };
+    return { kind: 'topic', lang: L, item: tp };
   }
-  const a = ARTICLES.find((x) => x[L].slug === m[3]);
-  return a ? { kind: 'article', lang: L, item: a } : null;
+  const a = articleBySlug(L, m[3]);
+  if (a) return { kind: 'article', lang: L, item: a };
+  const o = articleBySlug(O, m[3]);
+  return o ? { redirect: artPath(L, o) } : { notFound: true };
 }
 
 /** các đường dẫn blog cho sitemap: [vi, en] */

@@ -45,7 +45,7 @@ test('trang công cụ: tiêu đề riêng, HowTo, nạp đúng file JS, chữ g
 test('sitemap, robots, chính sách, đường dẫn lạ', async () => {
   const sm = await (await get('/sitemap.xml')).text();
   assert.equal((sm.match(/<url>/g) || []).length, (SLUGS.length + 1 + 1 + TOPICS.length + ARTICLES.length) * 2);
-  assert.ok(sm.includes(`${SITE}/blog/`) && sm.includes(`${SITE}/en/blog/category/`));
+  assert.ok(sm.includes(`${SITE}/blog/cat/`) && sm.includes(`${SITE}/en/blog/cat/`));
   assert.match(await (await get('/robots.txt')).text(), /Sitemap: https:\/\/tmediakit\.tinsoftware\.net\/sitemap\.xml/);
   const pv = await get('/privacy');
   assert.equal(pv.status, 302);
@@ -119,12 +119,26 @@ test('blog: trang Blog, chuyên mục, bài viết (vi / en) – canonical, href
       if (a.tool) assert.ok(x.includes(`href="${L === 'en' ? '/en' : ''}/${a.tool}"`), a.id);
     }
   }
-  // chuyên mục sai ngôn ngữ, bài không có → về trang Blog
-  assert.equal((await get('/blog/category/karaoke')).status, 301);
-  assert.equal((await get('/blog/khong-co-bai')).status, 301);
-  assert.equal((await get('/en/blog/khong-co')).headers.get('location'), 'https://tmediakit.tinsoftware.net/en/blog');
+  // TS-SKILL mục 5: /cat/; đường dẫn cũ + slug ngôn ngữ kia → 301 về đúng trang; không có → 404
+  const O = SITE, a = ARTICLES[0], tp = TOPICS[1];
+  const loc = async (u) => { const r = await get(u); assert.equal(r.status, 301, u); return r.headers.get('location'); };
+  assert.equal(topicPath('vi', tp), '/blog/cat/' + tp.slug.vi);
+  assert.equal(topicPath('en', tp), '/en/blog/cat/' + tp.slug.en);
+  assert.equal(await loc('/blog/chuyen-muc/' + tp.slug.vi), O + topicPath('vi', tp));
+  assert.equal(await loc('/en/blog/category/' + tp.slug.en), O + topicPath('en', tp));
+  assert.equal(await loc('/blog/cat/' + tp.slug.en), O + topicPath('vi', tp));
+  assert.equal(await loc('/en/blog/cat/' + tp.slug.vi), O + topicPath('en', tp));
+  assert.equal(await loc('/blog/' + a.en.slug), O + artPath('vi', a));
+  assert.equal(await loc('/en/blog/' + a.vi.slug), O + artPath('en', a));
+  assert.equal(await loc('/blog/cat'), O + '/blog');
+  assert.equal((await get('/blog/cat/khong-co')).status, 404);
+  assert.equal((await get('/blog/khong-co-bai-nay')).status, 404);
+  assert.equal((await get('/en/blog/nope')).status, 404);
+  assert.equal((await get('/blog/chuyen-muc/khong-co')).status, 404);
   // trang chủ và trang công cụ dẫn sang bài viết
-  assert.ok((await (await get('/')).text()).includes('href="/blog"'));
+  const home = await (await get('/')).text();
+  assert.ok(home.includes('href="/blog"'));
+  for (const a2 of ARTICLES) assert.ok(home.includes(`href="${artPath('vi', a2)}"`), 'trang chủ liên kết ' + a2.id);
   const tool = await (await get('/lam-karaoke')).text();
   assert.ok(ARTICLES.filter((a) => a.tool === 'lam-karaoke').every((a) => tool.includes(`href="${artPath('vi', a)}"`)));
 });
