@@ -1049,6 +1049,121 @@ export const ARTICLES = [
       cta: 'tPix: batch-convert to WebP, AVIF, JPG, PNG with resizing.',
     },
   },
+  /* ───── thêm 21/12/2026 (đợt 3) ───── */
+  {
+    id: 'k-tv', topic: 'karaoke', icon: 'smartphone', tool: '', date: '2026-12-21', rel: ['k-video', 'k-batch'],
+    vi: {
+      slug: 'xuat-video-karaoke-hat-tren-tv-dien-thoai', name: 'Hát karaoke trên TV, điện thoại',
+      title: 'Xuất video karaoke MP4 để hát trên Smart TV, điện thoại, máy tính',
+      desc: 'Video karaoke MP4 1080p phát được ở mọi nơi: chép USB cắm Smart TV, mở trên điện thoại, máy chiếu. Cách xuất, đặt tên file, chọn tông và tốc độ trước khi hát.',
+      lead: 'Không cần đầu karaoke riêng: một file MP4 có chữ chạy đổi màu là đủ để hát trên Smart TV, máy chiếu hay điện thoại. tKar xuất đúng định dạng mà hầu hết thiết bị đều phát được.',
+      s: [
+        ['Xuất video', { ol: ['Làm bài trong tKar: nhạc, lời, canh lời, khử giọng.', 'Chỉnh Tông, Tốc độ cho hợp người hát (lời tự khớp).', 'Kiểu chữ & nền: chữ lớn hoặc rất lớn khi xem từ xa trên TV.', 'Xuất MP4: 1920 × 1080, H.264 + AAC – định dạng phổ biến nhất.'] }],
+        ['Phát trên thiết bị', ['Smart TV: chép file vào USB, cắm TV, mở bằng trình phát video có sẵn.', 'Điện thoại, máy tính bảng: chép vào máy hoặc mở từ dịch vụ lưu trữ đám mây của bạn.', 'Máy chiếu, laptop: mở bằng trình phát video bất kỳ, bật toàn màn hình.', { tip: 'Video karaoke dùng nhạc có bản quyền chỉ nên dùng cho hát riêng, không đăng công khai nếu chưa được phép.' }]],
+        ['Đặt tên, sắp xếp', ['Đặt tên file theo "Tên bài – Ca sĩ" để dễ tìm trên TV.', 'Nhiều bài: lưu project .tmkk rồi Xuất hàng loạt cả thư mục.']],
+      ],
+      faq: [['TV không phát được file thì sao?', 'Đa số TV đời mới phát MP4 H.264 1080p. TV rất cũ có thể chỉ phát 720p – mở project và xuất lại, hoặc phát qua laptop nối HDMI.'], ['Có bật / tắt giọng ca khi hát được không?', 'Video chỉ có một rãnh tiếng. Muốn cả hai, xuất hai bản: một bản khử giọng, một bản giữ giọng (Giọng ca: Giữ nguyên).']],
+      cta: 'tKar: xuất MP4 1080p H.264 phát được trên TV, điện thoại; chữ rất lớn cho màn hình xa.',
+    },
+    en: {
+      slug: 'export-karaoke-video-for-tv-and-phone', name: 'Karaoke on TV and phone',
+      title: 'Export a karaoke MP4 to sing on a smart TV, phone or computer',
+      desc: 'A 1080p karaoke MP4 plays almost anywhere: copy it to USB for a smart TV, open it on a phone or projector. How to export, name files and set key and speed first.',
+      lead: 'No karaoke machine needed: one MP4 with color-filling lyrics is enough to sing on a smart TV, a projector or a phone. tKar exports the format most devices play.',
+      s: [
+        ['Export', { ol: ['Make the song in tKar: music, lyrics, sync, vocal removal.', 'Set Key and Speed for the singer (lyrics follow).', 'Text style & background: large or extra large text for viewing on a TV across the room.', 'Export MP4: 1920 × 1080, H.264 + AAC – the most widely supported format.'] }],
+        ['Playing it', ['Smart TV: copy the file to a USB stick, plug it in, open it with the built-in video player.', 'Phone, tablet: copy it over or open it from your own cloud storage.', 'Projector, laptop: any video player in full screen.', { tip: 'Karaoke videos with copyrighted music are for private singing; don\'t publish them without permission.' }]],
+        ['Naming and organizing', ['Name files "Song – Artist" so they are easy to find on a TV.', 'Many songs: save .tmkk projects and use Batch export for the folder.']],
+      ],
+      faq: [['My TV won\'t play the file?', 'Most recent TVs play 1080p H.264 MP4. Very old ones may only handle 720p – play it from a laptop over HDMI instead.'], ['Can singers toggle the guide vocal?', 'A video has one audio track. Export two versions: one with vocals removed and one with Vocals: Keep.']],
+      cta: 'tKar: 1080p H.264 MP4 that plays on TVs and phones; extra large text for far screens.',
+    },
+  },
+  {
+    id: 'v-rotate', topic: 'video', icon: 'rotate-cw', tool: '', date: '2026-12-21', rel: ['v-cut', 'v-vertical'],
+    vi: {
+      slug: 'xoay-video-bi-nguoc-lat-chinh-mau', name: 'Xoay video bị ngược, chỉnh màu clip',
+      title: 'Xoay video bị ngược, lật video, chỉnh sáng và màu cho từng clip',
+      desc: 'Video điện thoại bị nằm ngang, lộn ngược? Xoay 90 / 180 / 270°, lật ngang như gương, tăng sáng, tương phản, màu cho clip tối – từng clip riêng trong tVid.',
+      lead: 'Quay bằng điện thoại rất dễ bị xoay nhầm chiều hoặc thiếu sáng. Thay vì quay lại, sửa ngay trong tVid: mỗi clip có xoay, lật và chỉnh màu riêng.',
+      s: [
+        ['Xoay, lật', { ol: ['Thêm video vào tVid, bấm chọn clip trên timeline.', 'Xoay: 90°, 180° hoặc 270° cho tới khi hình đứng đúng chiều.', 'Lật ngang khi video camera trước bị ngược chữ như gương.', 'Chọn Khung phù hợp (16:9, 9:16…) và bật Nền mờ nếu xoay xong hình không vừa khung.'] }],
+        ['Chỉnh màu clip', ['Sáng: tăng cho clip quay thiếu sáng.', 'Tương phản: làm hình đậm, rõ hơn.', 'Màu: tăng độ bão hòa cho hình nhạt, giảm cho hình quá rực.', 'Mỗi clip chỉnh riêng – tách clip (S) nếu chỉ một đoạn bị tối.']],
+      ],
+      faq: [['Xoay video có làm giảm chất lượng không?', 'Video được dựng lại một lần khi xuất; ở cùng độ phân giải, chất lượng gần như giữ nguyên.'], ['Chỉnh màu có áp cho cả video không?', 'Áp cho clip đang chọn; muốn cả video thì chọn từng clip và đặt cùng thông số.']],
+      cta: 'tVid: xoay 90 / 180 / 270°, lật ngang, sáng, tương phản, màu cho từng clip.',
+    },
+    en: {
+      slug: 'rotate-upside-down-video-fix-color', name: 'Rotate, flip and color-fix clips',
+      title: 'Rotate an upside-down video, flip it and fix brightness and color',
+      desc: 'Phone video sideways or upside down? Rotate 90 / 180 / 270°, mirror it, brighten dark clips and boost contrast and color – per clip in tVid, without reshooting.',
+      lead: 'Phone footage is easily recorded at the wrong angle or too dark. Instead of reshooting, fix it in tVid: every clip has its own rotation, flip and color.',
+      s: [
+        ['Rotate and flip', { ol: ['Add the video to tVid and select the clip on the timeline.', 'Rotate: 90°, 180° or 270° until the picture stands upright.', 'Flip horizontal when front-camera video shows mirrored text.', 'Pick the right Frame (16:9, 9:16…) and turn on Blurred fill if the rotated picture doesn\'t fill it.'] }],
+        ['Clip color', ['Brightness: lift underexposed clips.', 'Contrast: a deeper, punchier picture.', 'Color: more saturation for dull footage, less for oversaturated.', 'Each clip is separate – split (S) if only one part is dark.']],
+      ],
+      faq: [['Does rotating reduce quality?', 'The video is rendered once on export; at the same resolution quality is essentially unchanged.'], ['Does a color fix apply to the whole video?', 'To the selected clip; for the whole video set the same values on every clip.']],
+      cta: 'tVid: 90 / 180 / 270° rotation, horizontal flip, brightness, contrast and color per clip.',
+    },
+  },
+  {
+    id: 'a-silence', topic: 'audio', icon: 'scissors', tool: '', date: '2026-12-21', rel: ['a-noise', 'a-loud'],
+    vi: {
+      slug: 'cat-khoang-lang-doan-noi-loi-ban-thu', name: 'Cắt khoảng lặng, đoạn nói lỗi',
+      title: 'Cắt khoảng lặng, đoạn nói lỗi, tiếng ho trong bản thu podcast',
+      desc: 'Bản thu gọn và chuyên nghiệp hơn: cắt khoảng lặng đầu cuối tự động, xóa đoạn nói vấp, làm im lặng tiếng ho, thêm fade – chọn trên dạng sóng của tAud, hoàn tác được.',
+      lead: 'Podcast, bài giảng, lời đọc video luôn có chỗ vấp, khoảng chờ dài, tiếng ho. Biên tập vài phút trên dạng sóng làm bản thu gọn và dễ nghe hơn hẳn.',
+      s: [
+        ['Dọn đầu và cuối', ['Hiệu ứng khác › Cắt khoảng lặng đầu và cuối: tự bỏ đoạn im lặng trước khi nói và sau khi kết thúc.']],
+        ['Biên tập ở giữa', { ol: ['Lăn chuột để phóng to dạng sóng, Space để nghe.', 'Kéo chọn đoạn nói vấp › Cắt bỏ (Delete).', 'Tiếng ho, tiếng ồn ngắn mà không muốn làm lệch thời gian: chọn › Im lặng.', 'Chỗ cắt bị giật: chọn vài trăm mili giây quanh chỗ nối › Fade vào / Fade ra.', 'Cần khoảng nghỉ: đặt con trỏ › Chèn im lặng tại vị trí con trỏ.'] }],
+        ['Hoàn thiện', ['Giảm ồn, Chuẩn hóa âm lượng (-16 LUFS) rồi Lưu thành MP3 / M4A.', 'Ctrl+Z / Ctrl+Y bất cứ lúc nào.']],
+      ],
+      faq: [['Cắt bỏ khác Im lặng thế nào?', 'Cắt bỏ xóa đoạn và rút ngắn bản thu; Im lặng giữ nguyên độ dài, chỉ tắt tiếng đoạn đó – hợp khi âm thanh phải khớp với video.'], ['Có tự bỏ mọi khoảng lặng ở giữa không?', 'tAud tự cắt khoảng lặng đầu và cuối; khoảng lặng ở giữa bạn chọn và cắt để giữ nhịp nói tự nhiên.']],
+      cta: 'tAud: cắt khoảng lặng đầu cuối, cắt bỏ, im lặng, fade, chèn im lặng – hoàn tác / làm lại.',
+    },
+    en: {
+      slug: 'remove-silence-mistakes-from-recording', name: 'Remove silence and mistakes',
+      title: 'Remove silence, flubbed lines and coughs from a podcast recording',
+      desc: 'A tighter recording: trim leading and trailing silence automatically, delete flubbed lines, mute coughs, add fades – on tAud\'s waveform, with undo.',
+      lead: 'Podcasts, lectures and voice-overs always have stumbles, long pauses and coughs. A few minutes of editing on the waveform makes the recording much easier to listen to.',
+      s: [
+        ['Clean the start and end', ['More effects › Trim silence at start and end: drops the silence before you speak and after you finish.']],
+        ['Edit the middle', { ol: ['Scroll to zoom the waveform, Space to listen.', 'Drag over a flubbed line › Cut (Delete).', 'A cough or short noise that must not shift timing: select › Silence.', 'A cut that clicks: select a few hundred milliseconds around the join › Fade in / Fade out.', 'Need a pause: place the cursor › Insert silence at cursor.'] }],
+        ['Finish', ['Reduce noise, Normalize loudness (-16 LUFS), then Save as MP3 / M4A.', 'Ctrl+Z / Ctrl+Y at any time.']],
+      ],
+      faq: [['Cut vs Silence?', 'Cut deletes the part and shortens the recording; Silence keeps the length and only mutes it – right when audio must stay in sync with a video.'], ['Does it remove every pause in the middle?', 'tAud trims leading and trailing silence automatically; pauses in the middle you select and cut to keep a natural pace.']],
+      cta: 'tAud: trim silence at the ends, cut, silence, fades, insert silence – undo / redo.',
+    },
+  },
+  {
+    id: 'i-rotate', topic: 'anh', icon: 'rotate-cw', tool: 'doi-dinh-dang-anh', date: '2026-12-21', rel: ['i-viewer', 'i-resize'],
+    vi: {
+      slug: 'xoay-lat-anh-hang-loat', name: 'Xoay, lật ảnh hàng loạt',
+      title: 'Xoay ảnh bị ngược, lật ảnh hàng loạt cho cả thư mục',
+      desc: 'Ảnh bị nằm ngang, lộn ngược, selfie bị ngược chữ? Xoay bằng phím R, lật ngang / dọc, áp cho cả thư mục bằng tPix – hoặc xoay ngay trên trình duyệt.',
+      lead: 'Ảnh từ điện thoại, máy quét thường bị sai chiều; ảnh selfie bị lật như gương làm chữ ngược. Sửa từng ảnh bằng phím tắt, hoặc cả thư mục chỉ trong một lần.',
+      s: [
+        ['Từng ảnh trong tPix', { ol: ['tPix › Mở ảnh; ← → để chuyển ảnh trong thư mục.', 'R xoay phải, Shift+R xoay trái; Lật ngang / Lật dọc ở bảng bên phải.', 'Ctrl+S Lưu bản sao, hoặc Lưu đè ảnh gốc.'] }],
+        ['Cả thư mục cùng chiều', ['Các ảnh cần xoay cùng một kiểu (ví dụ cả thư mục scan nằm ngang): xoay trên một ảnh mẫu › Hàng loạt… › chọn thư mục – mọi ảnh được xoay giống nhau, kết quả ở thư mục con.']],
+        ['Online', ['Công cụ Đổi định dạng ảnh: chọn nhiều ảnh, Xoay 90 / 180 / 270°, xử lý và tải về – chạy trên trình duyệt, không tải ảnh lên.']],
+      ],
+      faq: [['Vì sao ảnh hiện đúng trên điện thoại nhưng ngược trên máy tính?', 'Điện thoại ghi hướng xoay vào thông tin ảnh (EXIF) thay vì xoay thật; một số phần mềm bỏ qua thông tin này. Xoay và lưu lại sẽ cố định chiều ảnh.'], ['Xoay JPG nhiều lần có mất chất lượng không?', 'Mỗi lần lưu JPG nén lại một chút; xoay một lần rồi lưu là đủ, hoặc lưu PNG nếu cần giữ nguyên.']],
+      cta: 'tPix: xoay bằng phím R, lật ngang / dọc, áp cho cả thư mục.',
+    },
+    en: {
+      slug: 'rotate-and-flip-photos-in-bulk', name: 'Rotate and flip photos in bulk',
+      title: 'Rotate upside-down photos and flip images for a whole folder',
+      desc: 'Photos sideways or upside down, selfies mirrored? Rotate with R, flip horizontally / vertically and apply to a whole folder with tPix – or in your browser.',
+      lead: 'Phone and scanner images are often at the wrong angle; selfies are mirrored so text reads backwards. Fix single photos with a key, or a whole folder in one go.',
+      s: [
+        ['One photo at a time in tPix', { ol: ['tPix › Open image; ← → to move through the folder.', 'R rotates right, Shift+R left; Flip horizontal / Flip vertical in the right panel.', 'Ctrl+S Save a copy, or Overwrite the original.'] }],
+        ['A whole folder the same way', ['Images that all need the same fix (e.g. a folder of sideways scans): rotate a sample › Batch… › choose the folder – every image is rotated the same way, output in a subfolder.']],
+        ['Online', ['The Image converter: pick several images, Rotate 90 / 180 / 270°, process and download – in your browser, nothing uploaded.']],
+      ],
+      faq: [['Why is a photo right on my phone but sideways on the PC?', 'Phones store the orientation in the photo info (EXIF) instead of rotating the pixels; some software ignores it. Rotating and saving fixes it for good.'], ['Does rotating a JPG repeatedly lose quality?', 'Each JPG save recompresses slightly; rotate once and save, or save as PNG to keep it lossless.']],
+      cta: 'tPix: rotate with R, flip horizontally / vertically, apply to whole folders.',
+    },
+  },
 ];
 
 export const articleById = (id) => ARTICLES.find((a) => a.id === id) || null;
