@@ -9,7 +9,7 @@ program tmk;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, Dialogs, SysUtils, tmk_sys,
-  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_settings, tmk_kitlink, tmk_license, tmk_main;
+  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_settings, tmk_kitlink, tmk_license, tmk_single, tmk_xtools, tmk_main;
 
 {$R *.res}
 
@@ -43,8 +43,20 @@ begin
   UiZoom := CfgZoom;   // cỡ chữ & giao diện – trước khi dựng cửa sổ
   TranslateLclStrings;
   KitLinkInit;   // tKit Link: tải HTTPS, SHA-256, dịch (KitTranslate) – trang Cài đặt › Ứng dụng liên kết
+  // lệnh nhanh từ menu chuột phải Explorer (--quick, --media-info): cửa sổ nhỏ riêng, không giữ khoá một phiên
+  if IsQuickTool then
+  begin
+    Application.Scaled := False;
+    Application.Title := AppName;
+    Application.Initialize;
+    RegisterBrandFonts;
+    Halt(RunQuickTool);
+  end;
   if not RelaunchLock then
   begin
+    // tMediaKit đang chạy → chuyển file / chế độ sang cửa sổ đó (tmk_single); không ai nhận mới báo
+    if SingleForward then
+      Halt(0);
     Application.Initialize;
     MessageDlg(AppName, _('tMediaKit đang chạy.'), mtInformation, [mbOK], 0);
     Halt(0);

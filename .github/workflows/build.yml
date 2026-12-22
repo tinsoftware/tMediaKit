@@ -294,6 +294,41 @@ jobs:
           grep -q '^2 clip, 1 lớp phủ, 0 âm thanh, 1 chữ' out/cc.txt
           grep -q 'Chào CapCut' out/cc.tmkv
           ./bin/tMediaKit-cli --vid-render out/mau/cc/draft_content.json out/cc.mp4 && test -s out/cc.mp4
+          # MCP (skill tkit-link mục 7a): JSON-RPC qua stdio – stdout chỉ có JSON; cắt nhạc, không ghi đè, chặn ngoài --mcp-roots
+          printf '%s\n' \
+           '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+           '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+           "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"media_info\",\"arguments\":{\"path\":\"$M/clip.mp4\"}}}" \
+           "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"convert_media\",\"arguments\":{\"src\":\"$M/music.mp3\",\"dst\":\"$M/cut.mp3\",\"start\":\"2\",\"duration\":\"3\"}}}" \
+           "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"convert_media\",\"arguments\":{\"src\":\"$M/music.mp3\",\"dst\":\"$M/cut.mp3\"}}}" \
+           '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"media_info","arguments":{"path":"/etc/hostname"}}}' \
+           | ./bin/tMediaKit-cli --mcp --mcp-roots "$M" > out/mcp.jsonl
+          python3 - out/mcp.jsonl <<'PY'
+          import json, sys
+          r = {}
+          for l in open(sys.argv[1]):
+              d = json.loads(l); r[d['id']] = d['result']
+          assert r[1]['serverInfo']['name'] == 'tmediakit'
+          assert {'media_info', 'karaoke_render', 'video_render', 'convert_media'} <= {t['name'] for t in r[2]['tools']}
+          assert r[3]['structuredContent']['width'] == 640, r[3]
+          o = r[4]['structuredContent']['output']; assert 2.8 < o['duration_sec'] < 3.2, o
+          assert r[5]['isError'] and 'already exists' in r[5]['content'][0]['text'], r[5]
+          assert r[6]['isError'] and 'outside' in r[6]['content'][0]['text'], r[6]
+          print('MCP ok')
+          PY
+          # Thêm vào mọi trợ lý AI (HOME giả): Claude Desktop có 2 khối { } + mcpServers trong preferences → gộp, dời ra gốc,
+          # giữ số thực; Cursor, Codex được thêm; --mcp-clients báo đã thêm; --mcp-uninstall cursor gỡ sạch
+          H=$PWD/out/home; mkdir -p $H/.config/Claude $H/.cursor $H/.codex
+          printf '{"preferences":{"x":1.5,"mcpServers":{"old":{"command":"a"}}}}\n{"mcpServers":{"other":{"command":"b"}}}\n' > $H/.config/Claude/claude_desktop_config.json
+          echo '{}' > $H/.cursor/mcp.json; : > $H/.codex/config.toml
+          HOME=$H XDG_CONFIG_HOME=$H/.config ./bin/tMediaKit-cli --mcp-install all
+          HOME=$H XDG_CONFIG_HOME=$H/.config ./bin/tMediaKit-cli --mcp-clients | tee out/mcpc.txt
+          grep -E '^claude-desktop .*đã thêm' out/mcpc.txt
+          python3 -c "import json; d=json.load(open('$H/.config/Claude/claude_desktop_config.json')); assert 'tmediakit' in d['mcpServers'] and 'other' in d['mcpServers'] and d['preferences']['x']==1.5, d; print('claude ok')"
+          grep -q tmediakit $H/.cursor/mcp.json
+          grep -q 'mcp_servers.tmediakit' $H/.codex/config.toml
+          HOME=$H XDG_CONFIG_HOME=$H/.config ./bin/tMediaKit-cli --mcp-uninstall cursor
+          ! grep -q tmediakit $H/.cursor/mcp.json
       - name: Bản dịch
         run: python3 scripts/i18n.py --check
       - name: Đóng gói Linux (x86_64, GTK2)
@@ -372,6 +407,21 @@ jobs:
           $o
           if (-not ($o -match '^tkar\t.*bài hát\.kar')) { throw 'Không nhận .kar (hoặc hỏng tên file có dấu)' }
           if (-not ($o -match '^tpix\t.*ảnh\.heic')) { throw 'Không nhận .heic' }
+          # menu chuột phải Explorer (HKCU, skill tkit-link mục 7c): bật → có menu con + lệnh, tắt từng lệnh, gỡ sạch
+          $env:TMK_DATA = "$PWD/out/xdata"
+          ./bin/tMediaKit-cli.exe --explorer-menu on --off 07info
+          if ($LASTEXITCODE -ne 0) { throw "--explorer-menu on mã thoát $LASTEXITCODE" }
+          $k = 'HKCU:\Software\Classes\*\shell\tMediaKit'
+          if (-not (Test-Path $k)) { throw 'Không có menu chuột phải cho file' }
+          (Get-ItemProperty $k).MUIVerb
+          $cmd = (Get-ItemProperty "$k\shell\01open\command").'(default)'
+          $cmd
+          if (-not ($cmd -match 'tMediaKit\.exe" "%1"')) { throw "Lệnh Mở bằng tMediaKit sai: $cmd" }
+          if (Test-Path "$k\shell\07info") { throw 'Lệnh đã tắt (07info) vẫn còn' }
+          if (-not (Test-Path 'HKCU:\Software\Classes\Directory\shell\tMediaKit')) { throw 'Không có menu cho thư mục' }
+          ./bin/tMediaKit-cli.exe --explorer-menu off
+          if (Test-Path $k) { throw 'Gỡ menu chuột phải chưa sạch' }
+          Remove-Item Env:TMK_DATA
       - name: Chụp ảnh giao diện (màn hình chính + 4 chế độ – lỗi thì ghi crash.log và CI báo đỏ)
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing

@@ -98,6 +98,7 @@ type
     BtnVer, BtnCheck: TTmkButton;   // BtnVer: nút phiên bản cố định (tGKIT mục 5) – xanh mới nhất · cam có bản mới · đỏ đã cũ
     FVerFull, FVerShort: string;
     MovedTimer: TTimer;
+    InboxTimer: TTimer;   // hộp thư một cửa sổ (tmk_single) – mở file từ menu chuột phải khi app đang chạy
     BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTmkButton;
     LangMenu, ZoomMenu: TTmkPopup;
     StatusBar: TPanel;
@@ -117,6 +118,9 @@ type
     procedure VerClick(Sender: TObject);
     procedure MoveSelf(Sender: TObject);
     procedure MovedTick(Sender: TObject);
+    procedure InboxTick(Sender: TObject);
+    { tham số mở app (file / thư mục, --mode tvid|tkar|taud|tpix) – lần đầu và khi lần mở sau chuyển sang (tmk_single) }
+    procedure HandleArgs(const A: TStringArray);
     procedure HeaderResize(Sender: TObject);
     procedure SwitchPick(M: TMode);
     procedure RecentPick(Idx: Integer);
@@ -157,7 +161,7 @@ var
 implementation
 
 uses
-  StrUtils, Process, tmk_kitlink, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform, tmk_tools,
+  StrUtils, Process, tmk_kitlink, tmk_single, tmk_xmenu, tmk_mcpclients, tmk_cli, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform, tmk_tools,
   tkit_link;
 
 type
@@ -330,10 +334,18 @@ begin
   Result := S(20) + S(40) + S(14) + h1 + S(2) + h2 + S(10) + lines * h3 + S(24);
 end;
 
-{ KitOnMoved của tMediaKit: không có lịch chạy, menu Explorer, trợ lý AI – lối tắt đã được KitHandleMoved sửa; dữ liệu
-  portable đi theo thư mục cài, danh sách Mở gần đây trỏ tới file của người dùng nên không đổi }
+{ KitOnMoved của tMediaKit (skill tkit-link mục 6c): lối tắt đã được KitHandleMoved sửa; ở đây sửa menu chuột phải Explorer
+  và đường dẫn tMediaKit-cli trong cấu hình các trợ lý AI đã thêm tmediakit. Dữ liệu portable đi theo thư mục cài, danh sách
+  Mở gần đây trỏ tới file của người dùng nên không đổi. }
 procedure TmkAfterMove(const OldDir, NewDir: string);
+var
+  i: Integer;
+  msg: string;
 begin
+  XMenuRefresh(XMenuOff);
+  for i := 0 to High(MCP_CLIENTS) do
+    if McpClientState(i).Configured then
+      McpClientInstall(i, McpCliExe, [], msg);
 end;
 
 { TModeSwitch }
@@ -997,7 +1009,7 @@ end;
 { mở bằng "tMediaKit <file>" (Explorer › Mở bằng) → vào đúng chế độ sau khi cửa sổ hiện }
 procedure TMainForm.FormShowFirst(Sender: TObject);
 var
-  L: TStringList;
+  a: TStringArray;
   i: Integer;
   m: TMode;
 begin
@@ -1010,23 +1022,72 @@ begin
   // kiểm thử / ảnh chụp: TMK_OPEN=tvid|tkar|taud|tpix mở sẵn chế độ đó
   if ModeOfKey(GetEnvironmentVariable('TMK_OPEN'), m) then
     OpenMode(m, '');
-  // tKit Link: "tMediaKit --mode tvid|tkar|taud|tpix" mở thẳng chế độ (cap "mode")
-  for i := 1 to ArgCount - 1 do
-    if (Arg(i) = '--mode') and ModeOfKey(Arg(i + 1), m) then
-      OpenMode(m, '');
-  if ArgCount >= 1 then
+  a := nil;
+  for i := 1 to ArgCount do
   begin
-    L := TStringList.Create;
-    try
-      for i := 1 to ArgCount do
-        if ((i = 1) or (Arg(i - 1) <> '--moved-from')) and (FileExists(Arg(i)) or DirectoryExists(Arg(i))) then
-          L.Add(Arg(i));   // bỏ thư mục cũ sau --moved-from (Di chuyển… – chưa xoá kịp)
-      if L.Count > 0 then
-        OpenDropped(L);
-    finally
-      L.Free;
-    end;
+    SetLength(a, Length(a) + 1);
+    a[High(a)] := Arg(i);
   end;
+  HandleArgs(a);
+  // một cửa sổ: lần mở sau (menu chuột phải, tKit Link) chuyển file sang đây
+  SingleRegister;
+  InboxTimer := TTimer.Create(Self);
+  InboxTimer.Interval := 500;
+  InboxTimer.OnTimer := @InboxTick;
+  InboxTimer.Enabled := True;
+  // menu chuột phải Explorer đã bật: exe dời chỗ / đổi ngôn ngữ → ghi lại (Windows)
+  XMenuRefresh(XMenuOff);
+end;
+
+procedure TMainForm.HandleArgs(const A: TStringArray);
+var
+  L: TStringList;
+  i: Integer;
+  m, forced: TMode;
+  hasForced: Boolean;
+begin
+  // tKit Link / menu chuột phải: "tMediaKit --mode tvid|tkar|taud|tpix [file]" mở thẳng chế độ (cap "mode")
+  hasForced := False;
+  forced := mdVid;
+  for i := 0 to High(A) - 1 do
+    if (A[i] = '--mode') and ModeOfKey(A[i + 1], m) then
+    begin
+      forced := m;
+      hasForced := True;
+    end;
+  L := TStringList.Create;
+  try
+    for i := 0 to High(A) do
+      if ((i = 0) or ((A[i - 1] <> '--moved-from') and (A[i - 1] <> '--mode'))) and (FileExists(A[i]) or DirectoryExists(A[i])) then
+        L.Add(A[i]);   // bỏ thư mục cũ sau --moved-from (Di chuyển… – chưa xoá kịp)
+    if hasForced then
+    begin
+      if (L.Count > 0) and FileExists(L[0]) then
+        OpenMode(forced, L[0])
+      else
+        OpenMode(forced, '');
+    end
+    else if L.Count > 0 then
+      OpenDropped(L);
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TMainForm.InboxTick(Sender: TObject);
+var
+  a: TStringArray;
+begin
+  a := SingleTake;
+  if Length(a) = 0 then
+    Exit;
+  // đưa cửa sổ lên trước rồi mở (gom mọi lần gọi trong ~0,5 giây – chọn nhiều file trong Explorer)
+  if WindowState = wsMinimized then
+    WindowState := wsNormal;
+  Application.Restore;
+  Application.BringToFront;
+  BringToFront;
+  HandleArgs(a);
 end;
 
 procedure TMainForm.OpenMode(AMode: TMode; const FileName: string);

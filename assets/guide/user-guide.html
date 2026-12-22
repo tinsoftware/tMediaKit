@@ -59,7 +59,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <a href="#4-taud--edit-audio">4. tAud – edit audio</a>
 <a href="#5-tkar--make-karaoke">5. tKar – make karaoke</a>
 <a href="#6-tvid--edit-video">6. tVid – edit video</a>
-<a href="#7-command-line">7. Command line</a></nav>
+<a href="#7-right-click-menu-ai-assistants--pro">7. Right-click menu, AI assistants &amp; Pro</a>
+<a href="#8-command-line">8. Command line</a></nav>
 <main><h1 id="tmediakit-user-guide">tMediaKit user guide</h1>
 <p>tMediaKit puts four tools in one window: <strong>tVid</strong> video editing, <strong>tKar</strong> karaoke making, <strong>tAud</strong> audio editing, <strong>tPix</strong> image viewing &amp; editing. Everything runs on your computer; your videos, music and images are never uploaded.</p>
 <blockquote><p>Preview release. Bugs and requests: tinsoftware89@gmail.com</p></blockquote>
@@ -97,8 +98,11 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>General:</strong> language, text size, app suggestions in the status bar, data folder, clear temporary files;</li>
 <li><strong>Tools:</strong> status of ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
 <li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open tMediaKit with <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (right mode chosen automatically) or <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; When installing another app you choose the <strong>install folder</strong> (suggested next to your other tinsoftware apps; installed straight into the folder, no extra sub-folder). Installed apps have a <strong>Move…</strong> button to relocate them (settings kept, shortcuts fixed).</li>
-<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. <strong>Install folder</strong> shows where tMediaKit lives, with <strong>Open folder</strong> and <strong>Move…</strong>: the whole install folder (settings, license, portable data) is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts are fixed.</li>
+<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. <strong>Install folder</strong> shows where tMediaKit lives, with <strong>Open folder</strong> and <strong>Move…</strong>: the whole install folder (settings, license, portable data) is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts, the right-click menu and AI assistant configs are fixed.</li>
+<li><strong>AI assistant (MCP):</strong> <strong>Add to every AI assistant on this computer</strong> button (see section 7).</li>
+<li><strong>Right-click menu:</strong> turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).</li>
 </ul>
+<p>Every dialog closes with <strong>Esc</strong>.</p>
 <h2 id="3-tpix--view--edit-images">3. tPix – view &amp; edit images</h2>
 <div class="tbl"><table><thead><tr><th>Task</th><th>How</th></tr></thead><tbody>
 <tr><td>View</td><td>Open or drag in an image. ← → (Page Up / Page Down, Space) move through the folder</td></tr>
@@ -165,7 +169,32 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </tbody></table></div>
 <p>Premiere <code>.prproj</code> files are a private format that changes between versions – in Premiere select the sequence › <strong>File › Export › Final Cut Pro XML…</strong> and import the <code>.xml</code>. Vegas Pro <code>.veg</code> files are an undocumented binary format – in Vegas use <strong>File › Export › Final Cut Pro 7 / DaVinci Resolve (\*.xml)</strong> and import the <code>.xml</code>.</p>
 <p>Put the source media next to the project file if paths differ. Colour effects, keyframes and masks are not carried over. Newer CapCut versions encrypt projects – export XML instead.</p>
-<h2 id="7-command-line">7. Command line</h2>
+<h2 id="7-right-click-menu-ai-assistants--pro">7. Right-click menu, AI assistants &amp; Pro</h2>
+<h3 id="explorer-right-click-menu-windows">Explorer right-click menu (Windows)</h3>
+<p><strong>Settings › Right-click menu › Turn on the tMediaKit right-click menu</strong> adds a <strong>t M e d i a K i t ▸</strong> menu to the right-click menu of files and folders (Windows 11: under <em>Show more options</em>). Written to HKCU – no administrator rights needed, turning it off removes it cleanly.</p>
+<div class="tbl"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Open with tMediaKit</td><td>the app picks the right mode; for a folder: opens the files in it</td></tr>
+<tr><td>Edit video (tVid) · Make karaoke (tKar) · Edit audio (tAud) · View &amp; edit image (tPix)</td><td>opens the file straight in that mode</td></tr>
+<tr><td>Quick convert ▸</td><td>to MP3, WAV, MP4 (H.264), GIF (first 10 seconds), JPG, PNG – small window with progress, the new file sits next to the original (never overwritten: " (1)" is added)</td></tr>
+<tr><td>Media info…</td><td>size, duration, resolution, audio or not</td></tr>
+</tbody></table></div>
+<p>Turn single commands off with the checkboxes below. <strong>Single window:</strong> while tMediaKit is open, files opened from the right-click menu, by double-click or by another tKit app go to that window (no extra window); several files selected together open at once (e.g. a video + music → the same tVid project).</p>
+<h3 id="ai-assistant-mcp">AI assistant (MCP)</h3>
+<p>Let Claude, VS Code Copilot, Cursor… use tMediaKit in plain words. <strong>Settings › AI assistant (MCP) › Add to every AI assistant on this computer</strong>: tMediaKit writes the right config file (Claude Desktop including the Microsoft Store build, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), backs up the old file and fixes broken files. Then <strong>fully quit</strong> the assistant and open it again. Each row has <strong>Add / fix</strong> and <strong>Remove</strong>; below are manual steps and sample questions.</p>
+<ul>
+<li>Ask in plain words and give the path: <em>"Make a karaoke video from D:\Karaoke\song.mp3 with lyrics song.lrc"</em>, <em>"Cut second 30–60 of song.mp3 into a new MP3"</em>, <em>"Convert IMG_0001.HEIC to JPG at most 1920 px wide"</em>, <em>"Import the Premiere project movie.xml and export MP4"</em>.</li>
+<li>Tools: media info, detect mode, list media files in a folder, read karaoke lyrics, convert lyrics to ASS / LRC, create a karaoke project, render a karaoke video / export the backing track, import &amp; render tVid projects, convert / cut media, tool status, install ffmpeg.</li>
+<li><strong>Safety:</strong> only creates new files – existing files are never overwritten (unless you agree) and nothing is deleted. Add <code>--mcp-roots &quot;D:\Media&quot;</code> to args to limit the folders it may read / write. Every call is logged in <code>mcp-log.csv</code> (<strong>Open MCP log</strong>). File names, durations and lyrics returned to the assistant go to that AI provider; videos, music and images are not sent.</li>
+</ul>
+<h3 id="pro">Pro</h3>
+<p>Pro is free to try for 30 days; after that these features need an activation key (TMK-… or tKit suite key TKS-…):</p>
+<ul>
+<li><strong>2K / 4K video export</strong> (the free edition exports up to 1080p);</li>
+<li><strong>Batch export / processing</strong>: tKar Batch export, tPix Batch processing, tAud Batch convert;</li>
+<li><strong>AI vocal separation</strong> (Demucs) – without Pro, Vocal removal (filter) is used.</li>
+</ul>
+<p>Free: editing, export up to 1080p, project import, automatic subtitles, AI assistants, right-click menu – exported videos carry no tMediaKit text or logo.</p>
+<h2 id="8-command-line">8. Command line</h2>
 <pre><code>tMediaKit-cli --help
 tMediaKit-cli --detect &lt;file&gt; [file…]
 tMediaKit-cli --kar-convert &lt;lyrics&gt; &lt;out.ass|lrc&gt;
@@ -175,7 +204,13 @@ tMediaKit-cli --vid-import &lt;project.xml|fcpxml|otio|edl|draft_content.json&gt
 tMediaKit-cli --vid-render &lt;project&gt; &lt;out.mp4|gif|mp3&gt;
 tMediaKit-cli --vid-args &lt;project.tmkv|edl&gt; &lt;out.mp4&gt;
 tMediaKit-cli --capabilities                       # what tMediaKit accepts from other tKit apps (JSON)
-tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tmk&gt;     # find another tKit app on this computer (exit 1 = not installed)</code></pre>
+tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tmk&gt;     # find another tKit app on this computer (exit 1 = not installed)
+tMediaKit-cli --mcp [--mcp-roots &quot;&lt;folder;…&gt;&quot;]     # MCP server for AI assistants (started by the assistant)
+tMediaKit-cli --mcp-clients                        # AI assistants on this computer + whether tmediakit is added
+tMediaKit-cli --mcp-install &lt;name|all&gt; [--mcp-roots …]   # add tmediakit to AI assistant configs
+tMediaKit-cli --mcp-uninstall &lt;name|all&gt;           # remove it from AI assistant configs
+tMediaKit-cli --mcp-config                         # print the mcpServers snippet
+tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-click menu (Windows)</code></pre>
 <p>Only use videos, music, lyrics and images you own or have permission to use.</p>
 <footer>Developed by <b><span class="tin">tin</span><span class="sw">software</span></b> ·
 <a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>

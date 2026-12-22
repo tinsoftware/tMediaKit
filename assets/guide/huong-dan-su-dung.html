@@ -59,8 +59,9 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <a href="#4-taud--sửa-audio">4. tAud – Sửa audio</a>
 <a href="#5-tkar--làm-karaoke">5. tKar – Làm karaoke</a>
 <a href="#6-tvid--dựng-video">6. tVid – Dựng video</a>
-<a href="#7-dòng-lệnh">7. Dòng lệnh</a>
-<a href="#8-câu-hỏi-thường-gặp">8. Câu hỏi thường gặp</a></nav>
+<a href="#7-menu-chuột-phải-trợ-lý-ai--bản-pro">7. Menu chuột phải, trợ lý AI &amp; bản Pro</a>
+<a href="#8-dòng-lệnh">8. Dòng lệnh</a>
+<a href="#9-câu-hỏi-thường-gặp">9. Câu hỏi thường gặp</a></nav>
 <main><h1 id="hướng-dẫn-sử-dụng-tmediakit">Hướng dẫn sử dụng tMediaKit</h1>
 <p>tMediaKit gộp 4 công cụ trong một cửa sổ: <strong>tVid</strong> dựng video, <strong>tKar</strong> làm karaoke, <strong>tAud</strong> sửa audio, <strong>tPix</strong> xem &amp; sửa ảnh. Mọi xử lý chạy ngay trên máy bạn; video, nhạc, ảnh không được gửi đi đâu.</p>
 <blockquote><p>Bản thử nghiệm. Gặp lỗi hoặc cần thêm tính năng: tinsoftware89@gmail.com</p></blockquote>
@@ -98,8 +99,11 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Chung:</strong> ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;</li>
 <li><strong>Công cụ:</strong> tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
 <li><strong>Ứng dụng liên kết:</strong> mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi tMediaKit bằng <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (tự vào đúng chế độ) hoặc <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; Khi cài app khác, chọn <strong>thư mục cài</strong> (gợi ý cạnh các app tinsoftware đã có, cài thẳng vào thư mục chọn – không lồng thêm thư mục con). App đã có trên máy có nút <strong>Di chuyển…</strong> để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt).</li>
-<li><strong>Bản quyền &amp; cập nhật:</strong> kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ. Mục <strong>Thư mục cài</strong> ghi nơi tMediaKit đang nằm, có <strong>Mở thư mục</strong> và <strong>Di chuyển…</strong>: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu.</li>
+<li><strong>Bản quyền &amp; cập nhật:</strong> kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ. Mục <strong>Thư mục cài</strong> ghi nơi tMediaKit đang nằm, có <strong>Mở thư mục</strong> và <strong>Di chuyển…</strong>: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu, menu chuột phải và cấu hình trợ lý AI.</li>
+<li><strong>Trợ lý AI (MCP):</strong> nút <strong>Thêm vào mọi trợ lý AI có trên máy</strong> (xem mục 7).</li>
+<li><strong>Menu chuột phải:</strong> bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).</li>
 </ul>
+<p>Mọi hộp thoại đóng bằng phím <strong>Esc</strong>.</p>
 <h2 id="3-tpix--xem--sửa-ảnh">3. tPix – Xem &amp; sửa ảnh</h2>
 <div class="tbl"><table><thead><tr><th>Việc</th><th>Cách làm</th></tr></thead><tbody>
 <tr><td>Xem ảnh</td><td>Mở ảnh / kéo thả. ← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục</td></tr>
@@ -194,7 +198,32 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </tbody></table></div>
 <p>File <code>.prproj</code> của Premiere là định dạng riêng, đổi theo phiên bản – trong Premiere chọn sequence › <strong>File › Export › Final Cut Pro XML…</strong> rồi nhập file <code>.xml</code>. File <code>.veg</code> của Vegas Pro là định dạng nhị phân không công bố – trong Vegas chọn <strong>File › Export › Final Cut Pro 7 / DaVinci Resolve (\*.xml)</strong> rồi nhập file <code>.xml</code>.</p>
 <p>Đặt file video gốc cạnh file project nếu đường dẫn khác máy. Hiệu ứng màu, keyframe, mặt nạ không chuyển sang. CapCut bản mới mã hóa file project – khi đó xuất XML rồi nhập.</p>
-<h2 id="7-dòng-lệnh">7. Dòng lệnh</h2>
+<h2 id="7-menu-chuột-phải-trợ-lý-ai--bản-pro">7. Menu chuột phải, trợ lý AI &amp; bản Pro</h2>
+<h3 id="menu-chuột-phải-explorer-windows">Menu chuột phải Explorer (Windows)</h3>
+<p><strong>Cài đặt › Menu chuột phải › Bật menu chuột phải tMediaKit</strong> thêm menu <strong>t M e d i a K i t ▸</strong> vào menu chuột phải của file và thư mục (Windows 11: trong <em>Hiện thêm tuỳ chọn</em>). Ghi vào HKCU – không cần quyền quản trị, tắt là gỡ sạch.</p>
+<div class="tbl"><table><thead><tr><th>Lệnh</th><th>Làm gì</th></tr></thead><tbody>
+<tr><td>Mở bằng tMediaKit</td><td>app tự chọn chế độ hợp với file; với thư mục: mở các file trong đó</td></tr>
+<tr><td>Dựng video (tVid) · Làm karaoke (tKar) · Sửa audio (tAud) · Xem &amp; sửa ảnh (tPix)</td><td>mở file thẳng vào chế độ đó</td></tr>
+<tr><td>Chuyển nhanh ▸</td><td>sang MP3, WAV, MP4 (H.264), GIF (10 giây đầu), JPG, PNG – cửa sổ nhỏ có tiến độ, file mới nằm cạnh file gốc (không ghi đè: thêm " (1)")</td></tr>
+<tr><td>Thông tin media…</td><td>dung lượng, thời lượng, độ phân giải, có âm thanh không</td></tr>
+</tbody></table></div>
+<p>Tắt từng lệnh bằng ô tích bên dưới. <strong>Một cửa sổ:</strong> tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid).</p>
+<h3 id="trợ-lý-ai-mcp">Trợ lý AI (MCP)</h3>
+<p>Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời. <strong>Cài đặt › Trợ lý AI (MCP) › Thêm vào mọi trợ lý AI có trên máy</strong>: tMediaKit tự ghi đúng tệp cấu hình (Claude Desktop cả bản Microsoft Store, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), sao lưu tệp cũ, tự sửa tệp lỗi. Xong thì <strong>thoát hẳn</strong> trợ lý AI rồi mở lại. Mỗi dòng có <strong>Thêm / sửa</strong> và <strong>Gỡ</strong>; phía dưới có cách tự sửa tay từng bước và câu hỏi mẫu.</p>
+<ul>
+<li>Hỏi bằng lời và nêu rõ đường dẫn: <em>"Làm video karaoke từ D:\Karaoke\bai.mp3 và lời bai.lrc"</em>, <em>"Cắt giây 30–60 của song.mp3 thành MP3 mới"</em>, <em>"Đổi ảnh IMG_0001.HEIC sang JPG rộng tối đa 1920 px"</em>, <em>"Nhập project Premiere phim.xml rồi xuất MP4"</em>.</li>
+<li>Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project karaoke, dựng video karaoke / xuất beat, nhập &amp; dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg.</li>
+<li><strong>An toàn:</strong> chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm <code>--mcp-roots &quot;D:\Media&quot;</code> vào args để giới hạn thư mục được đọc / ghi. Mỗi lần gọi ghi vào <code>mcp-log.csv</code> (nút <strong>Mở nhật ký MCP</strong>). Tên file, thời lượng, lời bài hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.</li>
+</ul>
+<h3 id="bản-pro">Bản Pro</h3>
+<p>Dùng thử Pro 30 ngày; sau đó các tính năng sau cần mã kích hoạt (TMK-… hoặc mã trọn bộ tKit TKS-…):</p>
+<ul>
+<li><strong>Xuất video 2K / 4K</strong> (bản miễn phí xuất tới 1080p);</li>
+<li><strong>Xuất / xử lý hàng loạt</strong>: tKar Xuất hàng loạt, tPix Xử lý hàng loạt, tAud Chuyển định dạng hàng loạt;</li>
+<li><strong>Tách giọng bằng AI</strong> (Demucs) – chưa có Pro thì dùng Khử giọng (lọc).</li>
+</ul>
+<p>Miễn phí: dựng, sửa, xuất tới 1080p, nhập project, phụ đề tự động, trợ lý AI, menu chuột phải – video xuất ra không gắn chữ hay logo tMediaKit.</p>
+<h2 id="8-dòng-lệnh">8. Dòng lệnh</h2>
 <pre><code>tMediaKit-cli --help
 tMediaKit-cli --detect &lt;file&gt; [file…]              # chế độ hợp với từng file
 tMediaKit-cli --kar-convert &lt;lời&gt; &lt;kết quả.ass|lrc&gt; # đổi lời karaoke (lrc, ass, srt, txt, ksc, kar, mid, UltraStar)
@@ -205,8 +234,14 @@ tMediaKit-cli --vid-import &lt;project.xml|fcpxml|otio|edl|draft_content.json&gt
 tMediaKit-cli --vid-render &lt;project&gt; &lt;kết quả.mp4|gif|mp3&gt;   # dựng project tVid / project nhập được
 tMediaKit-cli --vid-args &lt;project.tmkv|edl&gt; &lt;mp4&gt;   # in lệnh ffmpeg xuất project
 tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
-tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tmk&gt;       # tìm app tKit khác trên máy (mã 1 = chưa có)</code></pre>
-<h2 id="8-câu-hỏi-thường-gặp">8. Câu hỏi thường gặp</h2>
+tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tmk&gt;       # tìm app tKit khác trên máy (mã 1 = chưa có)
+tMediaKit-cli --mcp [--mcp-roots &quot;&lt;thư mục;…&gt;&quot;]      # máy chủ MCP cho trợ lý AI (trợ lý AI tự chạy)
+tMediaKit-cli --mcp-clients                          # trợ lý AI trên máy + đã thêm tmediakit chưa
+tMediaKit-cli --mcp-install &lt;tên|all&gt; [--mcp-roots …] # thêm tmediakit vào cấu hình trợ lý AI
+tMediaKit-cli --mcp-uninstall &lt;tên|all&gt;              # gỡ khỏi cấu hình trợ lý AI
+tMediaKit-cli --mcp-config                           # in đoạn cấu hình mcpServers
+tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột phải Explorer (Windows)</code></pre>
+<h2 id="9-câu-hỏi-thường-gặp">9. Câu hỏi thường gặp</h2>
 <ul>
 <li><strong>Khử giọng chưa sạch?</strong> Bản này trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Tách giọng bằng AI sẽ có ở bản sau.</li>
 <li><strong>Tự canh lời lệch vài chữ?</strong> Nghe lại, chọn câu lệch rồi dùng <em>Canh bằng phím Space</em> từ câu đó; hoặc Sớm hơn / Muộn hơn.</li>

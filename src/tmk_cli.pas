@@ -12,10 +12,33 @@ function IsCliMode: Boolean;
 { chạy lệnh, trả về mã thoát: 0 được · 1 có file không nhận ra · 2 sai tham số }
 function RunCli: Integer;
 
+{ lỗi của lệnh dòng lệnh: in ra stderr và giữ câu cuối trong LastCliErr (máy chủ MCP trả lại cho trợ lý AI) }
+procedure CliErr(const Msg: string);
+{ các lệnh xử lý – mã thoát 0 = được; MCP gọi lại (stdout đã đổi sang stderr) }
+function KarProject(const Lyr, Audio, Dst: string): Integer;
+function KarRender(const Src, Dst: string): Integer;
+function KarConvert(const Src, Dst: string): Integer;
+function VidImport(const Src, Dst: string): Integer;
+function VidRender(const Src, Dst: string): Integer;
+
+{ exe dòng lệnh ghi vào cấu hình trợ lý AI: tMediaKit-cli cạnh app nếu có, không thì chính exe đang chạy }
+function McpCliExe: string;
+{ --mcp-clients / --mcp-install <tên|all> / --mcp-uninstall <tên|all> (skill tkit-link mục 7a) }
+function RunMcpClientsCli(const Cmd, Target, Roots: string): Integer;
+
+var
+  LastCliErr: string = '';
+
 implementation
 
 uses
-  SysUtils, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink;
+  SysUtils, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
+
+procedure CliErr(const Msg: string);
+begin
+  LastCliErr := Msg;
+  WriteLn(StdErr, Msg);
+end;
 
 function KarProject(const Lyr, Audio, Dst: string): Integer;
 var
@@ -26,7 +49,7 @@ begin
   p := NewKarProject;
   if not KarLoadEx(Lyr, p.Lines, meta, err) then
   begin
-    WriteLn(StdErr, Format(_('Không đọc được lời: %s (%s)'), [Lyr, err]));
+    CliErr(Format(_('Không đọc được lời: %s (%s)'), [Lyr, err]));
     Exit(1);
   end;
   p.Audio := ExpandFileName(Audio);
@@ -36,7 +59,7 @@ begin
   KarFillTimes(p.Lines, p.Duration);
   if not KarSaveProject(Dst, p) then
   begin
-    WriteLn(StdErr, _('Không ghi được: ') + Dst);
+    CliErr(_('Không ghi được: ') + Dst);
     Exit(1);
   end;
   WriteLn(Format(_('%d dòng, nhạc %s giây → %s'), [Length(p.Lines), FormatFloat('0.0', p.Duration, DotFS), Dst]));
@@ -56,7 +79,7 @@ begin
     begin
       if not KarMp3gUnzip(Src, TempName(''), cdg, aud) then
       begin
-        WriteLn(StdErr, Format(_('Gói không có file .cdg: %s'), [Src]));
+        CliErr(Format(_('Gói không có file .cdg: %s'), [Src]));
         Exit(1);
       end;
     end
@@ -67,7 +90,7 @@ begin
     end;
     if (FFmpegExe = '') or not FFRun(KarCdgArgs(cdg, aud, Dst), err) then
     begin
-      WriteLn(StdErr, IfThen(FFmpegExe = '', _('Chưa có ffmpeg.'), err));
+      CliErr(IfThen(FFmpegExe = '', _('Chưa có ffmpeg.'), err));
       Exit(1);
     end;
     WriteLn(Dst);
@@ -75,12 +98,12 @@ begin
   end;
   if not KarLoadProject(Src, p, err) then
   begin
-    WriteLn(StdErr, Format(_('Không đọc được project: %s (%s)'), [Src, err]));
+    CliErr(Format(_('Không đọc được project: %s (%s)'), [Src, err]));
     Exit(1);
   end;
   if FFmpegExe = '' then
   begin
-    WriteLn(StdErr, _('Chưa có ffmpeg.'));
+    CliErr(_('Chưa có ffmpeg.'));
     Exit(1);
   end;
   e := LowerCase(ExtractFileExt(Dst));
@@ -88,7 +111,7 @@ begin
   begin
     if not FFRun(KarBeatArgs(p, Dst), err) then
     begin
-      WriteLn(StdErr, err);
+      CliErr(err);
       Exit(1);
     end;
   end
@@ -99,7 +122,7 @@ begin
     try
       if not FFRun(KarRenderArgs(p, Dst, ass, '', 0, 0, False), err) then
       begin
-        WriteLn(StdErr, err);
+        CliErr(err);
         Exit(1);
       end;
     finally
@@ -119,7 +142,7 @@ var
 begin
   if not KarLoad(Src, L, err) then
   begin
-    WriteLn(StdErr, Format(_('Không đọc được lời: %s (%s)'), [Src, err]));
+    CliErr(Format(_('Không đọc được lời: %s (%s)'), [Src, err]));
     Exit(1);
   end;
   KarFillTimes(L, 0);
@@ -130,11 +153,83 @@ begin
     ok := KarSaveAss(Dst, L, KarDefaultStyle);
   if not ok then
   begin
-    WriteLn(StdErr, _('Không ghi được: ') + Dst);
+    CliErr(_('Không ghi được: ') + Dst);
     Exit(1);
   end;
   WriteLn(Format(_('%d dòng, %d dòng có thời gian → %s'), [total, timed, Dst]));
   Result := 0;
+end;
+
+function McpCliExe: string;
+var
+  d: string;
+begin
+  d := ExtractFilePath(ExpandFileName(ParamStr(0)));
+  Result := d + 'tMediaKit-cli' + ExtractFileExt(ParamStr(0));   {noi18n}
+  if not FileExists(Result) then
+    Result := ExpandFileName(ParamStr(0));
+end;
+
+function RunMcpClientsCli(const Cmd, Target, Roots: string): Integer;
+var
+  v, msg: string;
+  i: Integer;
+  st: TMcpClientState;
+  remove, ok, any: Boolean;
+  extra: array of string;
+begin
+  Result := 0;
+  if Cmd = '--mcp-clients' then
+  begin
+    for i := 0 to High(MCP_CLIENTS) do
+    begin
+      st := McpClientState(i);
+      WriteLn(Format('%-16s %-20s %s', [MCP_CLIENTS[i].Key, MCP_CLIENTS[i].Name,
+        IfThen(st.Broken, _('cấu hình lỗi / đặt sai chỗ – chạy --mcp-install để sửa'), IfThen(st.Configured, _('đã thêm'),
+        IfThen(st.Installed, _('có trên máy – chưa thêm'), _('không thấy trên máy'))))]));
+      if st.Installed or st.Configured then
+        for v in st.Files do
+          WriteLn('                 ' + v);
+    end;
+    Exit(0);
+  end;
+  remove := Cmd = '--mcp-uninstall';
+  extra := nil;
+  if Roots <> '' then
+  begin
+    SetLength(extra, 2);
+    extra[0] := '--mcp-roots';   {noi18n}
+    extra[1] := Roots;
+  end;
+  any := False;
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    if SameText(Target, 'all') then
+    begin
+      st := McpClientState(i);
+      if not (st.Installed or (remove and st.Configured)) then
+        Continue;
+    end
+    else if not SameText(Target, MCP_CLIENTS[i].Key) then
+      Continue;
+    any := True;
+    if remove then
+      ok := McpClientUninstall(i, msg)
+    else
+      ok := McpClientInstall(i, McpCliExe, extra, msg);
+    WriteLn(MCP_CLIENTS[i].Name + ': ' + IfThen(ok, IfThen(remove, _('đã gỡ'), _('đã thêm')), _('lỗi')));
+    if msg <> '' then
+      WriteLn('  ' + StringReplace(msg, LineEnding, LineEnding + '  ', [rfReplaceAll]));
+    if not ok then
+      Result := 1;
+  end;
+  if not any then
+  begin
+    CliErr(_('Lỗi: cần tên trợ lý AI hoặc all – xem --mcp-clients'));
+    Exit(2);
+  end;
+  if not remove then
+    WriteLn(_('Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại để nhận máy chủ MCP.'));
 end;
 
 function IsCliMode: Boolean;
@@ -145,7 +240,8 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app');
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
+    (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu');
 end;
 
 procedure Usage;
@@ -173,6 +269,18 @@ begin
   WriteLn('      ', _('khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)'));
   WriteLn('  tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>');   {noi18n}
   WriteLn('      ', _('tìm app tKit khác trên máy: đường dẫn, phiên bản, nơi tìm thấy (mã thoát 1 = chưa có)'));
+  WriteLn('  tMediaKit-cli --mcp [--mcp-roots <thư mục;…>]');   {noi18n}
+  WriteLn('      ', _('máy chủ MCP qua stdio cho trợ lý AI (trợ lý AI tự chạy – không chạy tay); chỉ tạo file mới, không ghi đè, không xoá'));
+  WriteLn('  tMediaKit-cli --mcp-clients');   {noi18n}
+  WriteLn('      ', _('liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio)'));
+  WriteLn('  tMediaKit-cli --mcp-install <tên|all> [--mcp-roots <thư mục;…>]');   {noi18n}
+  WriteLn('      ', _('tự thêm tmediakit vào cấu hình trợ lý AI (sao lưu tệp cũ)'));
+  WriteLn('  tMediaKit-cli --mcp-uninstall <tên|all>');   {noi18n}
+  WriteLn('      ', _('gỡ tmediakit khỏi cấu hình trợ lý AI'));
+  WriteLn('  tMediaKit-cli --explorer-menu on|off [--off <mã lệnh,…>]');   {noi18n}
+  WriteLn('      ', _('bật / tắt menu chuột phải tMediaKit trong Explorer (Windows, không cần quyền quản trị); --off tắt từng lệnh: 01open, 02tvid, 03tkar, 04taud, 05tpix, 06quick, 07info'));
+  WriteLn('  tMediaKit-cli --mcp-config');   {noi18n}
+  WriteLn('      ', _('in đoạn cấu hình mcpServers để dán vào trợ lý AI'));
   WriteLn;
   WriteLn(_('Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ.'));
 end;
@@ -186,15 +294,15 @@ begin
   begin
     Result := ImportProject(Src, 25, P, missing, notes, err);
     if not Result then
-      WriteLn(StdErr, Format(_('Không nhập được project: %s (%s)'), [Src, err]))
+      CliErr(Format(_('Không nhập được project: %s (%s)'), [Src, err]))
     else if missing <> '' then
-      WriteLn(StdErr, _('Không tìm thấy file nguồn:') + ' ' + StringReplace(Trim(missing), LineEnding, ', ', [rfReplaceAll]));
+      CliErr(_('Không tìm thấy file nguồn:') + ' ' + StringReplace(Trim(missing), LineEnding, ', ', [rfReplaceAll]));
   end
   else
   begin
     Result := LoadProject(Src, P, err);
     if not Result then
-      WriteLn(StdErr, Format(_('Không đọc được project: %s (%s)'), [Src, err]));
+      CliErr(Format(_('Không đọc được project: %s (%s)'), [Src, err]));
   end;
 end;
 
@@ -223,7 +331,7 @@ begin
   ProbeClips(p);
   if not SaveProject(Dst, p) then
   begin
-    WriteLn(StdErr, _('Không ghi được: ') + Dst);
+    CliErr(_('Không ghi được: ') + Dst);
     Exit(1);
   end;
   WriteLn(Format(_('%d clip, %d lớp phủ, %d âm thanh, %d chữ, dài %s giây → %s'), [Length(p.Clips), Length(p.Overlays),
@@ -242,11 +350,17 @@ begin
     Exit(1);
   if FFmpegExe = '' then
   begin
-    WriteLn(StdErr, _('Chưa có ffmpeg.'));
+    CliErr(_('Chưa có ffmpeg.'));
     Exit(1);
   end;
   ProbeClips(p);
   e := LowerCase(ExtractFileExt(Dst));
+  // PRO: xuất 2K / 4K (bản miễn phí tới 1080p) – cũng áp dụng cho trợ lý AI (MCP)
+  if (p.Res > 1080) and (e <> '.mp3') and (e <> '.m4a') and (e <> '.wav') and not ProActive then
+  begin
+    CliErr(Format(_('%s là tính năng PRO.'), [_('Xuất video 2K / 4K')]) + ' ' + ProUnlockHint);
+    Exit(1);
+  end;
   if e = '.gif' then fmt := efGif
   else if (e = '.mp3') or (e = '.m4a') or (e = '.wav') then fmt := efMp3
   else fmt := efMp4;
@@ -264,7 +378,7 @@ begin
       e := '';
     if not FFRun(ExportArgsEx(p, Dst, e, '', False, False, fmt, 0, 0), err) then
     begin
-      WriteLn(StdErr, err);
+      CliErr(err);
       Exit(1);
     end;
   finally
@@ -288,8 +402,19 @@ begin
   for i := 0 to High(a) do
     Write(' "', a[i], '"');
   WriteLn;
-  WriteLn(StdErr, Format(_('%d clip, dài %s giây'), [Length(p.Clips), FormatFloat('0.0', ProjDur(p), DotFS)]));
+  CliErr(Format(_('%d clip, dài %s giây'), [Length(p.Clips), FormatFloat('0.0', ProjDur(p), DotFS)]));
   Result := 0;
+end;
+
+{ giá trị sau một cờ (VD --mcp-roots <ds>) – '' nếu không có }
+function OptValue(const Flag: string): string;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := 1 to ArgCount - 1 do
+    if Arg(i) = Flag then
+      Exit(Arg(i + 1));
 end;
 
 function RunCli: Integer;
@@ -304,7 +429,59 @@ begin
   a := '';
   if ArgCount >= 1 then
     a := Arg(1);
-  if a = '--version' then
+  if a = '--mcp' then
+  begin
+    McpOpt.Roots := OptValue('--mcp-roots');
+    Exit(McpRunStdio);
+  end
+  else if a = '--mcp-config' then
+  begin
+    WriteLn(McpConfigSnippet(McpCliExe));
+    WriteLn;
+    WriteLn(_('Dán vào cấu hình MCP của trợ lý AI: Claude Desktop – claude_desktop_config.json (Settings › Developer › Edit Config);'));
+    WriteLn(_('Claude Code – lệnh: claude mcp add --scope user tmediakit -- "<đường dẫn cli>" --mcp; VS Code – .vscode/mcp.json ("servers").'));
+  end
+  else if (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') then
+  begin
+    if (a <> '--mcp-clients') and (ArgCount < 2) then
+    begin
+      CliErr(_('Lỗi: cần tên trợ lý AI hoặc all – xem --mcp-clients'));
+      Exit(2);
+    end;
+    if a = '--mcp-clients' then
+      Exit(RunMcpClientsCli(a, '', ''));
+    Exit(RunMcpClientsCli(a, Arg(2), OptValue('--mcp-roots')));
+  end
+  else if a = '--explorer-menu' then
+  begin
+    if not XMenuSupported then
+    begin
+      CliErr(_('Menu chuột phải chỉ có trên Windows.'));
+      Exit(1);
+    end;
+    if (ArgCount < 2) or ((Arg(2) <> 'on') and (Arg(2) <> 'off')) then
+    begin
+      CliErr(_('Cần on hoặc off sau --explorer-menu.'));
+      Exit(2);
+    end;
+    if Arg(2) = 'off' then
+    begin
+      XMenuRemove;
+      WriteLn(_('Đã gỡ menu chuột phải tMediaKit.'));
+    end
+    else
+    begin
+      if OptValue('--off') <> '' then
+        SetXMenuOff(OptValue('--off'));
+      if not XMenuInstall(XMenuOff) then
+      begin
+        CliErr(_('Không ghi được menu chuột phải vào registry.'));
+        Exit(1);
+      end;
+      WriteLn(Format(_('Đã thêm menu chuột phải "%s".'), [XMenuTitle]));
+    end;
+  end
+  else if a = '--version' then
     WriteLn(AppName, ' ', AppVersion)
   else if a = '--capabilities' then
     WriteLn(KitCapabilitiesJson('tmk', AppVersion, TMK_CAPS))   {noi18n}
@@ -312,7 +489,7 @@ begin
   begin
     if ArgCount < 2 then
     begin
-      WriteLn(StdErr, _('Thiếu khoá app sau --find-app.'));
+      CliErr(_('Thiếu khoá app sau --find-app.'));
       Exit(2);
     end;
     WriteLn(KitFindAppText(Arg(2), Result));
@@ -323,7 +500,7 @@ begin
   begin
     if ArgCount < 2 then
     begin
-      WriteLn(StdErr, _('Thiếu đường dẫn file sau --detect.'));
+      CliErr(_('Thiếu đường dẫn file sau --detect.'));
       Exit(2);
     end;
     for i := 2 to ArgCount do
@@ -339,7 +516,7 @@ begin
   begin
     if ArgCount < 3 then
     begin
-      WriteLn(StdErr, _('Cần 2 tham số: file lời nguồn và file kết quả.'));
+      CliErr(_('Cần 2 tham số: file lời nguồn và file kết quả.'));
       Exit(2);
     end;
     Result := KarConvert(Arg(2), Arg(3));
@@ -348,12 +525,12 @@ begin
   begin
     if (a = '--kar-project') and (ArgCount < 4) then
     begin
-      WriteLn(StdErr, _('Cần 3 tham số: file lời, file nhạc, file project.'));
+      CliErr(_('Cần 3 tham số: file lời, file nhạc, file project.'));
       Exit(2);
     end;
     if (a = '--kar-render') and (ArgCount < 3) then
     begin
-      WriteLn(StdErr, _('Cần 2 tham số: file project và file kết quả.'));
+      CliErr(_('Cần 2 tham số: file project và file kết quả.'));
       Exit(2);
     end;
     if a = '--kar-project' then
@@ -365,7 +542,7 @@ begin
   begin
     if ArgCount < 3 then
     begin
-      WriteLn(StdErr, _('Cần 2 tham số: file project và file kết quả.'));
+      CliErr(_('Cần 2 tham số: file project và file kết quả.'));
       Exit(2);
     end;
     if a = '--vid-import' then
@@ -377,14 +554,14 @@ begin
   begin
     if ArgCount < 3 then
     begin
-      WriteLn(StdErr, _('Cần 2 tham số: file project và file kết quả.'));
+      CliErr(_('Cần 2 tham số: file project và file kết quả.'));
       Exit(2);
     end;
     Result := VidArgs(Arg(2), Arg(3));
   end
   else
   begin
-    WriteLn(StdErr, Format(_('Không hiểu tham số: %s (xem --help)'), [a]));
+    CliErr(Format(_('Không hiểu tham số: %s (xem --help)'), [a]));
     Result := 2;
   end;
 end;

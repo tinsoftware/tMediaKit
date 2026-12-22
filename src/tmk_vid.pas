@@ -161,7 +161,7 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport, tmk_recent;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport, tmk_recent, tmk_proform;
 
 const
   SPEEDS: array[0..6] of Double = (0.25, 0.5, 0.75, 1, 1.25, 1.5, 2);
@@ -1915,6 +1915,9 @@ var
   fn, def, e: string;
 begin
   if not NeedClips then
+    Exit;
+  // PRO: xuất 2K / 4K (bản miễn phí tới 1080p)
+  if (FProj.Res > 1080) and not ProGate(_('Xuất video 2K / 4K')) then
     Exit;
   if not FFmpegReady then
   begin

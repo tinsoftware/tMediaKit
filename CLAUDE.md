@@ -39,6 +39,11 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_assets` | đọc tài nguyên nhúng (`assets/tmk_assets.res`) | không |
 | `tmk_cli` | bản dòng lệnh: `--version`, `--help`, `--detect` | không |
 | `tkit_link`, `tkit_license`, `tkit_ed25519`, `tkit_sha256` | lõi chung tKit – **chép y nguyên** từ tFolderAudit (bản gốc), không sửa ở đây – 4 tệp phải giống hệt từng byte mọi app. tMediaKit có trong `KIT_APPS` (khoá `tmk`, kho `tinsoftware/tMediaKit-releases`) → app tKit khác tìm / mở / tự cài được; ghi danh `KitRegisterSelf('tmk', …, TMK_CAPS)` ở `tmk_kitlink` (thêm khả năng → sửa `TMK_CAPS` + bảng mục 5 skill tkit-link bản gốc). Còn theo skill tkit-link mục 7b: `--mcp` + nút Thêm vào mọi trợ lý AI (7a), `--capabilities` / `--find-app` ở bản dòng lệnh, menu chuột phải Explorer (7c) | không |
+| `tmk_mcp` | máy chủ MCP `tmediakit` (`--mcp`, JSON-RPC stdio – stdout chỉ JSON, chữ khác sang stderr): media_info, detect_mode, list_media, lyrics_info, lyrics_convert, karaoke_project / render, video_import / render, convert_media, tools_status, install_ffmpeg – chỉ tạo file MỚI (không ghi đè trừ khi `overwrite`, không xoá), `--mcp-roots`, nhật ký `mcp-log.csv`; dùng lại lệnh của `tmk_cli` (lỗi qua `CliErr` / `LastCliErr`) | không |
+| `tmk_mcpclients` | nút Thêm vào mọi trợ lý AI (skill tkit-link 7a) – **chép từ `tfa_mcpclients`** (chỉ đổi tên); `--mcp-clients/--mcp-install/--mcp-uninstall`, CI thử HOME giả | không |
+| `tmk_xmenu` | menu chuột phải Explorer `t M e d i a K i t ▸` (HKCU, skill tkit-link 7c – theo `tfa_xmenu`), danh sách tắt `DataDir/xmenu.off`, `--explorer-menu on\|off [--off …]` | không |
+| `tmk_single` | một cửa sổ: lần mở sau chuyển tham số qua hộp thư file `DataDir/inbox/*.args` (cùng chỗ khoá `running.lock`, chạy cả Windows / Linux), cửa sổ chính hỏi 0,5 giây / lần, gom nhiều file | không |
+| `tmk_xtools` | lệnh nhanh từ menu chuột phải (`--quick mp3\|wav\|mp4\|gif\|jpg\|png`, `--media-info`) – cửa sổ nhỏ riêng, không giữ khoá một phiên | có |
 | `tmk_ui` | màu, `S()` / `FS()`, phông, biểu tượng Lucide, `TTmkButton`, `TTmkHeader`, `TTmkPromo` – chép từ `tva_ui` | có |
 | `tmk_field`, `tmk_menu` | ô nhập, ô số, thẻ trang, ô tích, menu tự vẽ – chép từ `tva_field`, `tva_menu` | có |
 | `tmk_tools` | tải ffmpeg / ffprobe / ffplay, whisper.cpp + mô hình ggml về `ToolsDir` / `DataDir/models` (theo `tva_ytdlp`, `tva_subs`); `TMK_FFMPEG_DIR`, `TMK_WHISPER` khi thử | không |
@@ -56,7 +61,7 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_main` | cửa sổ chính: thanh đầu (bấm logo = Giới thiệu; **nút phiên bản** xanh / cam / đỏ đầu dãy nút phải – Chuẩn tKit 12/2026, `RefreshVerBtn` + `UpdState` của `tmk_update`; `TModeSwitch` chuyển chế độ khi đang ở một chế độ, Ctrl+1…4; Di chuyển… chính app → `--moved-from`, `KitHandleMoved`) + 4 thẻ + `TRecentList` Mở gần đây; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
 
 Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – xem trước thời gian thực), tách giọng AI
-(demucs.cpp / ONNX), đọc KFN / KSC / KAR / `.prproj` / FCPXML, `tmk_license`, `tmk_update`, `tmk_kitlink`, `tmk_mcp`.
+(demucs.cpp / ONNX), logo riêng trên video karaoke, bản macOS – xem `docs/prd.md` › Việc còn mở.
 
 - Luồng nền **không gọi ngược** vào giao diện: giao diện hỏi trạng thái theo bộ đếm giờ rồi vẽ lại (như `JobMgr.Version` của tVideoAuto).
 - Không giữ khóa trong lúc chờ mạng / tiến trình con.
@@ -96,6 +101,8 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
 - **Tên trùng:** Pascal không phân biệt hoa thường – biến cục bộ / trường của chế độ không được trùng thành viên của
   TPanel / TControl / TModeView (`Info`, `Font`, `Active`, `Cursor`… – CI đã bắt các lỗi này). Trường riêng của control tự vẽ
   tránh tên trường private của LCL (`FCursor`…).
+- **Pro** (`ProGate` trong `tmk_proform`, dòng lệnh `ProActive`): xuất 2K / 4K, xuất / xử lý hàng loạt, tách giọng AI – thêm tính năng
+  Pro thì sửa cả `ProFeatureList`, hai file hướng dẫn và `docs/prd.md`.
 - Việc nặng (ffmpeg, whisper, tải công cụ) luôn qua `RunFF` / `RunWork` của `TModeView`; thủ tục chạy nền chỉ ghi vào trường
   của chế độ, không đụng control – kết quả xử lý ở hàm `…Done` trên luồng giao diện.
 

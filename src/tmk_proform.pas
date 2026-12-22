@@ -18,6 +18,8 @@ procedure ProLockedDlg(const Feature: string);
 procedure ApplyProState;
 { danh sách tính năng PRO của tMediaKit (cho hộp Kích hoạt / trang giới thiệu) }
 function ProFeatureList: string;
+{ cổng tính năng PRO: đang dùng thử / đã kích hoạt → True; chưa → hộp "… là tính năng PRO" + Kích hoạt, trả False }
+function ProGate(const Feature: string): Boolean;
 
 implementation
 
@@ -49,8 +51,15 @@ type
 
 function ProFeatureList: string;
 begin
-  Result := _('Xuất video 2K / 4K') + ' · ' + _('Xuất hàng loạt (karaoke, ảnh, audio)') + ' · ' +
-    _('Tách giọng bằng AI') + ' · ' + _('Nhập project từ phần mềm khác (XML, FCPXML, OTIO, CapCut)');
+  // bản miễn phí: dựng, sửa, xuất tới 1080p, nhập project, phụ đề tự động – không gắn chữ / logo tMediaKit vào video
+  Result := _('Xuất video 2K / 4K') + ' · ' + _('Xuất hàng loạt (karaoke, ảnh, audio)') + ' · ' + _('Tách giọng bằng AI');
+end;
+
+function ProGate(const Feature: string): Boolean;
+begin
+  Result := ProActive;
+  if not Result then
+    ProLockedDlg(Feature);
 end;
 
 procedure ApplyProState;

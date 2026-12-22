@@ -12,7 +12,7 @@ uses
 
 const
   // khả năng tMediaKit nhận khi được app khác gọi (ghi danh + --capabilities) – thêm tham số mới thì thêm ở đây & skill tkit-link (bản gốc tFA)
-  TMK_CAPS = 'mode,detect,kar-convert,kar-project,kar-render,vid-import,vid-render,vid-args,capabilities';
+  TMK_CAPS = 'mode,detect,kar-convert,kar-project,kar-render,vid-import,vid-render,vid-args,capabilities,mcp';
 
 { gọi sớm lúc khởi động (giao diện & dòng lệnh) }
 procedure KitLinkInit;

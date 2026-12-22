@@ -55,7 +55,12 @@ The **version button** is always shown; its color tells the update status:
   into the folder, no extra sub-folder). Installed apps have a **Move…** button to relocate them (settings kept, shortcuts fixed).
 - **License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. **Install
   folder** shows where tMediaKit lives, with **Open folder** and **Move…**: the whole install folder (settings, license, portable data)
-  is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts are fixed.
+  is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts, the right-click
+  menu and AI assistant configs are fixed.
+- **AI assistant (MCP):** **Add to every AI assistant on this computer** button (see section 7).
+- **Right-click menu:** turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).
+
+Every dialog closes with **Esc**.
 
 ## 3. tPix – view & edit images
 
@@ -154,7 +159,54 @@ The **version button** is always shown; its color tells the update status:
     Put the source media next to the project file if paths differ. Colour effects, keyframes and masks are not carried over.
     Newer CapCut versions encrypt projects – export XML instead.
 
-## 7. Command line
+## 7. Right-click menu, AI assistants & Pro
+
+### Explorer right-click menu (Windows)
+
+**Settings › Right-click menu › Turn on the tMediaKit right-click menu** adds a **t M e d i a K i t ▸** menu to the right-click menu
+of files and folders (Windows 11: under *Show more options*). Written to HKCU – no administrator rights needed, turning it off removes
+it cleanly.
+
+| Command | What it does |
+|---|---|
+| Open with tMediaKit | the app picks the right mode; for a folder: opens the files in it |
+| Edit video (tVid) · Make karaoke (tKar) · Edit audio (tAud) · View & edit image (tPix) | opens the file straight in that mode |
+| Quick convert ▸ | to MP3, WAV, MP4 (H.264), GIF (first 10 seconds), JPG, PNG – small window with progress, the new file sits next to the original (never overwritten: " (1)" is added) |
+| Media info… | size, duration, resolution, audio or not |
+
+Turn single commands off with the checkboxes below. **Single window:** while tMediaKit is open, files opened from the right-click menu,
+by double-click or by another tKit app go to that window (no extra window); several files selected together open at once (e.g. a video
++ music → the same tVid project).
+
+### AI assistant (MCP)
+
+Let Claude, VS Code Copilot, Cursor… use tMediaKit in plain words. **Settings › AI assistant (MCP) › Add to every AI assistant on this
+computer**: tMediaKit writes the right config file (Claude Desktop including the Microsoft Store build, Claude Code, Cursor, Windsurf,
+Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), backs up the old file and fixes broken files. Then **fully quit** the
+assistant and open it again. Each row has **Add / fix** and **Remove**; below are manual steps and sample questions.
+
+- Ask in plain words and give the path: *"Make a karaoke video from D:\Karaoke\song.mp3 with lyrics song.lrc"*, *"Cut second 30–60
+  of song.mp3 into a new MP3"*, *"Convert IMG_0001.HEIC to JPG at most 1920 px wide"*, *"Import the Premiere project movie.xml and
+  export MP4"*.
+- Tools: media info, detect mode, list media files in a folder, read karaoke lyrics, convert lyrics to ASS / LRC, create a karaoke
+  project, render a karaoke video / export the backing track, import & render tVid projects, convert / cut media, tool status, install
+  ffmpeg.
+- **Safety:** only creates new files – existing files are never overwritten (unless you agree) and nothing is deleted. Add
+  `--mcp-roots "D:\Media"` to args to limit the folders it may read / write. Every call is logged in `mcp-log.csv` (**Open MCP log**).
+  File names, durations and lyrics returned to the assistant go to that AI provider; videos, music and images are not sent.
+
+### Pro
+
+Pro is free to try for 30 days; after that these features need an activation key (TMK-… or tKit suite key TKS-…):
+
+- **2K / 4K video export** (the free edition exports up to 1080p);
+- **Batch export / processing**: tKar Batch export, tPix Batch processing, tAud Batch convert;
+- **AI vocal separation** (Demucs) – without Pro, Vocal removal (filter) is used.
+
+Free: editing, export up to 1080p, project import, automatic subtitles, AI assistants, right-click menu – exported videos carry no
+tMediaKit text or logo.
+
+## 8. Command line
 
 ```
 tMediaKit-cli --help
@@ -167,6 +219,12 @@ tMediaKit-cli --vid-render <project> <out.mp4|gif|mp3>
 tMediaKit-cli --vid-args <project.tmkv|edl> <out.mp4>
 tMediaKit-cli --capabilities                       # what tMediaKit accepts from other tKit apps (JSON)
 tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>     # find another tKit app on this computer (exit 1 = not installed)
+tMediaKit-cli --mcp [--mcp-roots "<folder;…>"]     # MCP server for AI assistants (started by the assistant)
+tMediaKit-cli --mcp-clients                        # AI assistants on this computer + whether tmediakit is added
+tMediaKit-cli --mcp-install <name|all> [--mcp-roots …]   # add tmediakit to AI assistant configs
+tMediaKit-cli --mcp-uninstall <name|all>           # remove it from AI assistant configs
+tMediaKit-cli --mcp-config                         # print the mcpServers snippet
+tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-click menu (Windows)
 ```
 
 Only use videos, music, lyrics and images you own or have permission to use.

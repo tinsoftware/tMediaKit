@@ -25,6 +25,9 @@ const
   SP_TOOLS = 1;
   SP_LINK = 2;
   SP_PRO = 3;
+  SP_AI = 4;
+  SP_MENU = 5;
+  SP_LAST = 5;
 
 { OnCheckUpdate: kiểm tra bản mới (cửa sổ chính báo kết quả) · OnRelaunch: mở lại app để áp dụng ngôn ngữ / cỡ chữ }
 procedure ShowSettings(AOwner: TComponent; Page: Integer; OnCheckUpdate, OnRelaunch: TNotifyEvent);
@@ -37,9 +40,9 @@ procedure ShowAbout(AOwner: TComponent; OnUpdate, OnGuide: TNotifyEvent);
 implementation
 
 uses
-  IniFiles, Math, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Dialogs, LCLIntf,
+  IniFiles, Math, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Dialogs, LCLIntf, LCLType, Clipbrd,
   tkit_link, tmk_brand, tmk_ui, tmk_sys, tmk_i18n, tmk_tools, tmk_media, tmk_update, tmk_license, tmk_proform,
-  tmk_kitlink;
+  tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_cli, tmk_xmenu;
 
 { ───────── settings.ini ───────── }
 
@@ -192,6 +195,7 @@ type
     FClose: TTmkButton;
     procedure CloseClick(Sender: TObject);
     procedure FootResize(Sender: TObject);
+    procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     function FootBtn(const Cap, AIcon: string; X: Integer; Ev: TNotifyEvent): TTmkButton;
   public
     constructor CreateShell(AOwner: TComponent; const ACaption, ASub: string; W: Integer);
@@ -238,6 +242,16 @@ begin
   FClose.OnClick := @CloseClick;
   FFoot.OnResize := @FootResize;
   KeyPreview := True;
+  OnKeyDown := @DlgKeyDown;   // Esc = Đóng (tGKIT mục 7)
+end;
+
+procedure TShellDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if (Key = VK_ESCAPE) and (Shift = []) then
+  begin
+    Key := 0;
+    Close;
+  end;
 end;
 
 procedure TShellDlg.CloseClick(Sender: TObject);
@@ -268,8 +282,11 @@ type
   TSettingsForm = class(TShellDlg)
   private
     FNav: TPanel;
-    FNavBtn: array[0..3] of TTmkButton;
-    FPages: array[0..3] of TScrollBox;
+    FNavBtn: array[0..SP_LAST] of TTmkButton;
+    FPages: array[0..SP_LAST] of TScrollBox;
+    LblMcp: array of TLabel;              // Trợ lý AI (MCP): trạng thái từng trợ lý
+    XMenuOn: TCheckBox;                   // Menu chuột phải: bật / tắt
+    XMenuItemChk: array of TCheckBox;     // từng lệnh (khoá theo XMenuItems)
     FCur: TScrollBox;
     FY, FW: Integer;
     FOnCheck, FOnRelaunch: TNotifyEvent;
@@ -308,13 +325,21 @@ type
     function InstDirText: string;
     procedure InstOpenClick(Sender: TObject);
     procedure MoveSelfClick(Sender: TObject);
+    function Memo(const Txt: string; H: Integer): TMemo;
+    procedure McpAllClick(Sender: TObject);
+    procedure McpRowClick(Sender: TObject);
+    procedure McpLogClick(Sender: TObject);
+    procedure CopyMemoClick(Sender: TObject);
+    procedure RefreshMcp;
+    procedure XMenuChange(Sender: TObject);
+    procedure RefreshXMenu;
   public
     constructor CreateDlg(AOwner: TComponent; OnCheck, OnRelaunch: TNotifyEvent);
   end;
 
 constructor TSettingsForm.CreateDlg(AOwner: TComponent; OnCheck, OnRelaunch: TNotifyEvent);
 const
-  PAGE_ICONS: array[0..3] of string = ('sliders-horizontal', 'wrench', 'link', 'badge-check');
+  PAGE_ICONS: array[0..SP_LAST] of string = ('sliders-horizontal', 'wrench', 'link', 'badge-check', 'bot', 'mouse-pointer-click');
 var
   i: Integer;
   b: TTmkButton;
@@ -459,7 +484,73 @@ begin
     ClrMuted);
   EndPage;
 
-  for i := 0 to 3 do
+  // ── Trợ lý AI (MCP) – skill tkit-link mục 7a (bố cục như tFolderAudit)
+  NewPage(SP_AI, _('Trợ lý AI (MCP)'), PAGE_ICONS[4]);
+  Sec(_('Kết nối trợ lý AI'));
+  Note(_('Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời: "làm video karaoke từ bài này và file lời", "cắt 30 giây đầu bài hát thành MP3", "đổi các ảnh HEIC trong thư mục sang JPG".') + ' ' + _('Trợ lý AI tự chạy tMediaKit-cli --mcp – không cần mở app.'), ClrText);
+  Note(_('tMediaKit chỉ tạo file mới: không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm "--mcp-roots", "D:\Media" vào args để giới hạn thư mục được đọc / ghi.'), ClrMuted);
+  Sec(_('Thêm nhanh vào trợ lý AI trên máy này'));
+  Note(_('tMediaKit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác.') + ' ' + _('Tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào "preferences". Xong thì thoát hẳn trợ lý AI rồi mở lại.'), ClrMuted);
+  Btn(_('Thêm vào mọi trợ lý AI có trên máy'), 'plug', bkPrimary, S(24), @McpAllClick);
+  Inc(FY, S(50));
+  SetLength(LblMcp, Length(MCP_CLIENTS));
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    b := Btn(_('Thêm / sửa'), 'plus', bkLight, S(24) + FW - S(230), @McpRowClick);
+    b.Tag := i * 10;
+    b := Btn(_('Gỡ'), 'trash-2', bkLight, b.Left + b.Width + S(8), @McpRowClick);
+    b.Tag := i * 10 + 1;
+    LblMcp[i] := Note(MCP_CLIENTS[i].Name, ClrText);
+    LblMcp[i].Width := FW - S(240);
+    LblMcp[i].Height := S(40);
+    Inc(FY, S(20));
+  end;
+  RefreshMcp;
+  Sec(_('Hoặc tự sửa tay – Claude Desktop từng bước'));
+  Note(_('1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng – đừng tự tìm trong AppData).'), ClrText);
+  Note(_('2. Tệp trống hoặc chỉ có {} → thay toàn bộ bằng đoạn dưới. Tệp đã có nội dung → chỉ chép phần "mcpServers": {…} vào bên trong cặp { } ngoài cùng, không dán thêm khối { } thứ hai ở cuối.'), ClrText);
+  Note(_('3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tmediakit · running là xong.'), ClrText);
+  Memo(McpConfigSnippet(McpCliExe), S(130));
+  Sec(_('Claude Code'));
+  Memo('claude mcp add --scope user tmediakit -- "' + McpCliExe + '" --mcp' + LineEnding + 'claude mcp list', S(60));   {noi18n}
+  Sec(_('Kết nối xong – dùng thế nào?'));
+  Note(_('Cứ hỏi bằng lời trong khung chat và nêu rõ đường dẫn file / thư mục – trợ lý AI tự gọi tMediaKit.') + ' ' + _('Lần đầu Claude hỏi quyền chạy công cụ: chọn Allow / Always allow. Chưa có ffmpeg thì trợ lý AI sẽ hỏi rồi tải về.'), ClrText);
+  Memo(_('Trong D:\Karaoke có những file nào? File nào là lời bài hát?') + LineEnding +
+    _('Làm video karaoke từ D:\Karaoke\bai-hat.mp3 và lời D:\Karaoke\bai-hat.lrc, lưu thành bai-hat.mp4.') + LineEnding +
+    _('Cắt từ giây 30 tới giây 60 của D:\Nhac\song.mp3 thành MP3 mới.') + LineEnding +
+    _('Đổi ảnh D:\Anh\IMG_0001.HEIC sang JPG rộng tối đa 1920 px.') + LineEnding +
+    _('Nhập project Premiere D:\Dung\phim.xml rồi xuất MP4.'), S(120));
+  Note(_('Dữ liệu trả cho trợ lý AI (tên file, thời lượng, lời bài hát khi bạn hỏi) được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi. Mỗi lần gọi ghi vào mcp-log.csv.'), ClrMuted);
+  Btn(_('Mở nhật ký MCP'), 'file-text', bkLight, S(24), @McpLogClick);
+  Inc(FY, S(48));
+  EndPage;
+
+  // ── Menu chuột phải Explorer – skill tkit-link mục 7c
+  NewPage(SP_MENU, _('Menu chuột phải'), PAGE_ICONS[5]);
+  Sec(_('Menu chuột phải của Explorer'));
+  Note(Format(_('Thêm menu "%s" vào menu chuột phải của file và thư mục: mở thẳng đúng chế độ, chuyển nhanh sang MP3 / MP4 / GIF / JPG, xem thông tin media.') + ' ' + _('Ghi vào HKCU – không cần quyền quản trị, gỡ sạch được. Windows 11: nằm trong "Hiện thêm tuỳ chọn".'),
+    [XMenuTitle]), ClrText);
+  if not XMenuSupported then
+    Note(_('Chỉ có trên Windows.'), ClrWarn);
+  XMenuOn := Check(_('Bật menu chuột phải tMediaKit'));
+  XMenuOn.Enabled := XMenuSupported;
+  XMenuOn.OnChange := @XMenuChange;
+  Sec(_('Các lệnh trong menu'));
+  SetLength(XMenuItemChk, Length(XMenuItems));
+  for i := 0 to High(XMenuItems) do
+  begin
+    XMenuItemChk[i] := Check(StringReplace(XMenuItems[i].Caption, '&', '&&', [rfReplaceAll]));   // & không thành phím tắt
+    XMenuItemChk[i].Left := S(44);
+    XMenuItemChk[i].Tag := i;
+    XMenuItemChk[i].OnChange := @XMenuChange;
+  end;
+  RefreshXMenu;
+  Sec(_('Một cửa sổ'));
+  Note(_('Mở file khi tMediaKit đang chạy (menu chuột phải, nhấp đúp, app tKit khác gọi): file được chuyển sang cửa sổ đang mở, không mở thêm cửa sổ.') + ' ' + _('Chọn nhiều file cùng lúc được mở một lần. Lệnh Chuyển nhanh / Thông tin media chạy riêng trong cửa sổ nhỏ.'), ClrText);
+  Note(_('IT triển khai hàng loạt: tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]'), ClrMuted);
+  EndPage;
+
+  for i := 0 to SP_LAST do
     FNavBtn[i].Tag := i;
   ClientHeight := Min(S(640), Screen.WorkAreaHeight * 85 div 100 - S(40));
   FLoading := False;
@@ -588,8 +679,8 @@ procedure TSettingsForm.ShowPage(I: Integer);
 var
   k: Integer;
 begin
-  I := EnsureRange(I, 0, 3);
-  for k := 0 to 3 do
+  I := EnsureRange(I, 0, SP_LAST);
+  for k := 0 to SP_LAST do
   begin
     FPages[k].Visible := k = I;
     if k = I then
@@ -600,7 +691,11 @@ begin
   if I = SP_TOOLS then
     RefreshTools
   else if I = SP_LINK then
-    RefreshLinks;
+    RefreshLinks
+  else if I = SP_AI then
+    RefreshMcp
+  else if I = SP_MENU then
+    RefreshXMenu;
 end;
 
 procedure TSettingsForm.AskRelaunch;
@@ -735,6 +830,165 @@ begin
   finally
     L.Free;
   end;
+end;
+
+function TSettingsForm.Memo(const Txt: string; H: Integer): TMemo;
+var
+  b: TTmkButton;
+begin
+  Result := TMemo.Create(Self);
+  Result.Parent := FCur;
+  Result.ReadOnly := True;
+  Result.ScrollBars := ssAutoBoth;
+  Result.WordWrap := False;
+  Result.Text := Txt;
+  Result.SetBounds(S(24), FY, FW - S(110), H);
+  b := Btn(_('Sao chép'), 'copy', bkLight, S(24) + FW - S(100), @CopyMemoClick);
+  b.Tag := PtrInt(Result);
+  Inc(FY, H + S(10));
+end;
+
+procedure TSettingsForm.CopyMemoClick(Sender: TObject);
+begin
+  Clipboard.AsText := TMemo(TComponent(Sender).Tag).Text;
+end;
+
+procedure TSettingsForm.RefreshMcp;
+var
+  i: Integer;
+  st: TMcpClientState;
+  t: string;
+begin
+  for i := 0 to High(LblMcp) do
+  begin
+    if LblMcp[i] = nil then
+      Continue;
+    st := McpClientState(i);
+    if st.Broken then
+      t := _('tệp lỗi – bấm Thêm / sửa để sửa')
+    else if st.Configured then
+      t := _('đã thêm')
+    else if st.Installed then
+      t := _('có trên máy – chưa thêm')
+    else
+      t := _('chưa cài');
+    LblMcp[i].Caption := MCP_CLIENTS[i].Name + ' · ' + t;
+    if st.Configured and not st.Broken then
+      LblMcp[i].Font.Color := ClrOk
+    else if st.Broken then
+      LblMcp[i].Font.Color := ClrWarn
+    else
+      LblMcp[i].Font.Color := ClrText;
+  end;
+end;
+
+procedure TSettingsForm.McpAllClick(Sender: TObject);
+var
+  i: Integer;
+  st: TMcpClientState;
+  msg, res: string;
+  any: Boolean;
+begin
+  res := '';
+  any := False;
+  Screen.Cursor := crHourGlass;
+  try
+    for i := 0 to High(MCP_CLIENTS) do
+    begin
+      st := McpClientState(i);
+      if not st.Installed then
+        Continue;
+      any := True;
+      if McpClientInstall(i, McpCliExe, [], msg) then
+        res := res + '✓ ' + MCP_CLIENTS[i].Name + LineEnding
+      else
+        res := res + '✗ ' + MCP_CLIENTS[i].Name + ': ' + msg + LineEnding;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  RefreshMcp;
+  if not any then
+    MessageDlg(AppName, _('Không thấy trợ lý AI nào trên máy. Cài Claude Desktop (claude.ai/download) hoặc bấm Thêm / sửa ở từng dòng.'),
+      mtInformation, [mbOK], 0)
+  else
+    MessageDlg(AppName, res + LineEnding + _('Bước cuối: thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.') +
+      LineEnding + LineEnding + _('Hỏi thử: "Trong thư mục D:\Karaoke có những file nào?"'), mtInformation, [mbOK], 0);
+end;
+
+procedure TSettingsForm.McpRowClick(Sender: TObject);
+var
+  i: Integer;
+  ok: Boolean;
+  msg: string;
+begin
+  i := TComponent(Sender).Tag div 10;
+  if TComponent(Sender).Tag mod 10 = 1 then
+    ok := McpClientUninstall(i, msg)
+  else
+    ok := McpClientInstall(i, McpCliExe, [], msg);
+  RefreshMcp;
+  if ok then
+    MessageDlg(AppName, MCP_CLIENTS[i].Name + ': ' + IfThen(TComponent(Sender).Tag mod 10 = 1, _('đã gỡ'), _('đã thêm')) +
+      IfThen(msg <> '', LineEnding + msg, ''), mtInformation, [mbOK], 0)
+  else
+    MessageDlg(AppName, MCP_CLIENTS[i].Name + ': ' + msg, mtWarning, [mbOK], 0);
+end;
+
+procedure TSettingsForm.McpLogClick(Sender: TObject);
+var
+  fn: string;
+begin
+  fn := IncludeTrailingPathDelimiter(DataDir) + 'mcp-log.csv';
+  if FileExists(fn) then
+    OpenDocument(fn)
+  else
+    MessageDlg(AppName, _('Chưa có lần gọi nào từ trợ lý AI.'), mtInformation, [mbOK], 0);
+end;
+
+procedure TSettingsForm.RefreshXMenu;
+var
+  i: Integer;
+  offs: string;
+begin
+  if XMenuOn = nil then
+    Exit;
+  FLoading := True;
+  try
+    XMenuOn.Checked := XMenuInstalled;
+    offs := ',' + LowerCase(XMenuOff) + ',';
+    for i := 0 to High(XMenuItemChk) do
+    begin
+      XMenuItemChk[i].Checked := Pos(',' + LowerCase(XMenuItems[i].Key) + ',', offs) = 0;
+      XMenuItemChk[i].Enabled := XMenuSupported and XMenuOn.Checked;
+    end;
+  finally
+    FLoading := False;
+  end;
+end;
+
+procedure TSettingsForm.XMenuChange(Sender: TObject);
+var
+  i: Integer;
+  offs: string;
+  it: TXMenuItemArray;
+begin
+  if FLoading then
+    Exit;
+  it := XMenuItems;
+  offs := '';
+  for i := 0 to High(XMenuItemChk) do
+    if not XMenuItemChk[i].Checked then
+      offs := offs + IfThen(offs <> '', ',', '') + it[i].Key;
+  SetXMenuOff(offs);
+  if XMenuOn.Checked then
+  begin
+    if not XMenuInstall(offs) then
+      MessageDlg(AppName, _('Không ghi được menu chuột phải vào registry.'), mtWarning, [mbOK], 0);
+  end
+  else
+    XMenuRemove;
+  RefreshXMenu;
 end;
 
 procedure TSettingsForm.LinkClick(Sender: TObject);

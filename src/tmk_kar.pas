@@ -125,7 +125,7 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_recent;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_recent, tmk_proform;
 
 const
   TAP_LATENCY = 0.15;   // giây – bù độ trễ khởi động ffplay + phản xạ khi gõ phím
@@ -1221,6 +1221,13 @@ begin
   Result := True;
   if (FP.Vocal <> VOCAL_BEAT) or ((FP.Instrumental <> '') and FileExists(FP.Instrumental)) then
     Exit;
+  // PRO: tách giọng bằng AI – chưa có Pro thì dùng Khử giọng (lọc)
+  if not ProGate(_('Tách giọng bằng AI')) then
+  begin
+    CbVocal.ItemIndex := VOCAL_FILTER;
+    ReadOpts;
+    Exit(True);
+  end;
   Result := False;
   if SeparatorExe = '' then
   begin
@@ -1421,6 +1428,8 @@ var
   d: string;
   sr: TSearchRec;
 begin
+  if not ProGate(_('Xuất hàng loạt (karaoke, ảnh, audio)')) then
+    Exit;
   if not FFmpegReady then
   begin
     NeedFF(@BatchClick);

@@ -137,7 +137,7 @@ function AtempoChain(F: Double): string;
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_recent;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_recent, tmk_proform;
 
 const
   WORK_RATE = 44100;
@@ -1083,6 +1083,8 @@ var
   sr: TSearchRec;
   m: TMode;
 begin
+  if not ProGate(_('Xuất hàng loạt (karaoke, ảnh, audio)')) then
+    Exit;
   if not FFmpegReady then
   begin
     NeedFF(@BatchClick);
