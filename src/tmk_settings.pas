@@ -28,6 +28,10 @@ const
 
 { OnCheckUpdate: kiểm tra bản mới (cửa sổ chính báo kết quả) · OnRelaunch: mở lại app để áp dụng ngôn ngữ / cỡ chữ }
 procedure ShowSettings(AOwner: TComponent; Page: Integer; OnCheckUpdate, OnRelaunch: TNotifyEvent);
+
+var
+  { Bản quyền & cập nhật › Di chuyển… chính tMediaKit – cửa sổ chính gán (chép sang chỗ mới, mở bản mới, thoát) }
+  SettingsMoveSelf: TNotifyEvent = nil;
 procedure ShowAbout(AOwner: TComponent; OnUpdate, OnGuide: TNotifyEvent);
 
 implementation
@@ -273,6 +277,8 @@ type
     XPromo, XUpd: TCheckBox;
     LblTools, LblPro, LblClean, LblTmp: TLabel;
     LblLink: array of TLabel;
+    LnkMove, LnkAbout: array of TTmkButton;   // Di chuyển… chỉ hiện khi app đã có; Giới thiệu dời sang trái khi ẩn
+    LblInstDir: TLabel;                     // Bản quyền & cập nhật › Thư mục cài
     FLoading: Boolean;
     procedure NavClick(Sender: TObject);
     procedure ShowPage(I: Integer);
@@ -299,6 +305,9 @@ type
     procedure RefreshLinks;
     procedure RefreshClean;
     procedure AskRelaunch;
+    function InstDirText: string;
+    procedure InstOpenClick(Sender: TObject);
+    procedure MoveSelfClick(Sender: TObject);
   public
     constructor CreateDlg(AOwner: TComponent; OnCheck, OnRelaunch: TNotifyEvent);
   end;
@@ -378,9 +387,15 @@ begin
   Sec(KitLinkTitle);
   Note(KitLinkIntro, ClrText);
   SetLength(LblLink, Length(KIT_APPS));
+  SetLength(LnkMove, Length(KIT_APPS));
+  SetLength(LnkAbout, Length(KIT_APPS));
   for i := 0 to High(KIT_APPS) do
   begin
     LblLink[i] := nil;
+    LnkMove[i] := nil;
+    LnkAbout[i] := nil;
+    if KIT_APPS[i].Key = 'tmk' then
+      Continue;   // chính tMediaKit – di chuyển ở trang Bản quyền & cập nhật
     Sec(KIT_APPS[i].Name);
     Note(KitAppDesc(KIT_APPS[i].Key), ClrText);
     LblLink[i] := Note(' ', ClrMuted);
@@ -392,6 +407,10 @@ begin
       else
         b := Btn(KitActionCaption(ka), KIT_ACTION_ICON[ka], bkLight, b.Left + b.Width + S(10), @LinkClick);
       b.Tag := i * 10 + Ord(ka);
+      if ka = kaMove then
+        LnkMove[i] := b
+      else if ka = kaAbout then
+        LnkAbout[i] := b;
     end;
     Inc(FY, S(48));
   end;
@@ -428,6 +447,16 @@ begin
   LblClean.SetBounds(S(24) + S(190), FY + S(8), FW - S(190), S(40));
   RefreshClean;
   Inc(FY, S(52));
+  // Chuẩn tKit 12/2026 (skill tkit-link mục 6c): thư mục cài + Mở thư mục · Di chuyển…
+  Sec(_('Thư mục cài'));
+  LblInstDir := Note(InstDirText, ClrMuted);
+  LblInstDir.Height := S(40);
+  Inc(FY, S(16));
+  b := Btn(_('Mở thư mục'), 'folder-open', bkLight, S(24), @InstOpenClick);
+  Btn(_('Di chuyển…'), 'folder-input', bkLight, b.Left + b.Width + S(10), @MoveSelfClick);
+  Inc(FY, S(48));
+  Note(_('Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu.'),
+    ClrMuted);
   EndPage;
 
   for i := 0 to 3 do
@@ -658,7 +687,36 @@ var
 begin
   for i := 0 to High(LblLink) do
     if LblLink[i] <> nil then
+    begin
       LblLink[i].Caption := KitStatusText(KIT_APPS[i].Key);
+      // Di chuyển… chỉ hiện khi app đã có; ẩn thì Giới thiệu dời vào chỗ đó
+      if (LnkMove[i] <> nil) and (LnkAbout[i] <> nil) then
+      begin
+        LnkMove[i].Visible := KitInstalledDir(KIT_APPS[i].Key) <> '';
+        if LnkMove[i].Visible then
+          LnkAbout[i].Left := LnkMove[i].Left + LnkMove[i].Width + S(10)
+        else
+          LnkAbout[i].Left := LnkMove[i].Left;
+      end;
+    end;
+end;
+
+function TSettingsForm.InstDirText: string;
+begin
+  Result := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0)))) + '  ·  ' +
+    IfThen(IsPortable, _('bản portable – dữ liệu nằm trong thư mục này, đi theo khi di chuyển'),
+      Format(_('dữ liệu ở %s (không di chuyển)'), [ExcludeTrailingPathDelimiter(DataDir)]));
+end;
+
+procedure TSettingsForm.InstOpenClick(Sender: TObject);
+begin
+  OpenDocument(ExtractFilePath(ExpandFileName(ParamStr(0))));
+end;
+
+procedure TSettingsForm.MoveSelfClick(Sender: TObject);
+begin
+  if Assigned(SettingsMoveSelf) then
+    SettingsMoveSelf(Self);
 end;
 
 procedure TSettingsForm.RefreshClean;
@@ -693,6 +751,7 @@ begin
     kaOpen: KitOpenApp(KIT_APPS[k].Key, [], '');
     kaInstall: KitInstallDialog(KIT_APPS[k].Key, '', f);
     kaChoose: KitChooseExe(KIT_APPS[k].Key, f);
+    kaMove: KitMoveDialog(KIT_APPS[k].Key);
     kaAbout: OpenURL(KIT_APPS[k].Page);
   end;
   RefreshLinks;

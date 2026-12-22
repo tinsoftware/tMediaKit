@@ -432,7 +432,7 @@ jobs:
           $size = (Get-Item $zip).Length
           # tệp cập nhật dạng tinsoftware.net (nguồn 3 của app – trang tinsoftware.net/tMediaKit-update.json đọc lại tệp này)
           function Write-Manifest($repo) {
-            @{ app = 'tMediaKit'; version = $ver; page = "https://github.com/$repo/releases/tag/$tag"; notes = $notes;
+            @{ app = 'tMediaKit'; version = $ver; published = (Get-Date -Format 'yyyy-MM-dd'); page = "https://github.com/$repo/releases/tag/$tag"; notes = $notes;
                assets = @(@{ name = $zip; url = "https://github.com/$repo/releases/download/$tag/$zip"; size = $size; sha256 = $sha }) } |
               ConvertTo-Json -Depth 5 | Out-File -Encoding utf8NoBOM tMediaKit-update.json
           }

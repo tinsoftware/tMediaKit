@@ -34,15 +34,28 @@ Click one of the four cards, or **drop files / folders** into the window – the
 
 In a narrow window or with large text, less used buttons show only their icon – hover to see the name.
 
-**Header** (right): **Language** (VI / EN) · **Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings**
-(Ctrl+,). **Update available** only shows when there is a new version.
+**Header:** click the **tMediaKit logo / name** (top left) to open About. On the right: **version button** · **Language** (VI / EN) ·
+**Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings** (Ctrl+,).
+
+The **version button** is always shown; its color tells the update status:
+
+| Color | Meaning | Click |
+|---|---|---|
+| Green · `0.4.3` | you have the latest version | opens About |
+| Orange · *Version 0.4.4 available* / *Restart to update* | a new version / downloaded and waiting for a restart | see what is new, update / restart |
+| Red · *0.4.1 · outdated* | a newer version has been out for 30+ days, or you are 2+ versions behind | update |
+| Dark · `0.4.3` | not checked yet (offline, auto-check off) | check now |
 
 **Settings** pages:
 - **General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
 - **Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
 - **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open
   tMediaKit with `tMediaKit "<file>"` (right mode chosen automatically) or `tMediaKit --mode tvid|tkar|taud|tpix`;
-- **License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.
+  When installing another app you choose the **install folder** (suggested next to your other tinsoftware apps; installed straight
+  into the folder, no extra sub-folder). Installed apps have a **Move…** button to relocate them (settings kept, shortcuts fixed).
+- **License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. **Install
+  folder** shows where tMediaKit lives, with **Open folder** and **Move…**: the whole install folder (settings, license, portable data)
+  is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts are fixed.
 
 ## 3. tPix – view & edit images
 

@@ -84,13 +84,20 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>The home screen lists <strong>Recent</strong> files and projects opened or saved in each mode – click one to reopen it in the right mode; <strong>Clear list</strong> empties it.</li>
 </ul>
 <p>In a narrow window or with large text, less used buttons show only their icon – hover to see the name.</p>
-<p><strong>Header</strong> (right): <strong>Language</strong> (VI / EN) · <strong>Text size</strong> (Aa, 90 – 175 %) · <strong>Guide</strong> (F1) · <strong>About</strong> · <strong>Settings</strong> (Ctrl+,). <strong>Update available</strong> only shows when there is a new version.</p>
+<p><strong>Header:</strong> click the <strong>tMediaKit logo / name</strong> (top left) to open About. On the right: <strong>version button</strong> · <strong>Language</strong> (VI / EN) · <strong>Text size</strong> (Aa, 90 – 175 %) · <strong>Guide</strong> (F1) · <strong>About</strong> · <strong>Settings</strong> (Ctrl+,).</p>
+<p>The <strong>version button</strong> is always shown; its color tells the update status:</p>
+<div class="tbl"><table><thead><tr><th>Color</th><th>Meaning</th><th>Click</th></tr></thead><tbody>
+<tr><td>Green · <code>0.4.3</code></td><td>you have the latest version</td><td>opens About</td></tr>
+<tr><td>Orange · <em>Version 0.4.4 available</em> / <em>Restart to update</em></td><td>a new version / downloaded and waiting for a restart</td><td>see what is new, update / restart</td></tr>
+<tr><td>Red · <em>0.4.1 · outdated</em></td><td>a newer version has been out for 30+ days, or you are 2+ versions behind</td><td>update</td></tr>
+<tr><td>Dark · <code>0.4.3</code></td><td>not checked yet (offline, auto-check off)</td><td>check now</td></tr>
+</tbody></table></div>
 <p><strong>Settings</strong> pages:</p>
 <ul>
 <li><strong>General:</strong> language, text size, app suggestions in the status bar, data folder, clear temporary files;</li>
 <li><strong>Tools:</strong> status of ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
-<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open tMediaKit with <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (right mode chosen automatically) or <code>tMediaKit --mode tvid|tkar|taud|tpix</code>;</li>
-<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions.</li>
+<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open tMediaKit with <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (right mode chosen automatically) or <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; When installing another app you choose the <strong>install folder</strong> (suggested next to your other tinsoftware apps; installed straight into the folder, no extra sub-folder). Installed apps have a <strong>Move…</strong> button to relocate them (settings kept, shortcuts fixed).</li>
+<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. <strong>Install folder</strong> shows where tMediaKit lives, with <strong>Open folder</strong> and <strong>Move…</strong>: the whole install folder (settings, license, portable data) is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts are fixed.</li>
 </ul>
 <h2 id="3-tpix--view--edit-images">3. tPix – view &amp; edit images</h2>
 <div class="tbl"><table><thead><tr><th>Task</th><th>How</th></tr></thead><tbody>

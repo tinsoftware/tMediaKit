@@ -53,7 +53,7 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_aud` | tAud – `TWaveView` + sửa trên bản làm việc WAV, hoàn tác bằng chồng file tạm, hàng loạt | có |
 | `tmk_kar` | tKar – soạn / canh lời, xem thử, xuất MP4 (`RenderArgs`) | có |
 | `tmk_vid` | tVid – `TTimeline`, khung xem trước, chữ / phụ đề / nhạc, xuất | có |
-| `tmk_main` | cửa sổ chính: thanh đầu (+ `TModeSwitch` chuyển chế độ khi đang ở một chế độ, Ctrl+1…4) + 4 thẻ + `TRecentList` Mở gần đây; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
+| `tmk_main` | cửa sổ chính: thanh đầu (bấm logo = Giới thiệu; **nút phiên bản** xanh / cam / đỏ đầu dãy nút phải – Chuẩn tKit 12/2026, `RefreshVerBtn` + `UpdState` của `tmk_update`; `TModeSwitch` chuyển chế độ khi đang ở một chế độ, Ctrl+1…4; Di chuyển… chính app → `--moved-from`, `KitHandleMoved`) + 4 thẻ + `TRecentList` Mở gần đây; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
 
 Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – xem trước thời gian thực), tách giọng AI
 (demucs.cpp / ONNX), đọc KFN / KSC / KAR / `.prproj` / FCPXML, `tmk_license`, `tmk_update`, `tmk_kitlink`, `tmk_mcp`.

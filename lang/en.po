@@ -57,127 +57,171 @@ msgstr "This key was activated for another computer (machine ID %s). This comput
 msgid "mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), cả app ra sau"
 msgstr "every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), including future apps"
 
-#: src/tkit_link.pas:527
+#: src/tkit_link.pas:568
 msgid "Ứng dụng liên kết"
 msgstr "Linked apps"
 
-#: src/tkit_link.pas:533
+#: src/tkit_link.pas:574
 msgid "Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại."
 msgstr "tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another."
 
-#: src/tkit_link.pas:534
+#: src/tkit_link.pas:575
 msgid "App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256)."
 msgstr "Missing apps can be installed automatically from the official release page (SHA-256 checked)."
 
-#: src/tkit_link.pas:540
+#: src/tkit_link.pas:581
 msgid "Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT."
 msgstr "Audits folder size & permissions, duplicate files, reports for IT."
 
-#: src/tkit_link.pas:542
+#: src/tkit_link.pas:583
 msgid "Quét mạng nội bộ, kho thiết bị, giám sát – tìm thư mục chia sẻ rồi gửi sang tFolderAudit kiểm kê."
 msgstr "Local network scan, device inventory, monitoring – finds shared folders and sends them to tFolderAudit for auditing."
 
-#: src/tkit_link.pas:544
+#: src/tkit_link.pas:585
 msgid "Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…)."
 msgstr "Downloads videos / playlists by rules, manages a video library and batch-processes videos (trim, reframe, speed…)."
 
-#: src/tkit_link.pas:546
+#: src/tkit_link.pas:587
 msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
 msgstr "Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo."
 
-#: src/tkit_link.pas:558
+#: src/tkit_link.pas:599
 msgid "Chưa có trên máy này."
 msgstr "Not on this machine."
 
-#: src/tkit_link.pas:563
+#: src/tkit_link.pas:604
 msgid "Đã có · phiên bản %s · %s"
 msgstr "Installed · version %s · %s"
 
-#: src/tkit_link.pas:565
+#: src/tkit_link.pas:606
 msgid "Đã có · %s"
 msgstr "Installed · %s"
 
-#: src/tkit_link.pas:567
+#: src/tkit_link.pas:608
 msgid "(đường dẫn tự chọn)"
 msgstr "(custom path)"
 
-#: src/tkit_link.pas:573 src/tmk_aud.pas:412
+#: src/tkit_link.pas:614 src/tmk_aud.pas:412
 msgid "Mở"
 msgstr "Open"
 
-#: src/tkit_link.pas:574
+#: src/tkit_link.pas:615
 msgid "Cài / cài lại…"
 msgstr "Install / reinstall…"
 
-#: src/tkit_link.pas:575 src/tkit_link.pas:607
+#: src/tkit_link.pas:616 src/tkit_link.pas:649
 msgid "Chọn đường dẫn…"
 msgstr "Choose path…"
 
-#: src/tkit_link.pas:577
+#: src/tkit_link.pas:617 src/tmk_settings.pas:456
+msgid "Di chuyển…"
+msgstr "Move…"
+
+#: src/tkit_link.pas:619
 msgid "Giới thiệu"
 msgstr "About"
 
-#: src/tkit_link.pas:592 src/tmk_kitlink.pas:91
+#: src/tkit_link.pas:634 src/tkit_link.pas:1024 src/tmk_kitlink.pas:96 src/tmk_kitlink.pas:252
 msgid "%s chưa có trên máy này."
 msgstr "%s is not on this machine."
 
-#: src/tkit_link.pas:596
+#: src/tkit_link.pas:638
 msgid "Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại."
 msgstr "Linux: install the .deb or .tar.gz package from the download page, then try again."
 
-#: src/tkit_link.pas:598
+#: src/tkit_link.pas:640
 msgid "Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị."
 msgstr "Download & install automatically: gets the latest version from the official release page (SHA-256 checked) and extracts it to %s – no admin rights needed."
 
-#: src/tkit_link.pas:606
+#: src/tkit_link.pas:641
+msgid "Bấm Tải & cài tự động để chọn thư mục khác."
+msgstr "Click Download & install to choose another folder."
+
+#: src/tkit_link.pas:648
 msgid "Tải & cài tự động"
 msgstr "Download & install"
 
-#: src/tkit_link.pas:608
+#: src/tkit_link.pas:650
 msgid "Mở trang tải"
 msgstr "Open download page"
 
-#: src/tkit_link.pas:610 src/tmk_proform.pas:142 src/tmk_proform.pas:376 src/tmk_settings.pas:232
+#: src/tkit_link.pas:652 src/tmk_proform.pas:142 src/tmk_proform.pas:376 src/tmk_settings.pas:236
 msgid "Đóng"
 msgstr "Close"
 
-#: src/tkit_link.pas:698
+#: src/tkit_link.pas:880
+msgid "Không chép được %s: %s"
+msgstr "Could not copy %s: %s"
+
+#: src/tkit_link.pas:891 src/tkit_link.pas:1324
+msgid "Không tạo được thư mục %s (cần quyền quản trị?)"
+msgstr "Could not create folder %s (administrator rights needed?)"
+
+#: src/tkit_link.pas:1030 src/tkit_link.pas:1088
+msgid "Thư mục mới trùng hoặc nằm trong thư mục đang cài."
+msgstr "The new folder is the same as, or inside, the current install folder."
+
+#: src/tkit_link.pas:1035 src/tkit_link.pas:1093
+msgid "Thư mục %s không trống – chọn thư mục trống hoặc chưa có."
+msgstr "Folder %s is not empty – choose an empty or new folder."
+
+#: src/tkit_link.pas:1040
+msgid "%s đang chạy – đóng app rồi thử lại."
+msgstr "%s is running – close it and try again."
+
+#: src/tkit_link.pas:1043 src/tkit_link.pas:1097
+msgid "Đang chép %s → %s…"
+msgstr "Copying %s → %s…"
+
+#: src/tkit_link.pas:1054 src/tkit_link.pas:1105
+msgid "Bản chép không đủ tệp – giữ nguyên chỗ cũ."
+msgstr "The copy is incomplete – the old location is kept."
+
+#: src/tkit_link.pas:1058
+msgid "Đang xoá thư mục cũ…"
+msgstr "Deleting the old folder…"
+
+#: src/tkit_link.pas:1060
+msgid "Đã chuyển nhưng còn sót tệp ở %s – xoá tay giúp."
+msgstr "Moved, but some files remain in %s – please delete them by hand."
+
+#: src/tkit_link.pas:1197
 msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
 msgstr "Linux: install the .deb / .tar.gz package from the download page (%s)"
 
-#: src/tkit_link.pas:702
+#: src/tkit_link.pas:1201
 msgid "Đang hỏi bản phát hành mới nhất…"
 msgstr "Checking the latest release…"
 
-#: src/tkit_link.pas:748
+#: src/tkit_link.pas:1247
 msgid "Bản phát hành %s không có %s"
 msgstr "Release %s has no %s"
 
-#: src/tkit_link.pas:771
+#: src/tkit_link.pas:1270
 msgid "Bản phát hành %s không có mã SHA-256 – không cài"
 msgstr "Release %s has no SHA-256 checksum – not installing"
 
-#: src/tkit_link.pas:777
+#: src/tkit_link.pas:1276
 msgid "Đang tải %s %s…"
 msgstr "Downloading %s %s…"
 
-#: src/tkit_link.pas:787
+#: src/tkit_link.pas:1286
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
 msgstr "SHA-256 mismatch – the download is corrupted or tampered with, cancelled"
 
-#: src/tkit_link.pas:792
+#: src/tkit_link.pas:1291
 msgid "Đang giải nén vào %s…"
 msgstr "Extracting to %s…"
 
-#: src/tkit_link.pas:803
+#: src/tkit_link.pas:1303
 msgid "Giải nén: "
 msgstr "Unzip: "
 
-#: src/tkit_link.pas:821
+#: src/tkit_link.pas:1341
 msgid "Gói %s không có %s"
 msgstr "Package %s does not contain %s"
 
-#: src/tkit_link.pas:847
+#: src/tkit_link.pas:1373
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr "Another tinsoftware app – click to open it if installed, otherwise its web page"
 
@@ -809,7 +853,7 @@ msgstr "Play slow ×0.75"
 msgid "Nghe lặp"
 msgstr "Loop line"
 
-#: src/tmk_kar.pas:352 src/tmk_ui.pas:166
+#: src/tmk_kar.pas:352 src/tmk_ui.pas:175
 msgid "Dừng"
 msgstr "Stop"
 
@@ -1101,31 +1145,95 @@ msgstr "%d karaoke videos done (next to each project file)."
 msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
 msgstr "Pick a synced line in the list to adjust each word's timing."
 
-#: src/tmk_kitlink.pas:85
+#: src/tmk_kitlink.pas:90
 msgid "Không biết app \"%s\" – dùng một trong: %s."
 msgstr "Unknown app \"%s\" – use one of: %s."
 
-#: src/tmk_kitlink.pas:155
+#: src/tmk_kitlink.pas:170
 msgid "Chọn %s"
 msgstr "Choose %s"
 
-#: src/tmk_kitlink.pas:157
+#: src/tmk_kitlink.pas:172
 msgid "Chương trình"
 msgstr "Program"
 
-#: src/tmk_kitlink.pas:163
+#: src/tmk_kitlink.pas:178
 msgid "Cần chọn %s – tệp đã chọn: %s"
 msgstr "Please choose %s – selected file: %s"
 
+#: src/tmk_kitlink.pas:204
+msgid "%s – thư mục:"
+msgstr "%s – folder:"
+
+#: src/tmk_kitlink.pas:205
+msgid "Dùng thư mục này"
+msgstr "Use this folder"
+
+#: src/tmk_kitlink.pas:205
+msgid "Chọn thư mục khác…"
+msgstr "Choose another folder…"
+
+#: src/tmk_kitlink.pas:205 src/tmk_kitlink.pas:227
+msgid "Huỷ"
+msgstr "Cancel"
+
 #: src/tmk_kitlink.pas:212
+msgid "%s – chọn thư mục (cài thẳng vào thư mục này, không tạo thêm thư mục con)"
+msgstr "%s – choose a folder (installs straight into it, no extra subfolder)"
+
+#: src/tmk_kitlink.pas:225
+msgid "Thư mục %s đã có tệp khác (không phải %s)."
+msgstr "Folder %s already contains other files (not %s)."
+
+#: src/tmk_kitlink.pas:226
+msgid "Cài vào thư mục con %s?"
+msgstr "Install into the subfolder %s?"
+
+#: src/tmk_kitlink.pas:227
+msgid "Dùng %s"
+msgstr "Use %s"
+
+#: src/tmk_kitlink.pas:227
+msgid "Cài thẳng vào đây"
+msgstr "Install right here"
+
+#: src/tmk_kitlink.pas:255 src/tmk_kitlink.pas:260 src/tmk_main.pas:1538 src/tmk_main.pas:1543
+msgid "Di chuyển %s"
+msgstr "Move %s"
+
+#: src/tmk_kitlink.pas:261 src/tmk_main.pas:1544
+msgid "Từ: %s"
+msgstr "From: %s"
+
+#: src/tmk_kitlink.pas:261 src/tmk_main.pas:1544
+msgid "Tới: %s"
+msgstr "To: %s"
+
+#: src/tmk_kitlink.pas:262
+msgid "Chép cả thư mục (giữ cấu hình), kiểm tra đủ tệp rồi mới xoá chỗ cũ; sửa lối tắt Desktop / Start menu. Lần mở đầu ở chỗ mới, app đó tự sửa menu Explorer, lịch chạy, trợ lý AI."
+msgstr "Copies the whole folder (settings kept), checks every file before deleting the old location and fixes Desktop / Start menu shortcuts. On its first start at the new location the app fixes its Explorer menu, schedules and AI assistants."
+
+#: src/tmk_kitlink.pas:278 src/tmk_main.pas:1555
+msgid "Không chuyển được %s: %s"
+msgstr "Could not move %s: %s"
+
+#: src/tmk_kitlink.pas:284
+msgid "Đã chuyển %s tới %s."
+msgstr "Moved %s to %s."
+
+#: src/tmk_kitlink.pas:312
+msgid "Cài %s"
+msgstr "Install %s"
+
+#: src/tmk_kitlink.pas:328
 msgid "Không cài được %s: %s"
 msgstr "Could not install %s: %s"
 
-#: src/tmk_kitlink.pas:213
+#: src/tmk_kitlink.pas:329
 msgid "Có thể tải tay ở trang tải."
 msgstr "You can download it manually from the download page."
 
-#: src/tmk_kitlink.pas:243
+#: src/tmk_kitlink.pas:359
 msgid "Không mở được %s (%s)."
 msgstr "Could not open %s (%s)."
 
@@ -1205,111 +1313,171 @@ msgstr "Perpetual Pro key includes updates until %s – this build was released 
 msgid "Kích hoạt: Cài đặt › Bản quyền & cập nhật › Kích hoạt Pro."
 msgstr "Activate: Settings › License & updates › Activate Pro."
 
-#: src/tmk_main.pas:629 src/tmk_settings.pas:338
+#: src/tmk_main.pas:641 src/tmk_settings.pas:347
 msgid "Cỡ chữ & giao diện"
 msgstr "Text & UI size"
 
-#: src/tmk_main.pas:630 src/tmk_settings.pas:840
+#: src/tmk_main.pas:642 src/tmk_settings.pas:899
 msgid "Hướng dẫn sử dụng (F1)"
 msgstr "User guide (F1)"
 
-#: src/tmk_main.pas:631
+#: src/tmk_main.pas:643
 msgid "Giới thiệu, kiểm tra bản mới, phím tắt"
 msgstr "About, check for updates, shortcuts"
 
-#: src/tmk_main.pas:632
+#: src/tmk_main.pas:644
 msgid "Cài đặt (Ctrl+,)"
 msgstr "Settings (Ctrl+,)"
 
-#: src/tmk_main.pas:642 src/tmk_settings.pas:330
+#: src/tmk_main.pas:654 src/tmk_settings.pas:339
 msgid "Theo hệ thống"
 msgstr "System default"
 
-#: src/tmk_main.pas:683
+#: src/tmk_main.pas:677
+msgid "Giới thiệu %s"
+msgstr "About %s"
+
+#: src/tmk_main.pas:705
 msgid "Kéo thả file vào cửa sổ để mở đúng chế độ"
 msgstr "Drop files on the window to open them in the right mode"
 
-#: src/tmk_main.pas:686
+#: src/tmk_main.pas:708
 msgid "Tải, ghi live, xử lý & đăng video tự động"
 msgstr "Download, record live, process & post videos automatically"
 
-#: src/tmk_main.pas:687
+#: src/tmk_main.pas:709
 msgid "Dung lượng & phân quyền thư mục"
 msgstr "Folder sizes & permissions"
 
-#: src/tmk_main.pas:688
+#: src/tmk_main.pas:710
 msgid "Quét mạng & kiểm kê thiết bị cho IT"
 msgstr "Network scanner & device inventory for IT"
 
-#: src/tmk_main.pas:689
+#: src/tmk_main.pas:711
 msgid "Dọn rác máy tính, rác AI & ứng dụng an toàn"
 msgstr "Safe cleanup of PC, AI & app junk"
 
-#: src/tmk_main.pas:705
+#: src/tmk_main.pas:727
 msgid "Bạn muốn làm gì?"
 msgstr "What would you like to do?"
 
-#: src/tmk_main.pas:722
+#: src/tmk_main.pas:744
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr "Or drag a video, music, image, karaoke file or project into the window – tMediaKit opens the right mode."
 
-#: src/tmk_main.pas:729
+#: src/tmk_main.pas:751
 msgid "Mở gần đây"
 msgstr "Recent"
 
-#: src/tmk_main.pas:737
+#: src/tmk_main.pas:759
 msgid "Xóa danh sách"
 msgstr "Clear list"
 
-#: src/tmk_main.pas:951
+#: src/tmk_main.pas:973
 msgid "Chưa nhận ra loại file: %s"
 msgstr "Unrecognized file type: %s"
 
-#: src/tmk_main.pas:967
+#: src/tmk_main.pas:989
 msgid "Đã mở bằng %s. Các file không hợp chế độ này được bỏ qua:"
 msgstr "Opened in %s. Files that do not fit this mode were skipped:"
 
-#: src/tmk_main.pas:1197 src/tmk_settings.pas:579
+#: src/tmk_main.pas:1234 src/tmk_settings.pas:608
 msgid "Mở lại tMediaKit ngay để áp dụng?"
 msgstr "Restart tMediaKit now to apply?"
 
-#: src/tmk_main.pas:1256
+#: src/tmk_main.pas:1294
 msgid "Có lỗi xảy ra: "
 msgstr "An error occurred: "
 
-#: src/tmk_main.pas:1257
+#: src/tmk_main.pas:1295
 msgid "Chi tiết đã ghi vào: "
 msgstr "Details were saved to: "
 
-#: src/tmk_main.pas:1257
+#: src/tmk_main.pas:1295
 msgid "Gửi file này cho tinsoftware để sửa nhanh."
 msgstr "Send this file to tinsoftware for a quick fix."
 
-#: src/tmk_main.pas:1327
+#: src/tmk_main.pas:1369 src/tmk_main.pas:1371
 msgid "Không kiểm tra được bản mới: "
 msgstr "Could not check for updates: "
 
-#: src/tmk_main.pas:1333
+#: src/tmk_main.pas:1377
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr "You are using the latest version (%s)."
 
-#: src/tmk_main.pas:1336
-msgid "Có bản %s"
-msgstr "Version %s available"
-
-#: src/tmk_main.pas:1352
+#: src/tmk_main.pas:1393
 msgid "Không tải được bản cập nhật: "
 msgstr "Could not download the update: "
 
-#: src/tmk_main.pas:1395
+#: src/tmk_main.pas:1439
 msgid "Đang tải bản %s…"
 msgstr "Downloading version %s…"
 
-#: src/tmk_main.pas:1405
+#: src/tmk_main.pas:1457
+msgid "Khởi động lại để cập nhật"
+msgstr "Restart to update"
+
+#: src/tmk_main.pas:1458
+msgid "Đã tải bản %s – bấm để khởi động lại và dùng bản mới (đang dùng %s)."
+msgstr "Version %s downloaded – click to restart and use it (now %s)."
+
+#: src/tmk_main.pas:1464
+msgid "Đang tải %s…"
+msgstr "Downloading %s…"
+
+#: src/tmk_main.pas:1465
+msgid "Đang tải bản %s ở nền (đang dùng %s)."
+msgstr "Downloading version %s in the background (now %s)."
+
+#: src/tmk_main.pas:1474
+msgid "Đang dùng bản mới nhất (%s) · kiểm tra lúc %s – bấm để xem Giới thiệu."
+msgstr "You have the latest version (%s) · checked %s – click for About."
+
+#: src/tmk_main.pas:1480
+msgid "Có bản %s"
+msgstr "Version %s available"
+
+#: src/tmk_main.pas:1482
+msgid "Có bản mới %s (đang dùng %s) – bấm để xem có gì mới và cập nhật."
+msgstr "New version %s available (you have %s) – click to see what is new and update."
+
+#: src/tmk_main.pas:1488
+msgid "%s · đã cũ"
+msgstr "%s · outdated"
+
+#: src/tmk_main.pas:1489
+msgid "Bấm để cập nhật."
+msgstr "Click to update."
+
+#: src/tmk_main.pas:1496
+msgid "Phiên bản %s · chưa kiểm tra bản mới – bấm để kiểm tra ngay."
+msgstr "Version %s · not checked for updates yet – click to check now."
+
+#: src/tmk_main.pas:1534
+msgid "Đang có việc chạy nền – đợi xong rồi di chuyển."
+msgstr "A background job is running – wait for it to finish before moving."
+
+#: src/tmk_main.pas:1545
+msgid "App sẽ chép cả thư mục cài sang chỗ mới, mở lại ở đó rồi xoá chỗ cũ. Lối tắt Desktop / Start menu được sửa theo."
+msgstr "The app copies its whole install folder to the new place, reopens from there and then deletes the old folder. Desktop / Start menu shortcuts are updated."
+
+#: src/tmk_main.pas:1572
+msgid "Đã chép sang %s nhưng không mở được app ở đó: %s"
+msgstr "Copied to %s but could not start the app there: %s"
+
+#: src/tmk_main.pas:1594
+msgid "Đã chuyển %s từ %s tới %s."
+msgstr "Moved %s from %s to %s."
+
+#: src/tmk_main.pas:1596
+msgid "Đã sửa lối tắt Desktop / Start menu. Danh sách Mở gần đây và cấu hình được giữ nguyên."
+msgstr "Desktop / Start menu shortcuts were updated. The Recent list and settings are kept."
+
+#: src/tmk_main.pas:1606
 msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
 msgstr "The new version is downloaded – it will be installed when you click the update button again."
 
-#: src/tmk_main.pas:1411
+#: src/tmk_main.pas:1612
 msgid "Không cài được bản cập nhật: "
 msgstr "Could not install the update: "
 
@@ -1569,7 +1737,7 @@ msgstr "AI vocal separation"
 msgid "Nhập project từ phần mềm khác (XML, FCPXML, OTIO, CapCut)"
 msgstr "Import projects from other editors (XML, FCPXML, OTIO, CapCut)"
 
-#: src/tmk_proform.pas:98 src/tmk_proform.pas:110 src/tmk_settings.pas:816
+#: src/tmk_proform.pas:98 src/tmk_proform.pas:110 src/tmk_settings.pas:875
 msgid "Kích hoạt Pro"
 msgstr "Activate Pro"
 
@@ -1613,7 +1781,7 @@ msgstr "No Internet on this computer: open the activation page on a phone / anot
 msgid "Chép link trang kích hoạt"
 msgstr "Copy activation page link"
 
-#: src/tmk_proform.pas:193 src/tmk_settings.pas:410
+#: src/tmk_proform.pas:193 src/tmk_settings.pas:429
 msgid "Tính năng PRO:"
 msgstr "PRO features:"
 
@@ -1665,7 +1833,7 @@ msgstr "Pro activated for %s. Thank you for supporting tinsoftware!"
 msgid "Mã kích hoạt"
 msgstr "Activation key"
 
-#: src/tmk_proform.pas:289 src/tmk_ui.pas:169
+#: src/tmk_proform.pas:289 src/tmk_ui.pas:178
 msgid "Tất cả"
 msgstr "All"
 
@@ -1693,167 +1861,187 @@ msgstr "Activation key removed."
 msgid "%s là tính năng PRO."
 msgstr "%s is a PRO feature."
 
-#: src/tmk_proform.pas:376 src/tmk_settings.pas:407
+#: src/tmk_proform.pas:376 src/tmk_settings.pas:426
 msgid "Kích hoạt Pro…"
 msgstr "Activate Pro…"
 
-#: src/tmk_settings.pas:314 src/tmk_settings.pas:314
+#: src/tmk_settings.pas:323 src/tmk_settings.pas:323
 msgid "Cài đặt"
 msgstr "Settings"
 
-#: src/tmk_settings.pas:328
+#: src/tmk_settings.pas:337
 msgid "Chung"
 msgstr "General"
 
-#: src/tmk_settings.pas:329
+#: src/tmk_settings.pas:338
 msgid "Ngôn ngữ & giao diện"
 msgstr "Language & appearance"
 
-#: src/tmk_settings.pas:330
+#: src/tmk_settings.pas:339
 msgid "Ngôn ngữ"
 msgstr "Language"
 
-#: src/tmk_settings.pas:346
+#: src/tmk_settings.pas:355
 msgid "Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng."
 msgstr "Quick switch in the top bar. The app restarts to apply."
 
-#: src/tmk_settings.pas:347
+#: src/tmk_settings.pas:356
 msgid "Hiện ô giới thiệu app tinsoftware ở thanh trạng thái"
 msgstr "Show tinsoftware app suggestions in the status bar"
 
-#: src/tmk_settings.pas:350
+#: src/tmk_settings.pas:359
 msgid "Dữ liệu"
 msgstr "Data"
 
-#: src/tmk_settings.pas:351 src/tmk_settings.pas:845
+#: src/tmk_settings.pas:360 src/tmk_settings.pas:904
 msgid "Dữ liệu lưu tại: "
 msgstr "Data stored in: "
 
-#: src/tmk_settings.pas:351 src/tmk_settings.pas:845
+#: src/tmk_settings.pas:360 src/tmk_settings.pas:904
 msgid "  (portable – cạnh file exe)"
 msgstr "  (portable – next to the exe)"
 
-#: src/tmk_settings.pas:352
+#: src/tmk_settings.pas:361
 msgid "Mở thư mục dữ liệu"
 msgstr "Open data folder"
 
-#: src/tmk_settings.pas:357
+#: src/tmk_settings.pas:366
 msgid "Dọn file tạm"
 msgstr "Clear temporary files"
 
-#: src/tmk_settings.pas:362
+#: src/tmk_settings.pas:371
 msgid "Công cụ"
 msgstr "Tools"
 
-#: src/tmk_settings.pas:363
+#: src/tmk_settings.pas:372
 msgid "Công cụ xử lý (tự tải khi cần)"
 msgstr "Processing tools (downloaded when needed)"
 
-#: src/tmk_settings.pas:364
+#: src/tmk_settings.pas:373
 msgid "tMediaKit dùng các công cụ mã nguồn mở chạy ngay trên máy. App tự tải ffmpeg, whisper.cpp, FluidSynth lần đầu cần dùng."
 msgstr "tMediaKit uses open-source tools that run on this computer. It downloads ffmpeg, whisper.cpp and FluidSynth the first time they are needed."
 
-#: src/tmk_settings.pas:369
+#: src/tmk_settings.pas:378
 msgid "Mở thư mục công cụ"
 msgstr "Open tools folder"
 
-#: src/tmk_settings.pas:371
+#: src/tmk_settings.pas:380
 msgid "Tách giọng bằng AI dùng Demucs (cài bằng Python: pip install demucs). Không có Demucs thì tKar khử giọng bằng bộ lọc."
 msgstr "AI vocal separation uses Demucs (install with Python: pip install demucs). Without Demucs, tKar removes vocals with a filter."
 
-#: src/tmk_settings.pas:402
+#: src/tmk_settings.pas:421
 msgid "Bản quyền & cập nhật"
 msgstr "License & updates"
 
-#: src/tmk_settings.pas:403
+#: src/tmk_settings.pas:422
 msgid "Bản quyền Pro"
 msgstr "Pro license"
 
-#: src/tmk_settings.pas:408
+#: src/tmk_settings.pas:427
 msgid "Mua bản quyền"
 msgstr "Buy a license"
 
-#: src/tmk_settings.pas:411
+#: src/tmk_settings.pas:430
 msgid "Máy không có Internet: Kích hoạt Pro hiện \"Mã máy này\" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác."
 msgstr "Offline computer: Activate Pro shows \"This computer's machine ID\" – get a key for that computer at tbox.tinsoftware.net/activate from your phone or another computer."
 
-#: src/tmk_settings.pas:413
+#: src/tmk_settings.pas:432
 msgid "Cập nhật tMediaKit"
 msgstr "tMediaKit updates"
 
-#: src/tmk_settings.pas:414
+#: src/tmk_settings.pas:433
 msgid "Tự kiểm tra bản mới khi mở app (tối đa 1 lần / ngày)"
 msgstr "Check for updates on startup (at most once a day)"
 
-#: src/tmk_settings.pas:417
+#: src/tmk_settings.pas:436
 msgid "Đang dùng bản %s. Bản mới lấy từ trang phát hành chính thức (GitHub Releases), có kiểm tra mã SHA-256 trước khi cài."
 msgstr "Current version %s. Updates come from the official release page (GitHub Releases) and are SHA-256 verified before installing."
 
-#: src/tmk_settings.pas:419 src/tmk_settings.pas:815
+#: src/tmk_settings.pas:438 src/tmk_settings.pas:874
 msgid "Kiểm tra bản mới"
 msgstr "Check for updates"
 
-#: src/tmk_settings.pas:421
+#: src/tmk_settings.pas:440
 msgid "Dọn dẹp bản cũ"
 msgstr "Clean up old versions"
 
-#: src/tmk_settings.pas:634
+#: src/tmk_settings.pas:451
+msgid "Thư mục cài"
+msgstr "Install folder"
+
+#: src/tmk_settings.pas:455
+msgid "Mở thư mục"
+msgstr "Open folder"
+
+#: src/tmk_settings.pas:458
+msgid "Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu."
+msgstr "Move… copies the whole install folder to a new place (keeping settings, license and portable data), reopens the app there and deletes the old folder; Desktop / Start menu shortcuts are updated."
+
+#: src/tmk_settings.pas:663
 msgid "Đã dọn file tạm."
 msgstr "Temporary files cleared."
 
-#: src/tmk_settings.pas:642
+#: src/tmk_settings.pas:671
 msgid "có"
 msgstr "yes"
 
-#: src/tmk_settings.pas:644
+#: src/tmk_settings.pas:673
 msgid "chưa có"
 msgstr "missing"
 
-#: src/tmk_settings.pas:673
+#: src/tmk_settings.pas:707
+msgid "bản portable – dữ liệu nằm trong thư mục này, đi theo khi di chuyển"
+msgstr "portable – data lives in this folder and moves with it"
+
+#: src/tmk_settings.pas:708
+msgid "dữ liệu ở %s (không di chuyển)"
+msgstr "data in %s (not moved)"
+
+#: src/tmk_settings.pas:731
 msgid "Không có bản cũ / file tạm của lần cập nhật trước."
 msgstr "No old versions or temporary files from previous updates."
 
-#: src/tmk_settings.pas:675
+#: src/tmk_settings.pas:733
 msgid "Bản cũ & file tạm của lần cập nhật trước: %d mục · %s MB (tự dọn khi mở app)."
 msgstr "Old versions & temporary files from previous updates: %d items · %s MB (cleared automatically at startup)."
 
-#: src/tmk_settings.pas:812
+#: src/tmk_settings.pas:871
 msgid "Giới thiệu "
 msgstr "About "
 
-#: src/tmk_settings.pas:828
+#: src/tmk_settings.pas:887
 msgid "Phiên bản "
 msgstr "Version "
 
-#: src/tmk_settings.pas:830
+#: src/tmk_settings.pas:889
 msgid "Một app gọn cho 4 việc: tVid dựng video, tKar làm karaoke, tAud sửa audio, tPix xem & sửa ảnh. Mở được project của phần mềm quen thuộc."
 msgstr "One compact app for 4 jobs: tVid edits video, tKar makes karaoke, tAud edits audio, tPix views & edits images. Opens projects from familiar editors."
 
-#: src/tmk_settings.pas:833
+#: src/tmk_settings.pas:892
 msgid "Phát triển bởi "
 msgstr "Developed by "
 
-#: src/tmk_settings.pas:843
+#: src/tmk_settings.pas:902
 msgid "Quyền riêng tư"
 msgstr "Privacy"
 
-#: src/tmk_settings.pas:847
+#: src/tmk_settings.pas:906
 msgid "Bản quyền nội dung"
 msgstr "Content rights"
 
-#: src/tmk_settings.pas:850
+#: src/tmk_settings.pas:909
 msgid "Phím tắt"
 msgstr "Keyboard shortcuts"
 
-#: src/tmk_settings.pas:851
+#: src/tmk_settings.pas:910
 msgid "F1 hướng dẫn · Ctrl+, cài đặt · Esc về màn hình chính · Ctrl+S lưu project · Space phát / dừng · S tách clip (tVid)"
 msgstr "F1 guide · Ctrl+, settings · Esc home screen · Ctrl+S save project · Space play / stop · S split clip (tVid)"
 
-#: src/tmk_settings.pas:854
+#: src/tmk_settings.pas:913
 msgid "Dòng lệnh: tMediaKit-cli --help · Công cụ: ffmpeg, whisper.cpp, FluidSynth (tự tải khi cần), Demucs (tùy chọn)."
 msgstr "Command line: tMediaKit-cli --help · Tools: ffmpeg, whisper.cpp, FluidSynth (downloaded when needed), Demucs (optional)."
 
-#: src/tmk_settings.pas:856
+#: src/tmk_settings.pas:915
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC) · soundfont GeneralUser GS (S. Christian Collins)."
 msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC) · GeneralUser GS soundfont (S. Christian Collins)."
 
@@ -1873,7 +2061,7 @@ msgstr "Extracting ffmpeg…"
 msgid "Không tìm thấy đủ file trong gói tải về."
 msgstr "The downloaded package is missing files."
 
-#: src/tmk_tools.pas:214 src/tmk_view.pas:461
+#: src/tmk_tools.pas:214 src/tmk_view.pas:468
 msgid "Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại."
 msgstr "Linux: install ffmpeg with your package manager (e.g. sudo apt install ffmpeg), then reopen."
 
@@ -1933,69 +2121,77 @@ msgstr "FluidSynth / soundfont could not be installed."
 msgid "FluidSynth lỗi: "
 msgstr "FluidSynth error: "
 
-#: src/tmk_ui.pas:162
+#: src/tmk_ui.pas:171
 msgid "&Có"
 msgstr "&Yes"
 
-#: src/tmk_ui.pas:163
+#: src/tmk_ui.pas:172
 msgid "&Không"
 msgstr "&No"
 
-#: src/tmk_ui.pas:164
+#: src/tmk_ui.pas:173
 msgid "&OK"
 msgstr "&OK"
 
-#: src/tmk_ui.pas:165
+#: src/tmk_ui.pas:174
 msgid "Hủy"
 msgstr "Cancel"
 
-#: src/tmk_ui.pas:167
+#: src/tmk_ui.pas:176
 msgid "Thử lại"
 msgstr "Retry"
 
-#: src/tmk_ui.pas:168
+#: src/tmk_ui.pas:177
 msgid "&Bỏ qua"
 msgstr "&Ignore"
 
-#: src/tmk_ui.pas:170
+#: src/tmk_ui.pas:179
 msgid "Không với tất cả"
 msgstr "No to all"
 
-#: src/tmk_ui.pas:171
+#: src/tmk_ui.pas:180
 msgid "Có với tất cả"
 msgstr "Yes to all"
 
-#: src/tmk_ui.pas:172
+#: src/tmk_ui.pas:181
 msgid "Trợ giúp"
 msgstr "Help"
 
-#: src/tmk_ui.pas:174
+#: src/tmk_ui.pas:183
 msgid "Cảnh báo"
 msgstr "Warning"
 
-#: src/tmk_ui.pas:175
+#: src/tmk_ui.pas:184
 msgid "Lỗi"
 msgstr "Error"
 
-#: src/tmk_ui.pas:176
+#: src/tmk_ui.pas:185
 msgid "Thông tin"
 msgstr "Information"
 
-#: src/tmk_ui.pas:177
+#: src/tmk_ui.pas:186
 msgid "Xác nhận"
 msgstr "Confirm"
 
-#: src/tmk_ui.pas:683
+#: src/tmk_ui.pas:712
 msgid "Ẩn ô giới thiệu app"
 msgstr "Hide app spotlight"
 
-#: src/tmk_ui.pas:702
+#: src/tmk_ui.pas:731
 msgid "%s – %s"
 msgstr "%s – %s"
 
-#: src/tmk_update.pas:332
+#: src/tmk_update.pas:348
 msgid "chưa có bản phát hành công khai trên GitHub"
 msgstr "no public release on GitHub yet"
+
+#: src/tmk_update.pas:897
+msgid "Bản %s đã ra %d ngày mà máy này chưa cập nhật."
+msgstr "Version %s has been out for %d days and this computer has not updated."
+
+#: src/tmk_update.pas:899
+msgid "Bản đang dùng (%s) cách bản mới nhất (%s) %d bản."
+msgstr "The version in use (%0:s) is %2:d releases behind the latest (%1:s)."
 
 #: src/tmk_upddlg.pas:108
 msgid "Có bản mới"
@@ -2457,47 +2653,47 @@ msgstr "Frame saved: "
 msgid "Không lưu được khung hình: "
 msgstr "Could not save frame: "
 
-#: src/tmk_view.pas:155
+#: src/tmk_view.pas:157
 msgid "Trang chính"
 msgstr "Home"
 
-#: src/tmk_view.pas:156
+#: src/tmk_view.pas:158
 msgid "Về màn hình chính (Esc)"
 msgstr "Back to the home screen (Esc)"
 
-#: src/tmk_view.pas:341 src/tmk_view.pas:355
+#: src/tmk_view.pas:348 src/tmk_view.pas:362
 msgid "Đang có việc chạy – chờ xong rồi thử lại."
 msgstr "A task is running – wait for it to finish, then try again."
 
-#: src/tmk_view.pas:406
+#: src/tmk_view.pas:413
 msgid "xong"
 msgstr "done"
 
-#: src/tmk_view.pas:408
+#: src/tmk_view.pas:415
 msgid "lỗi"
 msgstr "failed"
 
-#: src/tmk_view.pas:463
+#: src/tmk_view.pas:470
 msgid "tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?"
 msgstr "tMediaKit uses ffmpeg to read and export media. It is not on this computer – download it now (about 130 MB, once)?"
 
-#: src/tmk_view.pas:468
+#: src/tmk_view.pas:475
 msgid "Đang tải ffmpeg"
 msgstr "Downloading ffmpeg"
 
-#: src/tmk_view.pas:479
+#: src/tmk_view.pas:486
 msgid "Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?"
 msgstr "Speech recognition runs on this computer with whisper.cpp. It needs whisper.cpp and the %s model (about %d MB, once) – download now?"
 
-#: src/tmk_view.pas:484
+#: src/tmk_view.pas:491
 msgid "Đang tải whisper.cpp và mô hình"
 msgstr "Downloading whisper.cpp and the model"
 
-#: src/tmk_view.pas:562
+#: src/tmk_view.pas:569
 msgid "Đang có việc chạy. Dừng việc đó và rời chế độ này?"
 msgstr "A task is running. Stop it and leave this mode?"
 
-#: src/tmk_view.pas:567
+#: src/tmk_view.pas:574
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr "There are unsaved changes. Leave anyway (discard them)?"
 

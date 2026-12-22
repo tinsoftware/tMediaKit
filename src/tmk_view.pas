@@ -75,6 +75,8 @@ type
   public
     constructor Create(AOwner: TComponent; AMode: TMode); reintroduce; virtual;
     destructor Destroy; override;
+    { có việc nền (ffmpeg, whisper, tải công cụ) đang chạy – cửa sổ chính hỏi trước khi Di chuyển… / thoát }
+    function JobRunning: Boolean;
     { mở file được kéo thả / chọn từ màn hình chính }
     procedure OpenFile(const FN: string); virtual;
     { kéo thả: chế độ này dùng được file FN không (đang ở chế độ này thì thả vào là dùng luôn, không chuyển chế độ) }
@@ -326,6 +328,11 @@ procedure TModeView.HomeClick(Sender: TObject);
 begin
   if Assigned(FOnHome) then
     FOnHome(Self);
+end;
+
+function TModeView.JobRunning: Boolean;
+begin
+  Result := Busy;
 end;
 
 function TModeView.Busy: Boolean;

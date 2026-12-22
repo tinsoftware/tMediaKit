@@ -34,15 +34,28 @@ Nút **Trang chính** (hoặc phím Esc) để quay lại; mỗi chế độ gi�
 
 Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng – rê chuột lên để xem tên.
 
-**Thanh đầu** (bên phải): **Ngôn ngữ** (VI / EN) · **Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** ·
-**Cài đặt** (Ctrl+,). Nút **Có bản mới** chỉ hiện khi có bản cập nhật.
+**Thanh đầu:** bấm **logo / tên tMediaKit** (góc trái) để mở Giới thiệu. Bên phải: **nút phiên bản** · **Ngôn ngữ** (VI / EN) ·
+**Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** · **Cài đặt** (Ctrl+,).
+
+**Nút phiên bản** luôn hiện, màu cho biết tình trạng cập nhật:
+
+| Màu | Nghĩa | Bấm vào |
+|---|---|---|
+| Xanh lá · `0.4.3` | đang dùng bản mới nhất | mở Giới thiệu |
+| Cam · *Có bản 0.4.4* / *Khởi động lại để cập nhật* | có bản mới / đã tải xong chờ khởi động lại | xem có gì mới, cập nhật / khởi động lại |
+| Đỏ · *0.4.1 · đã cũ* | bản mới đã ra từ 30 ngày, hoặc cách từ 2 bản | cập nhật |
+| Tối · `0.4.3` | chưa kiểm tra (chưa có mạng, tắt tự kiểm tra) | kiểm tra ngay |
 
 **Cài đặt** gồm các trang:
 - **Chung:** ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;
 - **Công cụ:** tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;
 - **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi
   tMediaKit bằng `tMediaKit "<file>"` (tự vào đúng chế độ) hoặc `tMediaKit --mode tvid|tkar|taud|tpix`;
-- **Bản quyền & cập nhật:** kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ.
+  Khi cài app khác, chọn **thư mục cài** (gợi ý cạnh các app tinsoftware đã có, cài thẳng vào thư mục chọn – không lồng thêm thư
+  mục con). App đã có trên máy có nút **Di chuyển…** để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt).
+- **Bản quyền & cập nhật:** kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ. Mục **Thư mục cài**
+  ghi nơi tMediaKit đang nằm, có **Mở thư mục** và **Di chuyển…**: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang
+  chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu.
 
 ## 3. tPix – Xem & sửa ảnh
 
