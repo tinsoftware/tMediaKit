@@ -27,6 +27,7 @@
 - Không tô: nhắc chung (mùng 1, rằm, ngày chay chung – chỉ tô ô chọn khi bật), sao đánh giá ★ địa điểm, sao Hoàng đạo.
 
 ## Thành phần chung
+- **Bộ menu đầu trang** (mọi trang & app): menu chức năng riêng (icon + tên) → ngôn ngữ (icon) → sáng/tối (icon) → giới thiệu (icon) → cài đặt (icon) → cá nhân (icon + tên); không có mục nào thì bỏ. Biểu tượng tròn viền mảnh 34px; điện thoại 1 hàng: logo chỉ biểu tượng app · menu chức năng nút nhỏ (nhiều chữ như tBox thì chỉ biểu tượng – `eco-tight`; ≤ 360px mọi app chỉ biểu tượng) · cụm biểu tượng 30px (`ecoNav` / `ECO_NAV_CSS` bên tVietCalendar, `withTheme` bên tinsoftware.net).
 - **Nút Tài khoản / Đăng nhập** ở app riêng: lục giác dẹt bo góc, nền `#3E8C66`, chữ trắng (`.acc-chip`, `ACCOUNT_CSS`, `ACC_HEX_CLIP` – `src/core/eco.ts`).
 - **Nút Quản trị:** lục giác đều, biểu tượng quản trị ở giữa (`.hub-qt`, `src/app/adminlink.ts`) – chỉ hiện với quản trị viên.
 - **Danh sách tiện ích gợi ý** ở app riêng hiển thị **lục giác** như tinsoftware.net (`hexGrid` / `HEX_CSS` – eco.ts). Chân trang app riêng canh giữa, có đường kẻ trên.

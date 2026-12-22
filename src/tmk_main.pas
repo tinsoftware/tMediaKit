@@ -714,7 +714,7 @@ begin
   LblStatus.Parent := StatusBar;
   LblStatus.ShowAccelChar := False;
   LblStatus.Font.Color := ClrMuted;
-  LblStatus.Caption := AppName + ' ' + AppVersion + ' · ' + _('Kéo thả file vào cửa sổ để mở đúng chế độ');
+  LblStatus.Caption := AppName + ' · ' + _('Kéo thả file vào cửa sổ để mở đúng chế độ');
   Promo := TTmkPromo.Create(Self);
   Promo.Parent := StatusBar;
   Promo.AddApp('TVA_LOGO_64', 'tVideoAuto', _('Tải, ghi live, xử lý & đăng video tự động'), TvaUrl);

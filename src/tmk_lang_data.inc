@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1535] of string = (
+  EMB_EN: array[0..1545] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -34,6 +34,10 @@ const
     '%s is running – close it and try again.',
     '%s đang lỗi cú pháp JSON (%s) – sửa hoặc xoá tệp rồi thử lại',
     '%s has a JSON syntax error (%s) – fix or delete the file and try again',
+    '%s đã có trên máy này (phiên bản %s).',
+    '%s is already on this computer (version %s).',
+    '%s đã có trên máy này.',
+    '%s is already on this computer.',
     '%s – %s',
     '%s – %s',
     '%s – chọn thư mục (cài thẳng vào thư mục này, không tạo thêm thư mục con)',
@@ -372,6 +376,8 @@ const
     'Edit video (tVid)',
     'Dựng video, karaoke, audio, ảnh',
     'Video editing, karaoke, audio, images',
+    'Dựng video, làm karaoke, sửa audio và ảnh trong một app – xử lý hết trên máy.',
+    'Video editing, karaoke making, audio and image editing in one app – everything processed on your computer.',
     'Enter / F3: kết quả kế',
     'Enter / F3: next match',
     'F1 hướng dẫn · Ctrl+, cài đặt · Esc về màn hình chính · Ctrl+S lưu project · Space phát / dừng · S tách clip (tVid)',
@@ -1078,6 +1084,8 @@ const
     'Contrast',
     'Tương phản mạnh',
     'Strong contrast',
+    'Tải & cài lại: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256) và cài đè vào %s – giữ nguyên cấu hình, không cần quyền quản trị. Đóng %s trước khi cài lại.',
+    'Download & reinstall: downloads the latest version from the official release page (SHA-256 checked) and installs it over %s – settings are kept, no administrator rights needed. Close %s before reinsta''lling.',
     'Tải & cài tự động',
     'Download & install',
     'Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị.',
@@ -1400,6 +1408,8 @@ const
     'Black',
     'Đen trắng',
     'Black & white',
+    'Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình.',
+    'Remote desktop over your local network / VPN (end-to-end encrypted, no account), file transfer, presenting and screen recording.',
     'Đã canh lời: khớp %d / %d chữ, phần còn lại nội suy. Nghe lại và chỉnh bằng Canh bằng phím Space nếu cần.',
     'Lyrics synced: %d / %d words matched, the rest interpolated. Listen back and fix with Sync with Space if needed.',
     'Đã chuyển %s tới %s.',
