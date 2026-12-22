@@ -120,7 +120,7 @@ Nút / menu **vẫn hiện** (đừng ẩn – người dùng không biết có 
   – **không tự viết lại chữ** để 3 app nói giống nhau.
   **Dấu `&` trên nút:** Windows coi `&` là phím tắt (nuốt dấu, gạch chân chữ sau) – khi đưa `KitDlgCaption` ("Tải & cài tự động") vào
   `QuestionDlg` / nút / mục menu chuẩn thì phải là `&&` – **`KitDlgCaption` đã trả sẵn `&&`** (từ tkit_link sau 1.0.26, đừng đổi thêm lần nữa); chữ của app tự có `&` đưa vào nút / menu chuẩn thì tự đổi.
-  **Nút Cài / cài lại… khi app đã có:** `KitNotFoundText` tự đổi sang "… đã có trên máy này (phiên bản …) · thư mục · Tải & cài lại … cài đè vào <thư mục đang cài>"; `KitSuggestDir` trả thư mục đang cài (cài lại đúng chỗ), chưa có thì ưu tiên thư mục cha tên `tinsoftware`.
+  **Nút Cài / cài lại… khi app đã có:** `KitNotFoundText` tự đổi sang "… đã có trên máy này (phiên bản …) · thư mục · Tải & cài lại … cài đè vào <thư mục đang cài>"; `KitSuggestDir` trả thư mục đang cài (cài lại đúng chỗ), chưa có thì ưu tiên thư mục cha tên `tinsoftware` (xét mọi app tKit đã tìm thấy); **di chuyển dùng `KitSuggestNewDir`** (bỏ qua chỗ đang cài). App đã có → nút đầu dùng `KitDlgCaption(4)` "Tải & cài lại" và nhắc đóng app đó (`KitAppRunning`) trước khi cài đè.
 
 ### 6a. Trang Cài đặt › Ứng dụng liên kết – GIỐNG HỆT ở mọi app
 
@@ -309,12 +309,12 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 | tFolderAudit (`tfa`) | Bản gốc – nút Thêm vào mọi trợ lý AI, `--mcp-clients/--mcp-install/--mcp-uninstall`, CI | ✔ từ 1.0.15 |
 | tVideoAuto (`tva`) | Có / thêm máy chủ MCP `--mcp` → chép lõi mục 7a (`tva_mcpclients.pas`, tên `tvideoauto`), trang Cài đặt › Trợ lý AI (MCP) đúng bố cục, 4 tham số dòng lệnh, test CI HOME giả, i18n EN, hướng dẫn vi + en | ✔ từ 1.0.19 (`tva_mcpclients.pas`, e2e mục 7) |
 | tNetKit (`tnk`) | MCP mục 7a ✔ (`tnk_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5: Kiểm tra truy cập từ Máy này › Chia sẻ, Tăng trưởng gần đây từ cảnh báo ổ sắp đầy); sức khoẻ ổ đĩa cho cả dàn máy (nếu làm) dùng chung `tkit_smart.pas`, xem chi tiết mở tFA `--page disk` | ◐ MCP xong · điểm nối lần build sau |
-| tCleanKit (`tck`) | MCP mục 7a ✔ (`tck_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5 – Thùng rác mọi người dùng / máy chủ, Phân tích dung lượng); đồng bộ `tkit_link.pas` từ bản gốc | ◐ MCP xong · điểm nối lần build sau |
+| tCleanKit (`tck`) | MCP mục 7a ✔ (`tck_mcpclients.pas`); điểm nối sang tFA ✔ (Thùng rác `--page recycle`, ô ổ đĩa `--page tree` / `disk`, tệp trùng `--page dup`, Dung lượng ứng dụng); `tkit_link.pas` đồng bộ bản gốc 12/2026 ✔ | ✔ 0.1.10 |
 | tMediaKit (`tmk`) | Ghi danh `tmk` ✔ (`tmk_kitlink.pas`, `TMK_CAPS`), Ứng dụng liên kết, ô giới thiệu app (mục 6b), bản quyền TMK / TKS, `--capabilities` / `--find-app`, Chuẩn tKit 12/2026. MCP mục 7a ✔ (`tmk_mcp.pas` – công cụ media chỉ tạo file mới, `tmk_mcpclients.pas`, tên `tmediakit`, CI HOME giả); menu chuột phải mục 7c ✔ (`tmk_xmenu.pas`, lệnh nhanh `tmk_xtools.pas`, một cửa sổ `tmk_single.pas` – hộp thư file, chạy cả Linux; CI ghi / gỡ registry). Còn: gói macOS | ✔ 0.4.4 (MCP, menu chuột phải) |
 
 **Chuẩn tKit 12/2026** (tên gọi chung của đợt này – dán câu "Áp dụng Chuẩn tKit 12/2026" cho phiên làm app khác; mọi app tKit, làm ở lần build kế tiếp): (1) bấm logo góc trái = Giới thiệu, **tiêu đề cửa sổ không ghi phiên bản** (`<Tên app> – <câu giới thiệu>`); (2) **nút phiên bản cố định**
 trên thanh đầu, màu xanh / cam / đỏ theo tình trạng cập nhật (tGKIT mục 5); (3) cài vào thư mục chọn + **Di chuyển…** thư mục cài (mục 6c –
-cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ 1.0.25 (bản mẫu; tiêu đề không phiên bản từ 1.0.26) · tVideoAuto – chưa · tNetKit – ✔ 0.1.14 · tCleanKit – chưa ·
+cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ 1.0.25 (bản mẫu; tiêu đề không phiên bản từ 1.0.26) · tVideoAuto – chưa · tNetKit – ✔ 0.1.14 · tCleanKit – ✔ 0.1.10 ·
 tMediaKit – ✔ 0.4.4 · tCamKit – chưa · tDesKit – ✔ 0.1.8 (ghi danh `tdk` có trong `KIT_APPS` của bản gốc sau tFolderAudit 1.0.25).
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.
