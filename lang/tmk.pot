@@ -854,7 +854,7 @@ msgstr ""
 msgid "Nghe lặp"
 msgstr ""
 
-#: src/tmk_kar.pas:352 src/tmk_ui.pas:175
+#: src/tmk_kar.pas:352 src/tmk_ui.pas:176
 msgid "Dừng"
 msgstr ""
 
@@ -1834,7 +1834,7 @@ msgstr ""
 msgid "Mã kích hoạt"
 msgstr ""
 
-#: src/tmk_proform.pas:289 src/tmk_ui.pas:178
+#: src/tmk_proform.pas:289 src/tmk_ui.pas:179
 msgid "Tất cả"
 msgstr ""
 
@@ -2122,63 +2122,63 @@ msgstr ""
 msgid "FluidSynth lỗi: "
 msgstr ""
 
-#: src/tmk_ui.pas:171
+#: src/tmk_ui.pas:172
 msgid "&Có"
 msgstr ""
 
-#: src/tmk_ui.pas:172
+#: src/tmk_ui.pas:173
 msgid "&Không"
 msgstr ""
 
-#: src/tmk_ui.pas:173
+#: src/tmk_ui.pas:174
 msgid "&OK"
 msgstr ""
 
-#: src/tmk_ui.pas:174
+#: src/tmk_ui.pas:175
 msgid "Hủy"
 msgstr ""
 
-#: src/tmk_ui.pas:176
+#: src/tmk_ui.pas:177
 msgid "Thử lại"
 msgstr ""
 
-#: src/tmk_ui.pas:177
+#: src/tmk_ui.pas:178
 msgid "&Bỏ qua"
 msgstr ""
 
-#: src/tmk_ui.pas:179
+#: src/tmk_ui.pas:180
 msgid "Không với tất cả"
 msgstr ""
 
-#: src/tmk_ui.pas:180
+#: src/tmk_ui.pas:181
 msgid "Có với tất cả"
 msgstr ""
 
-#: src/tmk_ui.pas:181
+#: src/tmk_ui.pas:182
 msgid "Trợ giúp"
 msgstr ""
 
-#: src/tmk_ui.pas:183
+#: src/tmk_ui.pas:184
 msgid "Cảnh báo"
 msgstr ""
 
-#: src/tmk_ui.pas:184
+#: src/tmk_ui.pas:185
 msgid "Lỗi"
 msgstr ""
 
-#: src/tmk_ui.pas:185
+#: src/tmk_ui.pas:186
 msgid "Thông tin"
 msgstr ""
 
-#: src/tmk_ui.pas:186
+#: src/tmk_ui.pas:187
 msgid "Xác nhận"
 msgstr ""
 
-#: src/tmk_ui.pas:712
+#: src/tmk_ui.pas:713
 msgid "Ẩn ô giới thiệu app"
 msgstr ""
 
-#: src/tmk_ui.pas:731
+#: src/tmk_ui.pas:732
 msgid "%s – %s"
 msgstr ""
 
