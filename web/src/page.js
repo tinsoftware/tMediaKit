@@ -302,7 +302,9 @@ export function renderPage(lang, slug = '', extra = '') {
     ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'tMediaKit', item: abs(t.lang, '') }, { '@type': 'ListItem', position: 2, name: tt.name, item: canon }] });
   } else {
-    ld.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'tMediaKit', operatingSystem: 'Windows 10, Windows 11, Linux',
+    // cùng @id với trang sản phẩm trên tinsoftware.net (tmkLd bên repo tinsoftware.net) → một thực thể
+    ld.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': 'https://www.tinsoftware.net/app/tmediakit#app', name: 'tMediaKit', url: 'https://www.tinsoftware.net/app/tmediakit', sameAs: [SITE],
+      publisher: { '@type': 'Organization', name: 'tinsoftware', url: 'https://www.tinsoftware.net' }, operatingSystem: 'Windows 10, Windows 11, Linux',
       applicationCategory: 'MultimediaApplication', downloadUrl: DOWNLOAD_URL, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
   }
   const cards = TOOLS.map((x) => `<a class="card" href="${pathOf(t.lang, x.slug)}"${x.slug === slug ? ' aria-current="page"' : ''}><h3>${ic(x.icon)}${esc(x[t.lang].name)}</h3><p>${esc(x[t.lang].lead)}</p></a>`).join('');
