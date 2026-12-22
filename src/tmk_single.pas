@@ -72,7 +72,7 @@ begin
     tmp := fn + '.tmp';
     try
       sl.SaveToFile(tmp);
-      if not RenameFile(tmp, fn) then
+      if not SysUtils.RenameFile(tmp, fn) then
         Exit;
     except
       Exit;
@@ -106,7 +106,7 @@ begin
       Exit(True);
   end;
   // không ai nhận (cửa sổ treo / khoá còn sót) → rút lại, báo "đang chạy"
-  DeleteFile(fn);
+  SysUtils.DeleteFile(fn);
   Result := False;
 end;
 
@@ -116,7 +116,7 @@ var
 begin
   sl := TStringList.Create;
   try
-    sl.Text := IntToStr(GetProcessID);
+    sl.Text := IntToStr(System.GetProcessID);
     try
       sl.SaveToFile(PidFile);
     except
@@ -144,7 +144,7 @@ begin
         names.Add(sr.Name);
       until FindNext(sr) <> 0;
     finally
-      FindClose(sr);
+      SysUtils.FindClose(sr);
     end;
     names.Sort;
     for i := 0 to names.Count - 1 do
@@ -154,7 +154,7 @@ begin
       except
         Continue;
       end;
-      DeleteFile(InboxDir + names[i]);   // xoá = báo cho phiên gửi biết đã nhận
+      SysUtils.DeleteFile(InboxDir + names[i]);   // xoá = báo cho phiên gửi biết đã nhận
       for k := 0 to sl.Count - 1 do
         if sl[k] <> '' then
         begin

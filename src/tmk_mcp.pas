@@ -260,7 +260,7 @@ begin
   if FindFirst(FN, faAnyFile, sr) = 0 then
   begin
     Result := sr.Size;
-    FindClose(sr);
+    SysUtils.FindClose(sr);
   end;
 end;
 
@@ -380,7 +380,7 @@ begin
       Inc(n);
     until FindNext(sr) <> 0;
   finally
-    FindClose(sr);
+    SysUtils.FindClose(sr);
   end;
   Result := TJSONObject.Create(['folder', dir, 'total', total, 'returned', n]);
   Result.Add('files', arr);
