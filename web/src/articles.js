@@ -9,7 +9,7 @@
 // faq = [[hỏi, đáp]] (JSON-LD FAQPage), cta = câu dẫn tới tính năng của app.
 // Thêm bài: thêm một mục ARTICLES – test/web.test.js kiểm tra đủ trường, slug không trùng, rel, độ dài title / desc.
 
-export const ART_DATE = '2026-12-20';
+export const ART_DATE = '2026-12-20';   // bài mới có date riêng; bài cũ sửa nội dung thì thêm upd
 
 /** chuyên mục – thứ tự hiện ở trang Blog; slug: /blog/cat/<vi> · /en/blog/cat/<en> */
 export const TOPICS = [
@@ -25,6 +25,9 @@ export const TOPICS = [
   { id: 'anh', slug: { vi: 'hinh-anh', en: 'images' }, icon: 'image',
     vi: ['Hình ảnh', 'Đổi HEIC sang JPG, giảm dung lượng ảnh, cắt theo tỉ lệ mạng xã hội, chỉnh màu hàng loạt.'],
     en: ['Images', 'Convert HEIC to JPG, shrink photos, crop for social media, batch color edits.'] },
+  { id: 'tudong', slug: { vi: 'tro-ly-ai-tu-dong', en: 'ai-automation' }, icon: 'bot',
+    vi: ['Trợ lý AI & tự động', 'Nhờ Claude, Copilot xử lý media bằng lời (MCP), menu chuột phải chuyển nhanh, dòng lệnh cho việc hàng loạt.'],
+    en: ['AI & automation', 'Let Claude or Copilot handle media in plain words (MCP), quick right-click conversions, command line for bulk jobs.'] },
 ];
 
 /** chữ giao diện của trang blog */
@@ -126,7 +129,7 @@ export const ARTICLES = [
         ['Làm trong tMediaKit', { ol: ['tKar › Mở nhạc.', 'Giọng ca: chọn Khử giọng (lọc) hoặc Tách giọng AI (Demucs).', 'Đổi Tông / Tốc độ nếu muốn.', 'Bấm Xuất beat ra MP3, M4A, WAV hoặc FLAC – hoặc xuất thẳng video karaoke.'] }, { tip: 'tAud cũng có Hiệu ứng khác › Bỏ giọng ca (bản stereo) để làm nhanh trên dạng sóng.' }],
       ],
       faq: [['Tách giọng có hợp pháp không?', 'Công cụ chỉ là công cụ: hãy dùng với bài hát bạn sở hữu hoặc được phép sử dụng, đặc biệt khi đăng lên mạng.'], ['Vì sao khử giọng vẫn còn nghe tiếng hát?', 'Bộ lọc chỉ bỏ được phần giọng nằm chính giữa; tiếng vang, bè phụ lệch hai bên vẫn còn. Dùng Tách giọng AI để sạch hơn.']],
-      cta: 'tKar: khử giọng bằng bộ lọc hoặc tách giọng AI, đổi tông, xuất beat và video karaoke.',
+      cta: 'tKar: khử giọng bằng bộ lọc hoặc tách giọng AI (Pro), đổi tông, xuất beat và video karaoke.',
     },
     en: {
       slug: 'remove-vocals-make-karaoke-backing-track', name: 'Remove vocals, make a backing track',
@@ -139,7 +142,7 @@ export const ARTICLES = [
         ['In tMediaKit', { ol: ['tKar › Open music.', 'Vocals: choose Remove vocals (filter) or AI vocal separation (Demucs).', 'Change Key / Speed if you like.', 'Export backing track to MP3, M4A, WAV or FLAC – or export the karaoke video directly.'] }, { tip: 'tAud also has More effects › Remove vocals (stereo) for a quick edit on the waveform.' }],
       ],
       faq: [['Is removing vocals legal?', 'The app is just a tool: use it with songs you own or are allowed to use, especially when publishing.'], ['Why can I still hear the singer after filtering?', 'The filter only removes the centered part; reverb and off-center backing vocals remain. AI separation is much cleaner.']],
-      cta: 'tKar: filter or AI vocal removal, key change, backing-track and karaoke video export.',
+      cta: 'tKar: filter or AI vocal removal (Pro), key change, backing-track and karaoke video export.',
     },
   },
   {
@@ -498,7 +501,7 @@ export const ARTICLES = [
         ['Chọn định dạng nào', ['MP3: chạy ở mọi thiết bị, xe hơi, loa cũ.', 'M4A (AAC): nhỏ hơn MP3 ở cùng chất lượng, hợp iPhone.', 'FLAC: không mất chất lượng, để lưu trữ.', 'OPUS: rất nhỏ, hợp giọng nói, podcast.']],
       ],
       faq: [['Đổi MP3 sang FLAC có làm nhạc hay hơn không?', 'Không. FLAC chỉ giữ nguyên chất lượng của nguồn; MP3 đã mất chi tiết thì không lấy lại được.'], ['Có giới hạn số file không?', 'Không. tAud xử lý trên máy, từng file một, không giới hạn.']],
-      cta: 'tAud: chuyển hàng loạt cả thư mục, kèm chuẩn hóa âm lượng.',
+      cta: 'tAud: chuyển hàng loạt cả thư mục, kèm chuẩn hóa âm lượng (Pro – dùng thử 30 ngày).',
     },
     en: {
       slug: 'batch-convert-audio-wav-flac-to-mp3', name: 'Batch-convert audio formats',
@@ -510,7 +513,7 @@ export const ARTICLES = [
         ['Which format', ['MP3: plays everywhere – cars, old speakers.', 'M4A (AAC): smaller than MP3 at the same quality, good for iPhone.', 'FLAC: lossless, for archiving.', 'OPUS: very small, great for speech and podcasts.']],
       ],
       faq: [['Does converting MP3 to FLAC improve quality?', 'No. FLAC only preserves the source quality; detail already lost in MP3 cannot come back.'], ['Is there a file limit?', 'No. tAud works locally, one file after another, with no limit.']],
-      cta: 'tAud: whole-folder batch conversion with loudness normalization.',
+      cta: 'tAud: whole-folder batch conversion with loudness normalization (Pro – 30-day trial).',
     },
   },
 
@@ -528,7 +531,7 @@ export const ARTICLES = [
         ['Nên chọn chất lượng bao nhiêu', ['JPG chất lượng 85–90 gần như không khác bản gốc, dung lượng nhỏ.', 'Cần nền trong suốt: PNG. Đăng web: WebP nhỏ hơn JPG.']],
       ],
       faq: [['Đổi HEIC sang JPG có mất chất lượng không?', 'Rất ít ở chất lượng 85–90; mắt thường khó thấy khác biệt.'], ['Có cài thêm codec HEIC của Microsoft không?', 'Không cần – tPix đọc HEIC qua ffmpeg (app tự tải một lần, chạy như chương trình riêng).']],
-      cta: 'tPix: xem và đổi HEIC, WebP, AVIF, TIFF sang JPG / PNG hàng loạt.',
+      cta: 'tPix: xem và đổi HEIC, WebP, AVIF, TIFF sang JPG / PNG (cả thư mục: Pro); online đổi nhiều ảnh miễn phí.',
     },
     en: {
       slug: 'convert-heic-to-jpg', name: 'Convert iPhone HEIC to JPG',
@@ -541,7 +544,7 @@ export const ARTICLES = [
         ['Which quality', ['JPG at quality 85–90 is almost identical to the original and much smaller.', 'Need transparency: PNG. For the web: WebP is smaller than JPG.']],
       ],
       faq: [['Does HEIC to JPG lose quality?', 'Very little at quality 85–90; hard to see with the naked eye.'], ['Do I need Microsoft\'s HEIC codec?', 'No – tPix reads HEIC through ffmpeg (downloaded once by the app, runs as a separate program).']],
-      cta: 'tPix: view and batch-convert HEIC, WebP, AVIF and TIFF to JPG / PNG.',
+      cta: 'tPix: view and convert HEIC, WebP, AVIF and TIFF to JPG / PNG (whole folders: Pro); the online tool converts many images free.',
     },
   },
   {
@@ -557,7 +560,7 @@ export const ARTICLES = [
         ['Kích thước gợi ý', ['Đăng web: 1920 px, WebP / JPG 80.', 'Email, chat: 1280 px.', 'Ảnh đại diện, sản phẩm vuông: cắt 1:1 rồi 1080 px.']],
       ],
       faq: [['Ảnh có bị tải lên máy chủ không?', 'Không. Công cụ online xử lý trên trình duyệt; tPix xử lý trên máy.'], ['Giảm kích thước có làm mờ ảnh không?', 'Ở 1920 px ảnh vẫn nét trên màn hình máy tính; chỉ in khổ lớn mới cần ảnh gốc.']],
-      cta: 'tPix: chỉnh một lần, áp cho cả thư mục ảnh – kích thước, định dạng, màu, cắt, xoay.',
+      cta: 'tPix: chỉnh một lần, áp cho cả thư mục ảnh (Pro) – kích thước, định dạng, màu, cắt, xoay; online miễn phí.',
     },
     en: {
       slug: 'resize-and-compress-images-in-bulk', name: 'Resize and compress images',
@@ -570,7 +573,7 @@ export const ARTICLES = [
         ['Suggested sizes', ['Web: 1920 px, WebP / JPG 80.', 'Email, chat: 1280 px.', 'Avatars, square product shots: crop 1:1 then 1080 px.']],
       ],
       faq: [['Are my photos uploaded?', 'No. The online tool runs in your browser; tPix runs on your computer.'], ['Does resizing blur photos?', 'At 1920 px photos stay sharp on screens; only large prints need the original.']],
-      cta: 'tPix: edit once, apply to a whole folder – size, format, color, crop, rotation.',
+      cta: 'tPix: edit once, apply to a whole folder (Pro) – size, format, color, crop, rotation; free online.',
     },
   },
   {
@@ -780,7 +783,7 @@ export const ARTICLES = [
         ['Định dạng khác', ['Đuôi .gif: ảnh động không tiếng; đuôi .mp3: chỉ lấy tiếng của cả timeline.']],
       ],
       faq: [['Quay 1080p mà xuất 4K có nét hơn không?', 'Không – video chỉ được phóng to. Chọn độ phân giải bằng hoặc thấp hơn video gốc.'], ['Card AMD, Intel có tăng tốc được không?', 'Hiện tMediaKit tăng tốc với NVIDIA (h264_nvenc); máy khác xuất bằng CPU.']],
-      cta: 'tVid: xuất MP4 720p – 4K, 24 – 60 fps, tăng tốc NVIDIA, GIF và MP3.',
+      cta: 'tVid: xuất MP4 720p – 1080p miễn phí, 2K / 4K bản Pro; 24 – 60 fps, tăng tốc NVIDIA, GIF và MP3.',
     },
     en: {
       slug: 'export-video-1080p-4k-nvidia-gpu', name: 'Export 1080p / 4K, GPU encoding',
@@ -793,7 +796,7 @@ export const ARTICLES = [
         ['Other formats', ['.gif: an animated image without sound; .mp3: only the audio of the whole timeline.']],
       ],
       faq: [['Is 1080p footage sharper exported at 4K?', 'No – it is only upscaled. Pick a resolution equal to or below your footage.'], ['Do AMD or Intel GPUs speed it up?', 'tMediaKit currently accelerates with NVIDIA (h264_nvenc); other computers export on the CPU.']],
-      cta: 'tVid: MP4 export 720p – 4K, 24 – 60 fps, NVIDIA acceleration, GIF and MP3.',
+      cta: 'tVid: MP4 export 720p – 1080p free, 2K / 4K with Pro; 24 – 60 fps, NVIDIA acceleration, GIF and MP3.',
     },
   },
 
@@ -864,7 +867,7 @@ export const ARTICLES = [
         ['Xuất hàng loạt', ['tKar › Xuất hàng loạt… › chọn thư mục: video MP4 được dựng cho mọi project .tmkk, nằm cạnh từng file project.', 'Dòng lệnh: tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> – dùng trong script để tự động hóa.']],
       ],
       faq: [['Đang xuất có dùng máy được không?', 'Được, nhưng máy sẽ chậm hơn vì ffmpeg dùng nhiều CPU; nên chạy lúc rảnh.'], ['Project có giữ đường dẫn nhạc không?', 'Có. Giữ nhạc, nền đúng chỗ (hoặc cùng thư mục) để dựng lại về sau.']],
-      cta: 'tKar: project .tmkk, Xuất hàng loạt cả thư mục, dòng lệnh --kar-render.',
+      cta: 'tKar: project .tmkk, Xuất hàng loạt cả thư mục (Pro – dùng thử 30 ngày), dòng lệnh --kar-render.',
     },
     en: {
       slug: 'batch-export-karaoke-videos', name: 'Batch-export karaoke videos',
@@ -876,7 +879,7 @@ export const ARTICLES = [
         ['Batch export', ['tKar › Batch export… › choose the folder: an MP4 is rendered for every .tmkk project, next to each project file.', 'Command line: tMediaKit-cli --kar-render <song.tmkk> <out.mp4> – use it in scripts for automation.']],
       ],
       faq: [['Can I use the computer while exporting?', 'Yes, but it will be slower since ffmpeg uses a lot of CPU; run it when idle.'], ['Do projects keep the music path?', 'Yes. Keep music and backgrounds where they are (or in the same folder) to re-render later.']],
-      cta: 'tKar: .tmkk projects, folder batch export, --kar-render on the command line.',
+      cta: 'tKar: .tmkk projects, folder batch export (Pro – 30-day trial), --kar-render on the command line.',
     },
   },
 
@@ -1005,7 +1008,7 @@ export const ARTICLES = [
         ['Áp cho cả thư mục', ['Hàng loạt… › chọn thư mục › định dạng: chỉnh sửa đang chọn áp cho mọi ảnh, kết quả ở thư mục con tMediaKit, ảnh gốc giữ nguyên.']],
       ],
       faq: [['Chuyển sang ảnh khác có giữ chỉnh sửa không?', 'Không – chuyển ảnh thì chỉnh sửa được đặt lại. Vì vậy hãy chỉnh trên ảnh mẫu rồi bấm Hàng loạt… ngay để áp cho cả thư mục.'], ['Ảnh chụp khác điều kiện có hợp áp chung không?', 'Nên tách thư mục theo điều kiện ánh sáng và chỉnh mẫu riêng cho từng thư mục.']],
-      cta: 'tPix: chỉnh màu, nhiệt độ màu, độ nét, 7 bộ lọc, tối góc, viền – áp cho cả thư mục.',
+      cta: 'tPix: chỉnh màu, nhiệt độ màu, độ nét, 7 bộ lọc, tối góc, viền – áp cho cả thư mục (Pro).',
     },
     en: {
       slug: 'edit-photo-color-filters-in-batch', name: 'Batch color edits and filters',
@@ -1017,7 +1020,7 @@ export const ARTICLES = [
         ['Apply to the folder', ['Batch… › choose the folder › format: the current edits apply to every photo; output goes to a tMediaKit subfolder, originals untouched.']],
       ],
       faq: [['Do edits carry over to the next photo?', 'No – moving to another photo resets the edits. Edit the sample, then run Batch… right away to apply them to the folder.'], ['Photos shot in different light?', 'Split them into folders by lighting and edit a sample for each.']],
-      cta: 'tPix: color, temperature, sharpness, 7 filters, vignette, border – applied to whole folders.',
+      cta: 'tPix: color, temperature, sharpness, 7 filters, vignette, border – applied to whole folders (Pro).',
     },
   },
   {
@@ -1148,7 +1151,7 @@ export const ARTICLES = [
         ['Online', ['Công cụ Đổi định dạng ảnh: chọn nhiều ảnh, Xoay 90 / 180 / 270°, xử lý và tải về – chạy trên trình duyệt, không tải ảnh lên.']],
       ],
       faq: [['Vì sao ảnh hiện đúng trên điện thoại nhưng ngược trên máy tính?', 'Điện thoại ghi hướng xoay vào thông tin ảnh (EXIF) thay vì xoay thật; một số phần mềm bỏ qua thông tin này. Xoay và lưu lại sẽ cố định chiều ảnh.'], ['Xoay JPG nhiều lần có mất chất lượng không?', 'Mỗi lần lưu JPG nén lại một chút; xoay một lần rồi lưu là đủ, hoặc lưu PNG nếu cần giữ nguyên.']],
-      cta: 'tPix: xoay bằng phím R, lật ngang / dọc, áp cho cả thư mục.',
+      cta: 'tPix: xoay bằng phím R, lật ngang / dọc, áp cho cả thư mục (Pro).',
     },
     en: {
       slug: 'rotate-and-flip-photos-in-bulk', name: 'Rotate and flip photos in bulk',
@@ -1161,7 +1164,273 @@ export const ARTICLES = [
         ['Online', ['The Image converter: pick several images, Rotate 90 / 180 / 270°, process and download – in your browser, nothing uploaded.']],
       ],
       faq: [['Why is a photo right on my phone but sideways on the PC?', 'Phones store the orientation in the photo info (EXIF) instead of rotating the pixels; some software ignores it. Rotating and saving fixes it for good.'], ['Does rotating a JPG repeatedly lose quality?', 'Each JPG save recompresses slightly; rotate once and save, or save as PNG to keep it lossless.']],
-      cta: 'tPix: rotate with R, flip horizontally / vertically, apply to whole folders.',
+      cta: 'tPix: rotate with R, flip horizontally / vertically, apply to whole folders (Pro).',
+    },
+  },
+  /* ───── Đợt 4 (12/2026): trợ lý AI, menu chuột phải, dòng lệnh + bài mới mỗi chuyên mục ───── */
+  {
+    id: 't-mcp', topic: 'tudong', icon: 'bot', tool: '', date: '2026-12-24', rel: ['t-xmenu', 't-cli', 'k-video'],
+    vi: {
+      slug: 'dung-claude-tro-ly-ai-lam-video-karaoke-cat-nhac', name: 'Dùng trợ lý AI làm karaoke, cắt nhạc',
+      title: 'Nhờ Claude, Copilot làm video karaoke, cắt nhạc, đổi ảnh bằng lời',
+      desc: 'Kết nối tMediaKit với Claude, VS Code Copilot, Cursor qua MCP: một nút thêm vào mọi trợ lý AI trên máy, rồi chỉ cần hỏi bằng lời – xử lý chạy ngay trên máy bạn.',
+      lead: 'Trợ lý AI giỏi lên kế hoạch nhưng không tự cắt được file nhạc hay dựng video. Qua MCP (Model Context Protocol), trợ lý AI gọi được các công cụ của tMediaKit trên máy bạn: xem thông tin file, làm video karaoke, cắt nhạc, đổi định dạng ảnh – bạn chỉ việc nói bằng lời.',
+      s: [
+        ['MCP là gì, dùng để làm gì', ['MCP là chuẩn mở để trợ lý AI (Claude Desktop, Claude Code, VS Code Copilot, Cursor, Windsurf, Gemini CLI, LM Studio…) gọi công cụ chạy trên máy tính.', 'tMediaKit có sẵn máy chủ MCP tên tmediakit: trợ lý AI tự chạy tMediaKit-cli --mcp khi cần, không phải mở app.', 'Hợp với việc lặp đi lặp lại hoặc nhiều file: “làm video karaoke cho 3 bài trong thư mục này”, “cắt 30 giây đầu mỗi bài thành nhạc chuông”.']],
+        ['Kết nối trong 1 phút', { ol: ['Mở tMediaKit › Cài đặt › Trợ lý AI (MCP).', 'Bấm Thêm vào mọi trợ lý AI có trên máy – app tự ghi đúng tệp cấu hình (cả Claude Desktop bản Microsoft Store), sao lưu tệp cũ, tự sửa tệp lỗi.', 'Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.', 'Hỏi thử: “Trong thư mục D:\\Karaoke có những file nào?”. Lần đầu Claude hỏi quyền chạy công cụ: chọn Allow.'] }],
+        ['Những việc trợ lý AI làm được', ['Xem thông tin media: thời lượng, độ phân giải, có tiếng hay không; liệt kê file media trong thư mục.', 'Đọc lời karaoke (LRC, ASS, KAR, KFN…), đổi sang ASS hoặc LRC; tạo project karaoke từ nhạc + lời rồi dựng video MP4 hoặc xuất beat.', 'Nhập project Premiere / DaVinci / Final Cut / CapCut và xuất MP4.', 'Chuyển và cắt media: video sang MP3, cắt đoạn bài hát, HEIC sang JPG, giới hạn bề rộng ảnh.', 'Chưa có ffmpeg thì trợ lý AI hỏi bạn rồi tải từ nguồn phát hành chính thức.']],
+        ['An toàn khi giao việc cho AI', ['tMediaKit chỉ tạo file mới: không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì.', 'Giới hạn thư mục được đọc / ghi bằng cách thêm --mcp-roots "D:\\Media" vào args của máy chủ.', 'Mỗi lần gọi ghi vào mcp-log.csv (Cài đặt › Trợ lý AI › Mở nhật ký MCP).', { tip: 'Tên file, thời lượng, lời bài hát mà trợ lý AI đọc được gửi tới nhà cung cấp AI bạn dùng; video, nhạc, ảnh không được gửi đi. Chỉ dùng nội dung bạn sở hữu hoặc được phép.' }]],
+      ],
+      faq: [['Có phải trả tiền để dùng MCP của tMediaKit không?', 'Không. Máy chủ MCP và nút Thêm vào mọi trợ lý AI có trong bản miễn phí; bạn chỉ cần tài khoản của trợ lý AI mình dùng.'], ['Trợ lý AI có xoá nhầm file của tôi không?', 'Không. Các công cụ của tMediaKit chỉ tạo file mới, không xoá, không ghi đè file có sẵn nếu bạn không đồng ý.'], ['Dùng được với ChatGPT trên web không?', 'MCP chạy với trợ lý AI cài trên máy tính (Claude Desktop, Claude Code, VS Code, Cursor, Codex, LM Studio…). Trang web chat không chạy được chương trình trên máy bạn.']],
+      cta: 'tMediaKit: Cài đặt › Trợ lý AI (MCP) › Thêm vào mọi trợ lý AI có trên máy – rồi cứ hỏi bằng lời.',
+    },
+    en: {
+      slug: 'use-claude-ai-assistant-to-make-karaoke-cut-music', name: 'Make karaoke and cut music with an AI assistant',
+      title: 'Ask Claude or Copilot to make karaoke, cut music, convert images',
+      desc: 'Connect tMediaKit to Claude, VS Code Copilot or Cursor via MCP: one button adds it to every AI assistant on your PC, then just ask – processing runs locally.',
+      lead: 'AI assistants are great at planning but cannot cut an audio file or render a video by themselves. Through MCP (Model Context Protocol) an assistant can call tMediaKit tools on your computer: read file info, make karaoke videos, cut songs, convert images – you just ask in plain words.',
+      s: [
+        ['What MCP is and what it is for', ['MCP is an open standard that lets AI assistants (Claude Desktop, Claude Code, VS Code Copilot, Cursor, Windsurf, Gemini CLI, LM Studio…) call tools running on your computer.', 'tMediaKit ships an MCP server called tmediakit: the assistant starts tMediaKit-cli --mcp when needed, the app does not have to be open.', 'Great for repetitive or many-file jobs: “make karaoke videos for the 3 songs in this folder”, “cut the first 30 seconds of each song as a ringtone”.']],
+        ['Connect in one minute', { ol: ['Open tMediaKit › Settings › AI assistant (MCP).', 'Click Add to every AI assistant on this computer – the app writes the right config file (including Claude Desktop from the Microsoft Store), backs up the old one and fixes broken files.', 'Fully quit the assistant (Claude Desktop: right-click the tray icon › Quit) and open it again.', 'Try: “Which files are in D:\\Karaoke?”. The first time Claude asks to run a tool: choose Allow.'] }],
+        ['What the assistant can do', ['Media info: duration, resolution, audio or not; list media files in a folder.', 'Read karaoke lyrics (LRC, ASS, KAR, KFN…), convert to ASS or LRC; create a karaoke project from music + lyrics, then render an MP4 or export the backing track.', 'Import Premiere / DaVinci / Final Cut / CapCut projects and export MP4.', 'Convert and cut media: video to MP3, cut part of a song, HEIC to JPG, limit image width.', 'If ffmpeg is missing, the assistant asks you and downloads it from the official release builds.']],
+        ['Staying safe when AI does the work', ['tMediaKit only creates new files: existing files are never overwritten (unless you agree) and nothing is deleted.', 'Limit the folders it may read / write by adding --mcp-roots "D:\\Media" to the server args.', 'Every call is logged in mcp-log.csv (Settings › AI assistant › Open MCP log).', { tip: 'File names, durations and lyrics the assistant reads go to your AI provider; videos, music and images are not sent. Only use content you own or have permission to use.' }]],
+      ],
+      faq: [['Do I have to pay to use the tMediaKit MCP server?', 'No. The MCP server and the Add to every AI assistant button are in the free edition; you only need an account with your AI assistant.'], ['Could the assistant delete my files by mistake?', 'No. tMediaKit tools only create new files; they never delete and never overwrite existing files unless you agree.'], ['Does it work with ChatGPT on the web?', 'MCP works with assistants installed on your computer (Claude Desktop, Claude Code, VS Code, Cursor, Codex, LM Studio…). A web chat page cannot run programs on your PC.']],
+      cta: 'tMediaKit: Settings › AI assistant (MCP) › Add to every AI assistant on this computer – then just ask.',
+    },
+  },
+  {
+    id: 't-xmenu', topic: 'tudong', icon: 'mouse-pointer-click', tool: '', date: '2026-12-24', rel: ['v-gif', 'i-heic', 't-mcp'],
+    vi: {
+      slug: 'chuyen-video-sang-mp3-bang-chuot-phai-windows', name: 'Chuyển video sang MP3 bằng chuột phải',
+      title: 'Chuột phải để chuyển video sang MP3, MP4, GIF, JPG trên Windows',
+      desc: 'Thêm menu tMediaKit vào chuột phải Explorer: chuyển nhanh video sang MP3, sang MP4 H.264, làm GIF, đổi ảnh sang JPG / PNG, xem thông tin media – không cần mở app.',
+      lead: 'Nhiều khi bạn chỉ cần lấy tiếng từ một video hay đổi một ảnh sang JPG, mở cả phần mềm dựng phim là thừa. Menu chuột phải của tMediaKit làm việc đó ngay trong Explorer, kết quả nằm cạnh file gốc.',
+      s: [
+        ['Bật menu chuột phải', { ol: ['Mở tMediaKit › Cài đặt › Menu chuột phải.', 'Tích Bật menu chuột phải tMediaKit. Menu được ghi vào HKCU – không cần quyền quản trị, tắt là gỡ sạch.', 'Bỏ tích những lệnh bạn không dùng để menu gọn hơn.'] }, { tip: 'Windows 11: menu nằm trong “Hiện thêm tuỳ chọn” (hoặc Shift + chuột phải).' }],
+        ['Các lệnh trong menu', ['Mở bằng tMediaKit: app tự chọn chế độ hợp với file; chuột phải thư mục thì mở các file trong đó.', 'Dựng video (tVid) · Làm karaoke (tKar) · Sửa audio (tAud) · Xem & sửa ảnh (tPix): mở thẳng vào chế độ bạn muốn.', 'Chuyển nhanh ▸ sang MP3, WAV, MP4 (H.264 – mở được mọi nơi), GIF (10 giây đầu), JPG, PNG.', 'Thông tin media…: dung lượng, thời lượng, độ phân giải, có âm thanh hay không.']],
+        ['Chuyển nhanh hoạt động thế nào', ['Một cửa sổ nhỏ hiện tiến độ; xong bấm Mở thư mục.', 'File mới nằm cạnh file gốc, không bao giờ ghi đè: đã có “bai.mp3” thì đặt tên “bai (1).mp3”.', 'Video quay bằng điện thoại (HEVC) không mở được trên máy cũ: Sang MP4 (H.264) đổi sang định dạng phổ biến nhất.', 'Lần đầu chưa có ffmpeg, app hỏi rồi tải từ bản phát hành chính thức (khoảng 80 MB).']],
+        ['Một cửa sổ cho nhiều file', ['Khi tMediaKit đang mở, file mở từ menu chuột phải được chuyển vào cửa sổ đang chạy – không mở thêm cửa sổ.', 'Chọn nhiều file cùng lúc (ví dụ một video và một bài nhạc) rồi Mở bằng tMediaKit: cả hai vào chung một project tVid.']],
+      ],
+      faq: [['Menu chuột phải có làm chậm Explorer không?', 'Không. Đây là các mục tĩnh trong registry (không có DLL chạy nền), Explorer chỉ đọc khi bạn mở menu.'], ['Gỡ menu thế nào?', 'Bỏ tích Bật menu chuột phải tMediaKit trong Cài đặt, hoặc chạy tMediaKit-cli --explorer-menu off. Menu được gỡ sạch.'], ['IT có triển khai cho nhiều máy được không?', 'Được: tMediaKit-cli --explorer-menu on [--off 06quick,07info] chạy dưới tài khoản người dùng, không cần quyền quản trị.']],
+      cta: 'tMediaKit: Cài đặt › Menu chuột phải – chuyển nhanh MP3 / MP4 / GIF / JPG ngay trong Explorer.',
+    },
+    en: {
+      slug: 'convert-video-to-mp3-from-right-click-menu-windows', name: 'Convert video to MP3 from the right-click menu',
+      title: 'Right-click to convert video to MP3, MP4, GIF or JPG on Windows',
+      desc: 'Add tMediaKit to the Explorer right-click menu: quick convert video to MP3 or H.264 MP4, make GIFs, convert images to JPG / PNG, see media info – no app to open.',
+      lead: 'Sometimes you only need the audio from a video or one image as JPG, and opening a full video editor is overkill. The tMediaKit right-click menu does it right in Explorer, with the result next to the original.',
+      s: [
+        ['Turn on the right-click menu', { ol: ['Open tMediaKit › Settings › Right-click menu.', 'Tick Turn on the tMediaKit right-click menu. It is written to HKCU – no administrator rights needed, turning it off removes it cleanly.', 'Untick commands you do not use to keep the menu short.'] }, { tip: 'Windows 11: the menu is under “Show more options” (or Shift + right-click).' }],
+        ['Menu commands', ['Open with tMediaKit: the app picks the right mode; right-click a folder to open the files in it.', 'Edit video (tVid) · Make karaoke (tKar) · Edit audio (tAud) · View & edit image (tPix): open straight in the mode you want.', 'Quick convert ▸ to MP3, WAV, MP4 (H.264 – plays everywhere), GIF (first 10 seconds), JPG, PNG.', 'Media info…: size, duration, resolution, audio or not.']],
+        ['How Quick convert works', ['A small window shows progress; when done click Open folder.', 'The new file sits next to the original and never overwrites: if “song.mp3” exists it becomes “song (1).mp3”.', 'Phone videos (HEVC) that will not play on older PCs: To MP4 (H.264) converts to the most compatible format.', 'If ffmpeg is not there yet, the app asks and downloads it from the official release builds (about 80 MB).']],
+        ['One window for many files', ['While tMediaKit is open, files opened from the right-click menu go to the running window – no extra window.', 'Select several files together (e.g. a video and a song) and choose Open with tMediaKit: both land in the same tVid project.']],
+      ],
+      faq: [['Does the right-click menu slow down Explorer?', 'No. These are static registry entries (no background DLL); Explorer only reads them when you open the menu.'], ['How do I remove the menu?', 'Untick Turn on the tMediaKit right-click menu in Settings, or run tMediaKit-cli --explorer-menu off. It is removed cleanly.'], ['Can IT deploy it to many computers?', 'Yes: tMediaKit-cli --explorer-menu on [--off 06quick,07info] runs under the user account, no administrator rights needed.']],
+      cta: 'tMediaKit: Settings › Right-click menu – quick convert to MP3 / MP4 / GIF / JPG right in Explorer.',
+    },
+  },
+  {
+    id: 't-cli', topic: 'tudong', icon: 'square-terminal', tool: '', date: '2026-12-24', rel: ['k-batch', 'v-import', 't-mcp'],
+    vi: {
+      slug: 'xu-ly-video-karaoke-hang-loat-bang-dong-lenh', name: 'Xử lý video, karaoke bằng dòng lệnh',
+      title: 'Tự động dựng video karaoke, nhập project bằng dòng lệnh tMediaKit-cli',
+      desc: 'tMediaKit-cli: đổi lời LRC ↔ ASS, tạo project karaoke, dựng MP4 / xuất beat, nhập project Premiere / CapCut và xuất video – dùng trong script, máy chủ, lịch chạy.',
+      lead: 'Cần làm cùng một việc cho hàng chục bài hát, hay chạy trên máy chủ không có màn hình? tMediaKit có bản dòng lệnh tMediaKit-cli đi kèm, làm được các việc chính của tKar và tVid.',
+      s: [
+        ['Các lệnh chính', ['--detect <file…>: cho biết mỗi file hợp với chế độ nào (tvid, tkar, taud, tpix).', '--kar-convert <lời> <kết quả.ass|lrc>: đổi lời karaoke (LRC, ASS, SRT, TXT, KSC, KAR, MIDI, UltraStar) sang ASS karaoke 2 dòng hoặc LRC nâng cao.', '--kar-project <lời> <nhạc> <bài.tmkk>: tạo project karaoke; câu chưa có thời gian được chia đều.', '--kar-render <bài.tmkk|bài.cdg|bài.zip> <kết quả.mp4|mp3>: dựng video karaoke hoặc xuất beat; cũng đổi CD+G / MP3+G sang MP4.', '--vid-import / --vid-render: nhập project XML, FCPXML, OTIO, EDL, CapCut và xuất MP4, GIF, MP3.']],
+        ['Ví dụ: làm video cho cả thư mục', { ol: ['Đặt nhạc và lời cùng tên: bai1.mp3 + bai1.lrc, bai2.mp3 + bai2.lrc…', 'Tạo project cho từng bài: tMediaKit-cli --kar-project bai1.lrc bai1.mp3 bai1.tmkk', 'Dựng video: tMediaKit-cli --kar-render bai1.tmkk bai1.mp4', 'Gói hai lệnh trên vào vòng lặp (for trong PowerShell / bash) để chạy cho mọi bài.'] }, { tip: 'Mở thử một file .tmkk trong tKar để chỉnh kiểu chữ, nền – kiểu được lưu trong project và dùng khi dựng bằng dòng lệnh.' }],
+        ['Gợi ý dùng', ['Mã thoát 0 = được, khác 0 = lỗi (thông báo ở stderr) – tiện cho script và lịch chạy.', '--vid-args in ra lệnh ffmpeg mà tVid dùng, để kiểm tra hoặc chạy trên máy khác.', 'Trợ lý AI cũng dùng chính các lệnh này qua máy chủ MCP (--mcp).']],
+      ],
+      faq: [['tMediaKit-cli có cần cài riêng không?', 'Không. tMediaKit-cli.exe nằm sẵn trong gói tMediaKit-win64.zip, cạnh tMediaKit.exe; bản Linux cũng có.'], ['Dòng lệnh có giới hạn gì so với giao diện?', 'Xuất 2K / 4K là tính năng Pro ở cả giao diện lẫn dòng lệnh; còn lại các lệnh dùng miễn phí. Canh lời tự động bằng nhận dạng giọng hát hiện làm trong giao diện tKar.']],
+      cta: 'tMediaKit-cli đi kèm bản Windows và Linux – tMediaKit-cli --help để xem mọi lệnh.',
+    },
+    en: {
+      slug: 'batch-karaoke-and-video-with-command-line', name: 'Video and karaoke from the command line',
+      title: 'Automate karaoke videos and project imports with tMediaKit-cli',
+      desc: 'tMediaKit-cli: convert LRC ↔ ASS, create karaoke projects, render MP4 or backing tracks, import Premiere / CapCut projects – for scripts and servers.',
+      lead: 'Need the same job done for dozens of songs, or on a server with no screen? tMediaKit comes with tMediaKit-cli, a command line that covers the main tKar and tVid jobs.',
+      s: [
+        ['Main commands', ['--detect <file…>: which mode fits each file (tvid, tkar, taud, tpix).', '--kar-convert <lyrics> <out.ass|lrc>: convert karaoke lyrics (LRC, ASS, SRT, TXT, KSC, KAR, MIDI, UltraStar) to two-line karaoke ASS or enhanced LRC.', '--kar-project <lyrics> <music> <song.tmkk>: create a karaoke project; untimed lines are spread evenly.', '--kar-render <song.tmkk|song.cdg|song.zip> <out.mp4|mp3>: render a karaoke video or export the backing track; also converts CD+G / MP3+G to MP4.', '--vid-import / --vid-render: import XML, FCPXML, OTIO, EDL or CapCut projects and export MP4, GIF, MP3.']],
+        ['Example: videos for a whole folder', { ol: ['Name music and lyrics alike: song1.mp3 + song1.lrc, song2.mp3 + song2.lrc…', 'Create a project per song: tMediaKit-cli --kar-project song1.lrc song1.mp3 song1.tmkk', 'Render: tMediaKit-cli --kar-render song1.tmkk song1.mp4', 'Wrap the two commands in a loop (for in PowerShell / bash) to run every song.'] }, { tip: 'Open one .tmkk in tKar to set the text style and background – the style is saved in the project and used when rendering from the command line.' }],
+        ['Tips', ['Exit code 0 = success, anything else = error (message on stderr) – handy for scripts and schedules.', '--vid-args prints the ffmpeg command tVid uses, to check it or run it elsewhere.', 'AI assistants use these same commands through the MCP server (--mcp).']],
+      ],
+      faq: [['Does tMediaKit-cli need a separate install?', 'No. tMediaKit-cli.exe ships in tMediaKit-win64.zip next to tMediaKit.exe; the Linux build has it too.'], ['What are the limits compared with the app?', '2K / 4K export is a Pro feature in both the app and the command line; the other commands are free. Automatic lyric sync by singing recognition is currently done in the tKar window.']],
+      cta: 'tMediaKit-cli ships with the Windows and Linux builds – run tMediaKit-cli --help for every command.',
+    },
+  },
+  {
+    id: 'k-cdg', topic: 'karaoke', icon: 'disc-3', tool: '', date: '2026-12-24', rel: ['k-files', 'k-tv', 'k-video'],
+    vi: {
+      slug: 'chuyen-dia-karaoke-cdg-mp3g-sang-mp4', name: 'Chuyển karaoke CD+G, MP3+G sang MP4',
+      title: 'Chuyển file karaoke CD+G, MP3+G (.cdg, .zip) sang video MP4',
+      desc: 'File .cdg kèm .mp3 hay gói MP3+G .zip không mở được trên TV, điện thoại? Chuyển thẳng sang MP4 1920 × 1080 bằng tMediaKit, giữ nguyên hình chữ của bản gốc.',
+      lead: 'CD+G là định dạng karaoke cũ: lời và hình được vẽ sẵn thành ảnh (file .cdg) đi kèm một file nhạc cùng tên. Phần lớn TV, điện thoại và trình phát hiện nay không đọc được, nên cách gọn nhất là đổi sang video MP4.',
+      s: [
+        ['CD+G và MP3+G là gì', ['Bài karaoke CD+G gồm hai file cùng tên: bai.cdg (hình chữ) và bai.mp3 (nhạc). Bộ MP3+G thường được nén thành một gói .zip.', 'Lời trong CD+G là hình, không phải chữ – không sửa lời hay đổi màu chữ được như file LRC, ASS.']],
+        ['Chuyển sang MP4 bằng tMediaKit', { ol: ['Mở tMediaKit › tKar › Mở lời, chọn file .cdg (để file nhạc cùng tên cạnh nó) hoặc gói .zip.', 'App nhận ra karaoke CD+G và đề nghị chuyển thẳng thành video.', 'Chọn nơi lưu: video MP4 1920 × 1080, hình chữ phóng lên khung Full HD, nhạc gốc.'] }, { tip: 'Nhiều bài cùng lúc: dùng dòng lệnh tMediaKit-cli --kar-render bai.cdg bai.mp4 trong vòng lặp, hoặc nhờ trợ lý AI qua MCP.' }],
+        ['Sau khi có MP4', ['Chép vào USB để hát trên TV, hoặc mở trên điện thoại như video thường.', 'Muốn lời đổi màu từng chữ kiểu mới: gõ lại lời, dùng tKar canh lời trên chính file nhạc rồi Xuất MP4.']],
+      ],
+      faq: [['Có lấy được lời dạng chữ từ file CD+G không?', 'Không. CD+G lưu lời dưới dạng hình, nên tMediaKit chỉ chuyển nguyên hình sang video; lời chữ cần gõ lại.'], ['Thiếu file .mp3 đi kèm thì sao?', 'Video sẽ không có tiếng. Đặt file nhạc cùng tên với file .cdg (bai.cdg + bai.mp3) trong cùng thư mục rồi mở lại.']],
+      cta: 'tKar trong tMediaKit đổi CD+G / MP3+G sang MP4 Full HD chỉ với một lần mở file.',
+    },
+    en: {
+      slug: 'convert-cdg-mp3g-karaoke-to-mp4', name: 'Convert CD+G / MP3+G karaoke to MP4',
+      title: 'Convert CD+G and MP3+G karaoke files (.cdg, .zip) to MP4 video',
+      desc: 'A .cdg with its .mp3, or an MP3+G .zip, will not play on your TV or phone? Convert it straight to a 1920 × 1080 MP4 with tMediaKit, keeping the original graphics.',
+      lead: 'CD+G is an old karaoke format: the lyrics and pictures are pre-drawn graphics (the .cdg file) next to a music file with the same name. Most TVs, phones and players cannot read it today, so the simplest fix is converting to MP4.',
+      s: [
+        ['What CD+G and MP3+G are', ['A CD+G track is two files with the same name: song.cdg (graphics) and song.mp3 (music). MP3+G sets are often packed into one .zip.', 'Lyrics in CD+G are pictures, not text – you cannot edit them or change colors like with LRC or ASS files.']],
+        ['Convert to MP4 with tMediaKit', { ol: ['Open tMediaKit › tKar › Open lyrics and pick the .cdg (keep the same-named music file next to it) or the .zip.', 'The app recognizes CD+G karaoke and offers to convert it straight to video.', 'Choose where to save: a 1920 × 1080 MP4 with the graphics scaled up to Full HD and the original music.'] }, { tip: 'Many songs at once: loop tMediaKit-cli --kar-render song.cdg song.mp4 on the command line, or ask an AI assistant through MCP.' }],
+        ['Once you have the MP4', ['Copy it to a USB stick to sing on a TV, or play it on a phone like any video.', 'Want modern word-by-word color fill: type the lyrics, sync them in tKar on the same music, then Export MP4.']],
+      ],
+      faq: [['Can I get the lyrics as text from a CD+G file?', 'No. CD+G stores lyrics as graphics, so tMediaKit converts the picture to video as is; text lyrics need to be typed again.'], ['What if the .mp3 is missing?', 'The video will be silent. Put the music file with the same name as the .cdg (song.cdg + song.mp3) in the same folder and open it again.']],
+      cta: 'tKar in tMediaKit turns CD+G / MP3+G into Full HD MP4 by just opening the file.',
+    },
+  },
+  {
+    id: 'k-style', topic: 'karaoke', icon: 'type', tool: 'lam-karaoke', date: '2026-12-24', rel: ['k-video', 'k-duet', 'k-tv'],
+    vi: {
+      slug: 'chinh-kieu-chu-mau-nen-video-karaoke', name: 'Kiểu chữ, màu, nền video karaoke',
+      title: 'Chỉnh cỡ chữ, màu chữ, ảnh nền cho video karaoke dễ đọc',
+      desc: 'Video karaoke dễ hát cần chữ to, màu chữ đã hát nổi bật và nền không rối mắt. Cách chọn cỡ chữ, màu, ảnh / video nền trong tKar và các mẹo cho TV, điện thoại.',
+      lead: 'Người hát nhìn màn hình từ xa, vừa đọc vừa theo nhạc – chữ nhỏ hay nền rối là hát lạc ngay. Vài lựa chọn đúng ở phần Kiểu chữ & nền giúp video karaoke dễ hát hơn hẳn.',
+      s: [
+        ['Mở phần Kiểu chữ & nền', { ol: ['Trong tKar, bấm Kiểu chữ & nền trên hàng tùy chọn.', 'Cỡ chữ: nhỏ / vừa / lớn / rất lớn.', 'Màu chữ đã hát: vàng, cam, xanh lá, xanh ngọc, hồng, đỏ.', 'Nền: ảnh, video lặp lại, hoặc nền màu tối mặc định.', 'Xem thử 20 giây để kiểm tra rồi Xuất MP4.'] }],
+        ['Chọn sao cho dễ hát', ['TV phòng khách, người hát đứng xa: chọn chữ lớn hoặc rất lớn.', 'Nền sáng (trời, biển) thì chọn màu chữ đậm như đỏ, cam; nền tối thì vàng hoặc xanh ngọc nổi nhất.', 'Video nền nhiều chuyển động làm chữ khó đọc – dùng ảnh tĩnh hoặc video chậm, hơi tối.', 'Song ca: mỗi vai một màu riêng ([Nam] xanh, [Nữ] hồng, [Song ca] vàng) – không cần chỉnh thêm.']],
+        ['Kiểu chữ đi theo project và file ASS', ['Kiểu chữ & nền được lưu trong project .tmkk, mở lại là còn nguyên; dựng bằng dòng lệnh cũng dùng kiểu này.', 'Lưu lời ra ASS cũng mang theo cỡ và màu chữ, mở tiếp được bằng Aegisub để chỉnh sâu hơn.', 'Trên trình duyệt: công cụ Làm karaoke online cho xem thử chữ đổi màu và tải file ASS.']],
+      ],
+      faq: [['Có đổi phông chữ được không?', 'tKar dùng một phông dễ đọc có đủ dấu tiếng Việt; muốn phông khác, lưu lời ra ASS rồi chỉnh kiểu chữ trong Aegisub.'], ['Video nền có bị cắt khi bài hát dài hơn không?', 'Không. Video nền ngắn hơn bài hát sẽ tự lặp lại cho tới hết bài.']],
+      cta: 'tKar: Kiểu chữ & nền – cỡ chữ, màu chữ đã hát, ảnh / video nền, lưu cùng project.',
+    },
+    en: {
+      slug: 'karaoke-video-font-size-color-background', name: 'Karaoke text style, color and background',
+      title: 'Set text size, color and background for readable karaoke videos',
+      desc: 'Easy-to-sing karaoke needs big text, a stand-out sung color and a calm background. Set size, color and image / video background in tKar, with TV tips.',
+      lead: 'Singers read the screen from across the room while following the music – small text or a busy background and they lose the line. A few right choices in Text style & background make a karaoke video much easier to sing.',
+      s: [
+        ['Open Text style & background', { ol: ['In tKar, click Text style & background on the options row.', 'Text size: small / medium / large / extra large.', 'Sung-text color: yellow, orange, green, teal, pink, red.', 'Background: an image, a looping video, or the default dark color.', 'Preview 20 seconds to check, then Export MP4.'] }],
+        ['Choose for easy singing', ['Living-room TV, singer standing far away: pick large or extra large text.', 'Bright backgrounds (sky, sea) need strong colors like red or orange; on dark backgrounds yellow or teal stand out most.', 'Busy background video makes text hard to read – use a still image or a slow, slightly dark video.', 'Duets: each role gets its own color ([Male] blue, [Female] pink, [Duet] yellow) – nothing else to set.']],
+        ['The style travels with the project and ASS file', ['Text style & background is saved in the .tmkk project and comes back when you reopen it; command-line rendering uses it too.', 'Saving lyrics as ASS keeps the size and color, so you can fine-tune further in Aegisub.', 'In the browser: the online Karaoke maker previews the color fill and downloads an ASS file.']],
+      ],
+      faq: [['Can I change the font?', 'tKar uses one easy-to-read font with full Vietnamese diacritics; for another font, save the lyrics as ASS and change the style in Aegisub.'], ['Is a background video cut off if the song is longer?', 'No. A background video shorter than the song loops until the end.']],
+      cta: 'tKar: Text style & background – text size, sung color, image / video background, saved with the project.',
+    },
+  },
+  {
+    id: 'v-social', topic: 'video', icon: 'smartphone', tool: '', date: '2026-12-24', rel: ['v-vertical', 'v-export', 'v-text'],
+    vi: {
+      slug: 'kich-thuoc-video-chuan-youtube-tiktok-facebook-instagram', name: 'Kích thước video chuẩn cho mạng xã hội',
+      title: 'Kích thước video chuẩn YouTube, TikTok, Facebook, Instagram',
+      desc: 'Khung 16:9, 9:16, 1:1 hay 4:5? Chọn đúng khung, độ phân giải, FPS cho YouTube, TikTok, Reels, Facebook – và cách đổi khung không mất hình bằng nền mờ trong tVid.',
+      lead: 'Đăng sai khung, video bị viền đen hoặc cắt mất đầu người. Mỗi mạng xã hội hợp với một khung hình riêng; trong tVid bạn chỉ cần đổi một ô Khung, phần thừa được lấp bằng nền mờ.',
+      s: [
+        ['Khung hình nên dùng', ['YouTube (video thường), màn hình máy tính, TV: 16:9 ngang.', 'TikTok, YouTube Shorts, Instagram / Facebook Reels, Story: 9:16 dọc.', 'Bài đăng Instagram / Facebook trên bảng tin: 4:5 (chiếm nhiều chỗ nhất trên điện thoại) hoặc 1:1 vuông.']],
+        ['Đổi khung trong tVid', { ol: ['Mở tMediaKit › tVid, Thêm clip.', 'Hàng tùy chọn trên: Khung 16:9 / 9:16 / 1:1 / 4:5.', 'Tích Nền mờ: video gốc nằm giữa, hai bên là bản phóng to làm mờ – không viền đen, không cắt hình.', 'Chữ, logo, phụ đề tự xếp theo khung mới; kiểm tra bằng Xem thử.'] }],
+        ['Độ phân giải và FPS', ['1080p là đủ cho mọi mạng xã hội và nhẹ khi tải lên; 2K / 4K (Pro) hợp với YouTube khi quay gốc 4K.', 'FPS: 30 cho video thường, 60 cho game, thể thao; giữ đúng FPS của clip gốc nếu không chắc.', 'Xuất bằng GPU NVIDIA nhanh hơn nhiều với video dài.']],
+      ],
+      faq: [['Video ngang đăng TikTok có được không?', 'Được, nhưng chỉ chiếm một dải giữa màn hình. Đổi sang khung 9:16 với Nền mờ để lấp đầy màn hình mà không cắt mất hình.'], ['Nên xuất 1080p hay 4K cho Facebook?', 'Facebook, TikTok, Instagram nén lại video khi đăng, nên 1080p là hợp lý; 4K chủ yếu có lợi trên YouTube.']],
+      cta: 'tVid: một ô Khung 16:9 / 9:16 / 1:1 / 4:5, có nền mờ, chữ và phụ đề tự xếp theo.',
+    },
+    en: {
+      slug: 'video-size-for-youtube-tiktok-facebook-instagram', name: 'Video sizes for social media',
+      title: 'Best video sizes for YouTube, TikTok, Facebook and Instagram',
+      desc: '16:9, 9:16, 1:1 or 4:5? The right frame, resolution and FPS for YouTube, TikTok, Reels and Facebook – and reframing without cropping using a blurred fill.',
+      lead: 'Post in the wrong frame and you get black bars or cut-off heads. Each network suits a different aspect ratio; in tVid you change one Frame box and the empty space is filled with a blurred background.',
+      s: [
+        ['Which frame to use', ['YouTube (regular videos), computer screens, TVs: 16:9 landscape.', 'TikTok, YouTube Shorts, Instagram / Facebook Reels, Stories: 9:16 vertical.', 'Instagram / Facebook feed posts: 4:5 (takes the most room on a phone) or 1:1 square.']],
+        ['Change the frame in tVid', { ol: ['Open tMediaKit › tVid, Add clip.', 'Top options row: Frame 16:9 / 9:16 / 1:1 / 4:5.', 'Tick Blurred fill: the original sits in the middle with a blurred, enlarged copy around it – no black bars, nothing cropped.', 'Text, logos and subtitles follow the new frame; check with Preview.'] }],
+        ['Resolution and FPS', ['1080p is enough for every social network and uploads quickly; 2K / 4K (Pro) suits YouTube when you shot in 4K.', 'FPS: 30 for normal videos, 60 for games and sports; keep the source FPS if unsure.', 'Exporting with an NVIDIA GPU is much faster for long videos.']],
+      ],
+      faq: [['Can I post a landscape video on TikTok?', 'Yes, but it only fills a strip in the middle. Switch to a 9:16 frame with Blurred fill to fill the screen without cropping.'], ['1080p or 4K for Facebook?', 'Facebook, TikTok and Instagram recompress uploads, so 1080p is sensible; 4K mainly pays off on YouTube.']],
+      cta: 'tVid: one Frame box – 16:9 / 9:16 / 1:1 / 4:5 with blur fill; text and subtitles follow.',
+    },
+  },
+  {
+    id: 'v-voice', topic: 'video', icon: 'mic-vocal', tool: '', date: '2026-12-24', rel: ['v-music', 'v-subs', 'a-noise'],
+    vi: {
+      slug: 'them-giong-thuyet-minh-long-tieng-vao-video', name: 'Thêm giọng thuyết minh vào video',
+      title: 'Thêm giọng thuyết minh, lồng tiếng vào video, nhạc nền tự nhỏ lại',
+      desc: 'Đặt giọng thuyết minh đúng chỗ trên timeline, nhạc nền tự nhỏ khi có tiếng nói, làm sạch giọng bằng giảm ồn – cho video hướng dẫn, giới thiệu rõ lời.',
+      lead: 'Video hướng dẫn, giới thiệu sản phẩm hay vlog du lịch đều cần một giọng kể rõ ràng trên nền nhạc. Làm đúng thứ tự: làm sạch giọng trước, đặt vào timeline, rồi để nhạc nền tự nhường chỗ cho lời nói.',
+      s: [
+        ['Chuẩn bị giọng thu', { ol: ['Thu giọng bằng điện thoại hoặc micro, mỗi đoạn một file (dễ đặt vào đúng cảnh).', 'Mở file trong tAud: Giảm ồn, Lọc giọng nói (bỏ ù, bỏ rít), Chuẩn hóa âm lượng -16 LUFS.', 'Cắt khoảng lặng đầu và cuối, Lưu thành WAV hoặc MP3.'] }],
+        ['Đặt giọng vào video trong tVid', { ol: ['Đặt đầu đọc (vạch đỏ) tới cảnh cần lời, bấm Âm thanh và chọn file giọng – file nằm ở hàng âm thanh.', 'Kéo khối âm thanh để dời, kéo mép để cắt bớt; chỉnh âm lượng, fade vào / ra ở hàng tùy chọn dưới.', 'Chọn Nhạc nền, tích Nhỏ nhạc khi có tiếng: nhạc tự giảm mỗi khi có lời thuyết minh rồi lên lại.', 'Bật Phụ đề tự động để có luôn phụ đề từ chính giọng thuyết minh.'] }],
+        ['Mẹo cho lời rõ', ['Mức Nhạc nền khoảng 20–30 % là vừa cho video có lời kể.', 'Clip quay có tiếng ồn hiện trường: giảm âm lượng clip xuống để giọng thuyết minh nổi lên.', 'Nghe lại bằng tai nghe trước khi Xuất – lỗi nhỏ về âm lượng dễ lộ trên loa điện thoại.']],
+      ],
+      faq: [['Có thu giọng trực tiếp trong tMediaKit được không?', 'Hiện chưa; hãy thu bằng điện thoại hoặc phần mềm ghi âm rồi kéo thả file vào tVid hay tAud.'], ['Nhỏ nhạc khi có tiếng hoạt động thế nào?', 'tVid dùng giọng thuyết minh và tiếng của clip làm tín hiệu: khi có tiếng nói, nhạc nền tự giảm, hết lời thì nhạc lên lại – không cần vẽ đường âm lượng bằng tay.']],
+      cta: 'tVid + tAud: làm sạch giọng, đặt lời thuyết minh trên timeline, nhạc nền tự nhỏ khi có tiếng.',
+    },
+    en: {
+      slug: 'add-voiceover-narration-to-video', name: 'Add a voiceover to a video',
+      title: 'Add voiceover narration to a video, with music that ducks itself',
+      desc: 'Place narration on the timeline, let background music duck under speech and clean the voice with noise reduction – for clear tutorials and promos.',
+      lead: 'Tutorials, product promos and travel vlogs all need a clear narrating voice over music. Do it in order: clean the voice first, place it on the timeline, then let the music make room for speech by itself.',
+      s: [
+        ['Prepare the recording', { ol: ['Record with a phone or microphone, one file per segment (easier to place on the right scene).', 'Open it in tAud: Noise reduction, Voice filter (removes hum and hiss), Normalize loudness to -16 LUFS.', 'Trim silence at start and end, Save as WAV or MP3.'] }],
+        ['Place the voice in tVid', { ol: ['Move the playhead (red line) to the scene that needs narration, click Audio and choose the voice file – it goes on the audio row.', 'Drag the audio block to move it, drag its edges to trim; set volume and fade in / out on the lower options row.', 'Choose Background music and tick Duck music under speech: the music drops whenever narration plays, then comes back.', 'Turn on Automatic subtitles to get subtitles from the narration itself.'] }],
+        ['Tips for clear speech', ['Background music at about 20–30 % suits narrated videos.', 'Clips with loud location sound: lower the clip volume so the narration stands out.', 'Listen with headphones before Export – small level problems are obvious on phone speakers.']],
+      ],
+      faq: [['Can I record my voice inside tMediaKit?', 'Not yet; record with a phone or recording app, then drag the file into tVid or tAud.'], ['How does Duck music under speech work?', 'tVid uses the narration and clip audio as the trigger: when someone speaks the music drops, when they stop it comes back – no volume curves to draw by hand.']],
+      cta: 'tVid + tAud: clean the voice, place narration on the timeline, music ducks under speech automatically.',
+    },
+  },
+  {
+    id: 'a-fade', topic: 'audio', icon: 'audio-waveform', tool: 'cat-nhac', date: '2026-12-24', rel: ['a-cut', 'a-loud', 'a-mix'],
+    vi: {
+      slug: 'fade-in-fade-out-nhac-mo-dau-ket-thuc-em', name: 'Fade in, fade out cho bài hát',
+      title: 'Fade in, fade out: làm nhạc mở đầu và kết thúc êm, không bị cụt',
+      desc: 'Đoạn nhạc cắt ra bị giật ở đầu, cụt ở cuối? Thêm fade in / fade out đúng độ dài trong tAud cho nhạc chuông, nhạc nền video, nối nhiều bài – kèm mẹo số giây.',
+      lead: 'Cắt một đoạn giữa bài hát thường để lại tiếng “bụp” ở chỗ cắt và kết thúc đột ngột. Fade in (to dần) và fade out (nhỏ dần) là cách đơn giản nhất để đoạn nhạc nghe như được làm chuyên nghiệp.',
+      s: [
+        ['Làm trong tAud', { ol: ['Mở file nhạc trong tMediaKit › tAud.', 'Kéo chuột chọn vài giây đầu, bấm Fade vào; chọn vài giây cuối, bấm Fade ra.', 'Space để nghe lại; chưa vừa ý thì Ctrl+Z hoàn tác và chọn đoạn dài / ngắn hơn.', 'Lưu thành MP3, M4A, FLAC, WAV, OGG hoặc OPUS.'] }],
+        ['Nên fade bao lâu', ['Nhạc chuông, đoạn trích ngắn: fade vào 0,5–1 giây, fade ra 2–3 giây.', 'Nhạc nền video: fade ra 3–5 giây ở cuối video; trong tVid chỉ cần tích Fade nhạc.', 'Nối nhiều bài liền nhau: fade ra bài trước và fade vào bài sau 2–4 giây, rồi Nối thêm file vào cuối.']],
+        ['Làm nhanh trên trình duyệt', ['Công cụ Cắt nhạc online cắt đúng đoạn và có tùy chọn fade đầu / cuối, xuất WAV – file không tải lên máy chủ.']],
+      ],
+      faq: [['Fade có làm giảm chất lượng âm thanh không?', 'Không; fade chỉ đổi âm lượng theo thời gian. Chất lượng phụ thuộc định dạng lưu – WAV / FLAC giữ nguyên, MP3 nén nhẹ.'], ['Fade nhiều bài một lần được không?', 'Fade làm theo từng đoạn đầu / cuối của mỗi bài. Muốn chỉnh âm lượng chung cho nhiều bài, dùng Chuẩn hóa âm lượng hoặc Hàng loạt… (Pro) kèm chuẩn hóa.']],
+      cta: 'tAud: chọn đoạn, Fade vào / Fade ra, nghe lại, hoàn tác thoải mái.',
+    },
+    en: {
+      slug: 'fade-in-fade-out-music-smooth-start-end', name: 'Fade in and fade out a song',
+      title: 'Fade in and fade out: smooth starts and endings for music clips',
+      desc: 'An excerpt that pops at the start and stops dead? Add the right fade in / out in tAud for ringtones, video music and medleys – with timing tips.',
+      lead: 'Cutting a piece out of a song usually leaves a click where you cut and an abrupt ending. A fade in (gradually louder) and fade out (gradually quieter) is the simplest way to make an excerpt sound professionally made.',
+      s: [
+        ['Do it in tAud', { ol: ['Open the song in tMediaKit › tAud.', 'Drag to select the first few seconds and click Fade in; select the last few seconds and click Fade out.', 'Press Space to listen; not right yet? Ctrl+Z undo and select a longer / shorter part.', 'Save as MP3, M4A, FLAC, WAV, OGG or OPUS.'] }],
+        ['How long to fade', ['Ringtones, short excerpts: fade in 0.5–1 s, fade out 2–3 s.', 'Video background music: fade out 3–5 s at the end; in tVid just tick Fade music.', 'Back-to-back songs: fade out the first and fade in the next over 2–4 s, then Append a file.']],
+        ['Quick way in the browser', ['The online Audio cutter cuts the exact part with start / end fade options and exports WAV – the file is not uploaded.']],
+      ],
+      faq: [['Does fading lower the audio quality?', 'No; a fade only changes volume over time. Quality depends on the save format – WAV / FLAC are lossless, MP3 compresses slightly.'], ['Can I fade many songs at once?', 'Fades are applied to the start / end part of each song. To even out volume across many songs, use Normalize loudness or Batch… (Pro) with normalizing.']],
+      cta: 'tAud: select, Fade in / Fade out, listen, undo freely.',
+    },
+  },
+  {
+    id: 'i-frame', topic: 'anh', icon: 'image-down', tool: '', date: '2026-12-24', rel: ['i-crop', 'i-resize', 't-xmenu'],
+    vi: {
+      slug: 'lay-anh-tu-video-chup-khung-hinh-net', name: 'Lấy ảnh từ video',
+      title: 'Lấy ảnh từ video: chụp khung hình nét, đúng độ phân giải gốc',
+      desc: 'Chụp màn hình khi xem video thường mờ và dính thanh điều khiển. Lưu khung hình đúng độ phân giải gốc trong tVid, hoặc chuột phải › Chuyển nhanh sang JPG / PNG.',
+      lead: 'Bạn cần một tấm ảnh từ video để làm ảnh bìa, ảnh đại diện hay in ra. Chụp màn hình lúc phát video cho ảnh nhỏ, dính thanh điều khiển và hay nhoè. Lấy thẳng khung hình từ file video cho ảnh nét như gốc.',
+      s: [
+        ['Chọn đúng khung hình trong tVid', { ol: ['Mở tMediaKit › tVid, Thêm clip là video cần lấy ảnh.', 'Bấm trên timeline để đặt đầu đọc; ← → dời 1 giây, Shift + ← → dời 0,1 giây để chọn đúng lúc nét nhất.', 'Bấm Lưu khung hình, chọn PNG (giữ nguyên chất lượng) hoặc JPG (nhẹ hơn).'] }, { tip: 'Ảnh được lưu đúng độ phân giải gốc của clip (VD 3840 × 2160 với video 4K), đã áp màu, xoay, lật bạn chỉnh cho clip.' }],
+        ['Nhanh hơn: chuột phải trong Explorer', ['Bật menu chuột phải tMediaKit (Cài đặt › Menu chuột phải), chuột phải file video › Chuyển nhanh › Sang JPG hoặc Sang PNG – lấy khung hình đầu tiên, lưu cạnh file gốc.']],
+        ['Sau khi có ảnh', ['Mở trong tPix để cắt theo tỉ lệ (1:1 ảnh đại diện, 16:9 ảnh bìa YouTube), chỉnh sáng, tương phản, độ nét.', 'Ảnh từ video quay đêm hay bị nhiễu: giảm Độ nét sang trái một chút cho mịn hơn.']],
+      ],
+      faq: [['Ảnh lấy từ video có nét bằng ảnh chụp không?', 'Bằng độ phân giải của video: video 4K cho ảnh khoảng 8 MP, video 1080p khoảng 2 MP. Khung hình lúc chuyển động nhanh có thể nhoè – chọn lúc dừng.'], ['Lấy nhiều ảnh liên tiếp được không?', 'Dời đầu đọc rồi Lưu khung hình nhiều lần; hoặc nhờ trợ lý AI qua MCP chuyển các mốc thời gian cần lấy thành ảnh.']],
+      cta: 'tVid: Lưu khung hình đúng độ phân giải gốc; chuột phải › Sang JPG cho việc nhanh.',
+    },
+    en: {
+      slug: 'extract-still-image-from-video-sharp-frame', name: 'Get a still image from a video',
+      title: 'Get a still from a video: sharp frames at full source resolution',
+      desc: 'Screenshots while playing a video are blurry and show the player controls. Save the frame at full resolution in tVid, or right-click › Quick convert to JPG / PNG.',
+      lead: 'You need a still from a video for a cover, a profile picture or a print. A screenshot during playback is small, shows the controls and is often smeared. Taking the frame straight from the video file gives a picture as sharp as the source.',
+      s: [
+        ['Pick the exact frame in tVid', { ol: ['Open tMediaKit › tVid and Add clip with the video.', 'Click the timeline to place the playhead; ← → moves 1 s, Shift + ← → moves 0.1 s to land on the sharpest moment.', 'Click Save frame and choose PNG (lossless) or JPG (smaller).'] }, { tip: 'The image is saved at the clip source resolution (e.g. 3840 × 2160 for 4K video), with the color, rotation and flip you set for the clip.' }],
+        ['Faster: right-click in Explorer', ['Turn on the tMediaKit right-click menu (Settings › Right-click menu), right-click the video › Quick convert › To JPG or To PNG – takes the first frame and saves it next to the original.']],
+        ['Once you have the still', ['Open it in tPix to crop to a ratio (1:1 profile picture, 16:9 YouTube thumbnail) and adjust brightness, contrast and sharpness.', 'Night footage is often noisy: move Sharpness slightly left for a smoother picture.']],
+      ],
+      faq: [['Is a still from a video as sharp as a photo?', 'As sharp as the video resolution: 4K video gives about 8 MP, 1080p about 2 MP. Frames during fast motion may blur – pick a still moment.'], ['Can I grab several frames in a row?', 'Move the playhead and Save frame again; or ask an AI assistant via MCP to turn the times you need into images.']],
+      cta: 'tVid: Save frame at full source resolution; right-click › To JPG for quick jobs.',
     },
   },
 ];
