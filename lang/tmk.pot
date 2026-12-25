@@ -2026,11 +2026,11 @@ msgstr ""
 msgid "Dữ liệu"
 msgstr ""
 
-#: src/tmk_settings.pas:385 src/tmk_settings.pas:1217
+#: src/tmk_settings.pas:385 src/tmk_settings.pas:1216
 msgid "Dữ liệu lưu tại: "
 msgstr ""
 
-#: src/tmk_settings.pas:385 src/tmk_settings.pas:1217
+#: src/tmk_settings.pas:385 src/tmk_settings.pas:1216
 msgid "  (portable – cạnh file exe)"
 msgstr ""
 
@@ -2335,46 +2335,46 @@ msgid "Ủng hộ tinsoftware"
 msgstr ""
 
 #: src/tmk_settings.pas:1193
-msgid "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"
+msgid "(cà phê giúp code chạy nhanh hơn)"
 msgstr ""
 
 #: src/tmk_settings.pas:1205
 msgid "Hướng dẫn"
 msgstr ""
 
-#: src/tmk_settings.pas:1212
+#: src/tmk_settings.pas:1211
 msgid "Hướng dẫn dòng lệnh"
 msgstr ""
 
-#: src/tmk_settings.pas:1215
+#: src/tmk_settings.pas:1214
 msgid "Quyền riêng tư"
 msgstr ""
 
-#: src/tmk_settings.pas:1219
+#: src/tmk_settings.pas:1218
 msgid "Chính sách quyền riêng tư"
 msgstr ""
 
-#: src/tmk_settings.pas:1221
+#: src/tmk_settings.pas:1220
 msgid "Điều khoản sử dụng"
 msgstr ""
 
-#: src/tmk_settings.pas:1224
+#: src/tmk_settings.pas:1223
 msgid "Bản quyền nội dung"
 msgstr ""
 
-#: src/tmk_settings.pas:1227
+#: src/tmk_settings.pas:1226
 msgid "Phím tắt"
 msgstr ""
 
-#: src/tmk_settings.pas:1228
+#: src/tmk_settings.pas:1227
 msgid "F1 hướng dẫn · Ctrl+, cài đặt · Esc về màn hình chính · Ctrl+S lưu project · Space phát / dừng · S tách clip (tVid)"
 msgstr ""
 
-#: src/tmk_settings.pas:1231
+#: src/tmk_settings.pas:1230
 msgid "Dòng lệnh: tMediaKit-cli --help · Công cụ: ffmpeg, whisper.cpp, FluidSynth (tự tải khi cần), Demucs (tùy chọn)."
 msgstr ""
 
-#: src/tmk_settings.pas:1233
+#: src/tmk_settings.pas:1232
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC) · soundfont GeneralUser GS (S. Christian Collins)."
 msgstr ""
 
