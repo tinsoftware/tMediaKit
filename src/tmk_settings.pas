@@ -899,7 +899,7 @@ begin
       if not st.Installed then
         Continue;
       any := True;
-      if McpClientInstall(i, McpCliExe, [], msg) then
+      if McpClientInstall(i, McpCliExe, McpExtraArgs, msg) then
         res := res + '✓ ' + MCP_CLIENTS[i].Name + LineEnding
       else
         res := res + '✗ ' + MCP_CLIENTS[i].Name + ': ' + msg + LineEnding;
@@ -926,7 +926,7 @@ begin
   if TComponent(Sender).Tag mod 10 = 1 then
     ok := McpClientUninstall(i, msg)
   else
-    ok := McpClientInstall(i, McpCliExe, [], msg);
+    ok := McpClientInstall(i, McpCliExe, McpExtraArgs, msg);
   RefreshMcp;
   if ok then
     MessageDlg(AppName, MCP_CLIENTS[i].Name + ': ' + IfThen(TComponent(Sender).Tag mod 10 = 1, _('đã gỡ'), _('đã thêm')) +

@@ -35,6 +35,7 @@ type
     FSelIdx: Integer;
     FPxPerSec: Double;
     FViewA: Double;
+    FUserZoom: Boolean;   // người dùng đã lăn chuột phóng to – sửa timeline không đặt lại khung nhìn
     FDrag: TTlDrag;
     FDragX: Integer;
     FOrigA, FOrigB, FOrigC: Double;
@@ -58,6 +59,8 @@ type
   public
     constructor Create(AOwner: TComponent); override;
     procedure Changed;
+    { project mới mở / nhập: vừa khung cả timeline (bỏ mức phóng to cũ) }
+    procedure ResetView;
     procedure SetHead(T: Double);
     procedure Select(K: TTlHit; I: Integer);
     property Proj: PVidProject read FProj write FProj;
@@ -94,6 +97,8 @@ type
     FPending: TStringList;     // file chờ thêm (sau khi tải ffmpeg)
     FLock: Boolean;
     FSubsTmp: TVidTexts;
+    FSubsBase: string;            // phụ đề tự động: tên tạm + lệnh tách tiếng dựng sẵn trên luồng giao diện
+    FSubsArgs: TStringArray;
     FOut, FPreview, FImportFile: string;
     FGpuUsed: Boolean;
     FFmt: TExportFmt;
@@ -203,6 +208,7 @@ begin
   d := Max(10, ProjDur(FProj^));
   FPxPerSec := (Width - S(24)) / d;
   FViewA := 0;
+  FUserZoom := False;
 end;
 
 procedure TTimeline.Resize;
@@ -301,6 +307,12 @@ begin
   end;
 end;
 
+procedure TTimeline.ResetView;
+begin
+  Fit;
+  Invalidate;
+end;
+
 procedure TTimeline.Changed;
 begin
   if FProj <> nil then
@@ -310,7 +322,9 @@ begin
     if FSelKind = thNone then
       FSelIdx := -1;
   end;
-  Fit;
+  // giữ mức phóng to của người dùng khi sửa (kéo mép, đổi tùy chọn); chỉ vừa khung lại khi chưa phóng to
+  if not FUserZoom then
+    Fit;
   Invalidate;
 end;
 
@@ -520,13 +534,14 @@ begin
     for i := 0 to High(FProj^.Clips) do
     begin
       ItemSpan(thClip, i, a, b);
-      if Abs(X - XOf(b)) <= S(EDGE) then
+      // chỗ hai clip giáp nhau: bên trái mép → đuôi clip trước, bên phải → đầu clip sau (trước đây chỉ cắt được đầu clip 1)
+      if (Abs(X - XOf(b)) <= S(EDGE)) and ((X <= XOf(b)) or (i = High(FProj^.Clips))) then
       begin
         FSelKind := thClip;
         FSelIdx := i;
         FDrag := tdClipOut;
       end
-      else if (Abs(X - XOf(a)) <= S(EDGE)) and (FDrag = tdNone) then
+      else if (Abs(X - XOf(a)) <= S(EDGE)) and ((X >= XOf(a)) or (i = 0)) then
       begin
         FSelKind := thClip;
         FSelIdx := i;
@@ -612,9 +627,9 @@ begin
         begin
           // ảnh: kéo mép nào cũng là đổi thời lượng hiển thị
           if FDrag = tdClipOut then
-            c^.OutT := Max(0.2, FOrigB + dt)
+            c^.OutT := Max(c^.InT + 0.2, FOrigB + dt)
           else
-            c^.OutT := Max(0.2, FOrigB - dt);
+            c^.OutT := Max(c^.InT + 0.2, FOrigB - dt);   // ảnh đã tách có InT > 0
         end
         else if FDrag = tdClipOut then
         begin
@@ -700,6 +715,7 @@ begin
     FPxPerSec := Min(400, FPxPerSec * 1.4)
   else
     FPxPerSec := Max(0.5, FPxPerSec / 1.4);
+  FUserZoom := True;
   FViewA := Max(0, t - (MousePos.X - S(12)) / FPxPerSec);
   Invalidate;
 end;
@@ -1090,23 +1106,33 @@ begin
     thClip:
       with FProj.Clips[c] do
       begin
-        if IsImage then
+        // chỉ ghi đúng tùy chọn vừa đổi: giá trị nhập từ project khác (tốc độ ×3, chuyển cảnh 0,4 s, âm lượng 0,7…) không
+        // khớp mục nào của ô chọn sẽ không bị đặt lại khi người dùng chỉ đổi một tùy chọn khác
+        if Sender = CbSpeed then
         begin
-          // ảnh: tốc độ đổi thời lượng hiển thị
-          if Sender = CbSpeed then
-            OutT := IMAGE_SEC / SPEEDS[Max(0, CbSpeed.ItemIndex)];
-        end
-        else
-          Speed := SPEEDS[Max(0, CbSpeed.ItemIndex)];
-        Vol := VOLS[Max(0, CbVol.ItemIndex)];
-        Trans := TRANS_NAMES[Max(0, CbTrans.ItemIndex)];
-        TransDur := TRANSDURS[Max(0, CbTransDur.ItemIndex)];
-        Bright := BRIGHTS[Max(0, CbBright.ItemIndex)];
-        Contrast := CONTRASTS[Max(0, CbContrast.ItemIndex)];
-        Sat := SATS[Max(0, CbSat.ItemIndex)];
-        Rotate := ROTATES[Max(0, CbRotate.ItemIndex)];
-        FlipH := ChkFlip.Checked;
-        Zoom := ChkZoom.Checked and IsImage;
+          if IsImage then
+            OutT := InT + IMAGE_SEC / SPEEDS[Max(0, CbSpeed.ItemIndex)]   // ảnh: tốc độ đổi thời lượng hiển thị
+          else
+            Speed := SPEEDS[Max(0, CbSpeed.ItemIndex)];
+        end;
+        if Sender = CbVol then
+          Vol := VOLS[Max(0, CbVol.ItemIndex)];
+        if Sender = CbTrans then
+          Trans := TRANS_NAMES[Max(0, CbTrans.ItemIndex)];
+        if Sender = CbTransDur then
+          TransDur := TRANSDURS[Max(0, CbTransDur.ItemIndex)];
+        if Sender = CbBright then
+          Bright := BRIGHTS[Max(0, CbBright.ItemIndex)];
+        if Sender = CbContrast then
+          Contrast := CONTRASTS[Max(0, CbContrast.ItemIndex)];
+        if Sender = CbSat then
+          Sat := SATS[Max(0, CbSat.ItemIndex)];
+        if Sender = CbRotate then
+          Rotate := ROTATES[Max(0, CbRotate.ItemIndex)];
+        if Sender = ChkFlip then
+          FlipH := ChkFlip.Checked;
+        if Sender = ChkZoom then
+          Zoom := ChkZoom.Checked and IsImage;
         CbTransDur.Enabled := (c > 0) and (Trans <> '');
       end;
     thText:
@@ -1122,18 +1148,21 @@ begin
       with FProj.Overlays[c] do
       begin
         p := CbOverPos.ItemIndex;
-        if p >= 0 then
+        if (Sender = CbOverPos) and (p >= 0) then
         begin
           X := OVERXS[p];
           Y := OVERYS[p];
         end;
-        W := OVERSIZES[Max(0, CbOverSize.ItemIndex)];
+        if Sender = CbOverSize then
+          W := OVERSIZES[Max(0, CbOverSize.ItemIndex)];
       end;
     thAudio:
       with FProj.Audios[c] do
       begin
-        Vol := VOLS[Max(0, CbAudVol.ItemIndex)];
-        Fade := ChkAudFade.Checked;
+        if Sender = CbAudVol then
+          Vol := VOLS[Max(0, CbAudVol.ItemIndex)];
+        if Sender = ChkAudFade then
+          Fade := ChkAudFade.Checked;
       end;
   else
     Exit;
@@ -1474,6 +1503,7 @@ begin
     FProjFile := FN;
     RecentAdd(mdVid, FN);
     ClearHist;
+    Tl.ResetView;
     Tl.Select(thNone, -1);
     SyncOpts;
     Changed;
@@ -1582,6 +1612,7 @@ begin
   FProjFile := '';
   RecentAdd(mdVid, FImportFile);
   ClearHist;
+  Tl.ResetView;
   Tl.Select(thNone, -1);
   SyncOpts;
   Changed;
@@ -1802,6 +1833,9 @@ end;
 
 procedure TVidView.SubsAfterWhisper(Sender: TObject);
 begin
+  // dựng lệnh ở đây (luồng giao diện) – luồng nền không đọc FProj trong lúc người dùng có thể đang sửa timeline
+  FSubsBase := TempName('');
+  FSubsArgs := ExportArgsEx(FProj, FSubsBase + '.wav', '', '', False, False, efWav16k, 0, 0);
   RunWork(@SubsWork, _('Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)'), @SubsDone);
 end;
 
@@ -1810,10 +1844,10 @@ var
   base, wav, err, o: string;
   mi, thr: Integer;
 begin
-  base := TempName('');
+  base := FSubsBase;
   wav := base + '.wav';
   try
-    if not FFRun(ExportArgsEx(FProj, wav, '', '', False, False, efWav16k, 0, 0), err) then
+    if not FFRun(FSubsArgs, err) then
       raise Exception.Create(_('Không tách được tiếng: ') + err);
     mi := WhisperModelAny;
     if mi < 0 then
@@ -1894,7 +1928,7 @@ begin
   StopPlay;
   t := Min(Tl.Head, Max(0, ProjDur(FProj) - 1));
   FPreview := TempName('.mp4');
-  RunFF(MakeArgs(FPreview, True, False, efMp4, t, 8), t + 8, _('Đang dựng bản xem thử 8 giây'), @PreviewDone);
+  RunFF(MakeArgs(FPreview, True, False, efMp4, t, 8), Min(8, Max(0.5, ProjDur(FProj) - t)), _('Đang dựng bản xem thử 8 giây'), @PreviewDone);
 end;
 
 procedure TVidView.PreviewDone(Ok: Boolean; const Err: string);
@@ -2146,7 +2180,7 @@ begin
     fn := fn + '.png';
   Screen.Cursor := crHourGlass;
   try
-    if GrabFrame(FProj.Clips[i].Src, st, ClipVf(FProj.Clips[i]), 7680, 4320, fn, err) then
+    if GrabFrame(FProj.Clips[i].Src, st, ClipVf(FProj.Clips[i]), 0, 0, fn, err) then   // 0, 0 = đúng độ phân giải gốc (trước đây phóng lên 8K)
       SetStatus(_('Đã lưu khung hình: ') + fn)
     else
       Fail(_('Không lưu được khung hình: ') + err);

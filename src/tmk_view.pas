@@ -77,6 +77,8 @@ type
     destructor Destroy; override;
     { có việc nền (ffmpeg, whisper, tải công cụ) đang chạy – cửa sổ chính hỏi trước khi Di chuyển… / thoát }
     function JobRunning: Boolean;
+    { có việc đang chạy hoặc thay đổi chưa lưu – CanLeave sẽ hỏi }
+    function HasPending: Boolean;
     { mở file được kéo thả / chọn từ màn hình chính }
     procedure OpenFile(const FN: string); virtual;
     { kéo thả: chế độ này dùng được file FN không (đang ở chế độ này thì thả vào là dùng luôn, không chuyển chế độ) }
@@ -559,6 +561,11 @@ begin
     FOnHome(Self);
     Result := True;
   end;
+end;
+
+function TModeView.HasPending: Boolean;
+begin
+  Result := Busy or FDirty;
 end;
 
 function TModeView.CanLeave: Boolean;

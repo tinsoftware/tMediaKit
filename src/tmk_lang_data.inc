@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1561] of string = (
+  EMB_EN: array[0..1569] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -540,6 +540,8 @@ const
     'Could not check for updates: ',
     'Không kết nối được máy chủ kích hoạt (%s). Máy không ra Internet thì dùng mã offline.',
     'Cannot reach the activation server (%s). If this computer has no Internet access, use an offline key.',
+    'Không lưu đè được ảnh %s – dùng Lưu bản sao (JPG / PNG / WebP / AVIF).',
+    '%s images cannot be overwritten – use Save a copy (JPG / PNG / WebP / AVIF).',
     'Không lưu được khung hình: ',
     'Could not save frame: ',
     'Không lưu được ảnh: ',
@@ -718,6 +720,8 @@ const
     'The lyrics have no timing – use Auto-sync lyrics or Sync with Space first.',
     'Lời thường',
     'Plain lyrics',
+    'Lời đã thay đổi trong lúc canh – bỏ kết quả. Bấm Tự canh lời lần nữa.',
+    'The lyrics changed while syncing – result discarded. Click Auto-sync lyrics again.',
     'Menu chuột phải',
     'Right-click menu',
     'Menu chuột phải chỉ có trên Windows.',
@@ -832,8 +836,8 @@ const
     'Circle open',
     'Mở ảnh',
     'Open image',
-    'Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, đổi định dạng và kích thước hàng loạt.',
-    'Instant image viewing, crop, rotate, color adjust, add text, batch resize and convert.',
+    'Mở ảnh tức thì, cắt, xoay, chỉnh màu, bộ lọc, viền, đổi định dạng và kích thước hàng loạt.',
+    'Instant image viewing, crop, rotate, color adjust, filters, border, batch convert and resize.',
     'Mục lục',
     'Contents',
     'Nghe chậm ×0,75',
@@ -918,6 +922,8 @@ const
     'Subtitles',
     'Phụ đề tự động',
     'Auto subtitles',
+    'Project chưa có clip nào (cần ít nhất một video hoặc ảnh).',
+    'The project has no clips (at least one video or image is needed).',
     'Project karaoke',
     'Karaoke project',
     'Project không có clip hình nào đọc được.',
@@ -1010,6 +1016,8 @@ const
     'Media info',
     'Thông tin media…',
     'Media info…',
+    'Thông tin ảnh (EXIF: ngày chụp, vị trí) có thể không được giữ.',
+    'Photo info (EXIF: date taken, location) may not be kept.',
     'Thư mục %s không trống – chọn thư mục trống hoặc chưa có.',
     'Folder %s is not empty – choose an empty or new folder.',
     'Thư mục %s đã có tệp khác (không phải %s).',

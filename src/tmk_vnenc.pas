@@ -199,8 +199,8 @@ begin
     Result := veVni
   else if markHits * 3 >= high then
     Result := veCp1258
-  else if tcvnHits * 10 >= high * 8 then
-    Result := veTcvn3;
+  else if (tcvnHits * 10 >= high * 8) and ((letters >= 12) or (high >= 2)) then
+    Result := veTcvn3;   // chuỗi ngắn chỉ một chữ có dấu (VD "Café", "Señor" trong tên bài KFN) → giữ Windows-1252
 end;
 
 { UTF-8 chỉ gồm chữ Windows-1252 → lại thành byte (False nếu có chữ ngoài bảng – Unicode tiếng Việt thật) }

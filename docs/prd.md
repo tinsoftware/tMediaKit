@@ -47,6 +47,21 @@ dùng phổ thông; mở được project của phần mềm quen thuộc để 
 
 ## Việc còn mở
 
+- **Tối ưu (rà soát 12/2026 – cần sửa cấu trúc, làm lần sau):**
+  - Probe / GrabFrame còn chạy trên luồng giao diện (tVid thêm clip, khung xem trước; tKar mở nhạc; tPix xem trước mỗi lần kéo
+    thanh trượt) – chuyển sang luồng nền + bộ nhớ đệm theo (đường dẫn, giờ sửa); tPix dựng một bản xem trước ~1600 px rồi lọc trên đó.
+  - Xuất / xem thử tVid, tKar: `-ss` sau `-i` nên càng về cuối càng chậm, mỗi clip giải mã từ đầu file – tua trước `-i`, dựng
+    project con cho đoạn xem thử 8 / 20 giây.
+  - Clip nhiều đoạn: đệm audio / video mỗi clip đúng độ dài (`apad,atrim` · `tpad,trim`) để tiếng hình không lệch dần.
+  - Huỷ được việc whisper / Demucs / tải công cụ (TWorker chưa có cờ huỷ – đóng app phải chờ); nút Dừng ở thanh trạng thái.
+  - tAud: Cắt / Im lặng dùng `atrim + concat` cho chính xác từng mẫu; đọc đỉnh sóng trực tiếp từ WAV, đo lại khi phóng to.
+  - tKar: hoàn tác (trước Tự canh lời, canh Space, dời giờ); dời giờ từ câu đang chọn; canh theo `vocals.wav` của Demucs;
+    sửa ô lời → khớp câu theo nội dung (đang khớp theo số thứ tự dòng).
+  - Di chuyển… chép thư mục trên luồng giao diện; chuyển nhanh nhiều file mở nhiều cửa sổ cùng lúc (gom một hàng đợi).
+- **Tính năng gợi ý:** chèn chữ / logo vào ảnh (tPix), kéo khung để cắt ảnh, giữ phím xem ảnh gốc; xuất karaoke dọc 9:16;
+  tVid: kéo ngang timeline, hít vào đầu đọc / mép clip, ảnh thu nhỏ trên hàng clip, đóng băng khung hình, mờ đầu / cuối video,
+  xuất một đoạn; MCP `image_edit`; menu chuột phải chỉ hiện với file media (`AppliesTo`).
+
 - **Xem trước thời gian thực** (`tmk_player`: mpv nhúng `--wid` + JSON IPC) – cổng bản 1.0 (1080p ≥ 25 khung/giây).
   Hiện xem trước bằng ảnh tĩnh + ffplay.
 - **Tách giọng AI đóng gói sẵn** (demucs.cpp / ONNX, app tự tải như ffmpeg) thay cho `pip install demucs`; kiểm tra giấy phép

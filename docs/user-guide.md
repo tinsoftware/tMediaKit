@@ -74,7 +74,7 @@ Every dialog closes with **Esc**.
 | Color filter | Black & white, Sepia, Vintage, Strong contrast, Cross process, Lighter, Negative |
 | Vignette, border | **Vignette**; thin / thick **White border** (relative to the long edge) |
 | Resize | Long edge 3840 … 800 px |
-| Save | **Save a copy** (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or **Overwrite** the original |
+| Save | **Save a copy** (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or **Overwrite** the original (JPG, PNG, WebP, BMP, AVIF only – use Save a copy for animated GIF, HEIC, RAW; EXIF info may not be kept) |
 | Batch | **Batch…** → folder → format. The current edits apply to every image; output goes to a `tMediaKit` subfolder |
 
 ## 4. tAud – edit audio
@@ -93,7 +93,7 @@ Every dialog closes with **Esc**.
 ## 5. tKar – make karaoke
 
 1. **Open music.**
-2. **Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics**: `.txt`, `.lrc` (incl. enhanced), `.srt`,
+2. **Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics**: `.txt`, `.lrc` (incl. enhanced, compressed multi-timestamp lines and `[offset:]`), `.srt` (end times kept, `<i>` tags removed),
    `.ass` / `.ssa` (Aegisub, word timing kept), `.ksc` (Kara Title Maker / Sayatoo, experimental), `.kar` / `.mid` (MIDI lyrics,
    RIFF-wrapped files too – if the MIDI has no audio the app offers to render it with FluidSynth, a one-time ~35 MB download),
    `.kfn` (KaraFun: lyrics with syllable timing, music and background from the package; **encrypted** KFN files are not opened –
@@ -192,7 +192,9 @@ assistant and open it again. Each row has **Add / fix** and **Remove**; below ar
   project, render a karaoke video / export the backing track, import & render tVid projects, convert / cut media, tool status, install
   ffmpeg.
 - **Safety:** only creates new files – existing files are never overwritten (unless you agree) and nothing is deleted. Add
-  `--mcp-roots "D:\Media"` to args to limit the folders it may read / write. Every call is logged in `mcp-log.csv` (**Open MCP log**).
+  `--mcp-roots "D:\Media"` to args (or `tMediaKit-cli --mcp-install all --mcp-roots "D:\Media"`) to limit the folders it may read /
+  write – media files referenced inside projects must be inside the limit too, and symlinks pointing outside are blocked. The limit is
+  kept when you click Add / fix in Settings or Move… the install folder. Every call is logged in `mcp-log.csv` (**Open MCP log**).
   File names, durations and lyrics returned to the assistant go to that AI provider; videos, music and images are not sent.
 
 ### Pro

@@ -43,6 +43,8 @@ type
     FTapBase: Double;
     // việc nền
     FMatched: Integer;
+    FAlignLines: TKarLines;   // tự canh lời: bản sao riêng cho luồng nền (người dùng vẫn sửa được FP.Lines)
+    FAlignText, FAlignLang, FAlignAudio: string;
     FOut, FPreview, FMidiSrc, FMidiWav: string;
     FCdg, FCdgAudio, FCdgOut: string;   // CD+G (MP3+G) → MP4
     FBatch: TStringList;
@@ -964,7 +966,23 @@ begin
 end;
 
 procedure TKarView.AutoAfterWhisper(Sender: TObject);
+var
+  i: Integer;
 begin
+  // bản sao sâu của lời (mảng chữ của từng câu cũng chép riêng) – luồng nền chỉ đụng bản sao này
+  SetLength(FAlignLines, Length(FP.Lines));
+  for i := 0 to High(FP.Lines) do
+  begin
+    FAlignLines[i] := FP.Lines[i];
+    FAlignLines[i].Words := Copy(FP.Lines[i].Words);
+  end;
+  FAlignText := KarToText(FP.Lines);
+  FAlignAudio := FP.Audio;
+  // lời có dấu tiếng Việt → báo whisper là tiếng Việt; để "auto" thì whisper đoán theo 30 giây đầu (thường là nhạc dạo) hay sai
+  if NormWord(FAlignText, True) <> NormWord(FAlignText, False) then
+    FAlignLang := 'vi'
+  else
+    FAlignLang := 'auto';
   RunWork(@AutoWork, _('Đang nghe bài hát và canh lời (có thể mất vài phút)'), @AutoDone);
 end;
 
@@ -977,7 +995,7 @@ begin
   base := TempName('');
   wav := base + '.wav';
   // giọng đã tách (Demucs) nghe rõ hơn nhạc trộn – có thì dùng
-  src := FP.Audio;
+  src := FAlignAudio;
   try
     if not FFRun(['-i', src, '-vn', '-ac', '1', '-ar', '16000', '-af', 'highpass=f=120,lowpass=f=5000',
       '-c:a', 'pcm_s16le', wav], o) then
@@ -986,13 +1004,13 @@ begin
     if mi < 0 then
       mi := 1;
     thr := Max(2, Min(8, TThread.ProcessorCount));
-    if RunCapture(WhisperExe, ['-m', WhisperModelPath(mi), '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
+    if RunCapture(WhisperExe, ['-m', WhisperModelPath(mi), '-f', wav, '-l', FAlignLang, '-t', IntToStr(thr), '-ml', '1', '-sow',
       '-oj', '-of', base], o, 0) <> 0 then
       raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
     r := AsrFromWhisperJson(base + '.json');
     if Length(r) = 0 then
       raise Exception.Create(_('Không nhận ra lời hát nào trong bài.'));
-    FMatched := KarAlign(FP.Lines, r);
+    FMatched := KarAlign(FAlignLines, r);
   finally
     DeleteFile(wav);
     DeleteFile(base + '.json');
@@ -1008,6 +1026,14 @@ begin
     Fail(Err);
     Exit;
   end;
+  // lời đã bị sửa trong lúc canh → không áp kết quả lên dòng khác
+  if KarToText(FP.Lines) <> FAlignText then
+  begin
+    Fail(_('Lời đã thay đổi trong lúc canh – bỏ kết quả. Bấm Tự canh lời lần nữa.'));
+    Exit;
+  end;
+  FP.Lines := FAlignLines;
+  FAlignLines := nil;
   KarFillTimes(FP.Lines, FP.Duration);
   n := 0;
   for i := 0 to High(FP.Lines) do

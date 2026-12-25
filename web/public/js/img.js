@@ -35,6 +35,8 @@ async function one(file, type, q, max, rot) {
 
 go.onclick = async () => {
   const type = $('ifm').value, q = Math.min(1, Math.max(0.4, (+$('iq').value || 85) / 100)), max = +$('isz').value || 0, rot = +$('irt').value || 0;
+  // giải phóng ảnh xem trước của lần trước (object URL giữ bộ nhớ tới khi revoke)
+  for (const im of list.querySelectorAll('img')) URL.revokeObjectURL(im.src);
   list.innerHTML = '';
   results = [];
   go.disabled = true;
@@ -45,7 +47,8 @@ go.onclick = async () => {
     try {
       const blob = await one(file, type, q, max, rot);
       if (!blob) throw new Error('encode');
-      const name = `${baseName(file.name)}.${EXT[type]}`;
+      // đuôi theo định dạng thật trình duyệt trả về (Safari có thể trả PNG khi xin WebP)
+      const name = `${baseName(file.name)}.${EXT[blob.type] || EXT[type]}`;
       results.push([blob, name]);
       before += file.size;
       after += blob.size;

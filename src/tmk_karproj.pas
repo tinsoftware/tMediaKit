@@ -65,7 +65,7 @@ function KarProjStyle(const P: TKarProject): TKarStyle;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser, zipper;
+  StrUtils, Math, fpjson, jsonparser, zipper, tmk_media;
 
 function DotFS: TFormatSettings;
 begin
@@ -251,7 +251,7 @@ begin
   Result := 'aresample=44100';
   if (P.Vocal = VOCAL_FILTER) or ((P.Vocal = VOCAL_BEAT) and (KarAudioSource(P) = P.Audio)) then
     // trừ kênh giữa: chỉ có nghĩa với bản stereo – đưa về 2 kênh trước để file mono không làm lỗi bộ lọc
-    Result := Result + ',aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c1-c0';
+    Result := Result + ',aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c0-c1';
   tempo := P.Tempo;
   if tempo <= 0 then
     tempo := 1;
@@ -307,10 +307,7 @@ end;
 { đường dẫn trong bộ lọc ffmpeg: C:\a b\x.ass → 'C\:/a b/x.ass' }
 function FPath(const S: string): string;
 begin
-  Result := StringReplace(S, '\', '/', [rfReplaceAll]);
-  Result := StringReplace(Result, ':', '\:', [rfReplaceAll]);
-  Result := StringReplace(Result, '''', '\''', [rfReplaceAll]);
-  Result := '''' + Result + '''';
+  Result := FilterPath(S);   // thoát 2 tầng – tmk_media
 end;
 
 function ToArr(A: TStringList): TStringArray;

@@ -42,7 +42,7 @@ TR	Độ nét	Kéo sang phải để làm nét, sang trái để làm mờ
 TR	Bộ lọc màu	Đen trắng, Nâu cổ điển, Hoài cổ, Tương phản mạnh, Phim màu, Sáng nhẹ, Âm bản
 TR	Tối góc, viền	**Tối góc ảnh**; **Viền trắng** mảnh / dày (theo cạnh dài)
 TR	Đổi kích thước	Chọn cạnh dài 3840 … 800 px
-TR	Lưu	**Lưu bản sao** (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc **Lưu đè** ảnh gốc
+TR	Lưu	**Lưu bản sao** (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc **Lưu đè** ảnh gốc (chỉ JPG, PNG, WebP, BMP, AVIF – GIF động, HEIC, RAW thì dùng Lưu bản sao; thông tin EXIF có thể không được giữ)
 TR	Hàng loạt	**Hàng loạt…** → chọn thư mục → định dạng. Chỉnh sửa đang chọn áp cho mọi ảnh; kết quả ở thư mục con `tMediaKit`
 /T
 P	Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đặt lại** để bỏ mọi chỉnh sửa.
@@ -59,7 +59,7 @@ P	**Hàng loạt…** chuyển cả thư mục sang một định dạng, có th
 H2	5-tkar--làm-karaoke	5. tKar – Làm karaoke
 OL	1.	**Mở nhạc** (MP3, FLAC, M4A… hoặc video).
 OL	2.	**Lời:** dán vào ô bên trái, **mỗi câu một dòng**; hoặc **Mở lời** từ:
-LI2	`.txt`, `.lrc` (cả LRC nâng cao), `.srt`;
+LI2	`.txt`, `.lrc` (cả LRC nâng cao, LRC rút gọn nhiều mốc trên một dòng, thẻ `[offset:]`), `.srt` (lấy cả giờ kết thúc, bỏ thẻ `<i>`…);
 LI2	`.ass` / `.ssa` (Aegisub – giữ nguyên thời gian từng chữ);
 LI2	`.ksc` (Kara Title Maker / Sayatoo – thử nghiệm);
 LI2	`.kar` / `.mid` (lời trong file MIDI, cả file bọc RIFF). File MIDI chưa có nhạc thì app hỏi để **phát MIDI ra âm thanh** bằng FluidSynth (tải một lần khoảng 35 MB);
@@ -128,7 +128,7 @@ H3	trợ-lý-ai-mcp	Trợ lý AI (MCP)
 P	Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời. **Cài đặt › Trợ lý AI (MCP) › Thêm vào mọi trợ lý AI có trên máy**: tMediaKit tự ghi đúng tệp cấu hình (Claude Desktop cả bản Microsoft Store, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), sao lưu tệp cũ, tự sửa tệp lỗi. Xong thì **thoát hẳn** trợ lý AI rồi mở lại. Mỗi dòng có **Thêm / sửa** và **Gỡ**; phía dưới có cách tự sửa tay từng bước và câu hỏi mẫu.
 LI	Hỏi bằng lời và nêu rõ đường dẫn: *"Làm video karaoke từ D:\Karaoke\bai.mp3 và lời bai.lrc"*, *"Cắt giây 30–60 của song.mp3 thành MP3 mới"*, *"Đổi ảnh IMG_0001.HEIC sang JPG rộng tối đa 1920 px"*, *"Nhập project Premiere phim.xml rồi xuất MP4"*.
 LI	Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project karaoke, dựng video karaoke / xuất beat, nhập & dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg.
-LI	**An toàn:** chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm `--mcp-roots "D:\Media"` vào args để giới hạn thư mục được đọc / ghi. Mỗi lần gọi ghi vào `mcp-log.csv` (nút **Mở nhật ký MCP**). Tên file, thời lượng, lời bài hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.
+LI	**An toàn:** chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm `--mcp-roots "D:\Media"` vào args (hoặc `tMediaKit-cli --mcp-install all --mcp-roots "D:\Media"`) để giới hạn thư mục được đọc / ghi – cả file media nằm trong project cũng phải ở trong giới hạn, liên kết tượng trưng trỏ ra ngoài bị chặn. Giới hạn được giữ khi bấm Thêm / sửa trong Cài đặt hoặc Di chuyển… thư mục cài. Mỗi lần gọi ghi vào `mcp-log.csv` (nút **Mở nhật ký MCP**). Tên file, thời lượng, lời bài hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.
 H3	bản-pro	Bản Pro
 P	Dùng thử Pro 30 ngày; sau đó các tính năng sau cần mã kích hoạt (TMK-… hoặc mã trọn bộ tKit TKS-…):
 LI	**Xuất video 2K / 4K** (bản miễn phí xuất tới 1080p);

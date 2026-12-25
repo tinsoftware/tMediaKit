@@ -285,7 +285,8 @@ function WhisperModelAny: Integer;
 var
   i: Integer;
 begin
-  for i := 0 to High(WHISPER_FILES) do
+  // mô hình lớn nhất đã có (base < small < turbo) – nhận dạng chính xác hơn
+  for i := High(WHISPER_FILES) downto 0 do
     if WhisperModelReady(i) then
       Exit(i);
   Result := -1;

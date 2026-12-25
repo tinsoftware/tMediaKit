@@ -251,9 +251,9 @@ end;
 
 procedure KarFillTimes(var L: TKarLines; Duration: Double);
 var
-  i, j, total, acc: Integer;
-  a, b, nxt: Double;
-  allT0: Boolean;
+  i, j, k, m, total, acc: Integer;
+  a, b, nxt, ea, eb: Double;
+  allT0, partial: Boolean;
 begin
   for i := 0 to High(L) do
   begin
@@ -292,6 +292,40 @@ begin
           else
             L[i].Words[j].T1 := Max(b, L[i].Words[j].T0 + 0.2);
         end;
+      Continue;
+    end;
+    // có mốc một số chữ (VD dừng canh từng chữ giữa câu): giữ mốc đã gõ, chỉ chia đoạn chữ chưa có mốc
+    partial := False;
+    for j := 1 to High(L[i].Words) do
+      if L[i].Words[j].T0 >= 0 then
+        partial := True;
+    if partial then
+    begin
+      j := 0;
+      while j <= High(L[i].Words) do
+      begin
+        k := j + 1;
+        while (k <= High(L[i].Words)) and (L[i].Words[k].T0 < 0) do
+          Inc(k);
+        ea := L[i].Words[j].T0;
+        if k <= High(L[i].Words) then
+          eb := L[i].Words[k].T0
+        else
+          eb := b;
+        if eb <= ea then
+          eb := ea + 0.2 * (k - j);
+        total := 0;
+        for m := j to k - 1 do
+          Inc(total, Max(1, Length(L[i].Words[m].Text)));
+        acc := 0;
+        for m := j to k - 1 do
+        begin
+          L[i].Words[m].T0 := ea + (eb - ea) * acc / total;
+          Inc(acc, Max(1, Length(L[i].Words[m].Text)));
+          L[i].Words[m].T1 := ea + (eb - ea) * acc / total;
+        end;
+        j := k;
+      end;
       Continue;
     end;
     // chỉ có mốc dòng: chia theo độ dài chữ
@@ -370,16 +404,21 @@ end;
 function LoadLrc(const FN: string; out L: TKarLines): Boolean;
 var
   sl: TStringList;
-  i, p, q: Integer;
+  i, p, q, k, j: Integer;
   s, txt, tag: string;
-  t0, wt: Double;
+  t0, wt, off: Double;
   ws: TKarWords;
   w: TKarWord;
   role, rr: Integer;
   rest: string;
+  times: array of Double;
+  tmp: TKarLine;
+  unsorted: Boolean;
 begin
   L := nil;
   role := ROLE_NONE;
+  off := 0;
+  unsorted := False;
   sl := TStringList.Create;
   try
     LoadTextFile(sl, FN);
@@ -388,13 +427,34 @@ begin
       s := Trim(sl[i]);
       if (s = '') or (s[1] <> '[') then
         Continue;
-      p := Pos(']', s);
-      if p = 0 then
+      // [offset:+500] – mili giây, dương = lời hiện sớm hơn
+      if LowerCase(Copy(s, 1, 8)) = '[offset:' then
+      begin
+        p := Pos(']', s);
+        if p > 0 then
+          off := StrToFloatDef(Trim(Copy(s, 9, p - 9)), 0, DotFS) / 1000;
         Continue;
-      t0 := ClockSec(Copy(s, 2, p - 2));
-      if t0 < 0 then
-        Continue;   // thẻ thông tin [ar:…] [ti:…]
-      txt := Trim(Copy(s, p + 1, MaxInt));
+      end;
+      // một hay nhiều mốc đầu dòng: [00:12.00][01:30.00]điệp khúc (LRC rút gọn – mỗi mốc một dòng)
+      times := nil;
+      while (s <> '') and (s[1] = '[') do
+      begin
+        p := Pos(']', s);
+        if p = 0 then
+          Break;
+        t0 := ClockSec(Copy(s, 2, p - 2));
+        if t0 < 0 then
+          Break;   // thẻ thông tin [ar:…] [ti:…] hoặc dấu vai [Nữ]
+        SetLength(times, Length(times) + 1);
+        times[High(times)] := t0;
+        Delete(s, 1, p);
+        s := TrimLeft(s);
+      end;
+      if Length(times) = 0 then
+        Continue;
+      if Length(times) > 1 then
+        unsorted := True;
+      txt := Trim(s);
       // dấu vai song ca ngay sau mốc: [00:12.00][Nữ] lời…
       rr := RoleMarker(txt, rest);
       if rr >= 0 then
@@ -406,15 +466,18 @@ begin
         Continue;
       if Pos('<', txt) = 0 then
       begin
-        ws := SplitWords(txt);
-        if Length(ws) > 0 then
-          ws[0].T0 := t0;
-        AddLine(L, ws, role);
+        for k := 0 to High(times) do
+        begin
+          ws := SplitWords(txt);
+          if Length(ws) > 0 then
+            ws[0].T0 := times[k];
+          AddLine(L, ws, role);
+        end;
         Continue;
       end;
       // LRC nâng cao: mỗi chữ có <mốc> đứng trước
       ws := nil;
-      wt := t0;
+      wt := times[0];
       while txt <> '' do
       begin
         if txt[1] = '<' then
@@ -447,6 +510,21 @@ begin
   finally
     sl.Free;
   end;
+  // dòng của LRC rút gọn nằm rải rác → xếp theo thời gian (chèn, giữ thứ tự dòng cùng mốc)
+  if unsorted then
+    for i := 1 to High(L) do
+    begin
+      tmp := L[i];
+      j := i - 1;
+      while (j >= 0) and (KarLineStart(L[j]) > KarLineStart(tmp)) do
+      begin
+        L[j + 1] := L[j];
+        Dec(j);
+      end;
+      L[j + 1] := tmp;
+    end;
+  if off <> 0 then
+    KarShift(L, -off);
   Result := Length(L) > 0;
 end;
 
@@ -570,9 +648,10 @@ function LoadSrt(const FN: string; out L: TKarLines): Boolean;
 var
   sl: TStringList;
   i, p: Integer;
-  s, txt: string;
-  t0: Double;
+  s, txt, e: string;
+  t0, t1: Double;
   ws: TKarWords;
+  re: TRegExpr;
 begin
   L := nil;
   sl := TStringList.Create;
@@ -589,6 +668,11 @@ begin
         Continue;
       end;
       t0 := ClockSec(Trim(Copy(s, 1, p - 1)));
+      // giờ kết thúc (sau "-->", bỏ phần toạ độ X1:… nếu có) → mốc cuối dòng thay vì đoán
+      e := Trim(Copy(s, p + 3, MaxInt));
+      if Pos(' ', e) > 0 then
+        e := Copy(e, 1, Pos(' ', e) - 1);
+      t1 := ClockSec(e);
       txt := '';
       Inc(i);
       while (i < sl.Count) and (Trim(sl[i]) <> '') do
@@ -596,9 +680,20 @@ begin
         txt := Trim(txt + ' ' + Trim(sl[i]));
         Inc(i);
       end;
+      // bỏ thẻ định dạng <i>, <font …>, {\an8}
+      re := TRegExpr.Create('<[^>]*>|\{\\[^}]*\}');
+      try
+        txt := Trim(re.Replace(txt, '', False));
+      finally
+        re.Free;
+      end;
       ws := SplitWords(txt);
       if Length(ws) > 0 then
+      begin
         ws[0].T0 := t0;
+        if t1 > t0 then
+          ws[High(ws)].T1 := t1;
+      end;
       AddLine(L, ws);
     end;
   finally
@@ -1017,7 +1112,7 @@ begin
       Break;
     pos := pos + 4;
     len := U32;
-    trackEnd := pos + len;
+    trackEnd := Min(pos + len, Length(buf));   // độ dài rãnh ghi sai không làm đọc quá cuối file
     tick := 0;
     status := 0;
     while pos < trackEnd do
@@ -1028,6 +1123,9 @@ begin
       begin
         typ := U8;
         len := VLQ;
+        // file hỏng / cắt cụt: độ dài sự kiện vượt quá dữ liệu còn lại → dừng đọc rãnh (không đọc tràn bộ đệm)
+        if (len < 0) or (pos + len > Length(buf)) then
+          Break;
         if (typ = $51) and (len = 3) then
         begin
           SetLength(tempos, Length(tempos) + 1);
@@ -1437,17 +1535,18 @@ begin
       if r > 0 then
         style := style + IntToStr(r);
       txt := '';
-      cs := Round((a - show) * 100);
+      // làm tròn cộng dồn theo mốc tuyệt đối (xăng-ti-giây) – làm tròn từng đoạn riêng sẽ lệch dần ở câu dài
+      cs := Round(a * 100) - Round(show * 100);
       if cs > 0 then
         txt := txt + Format('{\k%d}', [cs]);
       t := a;
       for j := 0 to High(L[i].Words) do
       begin
         // khoảng lặng giữa hai chữ
-        cs := Round((L[i].Words[j].T0 - t) * 100);
+        cs := Round(L[i].Words[j].T0 * 100) - Round(t * 100);
         if cs > 0 then
           txt := txt + Format('{\k%d}', [cs]);
-        cs := Max(1, Round((L[i].Words[j].T1 - L[i].Words[j].T0) * 100));
+        cs := Max(1, Round(L[i].Words[j].T1 * 100) - Round(L[i].Words[j].T0 * 100));
         txt := txt + Format('{\kf%d}', [cs]) + L[i].Words[j].Text;
         if j < High(L[i].Words) then
           txt := txt + ' ';
@@ -1471,12 +1570,14 @@ end;
 
 function LrcTime(T: Double): string;
 var
-  m: Integer;
+  cs, m: Int64;
 begin
   if T < 0 then
     T := 0;
-  m := Trunc(T) div 60;
-  Result := Format('%.2d:%s', [m, FormatFloat('00.00', T - m * 60, DotFS)]);
+  // tính từ xăng-ti-giây: 59,996 giây → 01:00.00 (trước đây ra "00:60.00", trình phát chặt chẽ từ chối)
+  cs := Round(T * 100);
+  m := cs div 6000;
+  Result := Format('%.2d:%.2d.%.2d', [m, (cs mod 6000) div 100, cs mod 100]);
 end;
 
 function KarSaveLrc(const FN: string; const L: TKarLines): Boolean;

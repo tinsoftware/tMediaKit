@@ -578,6 +578,8 @@ begin
       P.BlurBg := root.Get('blurBg', True);
       P.Res := root.Get('res', 1080);
       P.Fps := root.Get('fps', 30);
+      P.Res := EnsureRange(P.Res, 240, 4320);
+      P.Fps := EnsureRange(P.Fps, 10, 120);
       P.Music := root.Get('music', '');
       P.MusicVol := root.Get('musicVol', 0.3);
       P.MusicFade := root.Get('musicFade', True);
@@ -604,6 +606,14 @@ begin
           c.Rotate := o.Get('rotate', 0);
           c.FlipH := o.Get('flipH', False);
           c.Zoom := o.Get('zoom', False);
+          // giá trị lạ (file sửa tay / trợ lý AI ghi) → kẹp về khoảng hợp lệ: speed ≤ 0 từng làm treo AtempoOf
+          c.Speed := EnsureRange(c.Speed, 0.1, 10);
+          c.TransDur := EnsureRange(c.TransDur, 0, 5);
+          c.Vol := EnsureRange(c.Vol, 0, 4);
+          c.Rotate := ((Round(c.Rotate / 90) mod 4 + 4) mod 4) * 90;
+          c.InT := Max(0, c.InT);
+          if c.OutT < c.InT + 0.04 then
+            c.OutT := c.InT + IfThen(c.IsImage, 4, 0.04);
           AddClip(P, c);
         end;
       arr := root.Find('overlays', jtArray) as TJSONArray;
@@ -830,6 +840,8 @@ end;
 function AtempoOf(F: Double): string;
 begin
   Result := '';
+  if (F <= 0) or IsNan(F) or IsInfinite(F) then
+    F := 1;
   while F > 2 do
   begin
     Result := Result + 'atempo=2,';

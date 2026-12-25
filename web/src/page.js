@@ -364,11 +364,12 @@ export const blogPath = (lang, slug = '') => (lang === 'en' ? '/en/blog' : '/blo
 
 /** extra = [[đường dẫn vi, đường dẫn en]] thêm vào (blog – artpage.blogUrls) */
 export function sitemap(extra = []) {
-  const pair = (vi, en, pri) => {
+  const pair = (vi, en, pri, mod) => {
     const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE + vi}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE + en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE + vi}"/>`;
-    return [vi, en].map((x) => `<url><loc>${SITE + x}</loc>${alt}<changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join('');
+    const lm = mod ? `<lastmod>${mod}</lastmod>` : '';
+    return [vi, en].map((x) => `<url><loc>${SITE + x}</loc>${lm}${alt}<changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join('');
   };
   const xs = ['', ...SLUGS].map((s) => pair(pathOf('vi', s), pathOf('en', s), s ? '0.8' : '1.0'))
-    .concat(extra.map(([vi, en]) => pair(vi, en, '0.7')));
+    .concat(extra.map(([vi, en, mod]) => pair(vi, en, '0.7', mod)));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${xs.join('')}</urlset>\n`;
 }

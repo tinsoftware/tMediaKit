@@ -87,7 +87,7 @@ begin
     mdVid: Result := _('Cắt ghép nhiều track, chữ, phụ đề tự động, xuất cho TikTok / YouTube. Mở project Premiere, DaVinci, CapCut.');
     mdKar: Result := _('Tách giọng, tự canh lời từng chữ, xuất MP4 karaoke. Mở file KaraFun, KAR / MIDI, Aegisub, Sayatoo, Karaoke Builder, CD+G.');
     mdAud: Result := _('Cắt, ghép, giảm ồn, chuẩn hóa âm lượng, đổi tốc độ và tông, chuyển định dạng hàng loạt.');
-    mdPix: Result := _('Mở ảnh tức thì, cắt, xoay, chỉnh màu, chèn chữ, đổi định dạng và kích thước hàng loạt.');
+    mdPix: Result := _('Mở ảnh tức thì, cắt, xoay, chỉnh màu, bộ lọc, viền, đổi định dạng và kích thước hàng loạt.');
   end;
 end;
 

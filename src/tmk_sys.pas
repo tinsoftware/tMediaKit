@@ -354,7 +354,12 @@ begin
     Exit;
   SetLength(GArgs, n);
   for i := 0 to n - 1 do
+  begin
     GArgs[i] := UTF8Encode(WideString(p[i]));
+    // Explorer gửi ổ đĩa dạng "C:\" – CommandLineToArgvW coi \" là dấu nháy thường → ra C:" ; trả lại C:\
+    if (Length(GArgs[i]) >= 2) and (GArgs[i][Length(GArgs[i])] = '"') then
+      GArgs[i][Length(GArgs[i])] := '\';
+  end;
   LocalFree(HLOCAL(p));
 end;
 {$ENDIF}

@@ -7,6 +7,9 @@ unit tmk_cli;
 
 interface
 
+uses
+  SysUtils;
+
 { có tham số dòng lệnh cần chạy kiểu CLI (không mở cửa sổ)? Đường dẫn file trần → không (mở app vào đúng chế độ) }
 function IsCliMode: Boolean;
 { chạy lệnh, trả về mã thoát: 0 được · 1 có file không nhận ra · 2 sai tham số }
@@ -23,6 +26,9 @@ function VidRender(const Src, Dst: string): Integer;
 
 { exe dòng lệnh ghi vào cấu hình trợ lý AI: tMediaKit-cli cạnh app nếu có, không thì chính exe đang chạy }
 function McpCliExe: string;
+{ args thêm sau --mcp khi cài vào trợ lý AI: giới hạn thư mục (--mcp-roots) lần cài bằng dòng lệnh gần nhất – lưu ở
+  DataDir/mcp-roots.txt để nút Thêm / sửa trong Cài đặt và Di chuyển… không làm mất giới hạn }
+function McpExtraArgs: TStringArray;
 { --mcp-clients / --mcp-install <tên|all> / --mcp-uninstall <tên|all> (skill tkit-link mục 7a) }
 function RunMcpClientsCli(const Cmd, Target, Roots: string): Integer;
 
@@ -32,7 +38,7 @@ var
 implementation
 
 uses
-  SysUtils, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
+  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
 
 procedure CliErr(const Msg: string);
 begin
@@ -170,6 +176,53 @@ begin
     Result := ExpandFileName(ParamStr(0));
 end;
 
+function McpRootsFile: string;
+begin
+  Result := IncludeTrailingPathDelimiter(DataDir) + 'mcp-roots.txt';
+end;
+
+function McpExtraArgs: TStringArray;
+var
+  sl: TStringList;
+begin
+  Result := nil;
+  if not FileExists(McpRootsFile) then
+    Exit;
+  sl := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile(McpRootsFile);
+    except
+      Exit;
+    end;
+    if Trim(sl.Text) <> '' then
+      Result := ['--mcp-roots', Trim(sl.Text)];   {noi18n}
+  finally
+    sl.Free;
+  end;
+end;
+
+procedure SaveMcpRoots(const Roots: string);
+var
+  sl: TStringList;
+begin
+  if Roots = '' then
+  begin
+    DeleteFile(McpRootsFile);
+    Exit;
+  end;
+  sl := TStringList.Create;
+  try
+    sl.Text := Roots;
+    try
+      sl.SaveToFile(McpRootsFile);
+    except
+    end;
+  finally
+    sl.Free;
+  end;
+end;
+
 function RunMcpClientsCli(const Cmd, Target, Roots: string): Integer;
 var
   v, msg: string;
@@ -194,6 +247,8 @@ begin
     Exit(0);
   end;
   remove := Cmd = '--mcp-uninstall';
+  if not remove then
+    SaveMcpRoots(Roots);   // lần cài này quyết định giới hạn thư mục; giao diện dùng lại khi Thêm / sửa
   extra := nil;
   if Roots <> '' then
   begin
@@ -348,6 +403,11 @@ var
 begin
   if not LoadAnyVid(Src, p) then
     Exit(1);
+  if Length(p.Clips) = 0 then
+  begin
+    CliErr(_('Project chưa có clip nào (cần ít nhất một video hoặc ảnh).'));
+    Exit(1);
+  end;
   if FFmpegExe = '' then
   begin
     CliErr(_('Chưa có ffmpeg.'));

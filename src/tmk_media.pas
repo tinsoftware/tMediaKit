@@ -295,12 +295,21 @@ begin
   end;
 end;
 
+{ đường dẫn trong bộ lọc ffmpeg (subtitles=…, movie=…): thoát 2 tầng – tầng tuỳ chọn (':' và "'") rồi tầng đồ thị lọc
+  ('\', "'", ',', ';', '[', ']') – không bọc nháy, nên đường dẫn có dấu nháy đơn (VD C:\Users\O'Brien) vẫn đúng }
 function FilterPath(const P: string): string;
 begin
   Result := StringReplace(P, '\', '/', [rfReplaceAll]);
+  // tầng 2 – tuỳ chọn của bộ lọc
   Result := StringReplace(Result, ':', '\:', [rfReplaceAll]);
   Result := StringReplace(Result, '''', '\''', [rfReplaceAll]);
-  Result := '''' + Result + '''';
+  // tầng 1 – đồ thị lọc
+  Result := StringReplace(Result, '\', '\\', [rfReplaceAll]);
+  Result := StringReplace(Result, '''', '\''', [rfReplaceAll]);
+  Result := StringReplace(Result, ',', '\,', [rfReplaceAll]);
+  Result := StringReplace(Result, ';', '\;', [rfReplaceAll]);
+  Result := StringReplace(Result, '[', '\[', [rfReplaceAll]);
+  Result := StringReplace(Result, ']', '\]', [rfReplaceAll]);
 end;
 
 function PlayFile(const FN: string; T, Len: Double; NoVideo: Boolean; out Err: string): Boolean;

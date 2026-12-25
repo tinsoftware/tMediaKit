@@ -36,8 +36,62 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
+  {$IFDEF UNIX}BaseUnix,{$ENDIF}
   Math, StrUtils, fpjson, jsonparser,
-  tmk_brand, tmk_sys, tmk_modes, tmk_media, tmk_tools, tmk_karcore, tmk_license, tmk_cli;
+  tmk_brand, tmk_sys, tmk_modes, tmk_media, tmk_tools, tmk_karcore, tmk_license, tmk_cli, tmk_vidcore, tmk_vidimport, tmk_karproj;
+
+{$IFDEF UNIX}
+{$LINKLIB c}
+function c_realpath(path: PChar; resolved: PChar): PChar; cdecl; external 'c' name 'realpath';
+{$ENDIF}
+{$IFDEF WINDOWS}
+function GetFinalPathNameByHandleW(hFile: THandle; lpszFilePath: PWideChar; cchFilePath: DWORD; dwFlags: DWORD): DWORD; stdcall;
+  external 'kernel32.dll';
+{$ENDIF}
+
+{ đường dẫn thật sau khi đi qua liên kết tượng trưng / junction (để --mcp-roots không bị vượt bằng liên kết trỏ ra ngoài);
+  file chưa có (file kết quả) → phân giải thư mục cha rồi ghép tên. Không phân giải được → giữ nguyên }
+function RealPath(const P: string): string;
+var
+  {$IFDEF UNIX}
+  buf: array[0..4095] of Char;
+  {$ENDIF}
+  {$IFDEF WINDOWS}
+  h: THandle;
+  wbuf: array[0..1023] of WideChar;
+  n: DWORD;
+  {$ENDIF}
+begin
+  Result := P;
+  if not FileExists(P) and not DirectoryExists(P) then
+  begin
+    if (ExtractFileDir(P) <> '') and (ExtractFileDir(P) <> P) then
+      Result := IncludeTrailingPathDelimiter(RealPath(ExtractFileDir(P))) + ExtractFileName(P);
+    Exit;
+  end;
+  {$IFDEF UNIX}
+  if c_realpath(PChar(P), @buf[0]) <> nil then
+    Result := StrPas(@buf[0]);
+  {$ENDIF}
+  {$IFDEF WINDOWS}
+  h := CreateFileW(PWideChar(UnicodeString(P)), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING,
+    FILE_FLAG_BACKUP_SEMANTICS, 0);
+  if h <> INVALID_HANDLE_VALUE then
+  try
+    n := GetFinalPathNameByHandleW(h, @wbuf[0], Length(wbuf), 0);
+    if (n > 0) and (n < DWORD(Length(wbuf))) then
+    begin
+      Result := UTF8Encode(UnicodeString(PWideChar(@wbuf[0])));
+      if Copy(Result, 1, 8) = '\\?\UNC\' then
+        Result := '\\' + Copy(Result, 9, MaxInt)
+      else if Copy(Result, 1, 4) = '\\?\' then
+        Delete(Result, 1, 4);
+    end;
+  finally
+    CloseHandle(h);
+  end;
+  {$ENDIF}
+end;
 
 const
   PROTO_VERSIONS: array[0..2] of string = ('2025-06-18', '2025-03-26', '2024-11-05');
@@ -176,13 +230,14 @@ end;
 procedure CheckRoots(const P: string);
 var
   parts: TStringArray;
-  r: string;
+  r, rp: string;
 begin
   if Trim(McpOpt.Roots) = '' then
     Exit;
+  rp := RealPath(ExpandFileName(P));
   parts := McpOpt.Roots.Split([';']);
   for r in parts do
-    if (Trim(r) <> '') and UnderRoot(P, Trim(r)) then
+    if (Trim(r) <> '') and UnderRoot(rp, RealPath(ExpandFileName(Trim(r)))) then
       Exit;
   raise Bad('path is outside the folders allowed for tMediaKit (--mcp-roots ' + McpOpt.Roots + '): ' + P);
 end;
@@ -336,6 +391,7 @@ begin
   for i := 0 to arr.Count - 1 do
   begin
     p := ExpandFileName(arr.Items[i].AsString);
+    CheckRoots(p);
     o := TJSONObject.Create(['path', p]);
     if ModeOfFile(p, md) then
       o.Add('mode', MODE_KEYS[md])
@@ -452,11 +508,58 @@ begin
   Result := Done(dst, 'Open the .tmkk file in tMediaKit (tKar) to fine-tune word timing, or pass it to karaoke_render.');
 end;
 
+{ file media nằm trong project (.tmkv / XML / EDL / CapCut / .tmkk) cũng phải ở trong --mcp-roots – không thì một project đặt
+  trong thư mục được phép có thể kéo file riêng tư ở nơi khác vào video xuất ra }
+procedure CheckProjectFiles(const Src: string; Kar: Boolean);
+var
+  vp: TVidProject;
+  kp: TKarProject;
+  err, missing, notes: string;
+  i: Integer;
+
+  procedure C(const F: string);
+  begin
+    if F <> '' then
+      CheckRoots(F);
+  end;
+
+begin
+  if Trim(McpOpt.Roots) = '' then
+    Exit;
+  if Kar then
+  begin
+    if AnsiIndexText(ExtractFileExt(Src), ['.cdg', '.zip']) >= 0 then
+      Exit;   // CD+G: nhạc cùng tên, cùng thư mục
+    if KarLoadProject(Src, kp, err) then
+    begin
+      C(kp.Audio);
+      C(kp.Instrumental);
+      C(kp.Bg);
+    end;
+    Exit;
+  end;
+  if IsImportable(Src) then
+  begin
+    if not ImportProject(Src, 25, vp, missing, notes, err) then
+      Exit;
+  end
+  else if not LoadProject(Src, vp, err) then
+    Exit;
+  for i := 0 to High(vp.Clips) do
+    C(vp.Clips[i].Src);
+  for i := 0 to High(vp.Overlays) do
+    C(vp.Overlays[i].Src);
+  for i := 0 to High(vp.Audios) do
+    C(vp.Audios[i].Src);
+  C(vp.Music);
+end;
+
 function ToolKarRender(Args: TJSONObject): TJSONObject;
 var
   src, dst: string;
 begin
   src := InPath(Args, 'src');
+  CheckProjectFiles(src, True);
   dst := OutPath(Args, 'dst', ['.mp4', '.mp3', '.m4a', '.wav', '.flac']);
   NeedFF;
   RunCmd(KarRender(src, dst));
@@ -478,6 +581,7 @@ var
   src, dst: string;
 begin
   src := InPath(Args, 'src');
+  CheckProjectFiles(src, False);
   dst := OutPath(Args, 'dst', ['.mp4', '.gif', '.mp3', '.m4a', '.wav']);
   NeedFF;
   RunCmd(VidRender(src, dst));
