@@ -31,6 +31,8 @@ type
     FP: TKarProject;           // project (FP.Lines là lời đang làm)
     FProjFile: string;
     FMemoSync: string;
+    FUndo: array of TKarLines;   // hoàn tác: ảnh chụp lời + mốc trước Tự canh lời / canh Space / dời giờ / sửa chữ (tối đa 30)
+    FUndoText: array of string;
     FPeaks: TPeaks;
     FPeaksTmp: TPeaks;
     FPlayTimer: TTimer;
@@ -96,6 +98,9 @@ type
     procedure TapClick(Sender: TObject);
     procedure TapStop;
     procedure TapHit;
+    procedure PushUndo;
+    procedure UndoClick(Sender: TObject);
+    procedure ShiftLines(Delta: Double);
     procedure EarlierClick(Sender: TObject);
     procedure LaterClick(Sender: TObject);
     procedure BgClick(Sender: TObject);
@@ -152,6 +157,7 @@ begin
   AddBtn(_('Canh bằng phím Space'), 'clapperboard', bkLight, @TapClick);
   AddBtn(_('Sớm hơn 0,1 s'), 'chevron-left', bkLight, @EarlierClick, True);
   AddBtn(_('Muộn hơn 0,1 s'), 'chevron-right', bkLight, @LaterClick, True);
+  AddBtn(_('Hoàn tác (Ctrl+Z)'), 'rotate-ccw', bkLight, @UndoClick, True);
   AddGap;
   AddBtn(_('Xem thử'), 'play', bkLight, @PreviewClick);
   AddBtn(_('Xuất MP4'), 'download', bkOk, @ExportClick);
@@ -446,18 +452,47 @@ end;
 procedure TKarView.SyncFromMemo;
 var
   nl: TKarLines;
-  i, j: Integer;
+  i, j, k, best: Integer;
+  used, got: array of Boolean;
 begin
   if Memo.Text = FMemoSync then
     Exit;
   nl := KarFromText(Memo.Text);
+  // khớp câu theo nội dung trước (chèn / xoá dòng không làm các câu sau nhận nhầm mốc của câu bên cạnh),
+  // rồi mới theo số thứ tự cho câu được sửa tại chỗ (cùng số chữ)
+  SetLength(used, Length(FP.Lines));
+  SetLength(got, Length(nl));
+  for i := 0 to High(used) do
+    used[i] := False;
+  for i := 0 to High(nl) do
+  begin
+    got[i] := False;
+    best := -1;
+    for k := 0 to High(FP.Lines) do
+      if (not used[k]) and (Length(FP.Lines[k].Words) = Length(nl[i].Words)) and
+        (KarToText([FP.Lines[k]]) = KarToText([nl[i]])) and ((best < 0) or (Abs(k - i) < Abs(best - i))) then
+        best := k;
+    if best >= 0 then
+    begin
+      for j := 0 to High(nl[i].Words) do
+      begin
+        nl[i].Words[j].T0 := FP.Lines[best].Words[j].T0;
+        nl[i].Words[j].T1 := FP.Lines[best].Words[j].T1;
+      end;
+      used[best] := True;
+      got[i] := True;
+    end;
+  end;
   for i := 0 to Min(High(nl), High(FP.Lines)) do
-    if Length(nl[i].Words) = Length(FP.Lines[i].Words) then
+    if (not got[i]) and (not used[i]) and (Length(nl[i].Words) = Length(FP.Lines[i].Words)) then
+    begin
       for j := 0 to High(nl[i].Words) do
       begin
         nl[i].Words[j].T0 := FP.Lines[i].Words[j].T0;
         nl[i].Words[j].T1 := FP.Lines[i].Words[j].T1;
       end;
+      used[i] := True;
+    end;
   FP.Lines := nl;
   FMemoSync := Memo.Text;
 end;
@@ -525,6 +560,7 @@ begin
   i := List.ItemIndex;
   if (i < 0) or (i > High(FP.Lines)) or (Length(LineEd.Words) <> Length(FP.Lines[i].Words)) then
     Exit;
+  PushUndo;
   FP.Lines[i].Words := Copy(LineEd.Words);
   FDirty := True;
   RefreshList;
@@ -750,6 +786,7 @@ begin
       Fail(_('Không đọc được lời: ') + err);
     Exit;
   end;
+  PushUndo;   // mở lời mới thay lời đang có – hoàn tác được
   FP.Lines := L;
   if meta.Title <> '' then
     EdTitle.Text := meta.Title;
@@ -882,6 +919,8 @@ begin
   end;
   FP := p;
   FProjFile := fn;
+  FUndo := nil;      // project khác – lịch sử hoàn tác cũ không còn ý nghĩa
+  FUndoText := nil;
   RecentAdd(mdKar, fn);
   WriteOpts;
   SetMemoFromLines;
@@ -1032,6 +1071,7 @@ begin
     Fail(_('Lời đã thay đổi trong lúc canh – bỏ kết quả. Bấm Tự canh lời lần nữa.'));
     Exit;
   end;
+  PushUndo;   // Tự canh lời thay mốc canh tay – hoàn tác được
   FP.Lines := FAlignLines;
   FAlignLines := nil;
   KarFillTimes(FP.Lines, FP.Duration);
@@ -1072,6 +1112,8 @@ begin
     Fail(err);
     Exit;
   end;
+  SyncFromMemo;
+  PushUndo;
   FTapT0 := GetTickCount64;
   FTapping := True;
   List.SetFocus;
@@ -1146,22 +1188,90 @@ begin
   ListClick(nil);
 end;
 
-procedure TKarView.EarlierClick(Sender: TObject);
+procedure TKarView.PushUndo;
+var
+  i, n: Integer;
+  c: TKarLines;
 begin
-  SyncFromMemo;
-  KarShift(FP.Lines, -0.1);
+  SetLength(c, Length(FP.Lines));
+  for i := 0 to High(FP.Lines) do
+  begin
+    c[i] := FP.Lines[i];
+    c[i].Words := Copy(FP.Lines[i].Words);   // chép sâu – mảng chữ không dùng chung với bản đang sửa
+  end;
+  n := Length(FUndo);
+  if n >= 30 then
+  begin
+    Delete(FUndo, 0, 1);
+    Delete(FUndoText, 0, 1);
+    n := Length(FUndo);
+  end;
+  SetLength(FUndo, n + 1);
+  SetLength(FUndoText, n + 1);
+  FUndo[n] := c;
+  FUndoText[n] := Memo.Text;
+end;
+
+procedure TKarView.UndoClick(Sender: TObject);
+var
+  n: Integer;
+begin
+  if FTapping or Busy then
+    Exit;
+  n := Length(FUndo);
+  if n = 0 then
+  begin
+    SetStatus(_('Không còn gì để hoàn tác.'));
+    Exit;
+  end;
+  FP.Lines := FUndo[n - 1];
+  Memo.Text := FUndoText[n - 1];
+  FMemoSync := Memo.Text;
+  SetLength(FUndo, n - 1);
+  SetLength(FUndoText, n - 1);
   FDirty := True;
   RefreshList;
   ListClick(nil);
+  SetStatus(Format(_('Đã hoàn tác (còn %d bước).'), [n - 1]));
+end;
+
+{ dời mốc: chọn câu thứ 2 trở đi → chỉ dời từ câu đó tới cuối (lệch sau một đoạn); không chọn / câu đầu → cả bài }
+procedure TKarView.ShiftLines(Delta: Double);
+var
+  i, j, i0: Integer;
+begin
+  if Busy then
+    Exit;
+  SyncFromMemo;
+  PushUndo;
+  i0 := Max(0, List.ItemIndex);
+  if i0 > High(FP.Lines) then
+    i0 := 0;
+  for i := i0 to High(FP.Lines) do
+    for j := 0 to High(FP.Lines[i].Words) do
+    begin
+      if FP.Lines[i].Words[j].T0 >= 0 then
+        FP.Lines[i].Words[j].T0 := Max(0, FP.Lines[i].Words[j].T0 + Delta);
+      if FP.Lines[i].Words[j].T1 >= 0 then
+        FP.Lines[i].Words[j].T1 := Max(0, FP.Lines[i].Words[j].T1 + Delta);
+    end;
+  FDirty := True;
+  RefreshList;
+  ListClick(nil);
+  if i0 > 0 then
+    SetStatus(Format(_('Đã dời %s giây từ câu %d tới cuối bài.'), [FormatFloat('+0.0;-0.0', Delta), i0 + 1]))
+  else
+    SetStatus(Format(_('Đã dời %s giây cả bài.'), [FormatFloat('+0.0;-0.0', Delta)]));
+end;
+
+procedure TKarView.EarlierClick(Sender: TObject);
+begin
+  ShiftLines(-0.1);
 end;
 
 procedure TKarView.LaterClick(Sender: TObject);
 begin
-  SyncFromMemo;
-  KarShift(FP.Lines, 0.1);
-  FDirty := True;
-  RefreshList;
-  ListClick(nil);
+  ShiftLines(0.1);
 end;
 
 { menu Kiểu chữ & nền: cỡ chữ (✓), màu chữ đã hát (✓), ảnh / video nền }
@@ -1325,7 +1435,7 @@ begin
   ass := TempName('.ass');
   KarWriteAss(FP, ass);
   FPreview := TempName('.mp4');
-  RunFF(KarRenderArgs(FP, FPreview, ass, FontDir, t, 20, True), t + 20, _('Đang dựng bản xem thử 20 giây'), @PreviewDone);
+  RunFF(KarRenderArgs(FP, FPreview, ass, FontDir, t, 20, True), 20, _('Đang dựng bản xem thử 20 giây'), @PreviewDone);
 end;
 
 procedure TKarView.PreviewDone(Ok: Boolean; const Err: string);
@@ -1547,6 +1657,12 @@ begin
   if (Key = VK_S) and (Shift = [ssCtrl]) then
   begin
     SaveProjClick(nil);
+    Exit(True);
+  end;
+  // Ctrl+Z: hoàn tác mốc thời gian (trong ô lời thì để ô lời tự hoàn tác chữ)
+  if (Key = VK_Z) and (Shift = [ssCtrl]) and not Memo.Focused then
+  begin
+    UndoClick(nil);
     Exit(True);
   end;
   Result := inherited HandleKey(Key, Shift);

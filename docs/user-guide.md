@@ -60,7 +60,8 @@ The **version button** is always shown; its color tells the update status:
 - **AI assistant (MCP):** **Add to every AI assistant on this computer** button (see section 7).
 - **Right-click menu:** turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).
 
-Every dialog closes with **Esc**.
+Every dialog closes with **Esc**. A running job (export, speech recognition, vocal separation, tool download) can be stopped with
+the **Stop** button in the mode's status bar.
 
 ## 3. tPix – view & edit images
 
@@ -106,7 +107,9 @@ Every dialog closes with **Esc**.
 3. **Sync:** **Auto-sync lyrics** (whisper.cpp listens and matches each word), or **Sync with Space** – press Space as each
    line starts (tick **Sync each word with Space** to tap every word), Esc to stop. Click a line to open the **word editor**:
    waveform plus one block per word – **drag block edges** to fix timing, double-click a word to listen, scroll to zoom;
-   **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts everything.
+   **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts the timing – with the first line (or nothing) selected the whole song moves; select line 2
+   or later to shift only from that line to the end. **Undo (Ctrl+Z)** goes back before Auto-sync, Space syncing, shifts, word edits
+   or Open lyrics (up to 30 steps). Editing the lyrics box (adding / removing lines) keeps the timing of unchanged lines.
 4. **Options:** Vocals – keep / **Remove vocals (filter)** / **AI vocal separation (Demucs**, `pip install demucs`); Key ±6;
    Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist. **Text style & background:** text size (small / medium / large /
    extra large), sung-text colour (yellow, orange, green, cyan, pink, red), background image or looping video / dark colour.

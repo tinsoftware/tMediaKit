@@ -31,7 +31,7 @@ LI	**Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolder
 LI	**Bản quyền & cập nhật:** kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ. Mục **Thư mục cài** ghi nơi tMediaKit đang nằm, có **Mở thư mục** và **Di chuyển…**: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu, menu chuột phải và cấu hình trợ lý AI.
 LI	**Trợ lý AI (MCP):** nút **Thêm vào mọi trợ lý AI có trên máy** (xem mục 7).
 LI	**Menu chuột phải:** bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).
-P	Mọi hộp thoại đóng bằng phím **Esc**.
+P	Mọi hộp thoại đóng bằng phím **Esc**. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút **Dừng** ở dòng trạng thái của chế độ.
 H2	3-tpix--xem--sửa-ảnh	3. tPix – Xem & sửa ảnh
 TR	Việc	Cách làm
 TR	Xem ảnh	Mở ảnh / kéo thả. ← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục
@@ -73,7 +73,9 @@ OL	3.	**Canh lời** (gắn thời gian):
 LI2	**Tự canh lời:** app nghe bài hát (whisper.cpp, chạy trên máy) và khớp từng chữ với lời bạn dán. Mất vài phút với bài 4 phút.
 LI2	**Canh bằng phím Space:** chọn câu bắt đầu trong danh sách bên phải, bấm nút, rồi **gõ Space đúng lúc bắt đầu hát mỗi câu**. Esc để dừng. Chữ trong câu được chia theo độ dài. Tích **Canh bằng Space từng chữ** để gõ Space cho **từng chữ**.
 LI2	**Sửa từng chữ:** bấm một câu trong danh sách – khung dưới hiện dạng sóng và mỗi chữ một khối. **Kéo mép khối** để chỉnh lúc bắt đầu / kết thúc chữ; bấm đúp vào chữ để nghe từ chữ đó; lăn chuột để phóng to. **Nghe câu**, **Nghe chậm ×0,75**, **Nghe lặp** để soát kỹ.
-LI2	Lệch đều cả bài: **Sớm hơn / Muộn hơn 0,1 s**.
+LI2	Lệch đều: **Sớm hơn / Muộn hơn 0,1 s** – chọn câu đầu (hoặc không chọn) thì dời cả bài; chọn câu thứ 2 trở đi thì chỉ dời từ câu đó tới cuối (khi bài bắt đầu lệch từ giữa).
+LI2	**Hoàn tác (Ctrl+Z):** quay lại trước lần Tự canh lời, canh bằng Space, dời giờ, sửa chữ hoặc Mở lời (tối đa 30 bước).
+LI2	Sửa lời trong ô bên trái (thêm / xoá dòng) không làm mất mốc của các câu không đổi.
 OL	4.	**Tùy chọn:**
 LI2	**Giọng ca:** Giữ nguyên / **Khử giọng (lọc)** (nhanh, hợp với bản thu stereo) / **Tách giọng AI (Demucs)** (sạch hơn nhiều; cần cài `pip install demucs`).
 LI2	**Tông** ±6, **Tốc độ** ×0,8 – ×1,2 (lời tự khớp theo).

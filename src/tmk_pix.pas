@@ -44,6 +44,7 @@ type
     FEdit: TPixEdit;
     FLock: Boolean;
     FRender: TTimer;
+    FPrevSrc, FPrevFor: string;   // bản thu nhỏ ~1600 px của ảnh gốc – bộ lọc xem trước áp trên bản này (nhanh), lưu thì dùng ảnh gốc
     FSrcW, FSrcH: Integer;
     // hàng loạt
     FBatchFiles: TStringList;
@@ -541,7 +542,21 @@ begin
   dst := TempName('.png');
   Screen.Cursor := crHourGlass;
   try
-    if GrabFrame(FFile, 0, VF, 1600, 1200, dst, err) then
+    // giải mã ảnh gốc (HEIC, RAW, ảnh 24 MP…) một lần ra bản thu nhỏ; mỗi lần kéo thanh trượt chỉ lọc bản nhỏ này
+    if FPrevFor <> FFile then
+    begin
+      if FPrevSrc <> '' then
+        DeleteFile(FPrevSrc);
+      FPrevSrc := TempName('.png');
+      if GrabFrame(FFile, 0, '', 1600, 1600, FPrevSrc, err) then
+        FPrevFor := FFile
+      else
+      begin
+        FPrevSrc := '';
+        FPrevFor := '';
+      end;
+    end;
+    if GrabFrame(IfThen(FPrevFor = FFile, FPrevSrc, FFile), 0, VF, 1600, 1200, dst, err) then
     begin
       try
         FPic.LoadFromFile(dst);

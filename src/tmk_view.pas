@@ -9,7 +9,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType,
-  tmk_ui, tmk_modes, tmk_media;
+  tmk_ui, tmk_modes, tmk_media, tmk_sys;
 
 type
   TWorkProc = procedure of object;
@@ -21,10 +21,13 @@ type
     FWork: TWorkProc;
     FErr: string;
     FFinished: Boolean;
+    FCancel: Boolean;
   protected
     procedure Execute; override;
   public
     constructor Create(AWork: TWorkProc);
+    { dừng tiến trình con đang chạy (whisper, Demucs, curl…) – RunCapture kiểm tra cờ này }
+    procedure Cancel;
     property Err: string read FErr;
     property Finished: Boolean read FFinished;
   end;
@@ -44,6 +47,8 @@ type
     FOnHome: TNotifyEvent;
     FAfterTools: TNotifyEvent;
     FToolErr: string;
+    FStopBtn: TTmkButton;   // dòng trạng thái: Dừng việc đang chạy
+    procedure StopClick(Sender: TObject);
     procedure Tick(Sender: TObject);
     procedure HomeClick(Sender: TObject);
     procedure StatusPaint(Sender: TObject);
@@ -120,8 +125,14 @@ begin
   inherited Create(False);
 end;
 
+procedure TWorker.Cancel;
+begin
+  FCancel := True;
+end;
+
 procedure TWorker.Execute;
 begin
+  CaptureCancel := @FCancel;
   try
     FWork();
   except
@@ -168,6 +179,19 @@ begin
   FStatus.BevelOuter := bvNone;
   FStatus.Color := ClrSoft;
   FStatus.OnPaint := @StatusPaint;
+  // Dừng việc đang chạy (ffmpeg, whisper, Demucs, tải công cụ) – chỉ hiện khi có việc
+  FStopBtn := TTmkButton.Create(Self);
+  FStopBtn.Parent := FStatus;
+  FStopBtn.Kind := bkLight;
+  FStopBtn.Caption := _('Dừng');
+  FStopBtn.Icon := 'square';
+  FStopBtn.Height := S(24);
+  FStopBtn.FitWidth;
+  FStopBtn.Align := alRight;
+  FStopBtn.BorderSpacing.Around := S(2);
+  FStopBtn.BorderSpacing.Right := S(8);
+  FStopBtn.OnClick := @StopClick;
+  FStopBtn.Visible := False;
 
   Work := TPanel.Create(Self);
   Work.Parent := Self;
@@ -353,6 +377,7 @@ begin
   FJobMsg := Msg;
   FJobDone := Done;
   FJob := TFFTask.Create(FFmpegExe, Args, TotalSec);
+  FStopBtn.Visible := True;
   SetStatus(Msg);
 end;
 
@@ -367,6 +392,7 @@ begin
   FJobMsg := Msg;
   FJobDone := Done;
   FJob := TWorker.Create(W);
+  FStopBtn.Visible := True;
   SetStatus(Msg);
 end;
 
@@ -375,9 +401,22 @@ begin
   if FJob = nil then
     Exit;
   if FJob is TFFTask then
-    TFFTask(FJob).Cancel;
+    TFFTask(FJob).Cancel
+  else if FJob is TWorker then
+    TWorker(FJob).Cancel;   // whisper / Demucs / tải công cụ: dừng tiến trình con ngay, không chờ hết việc
   FJob.WaitFor;
   FreeAndNil(FJob);
+  if FStopBtn <> nil then
+    FStopBtn.Visible := False;
+end;
+
+procedure TModeView.StopClick(Sender: TObject);
+begin
+  if FJob = nil then
+    Exit;
+  FJobDone := nil;   // dừng chủ động: không xử lý kết quả dở
+  CancelJob;
+  SetStatus(FJobMsg + ' – ' + _('đã dừng'));
 end;
 
 procedure TModeView.Tick(Sender: TObject);
@@ -409,6 +448,7 @@ begin
   end;
   FJob.WaitFor;
   FreeAndNil(FJob);
+  FStopBtn.Visible := False;
   d := FJobDone;
   FJobDone := nil;
   if ok then

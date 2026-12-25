@@ -912,6 +912,13 @@ begin
         Add2('-loop', '1');
         Add2('-framerate', IntToStr(fps));
         Add2('-t', N(ClipLen(c)));
+      end
+      else
+      begin
+        // tua ngay ở đầu vào (chính xác khi mã hoá lại): clip ở phút 50 không phải giải mã 50 phút trước nó như trim=start
+        if c.InT > 0 then
+          Add2('-ss', N(c.InT));
+        Add2('-t', N(Max(0.04, c.OutT - c.InT)));
       end;
       Add2('-i', c.Src);
     end;
@@ -959,7 +966,7 @@ begin
         if c.IsImage then
           v := Format('[%d:v]setpts=PTS-STARTPTS', [i])
         else
-          v := Format('[%d:v]trim=start=%s:end=%s,setpts=(PTS-STARTPTS)/%s', [i, N(c.InT), N(c.OutT), N(c.Speed)]);
+          v := Format('[%d:v]setpts=(PTS-STARTPTS)/%s', [i, N(c.Speed)]);
         cvf := ClipVf(c);
         if cvf <> '' then
           v := v + ',' + cvf;
@@ -973,12 +980,15 @@ begin
         if c.IsImage and c.Zoom then
           v := v + Format(',scale=%d:%d,zoompan=z=''1+0.15*on/%d'':x=''iw/2-(iw/zoom/2)'':y=''ih/2-(ih/zoom/2)'':d=1:s=%dx%d:fps=%d',
             [w * 2, h * 2, Max(1, Round(l * fps)), w, h, fps]);
-        v := v + Format(',fps=%d,format=yuv420p,setsar=1,settb=AVTB[v%d]', [fps, i]);
+        // đúng độ dài clip: luồng hình ngắn hơn (file hết sớm, làm tròn khung) thì giữ khung cuối – chuyển cảnh / nối không lệch dần
+        v := v + Format(',fps=%d,tpad=stop_mode=clone:stop_duration=1,trim=duration=%s,setpts=PTS-STARTPTS,format=yuv420p,setsar=1,settb=AVTB[v%d]',
+          [fps, N(l), i]);
         AddF(v);
       end;
       if c.HasAudio and not c.IsImage then
-        au := Format('[%d:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,volume=%s,%s[a%d]',
-          [i, N(c.InT), N(c.OutT), AtempoOf(c.Speed), N(c.Vol), AFMT, i])
+        // tiếng hết sớm hơn hình (thường 20–100 ms) → đệm im lặng tới đúng độ dài clip
+        au := Format('[%d:a]asetpts=PTS-STARTPTS,%s,volume=%s,%s,apad,atrim=duration=%s[a%d]',
+          [i, AtempoOf(c.Speed), N(c.Vol), AFMT, N(l), i])
       else
         au := Format('anullsrc=r=48000:cl=stereo,atrim=duration=%s,aformat=sample_fmts=fltp:channel_layouts=stereo[a%d]', [N(l), i]);
       AddF(au);

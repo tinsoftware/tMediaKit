@@ -257,7 +257,7 @@ msgstr "Drag an audio / video file here or click Open"
 msgid "Phát / dừng (Space)"
 msgstr "Play / stop (Space)"
 
-#: src/tmk_aud.pas:415 src/tmk_vid.pas:741
+#: src/tmk_aud.pas:415 src/tmk_kar.pas:160 src/tmk_vid.pas:741
 msgid "Hoàn tác (Ctrl+Z)"
 msgstr "Undo (Ctrl+Z)"
 
@@ -293,7 +293,7 @@ msgstr "Volume…"
 msgid "Lưu thành…"
 msgstr "Save as…"
 
-#: src/tmk_aud.pas:426 src/tmk_pix.pas:212
+#: src/tmk_aud.pas:426 src/tmk_pix.pas:213
 msgid "Hàng loạt…"
 msgstr "Batch…"
 
@@ -477,7 +477,7 @@ msgstr "Seconds of silence to insert at the cursor (click the waveform to place 
 msgid "Audio / video"
 msgstr "Audio / video"
 
-#: src/tmk_aud.pas:842 src/tmk_aud.pas:1038 src/tmk_kar.pas:717 src/tmk_kar.pas:727
+#: src/tmk_aud.pas:842 src/tmk_aud.pas:1038 src/tmk_kar.pas:753 src/tmk_kar.pas:763
 msgid "Mọi file"
 msgstr "All files"
 
@@ -533,7 +533,7 @@ msgstr "Normalizing loudness (-16 LUFS)"
 msgid "Đang giảm ồn"
 msgstr "Reducing noise"
 
-#: src/tmk_aud.pas:943 src/tmk_kar.pas:245 src/tmk_vid.pas:896
+#: src/tmk_aud.pas:943 src/tmk_kar.pas:251 src/tmk_vid.pas:896
 msgid "Tốc độ"
 msgstr "Speed"
 
@@ -557,7 +557,7 @@ msgstr "Semitones (e.g. -2 lower, 3 higher; speed is kept):"
 msgid "Đổi tông %s nửa cung"
 msgstr "Pitch %s semitones"
 
-#: src/tmk_aud.pas:1053 src/tmk_pix.pas:737
+#: src/tmk_aud.pas:1053 src/tmk_pix.pas:752
 msgid "sửa"
 msgstr "edited"
 
@@ -569,11 +569,11 @@ msgstr "Saving"
 msgid "Không lưu được: "
 msgstr "Could not save: "
 
-#: src/tmk_aud.pas:1076 src/tmk_pix.pas:712
+#: src/tmk_aud.pas:1076 src/tmk_pix.pas:727
 msgid "Đã lưu: "
 msgstr "Saved: "
 
-#: src/tmk_aud.pas:1088 src/tmk_kar.pas:1457 src/tmk_pix.pas:783 src/tmk_proform.pas:55
+#: src/tmk_aud.pas:1088 src/tmk_kar.pas:1567 src/tmk_pix.pas:798 src/tmk_proform.pas:55
 msgid "Xuất hàng loạt (karaoke, ảnh, audio)"
 msgstr "Batch export (karaoke, images, audio)"
 
@@ -589,7 +589,7 @@ msgstr "Batch convert"
 msgid "Định dạng kết quả (mp3, m4a, flac, wav, ogg, opus):"
 msgstr "Output format (mp3, m4a, flac, wav, ogg, opus):"
 
-#: src/tmk_aud.pas:1110 src/tmk_pix.pas:808
+#: src/tmk_aud.pas:1110 src/tmk_pix.pas:823
 msgid "Định dạng chưa hỗ trợ: "
 msgstr "Unsupported format: "
 
@@ -629,7 +629,7 @@ msgstr "Only use videos, music, lyrics and images you own or have permission to 
 msgid "Không đọc được lời: %s (%s)"
 msgstr "Could not read lyrics: %s (%s)"
 
-#: src/tmk_cli.pas:68 src/tmk_cli.pas:162 src/tmk_cli.pas:389 src/tmk_kar.pas:924
+#: src/tmk_cli.pas:68 src/tmk_cli.pas:162 src/tmk_cli.pas:389 src/tmk_kar.pas:963
 msgid "Không ghi được: "
 msgstr "Could not write: "
 
@@ -673,7 +673,7 @@ msgstr "not found on this computer"
 msgid "đã gỡ"
 msgstr "removed"
 
-#: src/tmk_cli.pas:275 src/tmk_view.pas:417
+#: src/tmk_cli.pas:275 src/tmk_view.pas:457
 msgid "lỗi"
 msgstr "failed"
 
@@ -873,403 +873,419 @@ msgstr "Enter / F3: next match"
 msgid "Không tìm thấy."
 msgstr "Not found."
 
-#: src/tmk_kar.pas:146
+#: src/tmk_kar.pas:151
 msgid "Mở nhạc"
 msgstr "Open music"
 
-#: src/tmk_kar.pas:147
+#: src/tmk_kar.pas:152
 msgid "Mở lời"
 msgstr "Open lyrics"
 
-#: src/tmk_kar.pas:148 src/tmk_vid.pas:738
+#: src/tmk_kar.pas:153 src/tmk_vid.pas:738
 msgid "Mở project"
 msgstr "Open project"
 
-#: src/tmk_kar.pas:149 src/tmk_vid.pas:739
+#: src/tmk_kar.pas:154 src/tmk_vid.pas:739
 msgid "Lưu project (Ctrl+S)"
 msgstr "Save project (Ctrl+S)"
 
-#: src/tmk_kar.pas:151
+#: src/tmk_kar.pas:156
 msgid "Tự canh lời"
 msgstr "Auto-sync lyrics"
 
-#: src/tmk_kar.pas:152
+#: src/tmk_kar.pas:157
 msgid "Canh bằng phím Space"
 msgstr "Sync with Space key"
 
-#: src/tmk_kar.pas:153
+#: src/tmk_kar.pas:158
 msgid "Sớm hơn 0,1 s"
 msgstr "0.1 s earlier"
 
-#: src/tmk_kar.pas:154
+#: src/tmk_kar.pas:159
 msgid "Muộn hơn 0,1 s"
 msgstr "0.1 s later"
 
-#: src/tmk_kar.pas:156 src/tmk_vid.pas:757
+#: src/tmk_kar.pas:162 src/tmk_vid.pas:757
 msgid "Xem thử"
 msgstr "Preview"
 
-#: src/tmk_kar.pas:157
+#: src/tmk_kar.pas:163
 msgid "Xuất MP4"
 msgstr "Export MP4"
 
-#: src/tmk_kar.pas:158
+#: src/tmk_kar.pas:164
 msgid "Xuất beat"
 msgstr "Export backing track"
 
-#: src/tmk_kar.pas:159
+#: src/tmk_kar.pas:165
 msgid "Lưu lời"
 msgstr "Save lyrics"
 
-#: src/tmk_kar.pas:160
+#: src/tmk_kar.pas:166
 msgid "Xuất hàng loạt…"
 msgstr "Batch export…"
 
-#: src/tmk_kar.pas:187
+#: src/tmk_kar.pas:193
 msgid "tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng; [Nam] [Nữ] [Song ca] cho song ca) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4"
 msgstr "tKar · 1. Open music  2. Paste lyrics (one line each; [Male] [Female] [Duet] for duets) or Open lyrics  3. Auto-sync / Sync with Space  4. Export MP4"
 
-#: src/tmk_kar.pas:238
+#: src/tmk_kar.pas:244
 msgid "Giọng ca"
 msgstr "Vocals"
 
-#: src/tmk_kar.pas:239 src/tmk_pix.pas:363
+#: src/tmk_kar.pas:245 src/tmk_pix.pas:364
 msgid "Giữ nguyên"
 msgstr "Original"
 
-#: src/tmk_kar.pas:239
+#: src/tmk_kar.pas:245
 msgid "Khử giọng (lọc)"
 msgstr "Remove vocals (filter)"
 
-#: src/tmk_kar.pas:239
+#: src/tmk_kar.pas:245
 msgid "Tách giọng AI (Demucs)"
 msgstr "AI vocal separation (Demucs)"
 
-#: src/tmk_kar.pas:240
+#: src/tmk_kar.pas:246
 msgid "Tông"
 msgstr "Key"
 
-#: src/tmk_kar.pas:253
+#: src/tmk_kar.pas:259
 msgid "Đếm nhịp"
 msgstr "Countdown"
 
-#: src/tmk_kar.pas:258
+#: src/tmk_kar.pas:264
 msgid "Tên bài"
 msgstr "Title"
 
-#: src/tmk_kar.pas:264
+#: src/tmk_kar.pas:270
 msgid "Ca sĩ"
 msgstr "Artist"
 
-#: src/tmk_kar.pas:273
+#: src/tmk_kar.pas:279
 msgid "Kiểu chữ & nền"
 msgstr "Text style & background"
 
-#: src/tmk_kar.pas:351
+#: src/tmk_kar.pas:357
 msgid "Nghe câu"
 msgstr "Play line"
 
-#: src/tmk_kar.pas:352
+#: src/tmk_kar.pas:358
 msgid "Nghe chậm ×0,75"
 msgstr "Play slow ×0.75"
 
-#: src/tmk_kar.pas:353
+#: src/tmk_kar.pas:359
 msgid "Nghe lặp"
 msgstr "Loop line"
 
-#: src/tmk_kar.pas:354 src/tmk_ui.pas:176
+#: src/tmk_kar.pas:360 src/tmk_ui.pas:176 src/tmk_view.pas:186
 msgid "Dừng"
 msgstr "Stop"
 
-#: src/tmk_kar.pas:357
+#: src/tmk_kar.pas:363
 msgid "Canh bằng Space từng chữ"
 msgstr "Sync each word with Space"
 
-#: src/tmk_kar.pas:365
+#: src/tmk_kar.pas:371
 msgid "Thời gian từng câu – bấm để sửa từng chữ bên dưới, bấm đúp để nghe"
 msgstr "Line timings – click to edit each word below, double-click to listen"
 
-#: src/tmk_kar.pas:502
+#: src/tmk_kar.pas:537
 msgid "%d câu, đã canh %d"
 msgstr "%d lines, %d synced"
 
-#: src/tmk_kar.pas:622 src/tmk_kar.pas:893
+#: src/tmk_kar.pas:658 src/tmk_kar.pas:932
 msgid "Đang đọc dạng sóng"
 msgstr "Reading the waveform"
 
-#: src/tmk_kar.pas:716
+#: src/tmk_kar.pas:752
 msgid "Nhạc / video"
 msgstr "Music / video"
 
-#: src/tmk_kar.pas:725
+#: src/tmk_kar.pas:761
 msgid "Lời / file karaoke"
 msgstr "Lyrics / karaoke files"
 
-#: src/tmk_kar.pas:747
+#: src/tmk_kar.pas:783
 msgid "File KaraFun này được mã hóa. tMediaKit chỉ đọc file KFN không mã hóa (không bẻ khóa nội dung có bản quyền)."
 msgstr "This KaraFun file is encrypted. tMediaKit only opens unencrypted KFN files (it does not break copy protection)."
 
-#: src/tmk_kar.pas:748
+#: src/tmk_kar.pas:784
 msgid "Nếu là bài của bạn, hãy lưu lại trong KaraFun Studio mà không bật mã hóa, hoặc xuất lời ra LRC / ASS rồi mở."
 msgstr "If it is your own song, save it again in KaraFun Studio without encryption, or export the lyrics to LRC / ASS and open that."
 
-#: src/tmk_kar.pas:750
+#: src/tmk_kar.pas:786
 msgid "Không đọc được lời: "
 msgstr "Could not read lyrics: "
 
-#: src/tmk_kar.pas:768
+#: src/tmk_kar.pas:805
 msgid "Đã mở lời từ file KaraFun. Nhạc trong file này được mã hóa hoặc không có – hãy bấm Mở nhạc để chọn file nhạc."
 msgstr "Lyrics loaded from the KaraFun file. Its music is encrypted or missing – click Open music to choose the audio file."
 
-#: src/tmk_kar.pas:773
+#: src/tmk_kar.pas:810
 msgid "File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?"
 msgstr "The MIDI file has no audio. Render the MIDI to audio (FluidSynth + GeneralUser GS soundfont – one-time download of about 35 MB) to use as karaoke music?"
 
-#: src/tmk_kar.pas:790
+#: src/tmk_kar.pas:827
 msgid "Gói .zip không có file .cdg (MP3+G)."
 msgstr "The .zip package has no .cdg file (MP3+G)."
 
-#: src/tmk_kar.pas:796
+#: src/tmk_kar.pas:833
 msgid "Không giải nén được: "
 msgstr "Could not unzip: "
 
-#: src/tmk_kar.pas:808
+#: src/tmk_kar.pas:845
 msgid "Không thấy file nhạc cùng tên cạnh file .cdg. Chọn file nhạc của bài (MP3…)."
 msgstr "No audio file with the same name was found next to the .cdg. Choose the song's audio (MP3…)."
 
-#: src/tmk_kar.pas:809 src/tmk_vid.pas:1884
+#: src/tmk_kar.pas:846 src/tmk_vid.pas:1884
 msgid "Nhạc"
 msgstr "Music"
 
-#: src/tmk_kar.pas:813
+#: src/tmk_kar.pas:850
 msgid "CD+G (MP3+G) là karaoke dựng sẵn dạng hình, không có lời dạng chữ để sửa. Chuyển thành video MP4 (1920 × 1080)?"
 msgstr "CD+G (MP3+G) is pre-rendered karaoke graphics with no editable text lyrics. Convert it to an MP4 video (1920 × 1080)?"
 
-#: src/tmk_kar.pas:825
+#: src/tmk_kar.pas:862
 msgid "Đang chuyển CD+G sang MP4"
 msgstr "Converting CD+G to MP4"
 
-#: src/tmk_kar.pas:831 src/tmk_kar.pas:1380 src/tmk_vid.pas:2000
+#: src/tmk_kar.pas:868 src/tmk_kar.pas:1490 src/tmk_vid.pas:2000
 msgid "Đã xuất: "
 msgstr "Exported: "
 
-#: src/tmk_kar.pas:833
+#: src/tmk_kar.pas:870
 msgid "Không chuyển được CD+G: "
 msgstr "Could not convert CD+G: "
 
-#: src/tmk_kar.pas:838
+#: src/tmk_kar.pas:875
 msgid "Đang phát MIDI ra âm thanh"
 msgstr "Rendering MIDI to audio"
 
-#: src/tmk_kar.pas:874 src/tmk_kar.pas:912
+#: src/tmk_kar.pas:911 src/tmk_kar.pas:951
 msgid "Project karaoke"
 msgstr "Karaoke project"
 
-#: src/tmk_kar.pas:880 src/tmk_vid.pas:1499
+#: src/tmk_kar.pas:917 src/tmk_vid.pas:1499
 msgid "Không mở được project: "
 msgstr "Could not open the project: "
 
-#: src/tmk_kar.pas:921 src/tmk_vid.pas:1555
+#: src/tmk_kar.pas:960 src/tmk_vid.pas:1555
 msgid "Đã lưu project: "
 msgstr "Project saved: "
 
-#: src/tmk_kar.pas:935
+#: src/tmk_kar.pas:974
 msgid "Chưa mở nhạc."
 msgstr "No music is open."
 
-#: src/tmk_kar.pas:940
+#: src/tmk_kar.pas:979
 msgid "Chưa có lời – dán lời vào ô bên trái (mỗi câu một dòng) hoặc bấm Mở lời."
 msgstr "No lyrics yet – paste them on the left (one line each) or click Open lyrics."
 
-#: src/tmk_kar.pas:948
+#: src/tmk_kar.pas:987
 msgid "Lời chưa có thời gian – bấm Tự canh lời hoặc Canh bằng phím Space trước."
 msgstr "The lyrics have no timing – use Auto-sync lyrics or Sync with Space first."
 
-#: src/tmk_kar.pas:986
+#: src/tmk_kar.pas:1025
 msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
 msgstr "Listening to the song and syncing lyrics (may take a few minutes)"
 
-#: src/tmk_kar.pas:1002 src/tmk_vid.pas:1851
+#: src/tmk_kar.pas:1041 src/tmk_vid.pas:1851
 msgid "Không tách được tiếng: "
 msgstr "Could not extract audio: "
 
-#: src/tmk_kar.pas:1009 src/tmk_vid.pas:1858
+#: src/tmk_kar.pas:1048 src/tmk_vid.pas:1858
 msgid "whisper.cpp lỗi: "
 msgstr "whisper.cpp error: "
 
-#: src/tmk_kar.pas:1012
+#: src/tmk_kar.pas:1051
 msgid "Không nhận ra lời hát nào trong bài."
 msgstr "No sung words were recognized in the song."
 
-#: src/tmk_kar.pas:1032
+#: src/tmk_kar.pas:1071
 msgid "Lời đã thay đổi trong lúc canh – bỏ kết quả. Bấm Tự canh lời lần nữa."
 msgstr "The lyrics changed while syncing – result discarded. Click Auto-sync lyrics again."
 
-#: src/tmk_kar.pas:1043
+#: src/tmk_kar.pas:1083
 msgid "Đã canh lời: khớp %d / %d chữ, phần còn lại nội suy. Nghe lại và chỉnh bằng Canh bằng phím Space nếu cần."
 msgstr "Lyrics synced: %d / %d words matched, the rest interpolated. Listen back and fix with Sync with Space if needed."
 
-#: src/tmk_kar.pas:1080
+#: src/tmk_kar.pas:1122
 msgid "Đang canh từng chữ: gõ Space đúng lúc hát mỗi chữ (câu %d). Esc để dừng."
 msgstr "Syncing words: press Space as each word is sung (line %d). Esc to stop."
 
-#: src/tmk_kar.pas:1082
+#: src/tmk_kar.pas:1124
 msgid "Đang canh: gõ Space đúng lúc bắt đầu hát câu %d. Esc để dừng."
 msgstr "Syncing: press Space as line %d starts. Esc to stop."
 
-#: src/tmk_kar.pas:1134
+#: src/tmk_kar.pas:1176
 msgid "Câu %d / %d · chữ %d. Esc để dừng."
 msgstr "Line %d / %d · word %d. Esc to stop."
 
-#: src/tmk_kar.pas:1136
+#: src/tmk_kar.pas:1178
 msgid "Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng."
 msgstr "Syncing: press Space as line %d / %d starts. Esc to stop."
 
-#: src/tmk_kar.pas:1192
+#: src/tmk_kar.pas:1224 src/tmk_vid.pas:2136
+msgid "Không còn gì để hoàn tác."
+msgstr "Nothing to undo."
+
+#: src/tmk_kar.pas:1235
+msgid "Đã hoàn tác (còn %d bước)."
+msgstr "Undone (%d steps left)."
+
+#: src/tmk_kar.pas:1262
+msgid "Đã dời %s giây từ câu %d tới cuối bài."
+msgstr "Shifted %s s from line %d to the end."
+
+#: src/tmk_kar.pas:1264
+msgid "Đã dời %s giây cả bài."
+msgstr "Shifted the whole song by %s s."
+
+#: src/tmk_kar.pas:1302
 msgid "Chữ nhỏ"
 msgstr "Small text"
 
-#: src/tmk_kar.pas:1193
+#: src/tmk_kar.pas:1303
 msgid "Chữ vừa"
 msgstr "Medium text"
 
-#: src/tmk_kar.pas:1194
+#: src/tmk_kar.pas:1304
 msgid "Chữ lớn"
 msgstr "Large text"
 
-#: src/tmk_kar.pas:1195
+#: src/tmk_kar.pas:1305
 msgid "Chữ rất lớn"
 msgstr "Extra large text"
 
-#: src/tmk_kar.pas:1197
+#: src/tmk_kar.pas:1307
 msgid "Chữ đã hát: vàng"
 msgstr "Sung text: yellow"
 
-#: src/tmk_kar.pas:1198
+#: src/tmk_kar.pas:1308
 msgid "Chữ đã hát: cam"
 msgstr "Sung text: orange"
 
-#: src/tmk_kar.pas:1199
+#: src/tmk_kar.pas:1309
 msgid "Chữ đã hát: xanh lá"
 msgstr "Sung text: green"
 
-#: src/tmk_kar.pas:1200
+#: src/tmk_kar.pas:1310
 msgid "Chữ đã hát: xanh ngọc"
 msgstr "Sung text: cyan"
 
-#: src/tmk_kar.pas:1201
+#: src/tmk_kar.pas:1311
 msgid "Chữ đã hát: hồng"
 msgstr "Sung text: pink"
 
-#: src/tmk_kar.pas:1202
+#: src/tmk_kar.pas:1312
 msgid "Chữ đã hát: đỏ"
 msgstr "Sung text: red"
 
-#: src/tmk_kar.pas:1204
+#: src/tmk_kar.pas:1314
 msgid "Ảnh / video nền…"
 msgstr "Background image / video…"
 
-#: src/tmk_kar.pas:1205
+#: src/tmk_kar.pas:1315
 msgid "Nền màu tối (bỏ ảnh nền)"
 msgstr "Dark color background (no image)"
 
-#: src/tmk_kar.pas:1227
+#: src/tmk_kar.pas:1337
 msgid "Đã đổi kiểu chữ / nền – bấm Xem thử để xem."
 msgstr "Text style / background changed – click Preview to see it."
 
-#: src/tmk_kar.pas:1234
+#: src/tmk_kar.pas:1344
 msgid "Ảnh / video nền"
 msgstr "Background image / video"
 
-#: src/tmk_kar.pas:1238
+#: src/tmk_kar.pas:1348
 msgid "Nền: "
 msgstr "Background: "
 
-#: src/tmk_kar.pas:1251 src/tmk_proform.pas:55
+#: src/tmk_kar.pas:1361 src/tmk_proform.pas:55
 msgid "Tách giọng bằng AI"
 msgstr "AI vocal separation"
 
-#: src/tmk_kar.pas:1260
+#: src/tmk_kar.pas:1370
 msgid "Tách giọng AI cần Demucs (cài: pip install demucs). Máy chưa có – dùng Khử giọng (lọc) lần này?"
 msgstr "AI vocal separation needs Demucs (install: pip install demucs). It is not installed – use Remove vocals (filter) this time?"
 
-#: src/tmk_kar.pas:1269
+#: src/tmk_kar.pas:1379
 msgid "Đang tách giọng bằng AI (Demucs – có thể mất vài phút)"
 msgstr "Separating vocals with AI (Demucs – may take a few minutes)"
 
-#: src/tmk_kar.pas:1289
+#: src/tmk_kar.pas:1399
 msgid "Đã tách giọng. Bấm lại Xem thử / Xuất MP4 / Xuất beat để dùng bản beat AI."
 msgstr "Vocals separated. Click Preview / Export MP4 / Export backing track again to use the AI backing track."
 
-#: src/tmk_kar.pas:1328
+#: src/tmk_kar.pas:1438
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr "Rendering a 20-second preview"
 
-#: src/tmk_kar.pas:1337 src/tmk_vid.pas:1940
+#: src/tmk_kar.pas:1447 src/tmk_vid.pas:1940
 msgid "Không dựng được bản xem thử: "
 msgstr "Could not render the preview: "
 
-#: src/tmk_kar.pas:1359
+#: src/tmk_kar.pas:1469
 msgid "Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?"
 msgstr "Only %d / %d lines are synced – unsynced lines will not show. Export anyway?"
 
-#: src/tmk_kar.pas:1370
+#: src/tmk_kar.pas:1480
 msgid "Đang xuất video karaoke"
 msgstr "Exporting karaoke video"
 
-#: src/tmk_kar.pas:1377 src/tmk_vid.pas:1997
+#: src/tmk_kar.pas:1487 src/tmk_vid.pas:1997
 msgid "Không xuất được video: "
 msgstr "Could not export the video: "
 
-#: src/tmk_kar.pas:1380 src/tmk_vid.pas:2000
+#: src/tmk_kar.pas:1490 src/tmk_vid.pas:2000
 msgid "Mở thư mục chứa file?"
 msgstr "Open the containing folder?"
 
-#: src/tmk_kar.pas:1403
+#: src/tmk_kar.pas:1513
 msgid "Đang xuất beat"
 msgstr "Exporting backing track"
 
-#: src/tmk_kar.pas:1409
+#: src/tmk_kar.pas:1519
 msgid "Đã xuất beat: "
 msgstr "Backing track exported: "
 
-#: src/tmk_kar.pas:1411
+#: src/tmk_kar.pas:1521
 msgid "Không xuất được beat: "
 msgstr "Could not export the backing track: "
 
-#: src/tmk_kar.pas:1427
+#: src/tmk_kar.pas:1537
 msgid "ASS karaoke (Aegisub)"
 msgstr "Karaoke ASS (Aegisub)"
 
-#: src/tmk_kar.pas:1427
+#: src/tmk_kar.pas:1537
 msgid "LRC nâng cao"
 msgstr "Enhanced LRC"
 
-#: src/tmk_kar.pas:1427
+#: src/tmk_kar.pas:1537
 msgid "Lời thường"
 msgstr "Plain lyrics"
 
-#: src/tmk_kar.pas:1444
+#: src/tmk_kar.pas:1554
 msgid "Đã lưu lời: "
 msgstr "Lyrics saved: "
 
-#: src/tmk_kar.pas:1466
+#: src/tmk_kar.pas:1576
 msgid "Chọn thư mục chứa các project karaoke (.tmkk)"
 msgstr "Choose a folder of karaoke projects (.tmkk)"
 
-#: src/tmk_kar.pas:1484
+#: src/tmk_kar.pas:1594
 msgid "Thư mục không có project karaoke (.tmkk). Lưu project cho từng bài trước (nút Lưu project)."
 msgstr "The folder has no karaoke projects (.tmkk). Save a project for each song first (Save project button)."
 
-#: src/tmk_kar.pas:1490
+#: src/tmk_kar.pas:1600
 msgid "Đang xuất %d video karaoke"
 msgstr "Exporting %d karaoke videos"
 
-#: src/tmk_kar.pas:1528
+#: src/tmk_kar.pas:1638
 msgid "Xong %d video, lỗi %d:"
 msgstr "%d videos done, %d failed:"
 
-#: src/tmk_kar.pas:1530
+#: src/tmk_kar.pas:1640
 msgid "Xong %d video karaoke (cạnh từng file project)."
 msgstr "%d karaoke videos done (next to each project file)."
 
@@ -1669,207 +1685,207 @@ msgstr "Cut, join, reduce noise, normalize loudness, change speed and pitch, bat
 msgid "Mở ảnh tức thì, cắt, xoay, chỉnh màu, bộ lọc, viền, đổi định dạng và kích thước hàng loạt."
 msgstr "Instant image viewing, crop, rotate, color adjust, filters, border, batch convert and resize."
 
-#: src/tmk_pix.pas:206
+#: src/tmk_pix.pas:207
 msgid "Mở ảnh"
 msgstr "Open image"
 
-#: src/tmk_pix.pas:207
+#: src/tmk_pix.pas:208
 msgid "Ảnh trước"
 msgstr "Previous image"
 
-#: src/tmk_pix.pas:208
+#: src/tmk_pix.pas:209
 msgid "Ảnh sau"
 msgstr "Next image"
 
-#: src/tmk_pix.pas:210
+#: src/tmk_pix.pas:211
 msgid "Lưu bản sao"
 msgstr "Save a copy"
 
-#: src/tmk_pix.pas:211
+#: src/tmk_pix.pas:212
 msgid "Lưu đè"
 msgstr "Overwrite"
 
-#: src/tmk_pix.pas:224
+#: src/tmk_pix.pas:225
 msgid "tPix · Mở ảnh hoặc kéo thả ảnh vào cửa sổ. ← → chuyển ảnh, R xoay, Ctrl+S lưu bản sao."
 msgstr "tPix · Open or drag in an image. ← → change image, R rotate, Ctrl+S save a copy."
 
-#: src/tmk_pix.pas:286
+#: src/tmk_pix.pas:287
 msgid "Xoay & lật"
 msgstr "Rotate & flip"
 
-#: src/tmk_pix.pas:287
+#: src/tmk_pix.pas:288
 msgid "Trái"
 msgstr "Left"
 
-#: src/tmk_pix.pas:288
+#: src/tmk_pix.pas:289
 msgid "Phải"
 msgstr "Right"
 
-#: src/tmk_pix.pas:290 src/tmk_vid.pas:917
+#: src/tmk_pix.pas:291 src/tmk_vid.pas:917
 msgid "Lật ngang"
 msgstr "Flip horizontal"
 
-#: src/tmk_pix.pas:291
+#: src/tmk_pix.pas:292
 msgid "Lật dọc"
 msgstr "Flip vertical"
 
-#: src/tmk_pix.pas:294
+#: src/tmk_pix.pas:295
 msgid "Cắt theo tỉ lệ"
 msgstr "Crop to ratio"
 
-#: src/tmk_pix.pas:298
+#: src/tmk_pix.pas:299
 msgid "Không cắt"
 msgstr "No crop"
 
-#: src/tmk_pix.pas:306
+#: src/tmk_pix.pas:307
 msgid "Độ sáng"
 msgstr "Brightness"
 
-#: src/tmk_pix.pas:309 src/tmk_vid.pas:914
+#: src/tmk_pix.pas:310 src/tmk_vid.pas:914
 msgid "Tương phản"
 msgstr "Contrast"
 
-#: src/tmk_pix.pas:312
+#: src/tmk_pix.pas:313
 msgid "Bão hòa màu"
 msgstr "Saturation"
 
-#: src/tmk_pix.pas:316
+#: src/tmk_pix.pas:317
 msgid "Nhiệt độ màu (lạnh – ấm)"
 msgstr "Color temperature (cool – warm)"
 
-#: src/tmk_pix.pas:319
+#: src/tmk_pix.pas:320
 msgid "Độ nét (mờ – nét)"
 msgstr "Sharpness (blur – sharpen)"
 
-#: src/tmk_pix.pas:323
+#: src/tmk_pix.pas:324
 msgid "Bộ lọc màu"
 msgstr "Color filter"
 
-#: src/tmk_pix.pas:327 src/tmk_pix.pas:351 src/tmk_vid.pas:899 src/tmk_vid.pas:926
+#: src/tmk_pix.pas:328 src/tmk_pix.pas:352 src/tmk_vid.pas:899 src/tmk_vid.pas:926
 msgid "Không"
 msgstr "None"
 
-#: src/tmk_pix.pas:328
+#: src/tmk_pix.pas:329
 msgid "Đen trắng"
 msgstr "Black & white"
 
-#: src/tmk_pix.pas:329
+#: src/tmk_pix.pas:330
 msgid "Nâu cổ điển"
 msgstr "Sepia"
 
-#: src/tmk_pix.pas:330
+#: src/tmk_pix.pas:331
 msgid "Hoài cổ"
 msgstr "Vintage"
 
-#: src/tmk_pix.pas:331
+#: src/tmk_pix.pas:332
 msgid "Tương phản mạnh"
 msgstr "Strong contrast"
 
-#: src/tmk_pix.pas:332
+#: src/tmk_pix.pas:333
 msgid "Phim màu"
 msgstr "Cross process"
 
-#: src/tmk_pix.pas:333
+#: src/tmk_pix.pas:334
 msgid "Sáng nhẹ"
 msgstr "Lighter"
 
-#: src/tmk_pix.pas:334
+#: src/tmk_pix.pas:335
 msgid "Âm bản"
 msgstr "Negative"
 
-#: src/tmk_pix.pas:342
+#: src/tmk_pix.pas:343
 msgid "Tối góc ảnh"
 msgstr "Vignette"
 
-#: src/tmk_pix.pas:347
+#: src/tmk_pix.pas:348
 msgid "Viền trắng"
 msgstr "White border"
 
-#: src/tmk_pix.pas:352
+#: src/tmk_pix.pas:353
 msgid "Mảnh"
 msgstr "Thin"
 
-#: src/tmk_pix.pas:353
+#: src/tmk_pix.pas:354
 msgid "Dày"
 msgstr "Thick"
 
-#: src/tmk_pix.pas:359
+#: src/tmk_pix.pas:360
 msgid "Kích thước (cạnh dài)"
 msgstr "Size (long edge)"
 
-#: src/tmk_pix.pas:371
+#: src/tmk_pix.pas:372
 msgid "Đặt lại"
 msgstr "Reset"
 
-#: src/tmk_pix.pas:425
+#: src/tmk_pix.pas:426
 msgid "Kéo thả ảnh vào đây hoặc bấm Mở ảnh"
 msgstr "Drag an image here or click Open image"
 
-#: src/tmk_pix.pas:471 src/tmk_pix.pas:611 src/tmk_pix.pas:623
+#: src/tmk_pix.pas:472 src/tmk_pix.pas:626 src/tmk_pix.pas:638
 msgid "Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?"
 msgstr "This image has unsaved edits. Discard them and move on?"
 
-#: src/tmk_pix.pas:553
+#: src/tmk_pix.pas:568
 msgid "Không đọc được ảnh: "
 msgstr "Could not read the image: "
 
-#: src/tmk_pix.pas:602
+#: src/tmk_pix.pas:617
 msgid "Ảnh"
 msgstr "Images"
 
-#: src/tmk_pix.pas:692
+#: src/tmk_pix.pas:707
 msgid "Đang lưu ảnh"
 msgstr "Saving image"
 
-#: src/tmk_pix.pas:699
+#: src/tmk_pix.pas:714
 msgid "Không lưu được ảnh: "
 msgstr "Could not save the image: "
 
-#: src/tmk_pix.pas:707
+#: src/tmk_pix.pas:722
 msgid "Không thay được file gốc: "
 msgstr "Could not replace the original file: "
 
-#: src/tmk_pix.pas:754
+#: src/tmk_pix.pas:769
 msgid "Ảnh chưa có chỉnh sửa nào."
 msgstr "The image has no edits."
 
-#: src/tmk_pix.pas:765
+#: src/tmk_pix.pas:780
 msgid "Không lưu đè được ảnh %s – dùng Lưu bản sao (JPG / PNG / WebP / AVIF)."
 msgstr "%s images cannot be overwritten – use Save a copy (JPG / PNG / WebP / AVIF)."
 
-#: src/tmk_pix.pas:768
+#: src/tmk_pix.pas:783
 msgid "Ghi đè ảnh gốc %s? Không hoàn tác được."
 msgstr "Overwrite the original image %s? This cannot be undone."
 
-#: src/tmk_pix.pas:769
+#: src/tmk_pix.pas:784
 msgid "Thông tin ảnh (EXIF: ngày chụp, vị trí) có thể không được giữ."
 msgstr "Photo info (EXIF: date taken, location) may not be kept."
 
-#: src/tmk_pix.pas:792
+#: src/tmk_pix.pas:807
 msgid "Chọn thư mục ảnh cần xử lý"
 msgstr "Choose the image folder to process"
 
-#: src/tmk_pix.pas:802
+#: src/tmk_pix.pas:817
 msgid "Xử lý hàng loạt"
 msgstr "Batch processing"
 
-#: src/tmk_pix.pas:803
+#: src/tmk_pix.pas:818
 msgid "Định dạng kết quả (jpg, png, webp, avif). Chỉnh sửa đang chọn (xoay, cắt, màu, kích thước) áp cho mọi ảnh:"
 msgstr "Output format (jpg, png, webp, avif). The current edits (rotate, crop, color, size) apply to every image:"
 
-#: src/tmk_pix.pas:823
+#: src/tmk_pix.pas:838
 msgid "Thư mục không có ảnh."
 msgstr "The folder has no images."
 
-#: src/tmk_pix.pas:831
+#: src/tmk_pix.pas:846
 msgid "Đang xử lý %d ảnh → %s"
 msgstr "Processing %d images → %s"
 
-#: src/tmk_pix.pas:887
+#: src/tmk_pix.pas:902
 msgid "Xong: %d ảnh, lỗi %d. Kết quả ở %s"
 msgstr "Done: %d images, %d failed. Output in %s"
 
-#: src/tmk_pix.pas:888
+#: src/tmk_pix.pas:903
 msgid "Hàng loạt: %d xong, %d lỗi"
 msgstr "Batch: %d done, %d failed"
 
@@ -2393,7 +2409,7 @@ msgstr "Extracting ffmpeg…"
 msgid "Không tìm thấy đủ file trong gói tải về."
 msgstr "The downloaded package is missing files."
 
-#: src/tmk_tools.pas:214 src/tmk_view.pas:470
+#: src/tmk_tools.pas:214 src/tmk_view.pas:510
 msgid "Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại."
 msgstr "Linux: install ffmpeg with your package manager (e.g. sudo apt install ffmpeg), then reopen."
 
@@ -2969,10 +2985,6 @@ msgstr "Exporting video"
 msgid "Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?"
 msgstr "GPU export failed (this computer may not have an NVIDIA card). Export again with the CPU?"
 
-#: src/tmk_vid.pas:2136
-msgid "Không còn gì để hoàn tác."
-msgstr "Nothing to undo."
-
 #: src/tmk_vid.pas:2155
 msgid "Bấm chọn một clip trên timeline trước."
 msgstr "Select a clip on the timeline first."
@@ -2985,43 +2997,47 @@ msgstr "Frame saved: "
 msgid "Không lưu được khung hình: "
 msgstr "Could not save frame: "
 
-#: src/tmk_view.pas:159
+#: src/tmk_view.pas:170
 msgid "Trang chính"
 msgstr "Home"
 
-#: src/tmk_view.pas:160
+#: src/tmk_view.pas:171
 msgid "Về màn hình chính (Esc)"
 msgstr "Back to the home screen (Esc)"
 
-#: src/tmk_view.pas:350 src/tmk_view.pas:364
+#: src/tmk_view.pas:374 src/tmk_view.pas:389
 msgid "Đang có việc chạy – chờ xong rồi thử lại."
 msgstr "A task is running – wait for it to finish, then try again."
 
-#: src/tmk_view.pas:415
+#: src/tmk_view.pas:419
+msgid "đã dừng"
+msgstr "stopped"
+
+#: src/tmk_view.pas:455
 msgid "xong"
 msgstr "done"
 
-#: src/tmk_view.pas:472
+#: src/tmk_view.pas:512
 msgid "tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?"
 msgstr "tMediaKit uses ffmpeg to read and export media. It is not on this computer – download it now (about 130 MB, once)?"
 
-#: src/tmk_view.pas:477
+#: src/tmk_view.pas:517
 msgid "Đang tải ffmpeg"
 msgstr "Downloading ffmpeg"
 
-#: src/tmk_view.pas:488
+#: src/tmk_view.pas:528
 msgid "Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?"
 msgstr "Speech recognition runs on this computer with whisper.cpp. It needs whisper.cpp and the %s model (about %d MB, once) – download now?"
 
-#: src/tmk_view.pas:493
+#: src/tmk_view.pas:533
 msgid "Đang tải whisper.cpp và mô hình"
 msgstr "Downloading whisper.cpp and the model"
 
-#: src/tmk_view.pas:576
+#: src/tmk_view.pas:616
 msgid "Đang có việc chạy. Dừng việc đó và rời chế độ này?"
 msgstr "A task is running. Stop it and leave this mode?"
 
-#: src/tmk_view.pas:581
+#: src/tmk_view.pas:621
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr "There are unsaved changes. Leave anyway (discard them)?"
 

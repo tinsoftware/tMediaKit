@@ -43,6 +43,10 @@ type
 function RunCapture(const Exe: string; const Args: array of string; out Output: string;
   TimeoutMs: Integer = 60000): Integer;
 
+threadvar
+  { cờ huỷ của luồng đang chạy (TWorker gán) – RunCapture thấy cờ bật thì dừng tiến trình con, trả -2 }
+  CaptureCancel: PBoolean;
+
 { số kiểu ffmpeg / JSON (dấu chấm thập phân) – không theo ngôn ngữ máy (Windows tiếng Việt dùng dấu phẩy) }
 function DotFmt: TFormatSettings;
 function ExeDir: string;
@@ -299,6 +303,12 @@ begin
         p.Terminate(124);
         Output := Output + LineEnding + 'timeout';
         Break;
+      end;
+      if (CaptureCancel <> nil) and CaptureCancel^ and p.Running then
+      begin
+        p.Terminate(130);
+        Output := Output + LineEnding + 'cancelled';
+        Exit(-2);
       end;
     until (not p.Running) and (p.Output.NumBytesAvailable = 0);
     Result := p.ExitCode;

@@ -59,7 +59,8 @@ Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng �
 - **Trợ lý AI (MCP):** nút **Thêm vào mọi trợ lý AI có trên máy** (xem mục 7).
 - **Menu chuột phải:** bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).
 
-Mọi hộp thoại đóng bằng phím **Esc**.
+Mọi hộp thoại đóng bằng phím **Esc**. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút
+**Dừng** ở dòng trạng thái của chế độ.
 
 ## 3. tPix – Xem & sửa ảnh
 
@@ -121,7 +122,10 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
    - **Sửa từng chữ:** bấm một câu trong danh sách – khung dưới hiện dạng sóng và mỗi chữ một khối. **Kéo mép khối** để chỉnh lúc
      bắt đầu / kết thúc chữ; bấm đúp vào chữ để nghe từ chữ đó; lăn chuột để phóng to. **Nghe câu**, **Nghe chậm ×0,75**,
      **Nghe lặp** để soát kỹ.
-   - Lệch đều cả bài: **Sớm hơn / Muộn hơn 0,1 s**.
+   - Lệch đều: **Sớm hơn / Muộn hơn 0,1 s** – chọn câu đầu (hoặc không chọn) thì dời cả bài; chọn câu thứ 2 trở đi thì chỉ dời
+     từ câu đó tới cuối (khi bài bắt đầu lệch từ giữa).
+   - **Hoàn tác (Ctrl+Z):** quay lại trước lần Tự canh lời, canh bằng Space, dời giờ, sửa chữ hoặc Mở lời (tối đa 30 bước).
+   - Sửa lời trong ô bên trái (thêm / xoá dòng) không làm mất mốc của các câu không đổi.
 4. **Tùy chọn:**
    - **Giọng ca:** Giữ nguyên / **Khử giọng (lọc)** (nhanh, hợp với bản thu stereo) / **Tách giọng AI (Demucs)** (sạch hơn nhiều;
      cần cài `pip install demucs`).

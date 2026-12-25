@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1569] of string = (
+  EMB_EN: array[0..1577] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -1452,12 +1452,18 @@ const
     'Installed · version %s · %s',
     'Đã dọn file tạm.',
     'Temporary files cleared.',
+    'Đã dời %s giây cả bài.',
+    'Shifted the whole song by %s s.',
+    'Đã dời %s giây từ câu %d tới cuối bài.',
+    'Shifted %s s from line %d to the end.',
     'Đã dừng.',
     'Stopped.',
     'Đã gỡ menu chuột phải tMediaKit.',
     'Removed the tMediaKit right-click menu.',
     'Đã gỡ mã kích hoạt.',
     'Activation key removed.',
+    'Đã hoàn tác (còn %d bước).',
+    'Undone (%d steps left).',
     'Đã hết 30 ngày dùng thử Pro – nhập mã kích hoạt để dùng tiếp các tính năng PRO',
     'The 30-day Pro trial has ended – enter an activation key to keep using PRO features',
     'Đã kích hoạt Pro cho %s. Cảm ơn bạn đã ủng hộ tinsoftware!',
@@ -1546,6 +1552,8 @@ const
     'Brightness',
     'đoạn chọn',
     'selection',
+    'đã dừng',
+    'stopped',
     'đã gỡ',
     'removed',
     'đã thêm',
