@@ -65,7 +65,7 @@ function KarProjStyle(const P: TKarProject): TKarStyle;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser, zipper;
+  StrUtils, Math, fpjson, jsonparser, zipper, tmk_media;
 
 function DotFS: TFormatSettings;
 begin
@@ -251,7 +251,7 @@ begin
   Result := 'aresample=44100';
   if (P.Vocal = VOCAL_FILTER) or ((P.Vocal = VOCAL_BEAT) and (KarAudioSource(P) = P.Audio)) then
     // trừ kênh giữa: chỉ có nghĩa với bản stereo – đưa về 2 kênh trước để file mono không làm lỗi bộ lọc
-    Result := Result + ',aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c1-c0';
+    Result := Result + ',aformat=channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c0-c1';
   tempo := P.Tempo;
   if tempo <= 0 then
     tempo := 1;
@@ -307,10 +307,7 @@ end;
 { đường dẫn trong bộ lọc ffmpeg: C:\a b\x.ass → 'C\:/a b/x.ass' }
 function FPath(const S: string): string;
 begin
-  Result := StringReplace(S, '\', '/', [rfReplaceAll]);
-  Result := StringReplace(Result, ':', '\:', [rfReplaceAll]);
-  Result := StringReplace(Result, '''', '\''', [rfReplaceAll]);
-  Result := '''' + Result + '''';
+  Result := FilterPath(S);   // thoát 2 tầng – tmk_media
 end;
 
 function ToArr(A: TStringList): TStringArray;
@@ -342,19 +339,26 @@ begin
     begin
       a.Add('-loop'); a.Add('1'); a.Add('-framerate'); a.Add('25'); a.Add('-i'); a.Add(P.Bg);
     end;
+    // xem thử từ giữa bài: tua ngay ở đầu vào nhạc (nhanh – trước đây -ss sau đầu vào phải dựng hết đoạn từ đầu bài) theo thời gian
+    // nguồn = thời gian video × Tempo; chữ ASS giữ mốc tuyệt đối bằng cách cộng FromT vào pts trước bộ lọc ass rồi đưa về 0
+    if FromT > 0 then
+    begin
+      a.Add('-ss'); a.Add(N(FromT * Max(0.1, P.Tempo)));
+    end;
     a.Add('-i'); a.Add(KarAudioSource(P));
-    vf := 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=25,ass=filename=' + FPath(AssFile);
+    vf := 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=25';
+    if FromT > 0 then
+      vf := vf + ',setpts=PTS+' + N(FromT) + '/TB';
+    vf := vf + ',ass=filename=' + FPath(AssFile);
     if FontDir <> '' then
       vf := vf + ':fontsdir=' + FPath(FontDir);
+    if FromT > 0 then
+      vf := vf + ',setpts=PTS-STARTPTS';
     if Small then
       vf := vf + ',scale=960:540';
     a.Add('-map'); a.Add('0:v'); a.Add('-map'); a.Add('1:a');
     a.Add('-vf'); a.Add(vf);
     a.Add('-af'); a.Add(KarAudioFilter(P));
-    if FromT > 0 then
-    begin
-      a.Add('-ss'); a.Add(N(FromT));
-    end;
     if Len > 0 then
     begin
       a.Add('-t'); a.Add(N(Len));

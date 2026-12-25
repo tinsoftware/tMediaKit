@@ -10,7 +10,7 @@ unit tmk_main;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLType, Types, Menus,
+  Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLType, Types, Menus, ComCtrls,
   tmk_ui, tmk_menu, tmk_modes, tmk_view, tmk_update, tmk_recent;
 
 type
@@ -98,7 +98,9 @@ type
     BtnVer, BtnCheck: TTmkButton;   // BtnVer: nút phiên bản cố định (tGKIT mục 5) – xanh mới nhất · cam có bản mới · đỏ đã cũ
     FVerFull, FVerShort: string;
     MovedTimer: TTimer;
-    InboxTimer: TTimer;   // hộp thư một cửa sổ (tmk_single) – mở file từ menu chuột phải khi app đang chạy
+    InboxTimer: TTimer;
+    FInboxQueue: TStringArray;   // tham số đã nhận (phiên gửi đã thoát), chờ lúc không có hộp thoại để mở
+    FInboxBusy: Boolean;   // hộp thư một cửa sổ (tmk_single) – mở file từ menu chuột phải khi app đang chạy
     BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTmkButton;
     LangMenu, ZoomMenu: TTmkPopup;
     StatusBar: TPanel;
@@ -118,6 +120,9 @@ type
     procedure VerClick(Sender: TObject);
     procedure MoveSelf(Sender: TObject);
     procedure MovedTick(Sender: TObject);
+    { mọi chế độ đã mở (không chỉ chế độ đang xem) đồng ý rời đi – chế độ còn việc / thay đổi chưa lưu được mở ra để hỏi }
+    function AllCanLeave: Boolean;
+    function AnyJobRunning: Boolean;
     procedure InboxTick(Sender: TObject);
     { tham số mở app (file / thư mục, --mode tvid|tkar|taud|tpix) – lần đầu và khi lần mở sau chuyển sang (tmk_single) }
     procedure HandleArgs(const A: TStringArray);
@@ -345,7 +350,7 @@ begin
   XMenuRefresh(XMenuOff);
   for i := 0 to High(MCP_CLIENTS) do
     if McpClientState(i).Configured then
-      McpClientInstall(i, McpCliExe, [], msg);
+      McpClientInstall(i, McpCliExe, McpExtraArgs, msg);
 end;
 
 { TModeSwitch }
@@ -1077,17 +1082,31 @@ end;
 procedure TMainForm.InboxTick(Sender: TObject);
 var
   a: TStringArray;
+  i: Integer;
 begin
+  // nhận ngay (phiên gửi chỉ chờ 10 giây) rồi xếp hàng; đang có hộp thoại (lưu, Cài đặt, hỏi…) thì để sau – không mở lồng
   a := SingleTake;
-  if Length(a) = 0 then
+  for i := 0 to High(a) do
+  begin
+    SetLength(FInboxQueue, Length(FInboxQueue) + 1);
+    FInboxQueue[High(FInboxQueue)] := a[i];
+  end;
+  if (Length(FInboxQueue) = 0) or FInboxBusy or (Application.ModalLevel > 0) then
     Exit;
+  a := FInboxQueue;
+  FInboxQueue := nil;
   // đưa cửa sổ lên trước rồi mở (gom mọi lần gọi trong ~0,5 giây – chọn nhiều file trong Explorer)
   if WindowState = wsMinimized then
     WindowState := wsNormal;
   Application.Restore;
   Application.BringToFront;
   BringToFront;
-  HandleArgs(a);
+  FInboxBusy := True;
+  try
+    HandleArgs(a);
+  finally
+    FInboxBusy := False;
+  end;
 end;
 
 procedure TMainForm.OpenMode(AMode: TMode; const FileName: string);
@@ -1162,6 +1181,11 @@ begin
   if ActiveView = nil then
     Exit;
   typing := (ActiveControl is TCustomEdit) or (ActiveControl is TCustomComboBox);
+  // thanh trượt / ô tích đang giữ tiêu điểm: ← → (và Space) là của control đó, không chuyển ảnh / phát nhạc
+  if (ActiveControl is TCustomTrackBar) and (Key in [VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_HOME, VK_END, VK_PRIOR, VK_NEXT]) then
+    typing := True;
+  if (ActiveControl is TCustomCheckBox) and (Key = VK_SPACE) then
+    typing := True;
   if typing and (Key <> VK_ESCAPE) and not (ssCtrl in Shift) then
     Exit;
   if ActiveView.HandleKey(Key, Shift) then
@@ -1296,9 +1320,35 @@ begin
     RelaunchApp(Self);
 end;
 
+function TMainForm.AllCanLeave: Boolean;
+var
+  m: TMode;
+begin
+  Result := True;
+  if (ActiveView <> nil) and not ActiveView.CanLeave then
+    Exit(False);
+  for m := Low(TMode) to High(TMode) do
+    if (Views[m] <> nil) and (Views[m] <> ActiveView) and Views[m].HasPending then
+    begin
+      OpenMode(m, '');   // cho người dùng thấy việc / project đang hỏi tới
+      if not Views[m].CanLeave then
+        Exit(False);
+    end;
+end;
+
+function TMainForm.AnyJobRunning: Boolean;
+var
+  m: TMode;
+begin
+  Result := False;
+  for m := Low(TMode) to High(TMode) do
+    if (Views[m] <> nil) and Views[m].JobRunning then
+      Exit(True);
+end;
+
 procedure TMainForm.RelaunchApp(Sender: TObject);
 begin
-  if (ActiveView <> nil) and not ActiveView.CanLeave then
+  if not AllCanLeave then
     Exit;
   StopPlay;
   RelaunchSelf;
@@ -1590,7 +1640,7 @@ var
   dst, exe, err, old: string;
   p: TProcess;
 begin
-  if (ActiveView <> nil) and ActiveView.JobRunning then
+  if AnyJobRunning then
   begin
     MessageDlg(AppName, _('Đang có việc chạy nền – đợi xong rồi di chuyển.'), mtInformation, [mbOK], 0);
     Exit;
@@ -1606,7 +1656,7 @@ begin
     _('App sẽ chép cả thư mục cài sang chỗ mới, mở lại ở đó rồi xoá chỗ cũ. Lối tắt Desktop / Start menu được sửa theo.'),
     mtConfirmation, [mbOK, mbCancel], 0) <> mrOK then
     Exit;
-  if (ActiveView <> nil) and not ActiveView.CanLeave then
+  if not AllCanLeave then
     Exit;
   Screen.Cursor := crHourGlass;
   try
@@ -1625,11 +1675,15 @@ begin
     p.Parameters.Add('--moved-from');
     p.Parameters.Add(old);
     p.Options := [];
+    // nhả khoá một phiên trước: bản ở chỗ mới (cùng thư mục dữ liệu khi không portable) phải lấy được khoá, không chuyển tham số
+    // ngược về cửa sổ sắp đóng này
+    ReleaseInstanceLock;
     try
       p.Execute;
     except
       on E: Exception do
       begin
+        AcquireInstanceLock;
         MessageDlg(AppName, Format(_('Đã chép sang %s nhưng không mở được app ở đó: %s'), [dst, E.Message]), mtWarning, [mbOK], 0);
         Exit;
       end;
@@ -1662,7 +1716,7 @@ procedure TMainForm.ApplyDownloaded;
 var
   err: string;
 begin
-  if (ActiveView <> nil) and not ActiveView.CanLeave then
+  if not AllCanLeave then
   begin
     MessageDlg(AppName, _('Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới.'), mtInformation, [mbOK], 0);
     Exit;
@@ -1679,7 +1733,7 @@ end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
-  CanClose := (ActiveView = nil) or ActiveView.CanLeave;
+  CanClose := AllCanLeave;
   if CanClose then
   begin
     StopPlay;

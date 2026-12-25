@@ -316,6 +316,7 @@ begin
   mid := WaveTop + (Height - WaveTop) div 2;
   hh := (Height - WaveTop) div 2 - S(6);
   c.Pen.Color := ClrPrimary;
+  if FDur > 0 then   // đọc thời lượng lỗi (0) → không vẽ sóng, tránh 0/0
   for x := 0 to Width - 1 do
   begin
     i0 := Trunc(TOf(x) / FDur * Length(FPeaks));
@@ -794,7 +795,7 @@ begin
     3: ApplySel('aecho=1:0.92:45|80|120:0.22|0.16|0.1', _('Thêm reverb'));
     4: ApplySel('acompressor=threshold=-18dB:ratio=3:attack=10:release=200:makeup=2', _('Nén dải động'));
     5: ApplySel('highpass=f=90,lowpass=f=9000', _('Lọc giọng nói'));
-    6: ApplySel('pan=stereo|c0=c0-c1|c1=c1-c0', _('Bỏ giọng ca'));
+    6: ApplySel('pan=stereo|c0=c0-c1|c1=c0-c1', _('Bỏ giọng ca'));
     8: Apply('silenceremove=start_periods=1:start_threshold=-50dB,areverse,' +
          'silenceremove=start_periods=1:start_threshold=-50dB,areverse', _('Cắt khoảng lặng đầu và cuối'));
     9: InsertSilence;
@@ -879,7 +880,8 @@ begin
   if not NeedFile then
     Exit;
   if Wave.HasSel then
-    Apply(Format('afade=t=in:st=%s:d=%s', [FNum(Wave.SelA), FNum(Wave.SelB - Wave.SelA)]), _('Fade vào'))
+    // chỉ đoạn chọn (ApplySel cắt đoạn về mốc 0) – áp afade cho cả file sẽ làm im lặng mọi thứ trước đoạn chọn
+    ApplySel(Format('afade=t=in:st=0:d=%s', [FNum(Wave.SelB - Wave.SelA)]), _('Fade vào'))
   else
     Apply('afade=t=in:st=0:d=3', _('Fade vào 3 giây đầu'));
 end;
@@ -891,7 +893,7 @@ begin
   if not NeedFile then
     Exit;
   if Wave.HasSel then
-    Apply(Format('afade=t=out:st=%s:d=%s', [FNum(Wave.SelA), FNum(Wave.SelB - Wave.SelA)]), _('Fade ra'))
+    ApplySel(Format('afade=t=out:st=0:d=%s', [FNum(Wave.SelB - Wave.SelA)]), _('Fade ra'))   // phần sau đoạn chọn giữ nguyên
   else
   begin
     st := Max(0, Wave.Duration - 3);

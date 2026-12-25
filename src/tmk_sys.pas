@@ -43,6 +43,10 @@ type
 function RunCapture(const Exe: string; const Args: array of string; out Output: string;
   TimeoutMs: Integer = 60000): Integer;
 
+threadvar
+  { cờ huỷ của luồng đang chạy (TWorker gán) – RunCapture thấy cờ bật thì dừng tiến trình con, trả -2 }
+  CaptureCancel: PBoolean;
+
 { số kiểu ffmpeg / JSON (dấu chấm thập phân) – không theo ngôn ngữ máy (Windows tiếng Việt dùng dấu phẩy) }
 function DotFmt: TFormatSettings;
 function ExeDir: string;
@@ -300,6 +304,12 @@ begin
         Output := Output + LineEnding + 'timeout';
         Break;
       end;
+      if (CaptureCancel <> nil) and CaptureCancel^ and p.Running then
+      begin
+        p.Terminate(130);
+        Output := Output + LineEnding + 'cancelled';
+        Exit(-2);
+      end;
     until (not p.Running) and (p.Output.NumBytesAvailable = 0);
     Result := p.ExitCode;
   finally
@@ -354,7 +364,12 @@ begin
     Exit;
   SetLength(GArgs, n);
   for i := 0 to n - 1 do
+  begin
     GArgs[i] := UTF8Encode(WideString(p[i]));
+    // Explorer gửi ổ đĩa dạng "C:\" – CommandLineToArgvW coi \" là dấu nháy thường → ra C:" ; trả lại C:\
+    if (Length(GArgs[i]) >= 2) and (GArgs[i][Length(GArgs[i])] = '"') then
+      GArgs[i][Length(GArgs[i])] := '\';
+  end;
   LocalFree(HLOCAL(p));
 end;
 {$ENDIF}

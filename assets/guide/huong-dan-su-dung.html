@@ -103,7 +103,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Trợ lý AI (MCP):</strong> nút <strong>Thêm vào mọi trợ lý AI có trên máy</strong> (xem mục 7).</li>
 <li><strong>Menu chuột phải:</strong> bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).</li>
 </ul>
-<p>Mọi hộp thoại đóng bằng phím <strong>Esc</strong>.</p>
+<p>Mọi hộp thoại đóng bằng phím <strong>Esc</strong>. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút <strong>Dừng</strong> ở dòng trạng thái của chế độ.</p>
 <h2 id="3-tpix--xem--sửa-ảnh">3. tPix – Xem &amp; sửa ảnh</h2>
 <div class="tbl"><table><thead><tr><th>Việc</th><th>Cách làm</th></tr></thead><tbody>
 <tr><td>Xem ảnh</td><td>Mở ảnh / kéo thả. ← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục</td></tr>
@@ -114,7 +114,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td>Bộ lọc màu</td><td>Đen trắng, Nâu cổ điển, Hoài cổ, Tương phản mạnh, Phim màu, Sáng nhẹ, Âm bản</td></tr>
 <tr><td>Tối góc, viền</td><td><strong>Tối góc ảnh</strong>; <strong>Viền trắng</strong> mảnh / dày (theo cạnh dài)</td></tr>
 <tr><td>Đổi kích thước</td><td>Chọn cạnh dài 3840 … 800 px</td></tr>
-<tr><td>Lưu</td><td><strong>Lưu bản sao</strong> (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc <strong>Lưu đè</strong> ảnh gốc</td></tr>
+<tr><td>Lưu</td><td><strong>Lưu bản sao</strong> (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc <strong>Lưu đè</strong> ảnh gốc (chỉ JPG, PNG, WebP, BMP, AVIF – GIF động, HEIC, RAW thì dùng Lưu bản sao; thông tin EXIF có thể không được giữ)</td></tr>
 <tr><td>Hàng loạt</td><td><strong>Hàng loạt…</strong> → chọn thư mục → định dạng. Chỉnh sửa đang chọn áp cho mọi ảnh; kết quả ở thư mục con <code>tMediaKit</code></td></tr>
 </tbody></table></div>
 <p>Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. <strong>Đặt lại</strong> để bỏ mọi chỉnh sửa.</p>
@@ -135,7 +135,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <ol>
 <li><strong>Mở nhạc</strong> (MP3, FLAC, M4A… hoặc video).</li>
 <li><strong>Lời:</strong> dán vào ô bên trái, <strong>mỗi câu một dòng</strong>; hoặc <strong>Mở lời</strong> từ:<ul>
-<li><code>.txt</code>, <code>.lrc</code> (cả LRC nâng cao), <code>.srt</code>;</li>
+<li><code>.txt</code>, <code>.lrc</code> (cả LRC nâng cao, LRC rút gọn nhiều mốc trên một dòng, thẻ <code>[offset:]</code>), <code>.srt</code> (lấy cả giờ kết thúc, bỏ thẻ <code>&lt;i&gt;</code>…);</li>
 <li><code>.ass</code> / <code>.ssa</code> (Aegisub – giữ nguyên thời gian từng chữ);</li>
 <li><code>.ksc</code> (Kara Title Maker / Sayatoo – thử nghiệm);</li>
 <li><code>.kar</code> / <code>.mid</code> (lời trong file MIDI, cả file bọc RIFF). File MIDI chưa có nhạc thì app hỏi để <strong>phát MIDI ra âm thanh</strong> bằng FluidSynth (tải một lần khoảng 35 MB);</li>
@@ -150,7 +150,9 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Tự canh lời:</strong> app nghe bài hát (whisper.cpp, chạy trên máy) và khớp từng chữ với lời bạn dán. Mất vài phút với bài 4 phút.</li>
 <li><strong>Canh bằng phím Space:</strong> chọn câu bắt đầu trong danh sách bên phải, bấm nút, rồi <strong>gõ Space đúng lúc bắt đầu hát mỗi câu</strong>. Esc để dừng. Chữ trong câu được chia theo độ dài. Tích <strong>Canh bằng Space từng chữ</strong> để gõ Space cho <strong>từng chữ</strong>.</li>
 <li><strong>Sửa từng chữ:</strong> bấm một câu trong danh sách – khung dưới hiện dạng sóng và mỗi chữ một khối. <strong>Kéo mép khối</strong> để chỉnh lúc bắt đầu / kết thúc chữ; bấm đúp vào chữ để nghe từ chữ đó; lăn chuột để phóng to. <strong>Nghe câu</strong>, <strong>Nghe chậm ×0,75</strong>, <strong>Nghe lặp</strong> để soát kỹ.</li>
-<li>Lệch đều cả bài: <strong>Sớm hơn / Muộn hơn 0,1 s</strong>.</li>
+<li>Lệch đều: <strong>Sớm hơn / Muộn hơn 0,1 s</strong> – chọn câu đầu (hoặc không chọn) thì dời cả bài; chọn câu thứ 2 trở đi thì chỉ dời từ câu đó tới cuối (khi bài bắt đầu lệch từ giữa).</li>
+<li><strong>Hoàn tác (Ctrl+Z):</strong> quay lại trước lần Tự canh lời, canh bằng Space, dời giờ, sửa chữ hoặc Mở lời (tối đa 30 bước).</li>
+<li>Sửa lời trong ô bên trái (thêm / xoá dòng) không làm mất mốc của các câu không đổi.</li>
 </ul></li>
 <li><strong>Tùy chọn:</strong><ul>
 <li><strong>Giọng ca:</strong> Giữ nguyên / <strong>Khử giọng (lọc)</strong> (nhanh, hợp với bản thu stereo) / <strong>Tách giọng AI (Demucs)</strong> (sạch hơn nhiều; cần cài <code>pip install demucs</code>).</li>
@@ -213,7 +215,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <ul>
 <li>Hỏi bằng lời và nêu rõ đường dẫn: <em>"Làm video karaoke từ D:\Karaoke\bai.mp3 và lời bai.lrc"</em>, <em>"Cắt giây 30–60 của song.mp3 thành MP3 mới"</em>, <em>"Đổi ảnh IMG_0001.HEIC sang JPG rộng tối đa 1920 px"</em>, <em>"Nhập project Premiere phim.xml rồi xuất MP4"</em>.</li>
 <li>Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project karaoke, dựng video karaoke / xuất beat, nhập &amp; dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg.</li>
-<li><strong>An toàn:</strong> chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm <code>--mcp-roots &quot;D:\Media&quot;</code> vào args để giới hạn thư mục được đọc / ghi. Mỗi lần gọi ghi vào <code>mcp-log.csv</code> (nút <strong>Mở nhật ký MCP</strong>). Tên file, thời lượng, lời bài hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.</li>
+<li><strong>An toàn:</strong> chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm <code>--mcp-roots &quot;D:\Media&quot;</code> vào args (hoặc <code>tMediaKit-cli --mcp-install all --mcp-roots &quot;D:\Media&quot;</code>) để giới hạn thư mục được đọc / ghi – cả file media nằm trong project cũng phải ở trong giới hạn, liên kết tượng trưng trỏ ra ngoài bị chặn. Giới hạn được giữ khi bấm Thêm / sửa trong Cài đặt hoặc Di chuyển… thư mục cài. Mỗi lần gọi ghi vào <code>mcp-log.csv</code> (nút <strong>Mở nhật ký MCP</strong>). Tên file, thời lượng, lời bài hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.</li>
 </ul>
 <h3 id="bản-pro">Bản Pro</h3>
 <p>Dùng thử Pro 30 ngày; sau đó các tính năng sau cần mã kích hoạt (TMK-… hoặc mã trọn bộ tKit TKS-…):</p>

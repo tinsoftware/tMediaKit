@@ -139,5 +139,7 @@ export function resolveBlog(p) {
 
 /** các đường dẫn blog cho sitemap: [vi, en] */
 export function blogUrls() {
-  return [[artPath('vi'), artPath('en')], ...TOPICS.map((tp) => [topicPath('vi', tp), topicPath('en', tp)]), ...ARTICLES.map((a) => [artPath('vi', a), artPath('en', a)])];
+  // phần tử thứ 3 = ngày cập nhật bài (lastmod trong sitemap – máy tìm kiếm biết bài nào mới / vừa sửa)
+  return [[artPath('vi'), artPath('en')], ...TOPICS.map((tp) => [topicPath('vi', tp), topicPath('en', tp)]),
+    ...ARTICLES.map((a) => [artPath('vi', a), artPath('en', a), a.upd || a.date || ART_DATE])];
 }

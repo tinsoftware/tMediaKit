@@ -481,15 +481,20 @@ begin
     Err := Format('size %d <> %d', [FileSizeOf(ZipFile), U.AssetSize]);
     Exit;
   end;
-  if U.Sha256 <> '' then
+  // bắt buộc có mã SHA-256 từ nguồn phát hành (GitHub "digest" / tMediaKit-update.json "sha256") – không có thì không cài:
+  // chỉ so dung lượng thì không phát hiện được tệp bị thay
+  if U.Sha256 = '' then
   begin
-    got := Sha256File(ZipFile);
-    if got <> U.Sha256 then
-    begin
-      Err := 'SHA-256 ' + got + ' <> ' + U.Sha256;
-      DeleteFile(ZipFile);
-      Exit;
-    end;
+    Err := 'no SHA-256 for ' + U.AssetName;   {noi18n}
+    DeleteFile(ZipFile);
+    Exit;
+  end;
+  got := Sha256File(ZipFile);
+  if got <> U.Sha256 then
+  begin
+    Err := 'SHA-256 ' + got + ' <> ' + U.Sha256;
+    DeleteFile(ZipFile);
+    Exit;
   end;
   Result := True;
 end;

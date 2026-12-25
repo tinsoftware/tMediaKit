@@ -60,7 +60,8 @@ The **version button** is always shown; its color tells the update status:
 - **AI assistant (MCP):** **Add to every AI assistant on this computer** button (see section 7).
 - **Right-click menu:** turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).
 
-Every dialog closes with **Esc**.
+Every dialog closes with **Esc**. A running job (export, speech recognition, vocal separation, tool download) can be stopped with
+the **Stop** button in the mode's status bar.
 
 ## 3. tPix – view & edit images
 
@@ -74,7 +75,7 @@ Every dialog closes with **Esc**.
 | Color filter | Black & white, Sepia, Vintage, Strong contrast, Cross process, Lighter, Negative |
 | Vignette, border | **Vignette**; thin / thick **White border** (relative to the long edge) |
 | Resize | Long edge 3840 … 800 px |
-| Save | **Save a copy** (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or **Overwrite** the original |
+| Save | **Save a copy** (Ctrl+S; JPG / PNG / WebP / AVIF / BMP) or **Overwrite** the original (JPG, PNG, WebP, BMP, AVIF only – use Save a copy for animated GIF, HEIC, RAW; EXIF info may not be kept) |
 | Batch | **Batch…** → folder → format. The current edits apply to every image; output goes to a `tMediaKit` subfolder |
 
 ## 4. tAud – edit audio
@@ -93,7 +94,7 @@ Every dialog closes with **Esc**.
 ## 5. tKar – make karaoke
 
 1. **Open music.**
-2. **Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics**: `.txt`, `.lrc` (incl. enhanced), `.srt`,
+2. **Lyrics:** paste on the left, **one line per sung line**; or **Open lyrics**: `.txt`, `.lrc` (incl. enhanced, compressed multi-timestamp lines and `[offset:]`), `.srt` (end times kept, `<i>` tags removed),
    `.ass` / `.ssa` (Aegisub, word timing kept), `.ksc` (Kara Title Maker / Sayatoo, experimental), `.kar` / `.mid` (MIDI lyrics,
    RIFF-wrapped files too – if the MIDI has no audio the app offers to render it with FluidSynth, a one-time ~35 MB download),
    `.kfn` (KaraFun: lyrics with syllable timing, music and background from the package; **encrypted** KFN files are not opened –
@@ -106,7 +107,9 @@ Every dialog closes with **Esc**.
 3. **Sync:** **Auto-sync lyrics** (whisper.cpp listens and matches each word), or **Sync with Space** – press Space as each
    line starts (tick **Sync each word with Space** to tap every word), Esc to stop. Click a line to open the **word editor**:
    waveform plus one block per word – **drag block edges** to fix timing, double-click a word to listen, scroll to zoom;
-   **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts everything.
+   **Play line**, **Play slow ×0.75** and **Loop line** help you check. **0.1 s earlier / later** shifts the timing – with the first line (or nothing) selected the whole song moves; select line 2
+   or later to shift only from that line to the end. **Undo (Ctrl+Z)** goes back before Auto-sync, Space syncing, shifts, word edits
+   or Open lyrics (up to 30 steps). Editing the lyrics box (adding / removing lines) keeps the timing of unchanged lines.
 4. **Options:** Vocals – keep / **Remove vocals (filter)** / **AI vocal separation (Demucs**, `pip install demucs`); Key ±6;
    Speed ×0.8 – ×1.2; **Countdown** dots; Title / Artist. **Text style & background:** text size (small / medium / large /
    extra large), sung-text colour (yellow, orange, green, cyan, pink, red), background image or looping video / dark colour.
@@ -192,7 +195,9 @@ assistant and open it again. Each row has **Add / fix** and **Remove**; below ar
   project, render a karaoke video / export the backing track, import & render tVid projects, convert / cut media, tool status, install
   ffmpeg.
 - **Safety:** only creates new files – existing files are never overwritten (unless you agree) and nothing is deleted. Add
-  `--mcp-roots "D:\Media"` to args to limit the folders it may read / write. Every call is logged in `mcp-log.csv` (**Open MCP log**).
+  `--mcp-roots "D:\Media"` to args (or `tMediaKit-cli --mcp-install all --mcp-roots "D:\Media"`) to limit the folders it may read /
+  write – media files referenced inside projects must be inside the limit too, and symlinks pointing outside are blocked. The limit is
+  kept when you click Add / fix in Settings or Move… the install folder. Every call is logged in `mcp-log.csv` (**Open MCP log**).
   File names, durations and lyrics returned to the assistant go to that AI provider; videos, music and images are not sent.
 
 ### Pro

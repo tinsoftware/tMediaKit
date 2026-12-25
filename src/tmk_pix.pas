@@ -44,6 +44,7 @@ type
     FEdit: TPixEdit;
     FLock: Boolean;
     FRender: TTimer;
+    FPrevSrc, FPrevFor: string;   // bản thu nhỏ ~1600 px của ảnh gốc – bộ lọc xem trước áp trên bản này (nhanh), lưu thì dùng ảnh gốc
     FSrcW, FSrcH: Integer;
     // hàng loạt
     FBatchFiles: TStringList;
@@ -95,7 +96,7 @@ function PixEncArgs(const Ext: string): TStringArray;
 implementation
 
 uses
-  tmk_brand, tmk_i18n, tmk_media, tmk_tools, tmk_sys, tmk_recent, tmk_proform;
+  StrUtils, tmk_brand, tmk_i18n, tmk_media, tmk_tools, tmk_sys, tmk_recent, tmk_proform;
 
 const
   CROPS: array[0..6] of string = ('', '1:1', '4:3', '3:2', '16:9', '9:16', '4:5');
@@ -466,9 +467,14 @@ procedure TPixView.OpenFile(const FN: string);
 begin
   if not FileExists(FN) then
     Exit;
+  // mở ảnh khác (Mở ảnh, kéo thả, menu chuột phải) khi ảnh đang có chỉnh sửa chưa lưu → hỏi như khi chuyển ảnh
+  if FDirty and (FFile <> '') and (FFile <> FN) and
+    (MessageDlg(AppName, _('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+    Exit;
   RecentAdd(mdPix, FN);
   ScanFolder(FN);
   ResetEdit;
+  FDirty := False;
   LoadCurrent;
 end;
 
@@ -536,7 +542,21 @@ begin
   dst := TempName('.png');
   Screen.Cursor := crHourGlass;
   try
-    if GrabFrame(FFile, 0, VF, 1600, 1200, dst, err) then
+    // giải mã ảnh gốc (HEIC, RAW, ảnh 24 MP…) một lần ra bản thu nhỏ; mỗi lần kéo thanh trượt chỉ lọc bản nhỏ này
+    if FPrevFor <> FFile then
+    begin
+      if FPrevSrc <> '' then
+        DeleteFile(FPrevSrc);
+      FPrevSrc := TempName('.png');
+      if GrabFrame(FFile, 0, '', 1600, 1600, FPrevSrc, err) then
+        FPrevFor := FFile
+      else
+      begin
+        FPrevSrc := '';
+        FPrevFor := '';
+      end;
+    end;
+    if GrabFrame(IfThen(FPrevFor = FFile, FPrevSrc, FFile), 0, VF, 1600, 1200, dst, err) then
     begin
       try
         FPic.LoadFromFile(dst);
@@ -754,8 +774,14 @@ begin
     NeedFF(@SaveOverClick);
     Exit;
   end;
-  if MessageDlg(AppName, Format(_('Ghi đè ảnh gốc %s? Không hoàn tác được.'), [ExtractFileName(FFile)]),
-    mtWarning, [mbYes, mbNo], 0) = mrYes then
+  // GIF động (chỉ giữ 1 khung), HEIC / RAW / SVG… (ffmpeg không ghi được) → chỉ cho Lưu bản sao
+  if AnsiIndexText(ExtractFileExt(FFile), ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.avif']) < 0 then
+  begin
+    Info(Format(_('Không lưu đè được ảnh %s – dùng Lưu bản sao (JPG / PNG / WebP / AVIF).'), [UpperCase(Copy(ExtractFileExt(FFile), 2, 10))]));
+    Exit;
+  end;
+  if MessageDlg(AppName, Format(_('Ghi đè ảnh gốc %s? Không hoàn tác được.'), [ExtractFileName(FFile)]) + LineEnding +
+    _('Thông tin ảnh (EXIF: ngày chụp, vị trí) có thể không được giữ.'), mtWarning, [mbYes, mbNo], 0) = mrYes then
     DoSave(FFile, True);
 end;
 
@@ -825,10 +851,15 @@ var
   i, j, n: Integer;
   args: array of string;
   enc: TStringArray;
-  err: string;
+  err, dst: string;
+  used: TStringList;
 begin
   ForceDirectories(FBatchOut);
   enc := PixEncArgs(FBatchExt);
+  used := TStringList.Create;
+  used.Sorted := True;
+  used.CaseSensitive := False;
+  try
   for i := 0 to FBatchFiles.Count - 1 do
   begin
     args := ['-i', FBatchFiles[i]];
@@ -846,11 +877,20 @@ begin
     n := n + 2;
     for j := 0 to High(enc) do
       args[n + j] := enc[j];
-    args[High(args)] := FBatchOut + ChangeFileExt(ExtractFileName(FBatchFiles[i]), FBatchExt);
+    // a.png và a.jpg cùng ra a.jpg → file sau thêm đuôi gốc vào tên ("a (png).jpg"), không ghi đè kết quả của nhau
+    dst := ChangeFileExt(ExtractFileName(FBatchFiles[i]), FBatchExt);
+    if used.IndexOf(dst) >= 0 then
+      dst := ChangeFileExt(ExtractFileName(FBatchFiles[i]), '') + ' (' +
+        LowerCase(Copy(ExtractFileExt(FBatchFiles[i]), 2, 10)) + ')' + FBatchExt;
+    used.Add(dst);
+    args[High(args)] := FBatchOut + dst;
     if FFRun(args, err) then
       Inc(FBatchDone)
     else
       Inc(FBatchFail);
+  end;
+  finally
+    used.Free;
   end;
 end;
 

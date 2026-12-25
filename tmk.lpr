@@ -21,8 +21,8 @@ var
 begin
   again := False;
   for i := 1 to ParamCount do
-    if ParamStr(i) = '--relaunch' then
-      again := True;
+    if (ParamStr(i) = '--relaunch') or (ParamStr(i) = '--moved-from') then
+      again := True;   // phiên cũ đang thoát (cập nhật / đổi ngôn ngữ / Di chuyển…) – chờ nó nhả khoá
   Result := AcquireInstanceLock;
   i := 0;
   while (not Result) and (i < 80) and again do

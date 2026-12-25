@@ -59,7 +59,8 @@ Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng �
 - **Trợ lý AI (MCP):** nút **Thêm vào mọi trợ lý AI có trên máy** (xem mục 7).
 - **Menu chuột phải:** bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).
 
-Mọi hộp thoại đóng bằng phím **Esc**.
+Mọi hộp thoại đóng bằng phím **Esc**. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút
+**Dừng** ở dòng trạng thái của chế độ.
 
 ## 3. tPix – Xem & sửa ảnh
 
@@ -73,7 +74,7 @@ Mọi hộp thoại đóng bằng phím **Esc**.
 | Bộ lọc màu | Đen trắng, Nâu cổ điển, Hoài cổ, Tương phản mạnh, Phim màu, Sáng nhẹ, Âm bản |
 | Tối góc, viền | **Tối góc ảnh**; **Viền trắng** mảnh / dày (theo cạnh dài) |
 | Đổi kích thước | Chọn cạnh dài 3840 … 800 px |
-| Lưu | **Lưu bản sao** (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc **Lưu đè** ảnh gốc |
+| Lưu | **Lưu bản sao** (Ctrl+S, chọn JPG / PNG / WebP / AVIF / BMP) hoặc **Lưu đè** ảnh gốc (chỉ JPG, PNG, WebP, BMP, AVIF – GIF động, HEIC, RAW thì dùng Lưu bản sao; thông tin EXIF có thể không được giữ) |
 | Hàng loạt | **Hàng loạt…** → chọn thư mục → định dạng. Chỉnh sửa đang chọn áp cho mọi ảnh; kết quả ở thư mục con `tMediaKit` |
 
 Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đặt lại** để bỏ mọi chỉnh sửa.
@@ -99,7 +100,7 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 
 1. **Mở nhạc** (MP3, FLAC, M4A… hoặc video).
 2. **Lời:** dán vào ô bên trái, **mỗi câu một dòng**; hoặc **Mở lời** từ:
-   - `.txt`, `.lrc` (cả LRC nâng cao), `.srt`;
+   - `.txt`, `.lrc` (cả LRC nâng cao, LRC rút gọn nhiều mốc trên một dòng, thẻ `[offset:]`), `.srt` (lấy cả giờ kết thúc, bỏ thẻ `<i>`…);
    - `.ass` / `.ssa` (Aegisub – giữ nguyên thời gian từng chữ);
    - `.ksc` (Kara Title Maker / Sayatoo – thử nghiệm);
    - `.kar` / `.mid` (lời trong file MIDI, cả file bọc RIFF). File MIDI chưa có nhạc thì app hỏi để **phát MIDI ra âm thanh**
@@ -121,7 +122,10 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
    - **Sửa từng chữ:** bấm một câu trong danh sách – khung dưới hiện dạng sóng và mỗi chữ một khối. **Kéo mép khối** để chỉnh lúc
      bắt đầu / kết thúc chữ; bấm đúp vào chữ để nghe từ chữ đó; lăn chuột để phóng to. **Nghe câu**, **Nghe chậm ×0,75**,
      **Nghe lặp** để soát kỹ.
-   - Lệch đều cả bài: **Sớm hơn / Muộn hơn 0,1 s**.
+   - Lệch đều: **Sớm hơn / Muộn hơn 0,1 s** – chọn câu đầu (hoặc không chọn) thì dời cả bài; chọn câu thứ 2 trở đi thì chỉ dời
+     từ câu đó tới cuối (khi bài bắt đầu lệch từ giữa).
+   - **Hoàn tác (Ctrl+Z):** quay lại trước lần Tự canh lời, canh bằng Space, dời giờ, sửa chữ hoặc Mở lời (tối đa 30 bước).
+   - Sửa lời trong ô bên trái (thêm / xoá dòng) không làm mất mốc của các câu không đổi.
 4. **Tùy chọn:**
    - **Giọng ca:** Giữ nguyên / **Khử giọng (lọc)** (nhanh, hợp với bản thu stereo) / **Tách giọng AI (Demucs)** (sạch hơn nhiều;
      cần cài `pip install demucs`).
@@ -210,7 +214,9 @@ và **Gỡ**; phía dưới có cách tự sửa tay từng bước và câu h�
 - Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project
   karaoke, dựng video karaoke / xuất beat, nhập & dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg.
 - **An toàn:** chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm `--mcp-roots "D:\Media"` vào
-  args để giới hạn thư mục được đọc / ghi. Mỗi lần gọi ghi vào `mcp-log.csv` (nút **Mở nhật ký MCP**). Tên file, thời lượng, lời bài
+  args (hoặc `tMediaKit-cli --mcp-install all --mcp-roots "D:\Media"`) để giới hạn thư mục được đọc / ghi – cả file media
+  nằm trong project cũng phải ở trong giới hạn, liên kết tượng trưng trỏ ra ngoài bị chặn. Giới hạn được giữ khi bấm Thêm / sửa
+  trong Cài đặt hoặc Di chuyển… thư mục cài. Mỗi lần gọi ghi vào `mcp-log.csv` (nút **Mở nhật ký MCP**). Tên file, thời lượng, lời bài
   hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.
 
 ### Bản Pro
