@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1577] of string = (
+  EMB_EN: array[0..1579] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe)',
     '%d bước hoàn tác',
@@ -1158,6 +1158,8 @@ const
     'Show whole file',
     'Xem thử',
     'Preview',
+    'Xem, tìm, ghi hình camera mọi hãng trên một màn hình (ONVIF / RTSP), sức khoẻ camera & đầu ghi.',
+    'View, search and record cameras of any brand on one screen (ONVIF / RTSP), camera & NVR health.',
     'Xoay',
     'Rotate',
     'Xoay & lật',
