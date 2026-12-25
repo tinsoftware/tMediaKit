@@ -92,6 +92,8 @@ var
 { thư mục gợi ý khi cài: cạnh các app tKit đã có (VD E:\SOFTWARE\tFolderAudit → E:\SOFTWARE\tNetKit), không có thì
   %LOCALAPPDATA%\tinsoftware\<Tên> · ~/.local/opt/tinsoftware/<tên> }
 function KitSuggestDir(const Key: string): string;
+{ chỗ MỚI cho app Key (bỏ qua chỗ đang cài – dùng khi di chuyển) }
+function KitSuggestNewDir(const Key: string): string;
 { thư mục Dir trống / đã có app Key / có file khác }
 function KitDirKind(const Key, Dir: string): TKitDirKind;
 { như KitInstall nhưng cài THẲNG vào Dir (gói có một thư mục gốc thì bỏ cấp đó – không lồng thêm thư mục con) }
@@ -141,7 +143,7 @@ function KitStatusText(const Key: string): string;
 function KitActionCaption(A: TKitAction): string;
 { nội dung hộp thoại khi app chưa có (Purpose = câu riêng của nơi gọi, '' = dùng KitAppDesc) }
 function KitNotFoundText(const Key, Purpose: string): string;
-{ chữ 4 nút hộp thoại: 0 Tải & cài tự động · 1 Chọn đường dẫn… · 2 Mở trang tải · 3 Đóng – đã viết "&&" sẵn cho nút
+{ chữ nút hộp thoại: 0 Tải & cài tự động · 1 Chọn đường dẫn… · 2 Mở trang tải · 3 Đóng · 4 Tải & cài lại (app đã có) – đã viết "&&" sẵn cho nút
   hộp thoại chuẩn (QuestionDlg / TButton); nút tự vẽ chữ thì đổi "&&" về "&" }
 function KitDlgCaption(I: Integer): string;
 { ô giới thiệu app khác (thanh trạng thái): NameOrKey = tên ("tNetKit") hoặc khoá ("tnk").
@@ -673,6 +675,7 @@ begin
     0: Result := StringReplace(_('Tải & cài tự động'), '&', '&&', [rfReplaceAll]);   // nút hộp thoại Windows: "&&" = hiện dấu &
     1: Result := _('Chọn đường dẫn…');
     2: Result := _('Mở trang tải');
+    4: Result := StringReplace(_('Tải & cài lại'), '&', '&&', [rfReplaceAll]);
   else
     Result := _('Đóng');
   end;
@@ -781,7 +784,7 @@ begin
     end;
 end;
 
-function KitSuggestDir(const Key: string): string;
+function KitSuggestNewDir(const Key: string): string;
 var
   i, j: Integer;
   par, p, first: string;
@@ -795,10 +798,6 @@ begin
   i := KitApp(Key);
   if i < 0 then
     Exit(KitInstallDir(Key));
-  // 0. app đã có → cài lại đúng chỗ đang cài
-  p := KitInstalledDir(Key);
-  if p <> '' then
-    Exit(IncludeTrailingPathDelimiter(p));
   // 1. cạnh app tKit đã có (app đang chạy / đã ghi danh) nằm trong thư mục riêng mang tên app; ưu tiên thư mục cha tên "tinsoftware"
   first := '';
   if AppFolderParent(ExtractFilePath(SelfExe), par) then
@@ -810,8 +809,8 @@ begin
   for j := 0 to High(KIT_APPS) do
     if j <> i then
     begin
-      p := RegRead(KIT_APPS[j].Name, 'Path');
-      if (p <> '') and FileExists(p) and AppFolderParent(ExtractFilePath(p), par) then
+      p := KitInstalledDir(KIT_APPS[j].Key);   // ghi danh, đường dẫn tự chọn, cạnh nhau…
+      if (p <> '') and AppFolderParent(p, par) then
       begin
         if IsTs(par) then
           Exit(IncludeTrailingPathDelimiter(par + KIT_APPS[i].Name));
@@ -823,6 +822,18 @@ begin
     Exit(IncludeTrailingPathDelimiter(first + KIT_APPS[i].Name));
   // 2. thư mục cha "tinsoftware" rồi tới thư mục từng app
   Result := KitInstallDir(Key);
+end;
+
+function KitSuggestDir(const Key: string): string;
+var
+  p: string;
+begin
+  // app đã có → cài lại đúng chỗ đang cài
+  p := KitInstalledDir(Key);
+  if p <> '' then
+    Result := IncludeTrailingPathDelimiter(p)
+  else
+    Result := KitSuggestNewDir(Key);
 end;
 
 function KitDirKind(const Key, Dir: string): TKitDirKind;

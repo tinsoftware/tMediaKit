@@ -1059,6 +1059,10 @@ type
     procedure LinkClick(Sender: TObject);
     procedure MailClick(Sender: TObject);
     procedure ProClick(Sender: TObject);
+    procedure DonateClick(Sender: TObject);
+    procedure CliGuideClick(Sender: TObject);
+    procedure PolicyClick(Sender: TObject);
+    procedure TermsClick(Sender: TObject);
   public
     constructor CreateDlg(AOwner: TComponent);
   end;
@@ -1066,8 +1070,10 @@ type
 constructor TAboutForm.CreateDlg(AOwner: TComponent);
 var
   sb: TScrollBox;
-  x, y, tw: Integer;
+  x, y, y0, tw: Integer;
   b: TTmkButton;
+  box, bar: TShape;
+  lbl: TLabel;
 
   function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
   begin
@@ -1121,6 +1127,22 @@ var
     Inc(y, S(10));
   end;
 
+  { biểu tượng Lucide 16px đầu dòng, chữ bắt đầu sau đó (như tfa_aboutform) }
+  procedure Ico(const Name: string; C: Char);
+  var
+    im: TImage;
+    pg: TPortableNetworkGraphic;
+  begin
+    im := TImage.Create(Self);
+    im.Parent := sb;
+    im.SetBounds(x, y + S(3), S(16), S(16));
+    im.Stretch := True;
+    pg := LoadIcon(Name, C, S(16));
+    if pg <> nil then
+      im.Picture.Assign(pg);
+    Inc(x, S(24));
+  end;
+
 begin
   inherited CreateShell(AOwner, _('Giới thiệu ') + AppName, '', S(600));
   BorderStyle := bsDialog;
@@ -1142,20 +1164,62 @@ begin
   LblPro := L(ProStatusText, False, ClrPrimary, S(20));
   L(_('Một app gọn cho 4 việc: tVid dựng video, tKar làm karaoke, tAud sửa audio, tPix xem & sửa ảnh. Mở được project của phần mềm quen thuộc.'),
     False, ClrText, S(20));
-  x := S(24);
+  // khối tác giả + Ủng hộ (Chuẩn tKit 12/2026 – tGKIT mục 7): nền nhạt, vạch màu thương hiệu bên trái; TShape tạo trước để nằm dưới chữ
+  Inc(y, S(4));
+  box := TShape.Create(Self);
+  box.Parent := sb;
+  box.Shape := stRoundRect;
+  box.Brush.Color := ClrSoft;
+  box.Pen.Color := ClrLine;
+  bar := TShape.Create(Self);
+  bar.Parent := sb;
+  bar.Brush.Color := ClrPrimary;
+  bar.Pen.Style := psClear;
+  y0 := y;
+  Inc(y, S(8));
+  x := S(40);
+  Ico('code-xml', 'B');
   R(_('Phát triển bởi ') + Developer, True, ClrInk, nil);
   Sep;
   R(StringReplace(DeveloperUrl, 'https://', '', []), False, ClrPrimary, @LinkClick);
   Sep;
   R(DeveloperEmail, False, ClrPrimary, @MailClick);
+  Inc(y, S(26));
+  // Ủng hộ: đúng một dòng – không số tài khoản trong app, không nút / hộp nhắc, không liên quan Pro
+  x := S(40);
+  Ico('heart', 'R');
+  R(_('Thấy app hữu ích?'), False, ClrText, nil);
+  R(_('Ủng hộ tinsoftware'), True, ClrPrimary, @DonateClick);
+  lbl := R(_('(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
+  if lbl.Left + lbl.Width > S(24) + tw - S(8) then
+  begin
+    // không vừa dòng (cỡ chữ lớn, tiếng Anh…) → xuống dòng, thẳng hàng chữ sau biểu tượng
+    Inc(y, S(22));
+    lbl.SetBounds(S(40) + S(24), y, lbl.Width, lbl.Height);
+  end;
+  Inc(y, S(22) + S(8));
+  box.SetBounds(S(24), y0, tw, y - y0);
+  bar.SetBounds(S(24), y0 + S(6), S(3), y - y0 - S(12));
+  Inc(y, S(10));
+  // Hướng dẫn: tiêu đề riêng, mỗi link một dòng
+  L(_('Hướng dẫn'), True, ClrInk, S(20));
+  x := S(24);
+  Ico('book-open', 'D');
+  R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @GuideClick);
   Inc(y, S(24));
   x := S(24);
-  R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @GuideClick);
+  Ico('square-terminal', 'D');
+  R(_('Hướng dẫn dòng lệnh'), False, ClrPrimary, @CliGuideClick);
   Inc(y, S(24));
   Gap;
   L(_('Quyền riêng tư'), True, ClrInk, S(20));
   L(_(PrivacyNote), False, ClrText, S(20));
   L(_('Dữ liệu lưu tại: ') + DataDir + IfThen(IsPortable, _('  (portable – cạnh file exe)'), ''), False, ClrMuted, S(20));
+  x := S(24);
+  R(_('Chính sách quyền riêng tư'), False, ClrPrimary, @PolicyClick);
+  Sep;
+  R(_('Điều khoản sử dụng'), False, ClrPrimary, @TermsClick);
+  Inc(y, S(24));
   Gap;
   L(_('Bản quyền nội dung'), True, ClrInk, S(20));
   L(_(RightsNote), False, ClrWarn, S(20));
@@ -1170,6 +1234,31 @@ begin
     ClrMuted, S(18));
   Inc(y, S(6));
   ClientHeight := Min(FHd.Height + y + FFoot.Height, Screen.WorkAreaHeight * 85 div 100 - S(40));
+end;
+
+{ trang Liên hệ & Ủng hộ chung của tinsoftware – tài khoản soạn ở Quản trị › Giới thiệu, đổi không cần phát hành lại app }
+procedure TAboutForm.DonateClick(Sender: TObject);
+begin
+  OpenURL(IfThen(CurLang = 'en', 'https://tinsoftware.net/en/about#lien-he', 'https://tinsoftware.net/gioi-thieu#lien-he'));  {noi18n}
+end;
+
+{ mục Dòng lệnh của hướng dẫn sử dụng trên kho phát hành }
+procedure TAboutForm.CliGuideClick(Sender: TObject);
+begin
+  if CurLang = 'en' then
+    OpenURL(GuideUrlEn + '#8-command-line')   {noi18n}
+  else
+    OpenURL(GuideUrlVi + '#8-dòng-lệnh');     {noi18n}
+end;
+
+procedure TAboutForm.PolicyClick(Sender: TObject);
+begin
+  OpenURL(AppPageUrl + '/privacy' + IfThen(CurLang = 'en', '#en', ''));  {noi18n}
+end;
+
+procedure TAboutForm.TermsClick(Sender: TObject);
+begin
+  OpenURL(AppPageUrl + '/terms' + IfThen(CurLang = 'en', '#en', ''));  {noi18n}
 end;
 
 procedure TAboutForm.UpdClick(Sender: TObject);
