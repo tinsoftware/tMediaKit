@@ -42,7 +42,7 @@ implementation
 uses
   IniFiles, Math, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Dialogs, LCLIntf, LCLType, Clipbrd,
   tkit_link, tmk_brand, tmk_ui, tmk_sys, tmk_i18n, tmk_tools, tmk_media, tmk_update, tmk_license, tmk_proform,
-  tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_cli, tmk_xmenu;
+  tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_cli, tmk_xmenu, tkit_browser;
 
 { ───────── settings.ini ───────── }
 
@@ -296,6 +296,7 @@ type
     LblLink: array of TLabel;
     LnkMove, LnkAbout: array of TTmkButton;   // Di chuyển… chỉ hiện khi app đã có; Giới thiệu dời sang trái khi ẩn
     LblInstDir: TLabel;                     // Bản quyền & cập nhật › Thư mục cài
+    LblBrowser: TLabel;                     // Ứng dụng liên kết › Trình duyệt (extension tKit tinsoftware – tkit_browser)
     FLoading: Boolean;
     procedure NavClick(Sender: TObject);
     procedure ShowPage(I: Integer);
@@ -333,6 +334,9 @@ type
     procedure RefreshMcp;
     procedure XMenuChange(Sender: TObject);
     procedure RefreshXMenu;
+    procedure BrowserConnectClick(Sender: TObject);
+    procedure BrowserRemoveClick(Sender: TObject);
+    procedure RefreshBrowser;
   public
     constructor CreateDlg(AOwner: TComponent; OnCheck, OnRelaunch: TNotifyEvent);
   end;
@@ -440,6 +444,17 @@ begin
     Inc(FY, S(48));
   end;
   RefreshLinks;
+  { extension trình duyệt tKit tinsoftware (Native Messaging – tkit_browser, giống hệt mọi app tKit, skill tkit-link mục 7d) }
+  Sec(_('Trình duyệt – extension tKit tinsoftware'));
+  Note(_('Kết nối để extension tKit tinsoftware (Chrome, Edge, Brave, Cốc Cốc, Firefox) gọi được tMediaKit trên máy này.') + ' ' +
+    _('Chuột phải lên đường dẫn tệp video / nhạc / ảnh (C:\…, \\máy\…, file:///…) › Mở trong tMediaKit – app tự chọn đúng chế độ; popup mở thẳng tVid, tKar, tAud, tPix.') + ' ' +
+    _('Không mở cổng mạng; extension không đọc lịch sử duyệt web, không tải tệp lên.'), ClrText);
+  LblBrowser := Note(' ', ClrMuted);
+  b := Btn(_('Kết nối trình duyệt'), 'link', bkPrimary, S(24), @BrowserConnectClick);
+  b.Upper := True;
+  Btn(_('Gỡ kết nối'), 'trash-2', bkLight, b.Left + b.Width + S(10), @BrowserRemoveClick);
+  Inc(FY, S(48));
+  RefreshBrowser;
   EndPage;
 
   // ── Bản quyền & cập nhật
@@ -1300,6 +1315,42 @@ begin
   finally
     f.Free;
   end;
+end;
+
+procedure TSettingsForm.RefreshBrowser;
+begin
+  if LblBrowser <> nil then
+    LblBrowser.Caption := KitBrowserSummary('tmk');   {noi18n}
+end;
+
+procedure TSettingsForm.BrowserConnectClick(Sender: TObject);
+var
+  msg: string;
+  n: Integer;
+begin
+  n := KitBrowserInstallAll('tmk', McpCliExe, msg);   {noi18n}
+  RefreshBrowser;
+  if n > 0 then
+    MessageDlg(AppName, Format(_('Đã kết nối %d trình duyệt. Cài extension tKit tinsoftware rồi bấm Làm mới trong extension.'), [n]) +
+      LineEnding + LineEnding + Trim(msg), mtInformation, [mbOK], 0)
+  else
+    MessageDlg(AppName, Trim(msg), mtWarning, [mbOK], 0);
+end;
+
+procedure TSettingsForm.BrowserRemoveClick(Sender: TObject);
+var
+  b: TKitBrowser;
+  m, all: string;
+begin
+  all := '';
+  for b := Low(TKitBrowser) to High(TKitBrowser) do
+    if KitBrowserState('tmk', b).Registered then   {noi18n}
+    begin
+      KitBrowserUninstall('tmk', b, m);   {noi18n}
+      all := all + m + LineEnding;
+    end;
+  RefreshBrowser;
+  MessageDlg(AppName, IfThen(all <> '', Trim(all), _('Chưa kết nối trình duyệt nào.')), mtInformation, [mbOK], 0);
 end;
 
 end.

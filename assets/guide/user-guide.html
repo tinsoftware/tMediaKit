@@ -98,8 +98,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <ul>
 <li><strong>General:</strong> language, text size, app suggestions in the status bar, data folder, clear temporary files;</li>
 <li><strong>Tools:</strong> status of ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
-<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). Other apps open tMediaKit with <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (right mode chosen automatically) or <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; When installing another app you choose the <strong>install folder</strong> (suggested next to your other tinsoftware apps; installed straight into the folder, no extra sub-folder). Installed apps have a <strong>Move…</strong> button to relocate them (settings kept, shortcuts fixed).</li>
-<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. <strong>Install folder</strong> shows where tMediaKit lives, with <strong>Open folder</strong> and <strong>Move…</strong>: the whole install folder (settings, license, portable data) is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts, the right-click menu and AI assistant configs are fixed.</li>
+<li><strong>Linked apps:</strong> open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). Other apps open tMediaKit with <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (right mode chosen automatically) or <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; When installing another app you choose the <strong>install folder</strong> (suggested next to your other tinsoftware apps; installed straight into the folder, no extra sub-folder). Installed apps have a <strong>Move…</strong> button to relocate them (settings kept, shortcuts fixed). The page ends with the <strong>Browser – tKit tinsoftware extension</strong> block (see section 7).</li>
+<li><strong>License &amp; updates:</strong> activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. <strong>Install folder</strong> shows where tMediaKit lives, with <strong>Open folder</strong> and <strong>Move…</strong>: the whole install folder (settings, license, portable data) is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts, the right-click menu, AI assistant configs and browsers connected to the tKit extension are fixed.</li>
 <li><strong>AI assistant (MCP):</strong> <strong>Add to every AI assistant on this computer</strong> button (see section 7).</li>
 <li><strong>Right-click menu:</strong> turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).</li>
 </ul>
@@ -187,6 +187,13 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>Tools: media info, detect mode, list media files in a folder, read karaoke lyrics, convert lyrics to ASS / LRC, create a karaoke project, render a karaoke video / export the backing track, import &amp; render tVid projects, convert / cut media, tool status, install ffmpeg.</li>
 <li><strong>Safety:</strong> only creates new files – existing files are never overwritten (unless you agree) and nothing is deleted. Add <code>--mcp-roots &quot;D:\Media&quot;</code> to args (or <code>tMediaKit-cli --mcp-install all --mcp-roots &quot;D:\Media&quot;</code>) to limit the folders it may read / write – media files referenced inside projects must be inside the limit too, and symlinks pointing outside are blocked. The limit is kept when you click Add / fix in Settings or Move… the install folder. Every call is logged in <code>mcp-log.csv</code> (<strong>Open MCP log</strong>). File names, durations and lyrics returned to the assistant go to that AI provider; videos, music and images are not sent.</li>
 </ul>
+<h3 id="tkit-tinsoftware-browser-extension">tKit tinsoftware browser extension</h3>
+<p>The <strong>tKit tinsoftware</strong> extension (Chrome, Edge, Brave, Cốc Cốc, Firefox) is shared by every tKit app. <strong>Settings › Linked apps › Browser – tKit tinsoftware extension › CONNECT BROWSERS</strong> registers tMediaKit with the browsers on this computer (current user only, no admin rights; <strong>Disconnect</strong> removes it). Install the extension, then click <strong>Refresh</strong> in the extension.</p>
+<ul>
+<li><strong>Right-click</strong> a file path selected on a page (<code>C:\Music\song.mp3</code>, <code>\\server\share\clip.mp4</code>), a <code>file:///…</code> link or a page showing a <code>file:///…</code> file › <strong>Open in tMediaKit</strong>: the app opens the file in the right mode (video → tVid, music → tAud, karaoke lyrics → tKar, image → tPix); if tMediaKit is already open, the file goes to that window. Missing / non-media files → the extension shows an error and the app is not opened.</li>
+<li>Extension <strong>popup</strong>: open <strong>tVid · tKar · tAud · tPix</strong> directly, an <strong>Open tMediaKit</strong> button and a <em>Recent</em> line (last opened file).</li>
+<li>The extension only asks tMediaKit to <strong>open</strong> files – it never uploads, modifies or deletes files, opens no network port and does not read your browsing history. Editing and exporting happen in the tMediaKit window as usual.</li>
+</ul>
 <h3 id="pro">Pro</h3>
 <p>Pro is free to try for 30 days; after that these features need an activation key (TMK-… or tKit suite key TKS-…):</p>
 <ul>
@@ -211,7 +218,10 @@ tMediaKit-cli --mcp-clients                        # AI assistants on this compu
 tMediaKit-cli --mcp-install &lt;name|all&gt; [--mcp-roots …]   # add tmediakit to AI assistant configs
 tMediaKit-cli --mcp-uninstall &lt;name|all&gt;           # remove it from AI assistant configs
 tMediaKit-cli --mcp-config                         # print the mcpServers snippet
-tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-click menu (Windows)</code></pre>
+tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-click menu (Windows)
+tMediaKit-cli --browser-status                     # which browsers are connected to the tKit tinsoftware extension
+tMediaKit-cli --browser-install [chrome,edge,brave,firefox…]   # connect (no list = every browser on this computer)
+tMediaKit-cli --browser-uninstall [list]           # disconnect</code></pre>
 <h2 id="9-faq">9. FAQ</h2>
 <ul>
 <li><strong>Vocals not fully removed?</strong> Remove vocals (filter) subtracts the centre channel of a stereo recording – vocals panned off centre or with heavy reverb partly remain. Use <strong>AI vocal separation</strong> (Demucs, Pro) for a much cleaner backing track.</li>
