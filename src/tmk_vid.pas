@@ -94,6 +94,8 @@ type
     FPic: TPicture;
     FOverPics: TStringList;    // ảnh lớp phủ đã nạp (vẽ xem trước)
     FFrameTimer: TTimer;
+    FGrab: TGrabTask;          // khung xem trước đang lấy trong luồng nền
+    FShownTag: string;         // khung đang hiện ứng với yêu cầu nào (clip + thời điểm + bộ lọc)
     FPending: TStringList;     // file chờ thêm (sau khi tải ffmpeg)
     FLock: Boolean;
     FSubsTmp: TVidTexts;
@@ -784,6 +786,12 @@ end;
 
 destructor TVidView.Destroy;
 begin
+  if FGrab <> nil then
+  begin
+    FGrab.WaitFor;
+    DeleteFile(FGrab.Dst);
+    FreeAndNil(FGrab);
+  end;
   FPic.Free;
   FPending.Free;
   FOverPics.Free;
@@ -1175,6 +1183,7 @@ begin
   Snap;
   FDirty := True;
   Tl.Changed;
+  FShownTag := '';   // đã sửa project – lấy lại khung dù cùng thời điểm
   FFrameTimer.Enabled := False;
   FFrameTimer.Enabled := True;
   Prev.Invalidate;
@@ -1199,30 +1208,49 @@ procedure TVidView.FrameTick(Sender: TObject);
 var
   i: Integer;
   st: Double;
-  png, err: string;
+  want: string;
 begin
   FFrameTimer.Enabled := False;
+  // lấy khung bằng ffmpeg trong luồng nền (trước đây chạy ngay trên luồng giao diện – kéo đầu đọc trên file 4K / ổ mạng
+  // làm cửa sổ đơ, file hỏng làm treo hẳn); khung trước chưa xong thì hỏi lại sau
+  if FGrab <> nil then
+  begin
+    if not FGrab.Finished then
+    begin
+      FFrameTimer.Enabled := True;
+      Exit;
+    end;
+    FGrab.WaitFor;
+    FShownTag := FGrab.Key;   // lỗi cũng ghi nhận – không lấy lại mãi cùng một khung hỏng
+    try
+      if FGrab.Ok then
+        FPic.LoadFromFile(FGrab.Dst)
+      else
+        FPic.Clear;
+    except
+      FPic.Clear;
+    end;
+    DeleteFile(FGrab.Dst);
+    FreeAndNil(FGrab);
+    Prev.Invalidate;
+  end;
   i := ClipAt(FProj, Min(Tl.Head, Max(0, ProjDur(FProj) - 0.05)), st);
   if (i < 0) or not FFmpegReady then
   begin
     FPic.Clear;
+    FShownTag := '';
     Prev.Invalidate;
     Exit;
   end;
-  png := TempName('.png');
-  try
-    if FProj.Clips[i].IsImage then
-      st := 0;
-    // màu / xoay / lật của clip – xem trước đúng như khi xuất
-    if GrabFrame(FProj.Clips[i].Src, st, ClipVf(FProj.Clips[i]), 960, 540, png, err) then
-      FPic.LoadFromFile(png)
-    else
-      FPic.Clear;
-  except
-    FPic.Clear;
-  end;
-  DeleteFile(png);
-  Prev.Invalidate;
+  if FProj.Clips[i].IsImage then
+    st := 0;
+  // màu / xoay / lật của clip – xem trước đúng như khi xuất
+  want := FProj.Clips[i].Src + #1 + FNum(st) + #1 + ClipVf(FProj.Clips[i]);
+  if want = FShownTag then
+    Exit;
+  FGrab := TGrabTask.Create(FProj.Clips[i].Src, st, ClipVf(FProj.Clips[i]), 960, 540, TempName('.png'));
+  FGrab.Key := want;
+  FFrameTimer.Enabled := True;   // hỏi kết quả
 end;
 
 function TVidView.OverPic(const FN: string): TPicture;

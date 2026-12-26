@@ -1138,12 +1138,19 @@ var
   i, j, n: Integer;
   args: array of string;
   enc: TStringArray;
-  err: string;
+  err, dst: string;
+  used: TStringList;
 begin
   ForceDirectories(FBatchOut);
   enc := AudEncArgs(FBatchExt);
+  used := TStringList.Create;
+  used.Sorted := True;
+  used.CaseSensitive := False;
+  try
   for i := 0 to FBatch.Count - 1 do
   begin
+    if WorkCancelled then
+      Break;   // bấm Dừng: không chạy tiếp các file còn lại
     args := ['-i', FBatch[i], '-vn'];
     n := 3;
     if FBatchNorm then
@@ -1156,11 +1163,20 @@ begin
     SetLength(args, n + Length(enc) + 1);
     for j := 0 to High(enc) do
       args[n + j] := enc[j];
-    args[High(args)] := FBatchOut + ChangeFileExt(ExtractFileName(FBatch[i]), FBatchExt);
+    // a.wav và a.flac cùng ra a.mp3 → file sau thêm đuôi gốc vào tên ("a (flac).mp3"), không ghi đè kết quả của nhau
+    dst := ChangeFileExt(ExtractFileName(FBatch[i]), FBatchExt);
+    if used.IndexOf(dst) >= 0 then
+      dst := ChangeFileExt(ExtractFileName(FBatch[i]), '') + ' (' +
+        LowerCase(Copy(ExtractFileExt(FBatch[i]), 2, 10)) + ')' + FBatchExt;
+    used.Add(dst);
+    args[High(args)] := FBatchOut + dst;
     if FFRun(args, err) then
       Inc(FBatchDone)
     else
       Inc(FBatchFail);
+  end;
+  finally
+    used.Free;
   end;
 end;
 
