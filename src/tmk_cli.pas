@@ -55,7 +55,7 @@ begin
   p := NewKarProject;
   if not KarLoadEx(Lyr, p.Lines, meta, err) then
   begin
-    CliErr(Format(_('Không đọc được lời: %s (%s)'), [Lyr, err]));
+    CliErr(Format(_('Không đọc được lời: %s (%s)'), [Lyr, KarErrText(err)]));
     Exit(1);
   end;
   p.Audio := ExpandFileName(Audio);
@@ -75,8 +75,10 @@ end;
 function KarRender(const Src, Dst: string): Integer;
 var
   p: TKarProject;
-  err, ass, e, cdg, aud: string;
+  err, ass, e, cdg, aud, tmpDir: string;
+  ok: Boolean;
 begin
+  tmpDir := '';
   // CD+G / gói MP3+G (.zip) → MP4
   e := LowerCase(ExtractFileExt(Src));
   if (e = '.cdg') or (e = '.zip') then
@@ -88,13 +90,18 @@ begin
         CliErr(Format(_('Gói không có file .cdg: %s'), [Src]));
         Exit(1);
       end;
+      // bản dòng lệnh chạy một lần: dọn thư mục giải nén ngay khi dựng xong (hoặc lỗi)
+      tmpDir := ExtractFilePath(cdg);
     end
     else
     begin
       cdg := Src;
       aud := KarCdgAudio(Src);
     end;
-    if (FFmpegExe = '') or not FFRun(KarCdgArgs(cdg, aud, Dst), err) then
+    ok := (FFmpegExe <> '') and FFRun(KarCdgArgs(cdg, aud, Dst), err);
+    if tmpDir <> '' then
+      DelTree(tmpDir);
+    if not ok then
     begin
       CliErr(IfThen(FFmpegExe = '', _('Chưa có ffmpeg.'), err));
       Exit(1);
@@ -148,7 +155,7 @@ var
 begin
   if not KarLoad(Src, L, err) then
   begin
-    CliErr(Format(_('Không đọc được lời: %s (%s)'), [Src, err]));
+    CliErr(Format(_('Không đọc được lời: %s (%s)'), [Src, KarErrText(err)]));
     Exit(1);
   end;
   KarFillTimes(L, 0);
@@ -170,10 +177,10 @@ function McpCliExe: string;
 var
   d: string;
 begin
-  d := ExtractFilePath(ExpandFileName(ParamStr(0)));
-  Result := d + 'tMediaKit-cli' + ExtractFileExt(ParamStr(0));   {noi18n}
+  d := ExtractFilePath(SelfExe);
+  Result := d + 'tMediaKit-cli' + ExtractFileExt(SelfExe);   {noi18n}
   if not FileExists(Result) then
-    Result := ExpandFileName(ParamStr(0));
+    Result := SelfExe;
 end;
 
 function McpRootsFile: string;
@@ -322,7 +329,7 @@ begin
   WriteLn('      ', _('in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)'));
   WriteLn('  tMediaKit-cli --capabilities');   {noi18n}
   WriteLn('      ', _('khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)'));
-  WriteLn('  tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>');   {noi18n}
+  WriteLn('  tMediaKit-cli --find-app <tfa|tnk|tva|tck|tdk|tcc|tmk>');   {noi18n}
   WriteLn('      ', _('tìm app tKit khác trên máy: đường dẫn, phiên bản, nơi tìm thấy (mã thoát 1 = chưa có)'));
   WriteLn('  tMediaKit-cli --mcp [--mcp-roots <thư mục;…>]');   {noi18n}
   WriteLn('      ', _('máy chủ MCP qua stdio cho trợ lý AI (trợ lý AI tự chạy – không chạy tay); chỉ tạo file mới, không ghi đè, không xoá'));

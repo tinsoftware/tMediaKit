@@ -49,7 +49,7 @@ The **version button** is always shown; its color tells the update status:
 **Settings** pages:
 - **General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
 - **Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
-- **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open
+- **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). Other apps open
   tMediaKit with `tMediaKit "<file>"` (right mode chosen automatically) or `tMediaKit --mode tvid|tkar|taud|tpix`;
   When installing another app you choose the **install folder** (suggested next to your other tinsoftware apps; installed straight
   into the folder, no extra sub-folder). Installed apps have a **Move…** button to relocate them (settings kept, shortcuts fixed).
@@ -61,7 +61,8 @@ The **version button** is always shown; its color tells the update status:
 - **Right-click menu:** turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).
 
 Every dialog closes with **Esc**. A running job (export, speech recognition, vocal separation, tool download) can be stopped with
-the **Stop** button in the mode's status bar.
+the **Stop** button in the mode's status bar – the unfinished output file is deleted and a batch stops at the current file.
+**F1** opens the guide section of the mode you are in.
 
 ## 3. tPix – view & edit images
 
@@ -223,7 +224,7 @@ tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <out
 tMediaKit-cli --vid-render <project> <out.mp4|gif|mp3>
 tMediaKit-cli --vid-args <project.tmkv|edl> <out.mp4>
 tMediaKit-cli --capabilities                       # what tMediaKit accepts from other tKit apps (JSON)
-tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>     # find another tKit app on this computer (exit 1 = not installed)
+tMediaKit-cli --find-app <tfa|tnk|tva|tck|tdk|tcc|tmk>     # find another tKit app on this computer (exit 1 = not installed)
 tMediaKit-cli --mcp [--mcp-roots "<folder;…>"]     # MCP server for AI assistants (started by the assistant)
 tMediaKit-cli --mcp-clients                        # AI assistants on this computer + whether tmediakit is added
 tMediaKit-cli --mcp-install <name|all> [--mcp-roots …]   # add tmediakit to AI assistant configs
@@ -231,5 +232,15 @@ tMediaKit-cli --mcp-uninstall <name|all>           # remove it from AI assistant
 tMediaKit-cli --mcp-config                         # print the mcpServers snippet
 tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-click menu (Windows)
 ```
+
+## 9. FAQ
+
+- **Vocals not fully removed?** Remove vocals (filter) subtracts the centre channel of a stereo recording – vocals panned off
+  centre or with heavy reverb partly remain. Use **AI vocal separation** (Demucs, Pro) for a much cleaner backing track.
+- **Auto-sync a few words off?** Listen again, select the line and use *Sync with Space* from there; or 0.1 s earlier / later.
+- **Export failed?** Read the error line in the dialog; usually a source file was moved or deleted. Send the line to tinsoftware
+  if needed.
+- **Where is my data?** Windows: `%LOCALAPPDATA%\tMediaKit\`; Linux: `~/.config/tMediaKit/` – or next to the exe in portable
+  mode. See the exact path in About (downloaded tools in `tools\`, recognition models in `models\`).
 
 Only use videos, music, lyrics and images you own or have permission to use.

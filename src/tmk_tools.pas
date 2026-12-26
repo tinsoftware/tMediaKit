@@ -100,18 +100,25 @@ end;
 procedure RemoveDir(const Dir: string);
 var
   o: string;
+  c: PBoolean;
 begin
-  {$IFDEF WINDOWS}
-  RunCapture('cmd', ['/c', 'rmdir', '/s', '/q', Dir], o, 30000);
-  {$ELSE}
-  RunCapture('rm', ['-rf', Dir], o, 30000);
-  {$ENDIF}
+  c := CaptureCancel;
+  CaptureCancel := nil;   // dọn dẹp vẫn chạy cả khi vừa bấm Dừng
+  try
+    {$IFDEF WINDOWS}
+    RunCapture('cmd', ['/c', 'rmdir', '/s', '/q', Dir], o, 30000);
+    {$ELSE}
+    RunCapture('rm', ['-rf', Dir], o, 30000);
+    {$ENDIF}
+  finally
+    CaptureCancel := c;
+  end;
 end;
 
 { giải nén Zip rồi chuyển các file tên Wanted (ở thư mục con bất kỳ) vào Dest; trả về số file lấy được }
 function UnzipPick(const Zip, Dest: string; const Wanted: array of string): Integer;
 var
-  uz: TUnZipper;
+  err: string;
   tmp: string;
   found: Integer;
 
@@ -146,18 +153,13 @@ begin
   found := 0;
   tmp := Dest + 'unzip' + PathDelim;
   ForceDirectories(tmp);
-  uz := TUnZipper.Create;
   try
-    uz.FileName := Zip;
-    uz.OutputPath := tmp;
-    uz.Examine;
-    uz.UnZipAllFiles;
+    if SafeUnzip(Zip, tmp, False, err) then
+      Scan(tmp);
   finally
-    uz.Free;
+    RemoveDir(tmp);   // zip hỏng cũng dọn thư mục tạm + file zip
+    DeleteFile(Zip);
   end;
-  Scan(tmp);
-  RemoveDir(tmp);
-  DeleteFile(Zip);
   Result := found;
 end;
 
@@ -252,6 +254,8 @@ begin
     DeleteFile(zip);
     if not FileExists(dir + 'whisper-cli.exe') then
       RunCapture('cmd', ['/c', 'for /r "' + dir + '" %f in (*.exe *.dll) do move /y "%f" "' + dir + '" >nul'], o, 60000);   {noi18n}
+    if CaptureCancelled then
+      RemoveDir(dir);   // Dừng giữa lúc giải nén: exe có mà thiếu DLL → xoá hết để lần sau tải lại
     Result := FileExists(dir + 'whisper-cli.exe');
     if not Result then
       Err := _('Không tải được whisper.cpp – thử lại sau.') + ' ' + Trim(o);
@@ -396,7 +400,9 @@ begin
       q := RPosEx('"browser_download_url"', o, p);
       if q > 0 then
       begin
-        url := Copy(o, q + 24, MaxInt);
+        // "browser_download_url": "https://…" – có hoặc không có dấu cách sau dấu hai chấm (API GitHub trả JSON định dạng đẹp)
+        url := Copy(o, q + 22, MaxInt);
+        url := Copy(url, Pos('"', url) + 1, MaxInt);
         url := Copy(url, 1, Pos('"', url) - 1);
         if (Pos('win10-x64', url) = 0) or not AnsiEndsText('.zip', url) then
           url := '';
@@ -418,6 +424,8 @@ begin
     DeleteFile(zip);
     if not FileExists(dir + 'fluidsynth.exe') then
       RunCapture('cmd', ['/c', 'for /r "' + dir + '" %f in (*.exe *.dll) do move /y "%f" "' + dir + '" >nul'], o, 60000);   {noi18n}
+    if CaptureCancelled then
+      RemoveDir(dir);
     if not FileExists(dir + 'fluidsynth.exe') then
     begin
       Err := _('Gói FluidSynth tải về không có fluidsynth.exe.');

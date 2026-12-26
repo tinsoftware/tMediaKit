@@ -981,7 +981,7 @@ begin
           v := v + Format(',scale=%d:%d,zoompan=z=''1+0.15*on/%d'':x=''iw/2-(iw/zoom/2)'':y=''ih/2-(ih/zoom/2)'':d=1:s=%dx%d:fps=%d',
             [w * 2, h * 2, Max(1, Round(l * fps)), w, h, fps]);
         // đúng độ dài clip: luồng hình ngắn hơn (file hết sớm, làm tròn khung) thì giữ khung cuối – chuyển cảnh / nối không lệch dần
-        v := v + Format(',fps=%d,tpad=stop_mode=clone:stop_duration=1,trim=duration=%s,setpts=PTS-STARTPTS,format=yuv420p,setsar=1,settb=AVTB[v%d]',
+        v := v + Format(',fps=%d,tpad=stop_mode=clone:stop=-1,trim=duration=%s,setpts=PTS-STARTPTS,format=yuv420p,setsar=1,settb=AVTB[v%d]',
           [fps, N(l), i]);
         AddF(v);
       end;

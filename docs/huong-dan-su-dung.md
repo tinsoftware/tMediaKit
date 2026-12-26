@@ -49,7 +49,7 @@ Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng �
 **Cài đặt** gồm các trang:
 - **Chung:** ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;
 - **Công cụ:** tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;
-- **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi
+- **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). App khác gọi
   tMediaKit bằng `tMediaKit "<file>"` (tự vào đúng chế độ) hoặc `tMediaKit --mode tvid|tkar|taud|tpix`;
   Khi cài app khác, chọn **thư mục cài** (gợi ý cạnh các app tinsoftware đã có, cài thẳng vào thư mục chọn – không lồng thêm thư
   mục con). App đã có trên máy có nút **Di chuyển…** để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt).
@@ -60,7 +60,8 @@ Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng �
 - **Menu chuột phải:** bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).
 
 Mọi hộp thoại đóng bằng phím **Esc**. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút
-**Dừng** ở dòng trạng thái của chế độ.
+**Dừng** ở dòng trạng thái của chế độ – file kết quả làm dở bị xoá, việc hàng loạt dừng ở file đang làm. **F1** mở đúng mục
+hướng dẫn của chế độ đang dùng.
 
 ## 3. tPix – Xem & sửa ảnh
 
@@ -243,7 +244,7 @@ tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <bà
 tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>   # dựng project tVid / project nhập được
 tMediaKit-cli --vid-args <project.tmkv|edl> <mp4>   # in lệnh ffmpeg xuất project
 tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
-tMediaKit-cli --find-app <tfa|tnk|tva|tck|tmk>       # tìm app tKit khác trên máy (mã 1 = chưa có)
+tMediaKit-cli --find-app <tfa|tnk|tva|tck|tdk|tcc|tmk>       # tìm app tKit khác trên máy (mã 1 = chưa có)
 tMediaKit-cli --mcp [--mcp-roots "<thư mục;…>"]      # máy chủ MCP cho trợ lý AI (trợ lý AI tự chạy)
 tMediaKit-cli --mcp-clients                          # trợ lý AI trên máy + đã thêm tmediakit chưa
 tMediaKit-cli --mcp-install <tên|all> [--mcp-roots …] # thêm tmediakit vào cấu hình trợ lý AI
@@ -254,10 +255,11 @@ tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột ph�
 
 ## 9. Câu hỏi thường gặp
 
-- **Khử giọng chưa sạch?** Bản này trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn
-  một phần. Tách giọng bằng AI sẽ có ở bản sau.
+- **Khử giọng chưa sạch?** Khử giọng (lọc) trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang
+  vẫn còn một phần. Dùng **Tách giọng AI** (Demucs, bản Pro) để có beat sạch hơn nhiều.
 - **Tự canh lời lệch vài chữ?** Nghe lại, chọn câu lệch rồi dùng *Canh bằng phím Space* từ câu đó; hoặc Sớm hơn / Muộn hơn.
 - **Xuất video báo lỗi?** Đọc dòng lỗi ở hộp thoại; thường do file nguồn đã bị chuyển / xóa. Gửi dòng lỗi cho tinsoftware nếu cần.
-- **Dữ liệu ở đâu?** Windows: `%APPDATA%\tMediaKit\` (công cụ tải về ở `tools\`, mô hình nhận dạng ở `models\`).
+- **Dữ liệu ở đâu?** Windows: `%LOCALAPPDATA%\tMediaKit\`; Linux: `~/.config/tMediaKit/` – hoặc cạnh file exe khi
+  dùng portable. Xem chính xác ở Giới thiệu › Dữ liệu lưu tại (công cụ tải về ở `tools\`, mô hình nhận dạng ở `models\`).
 
 Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng.

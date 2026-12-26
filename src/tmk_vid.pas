@@ -1987,7 +1987,7 @@ procedure TVidView.ExportDone(Ok: Boolean; const Err: string);
 begin
   if not Ok then
   begin
-    if FGpuUsed and (MessageDlg(AppName, _('Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?'),
+    if FGpuUsed and not FStopping and (MessageDlg(AppName, _('Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?'),
       mtConfirmation, [mbYes, mbNo], 0) = mrYes) then
     begin
       FGpuUsed := False;

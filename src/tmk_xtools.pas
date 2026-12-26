@@ -70,7 +70,7 @@ begin
   Result := (ArgCount >= 2) and ((Arg(1) = '--media-info') or ((Arg(1) = '--quick') and (ArgCount >= 3)));
 end;
 
-{ file kết quả cạnh file gốc, không ghi đè: "bài.mp3", "bài (1).mp3"… }
+{ file kết quả cạnh file gốc, không ghi đè: "bài.mp3", "bài (1).mp3"… – file trả về đã được tạo sẵn (rỗng) }
 function UniqueOut(const Src, Ext: string): string;
 var
   base: string;
@@ -79,8 +79,12 @@ begin
   base := ChangeFileExt(Src, '');
   Result := base + Ext;
   n := 1;
-  while FileExists(Result) or SameText(Result, Src) do
+  // giữ chỗ tên ngay (file rỗng, tạo nguyên tử): chọn nhiều file cùng tên trong Explorer mở nhiều cửa sổ cùng lúc –
+  // mỗi cửa sổ một tên riêng, ffmpeg -y chỉ ghi đè chính file giữ chỗ của mình
+  while SameText(Result, Src) or not CreateExclusive(Result) do
   begin
+    if n > 999 then
+      Break;
     Result := base + ' (' + IntToStr(n) + ')' + Ext;
     Inc(n);
   end;
@@ -249,6 +253,7 @@ begin
       begin Add('-frames:v'); Add('1'); end;
   else
     begin
+      DeleteFile(FDst);   // file giữ chỗ
       Finish(False, Format(_('Không hiểu định dạng: %s'), [FFmt]));
       Exit;
     end;
@@ -377,7 +382,7 @@ begin
     // mở file bằng tMediaKit (cửa sổ đang chạy nhận nếu có – tmk_single)
     p := TProcess.Create(nil);
     try
-      p.Executable := ParamStr(0);
+      p.Executable := SelfExe;
       p.Parameters.Add(FSrc);
       p.Options := [];
       try
@@ -409,6 +414,8 @@ begin
       DeleteFile(FDst);
   end;
   CanClose := (FDl = nil) or FDl.Finished;
+  if not CanClose then
+    FStatus.Caption := _('Đang tải ffmpeg – chờ tải xong rồi đóng (tải dở sẽ phải tải lại).');
 end;
 
 procedure TQuickForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);

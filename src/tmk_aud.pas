@@ -58,6 +58,7 @@ type
     Wave: TWaveView;
     FBar2: TPanel;
     FSrc: string;           // file gốc
+    FSrcOld: string;        // file đang mở trước khi Mở file mới – mở hỏng / bị Dừng thì trả lại
     FWork: string;          // bản làm việc hiện tại (WAV)
     FNext: string;          // bản đang được tạo
     FUndo: TStringList;
@@ -551,6 +552,7 @@ begin
     Exit;
   if FDirty and (MessageDlg(AppName, _('Có thay đổi chưa lưu. Bỏ và mở file khác?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
     Exit;
+  FSrcOld := FSrc;
   FSrc := ExpandFileName(FN);
   RecentAdd(mdAud, FSrc);
   if not FFmpegReady then
@@ -575,6 +577,7 @@ begin
   if not minf.HasAudio then
   begin
     Fail(_('File không có âm thanh: ') + ExtractFileName(FN));
+    FSrc := FSrcOld;
     Exit;
   end;
   FNext := TempName('.wav');
@@ -590,6 +593,8 @@ begin
   if not Ok then
   begin
     Fail(_('Không mở được file: ') + Err);
+    FSrc := FSrcOld;   // vẫn đang sửa file cũ (bản làm việc chưa đổi)
+    DeleteFile(FNext);
     Exit;
   end;
   for i := 0 to FUndo.Count - 1 do
@@ -620,6 +625,7 @@ begin
   if not Ok then
   begin
     Fail(_('Không đọc được dạng sóng: ') + Err);
+    Wave.SetData(nil, FDurTmp);   // bản làm việc đã đổi: bỏ dạng sóng cũ, giữ đúng thời lượng để chọn đoạn không lệch
     Exit;
   end;
   Wave.SetData(FPeaksTmp, FDurTmp);
@@ -1144,6 +1150,8 @@ begin
   enc := AudEncArgs(FBatchExt);
   for i := 0 to FBatch.Count - 1 do
   begin
+    if CaptureCancelled then
+      Break;   // đã bấm Dừng
     args := ['-i', FBatch[i], '-vn'];
     n := 3;
     if FBatchNorm then

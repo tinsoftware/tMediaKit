@@ -105,9 +105,9 @@ begin
     if not FileExists(fn) then
       Exit(True);
   end;
-  // không ai nhận (cửa sổ treo / khoá còn sót) → rút lại, báo "đang chạy"
-  SysUtils.DeleteFile(fn);
-  Result := False;
+  // không ai nhận (cửa sổ treo / khoá còn sót) → rút lại, báo "đang chạy".
+  // Rút không được = cửa sổ vừa nhận đúng lúc này (đã đổi tên sang .taken) → coi như đã gửi, không báo trùng
+  Result := not SysUtils.DeleteFile(fn) and not FileExists(fn);
 end;
 
 procedure SingleRegister;
@@ -149,12 +149,15 @@ begin
     names.Sort;
     for i := 0 to names.Count - 1 do
     begin
-      try
-        sl.LoadFromFile(InboxDir + names[i]);
-      except
+      // nhận bằng cách đổi tên (nguyên tử): phiên gửi hết giờ chờ cùng lúc thì không rút lại được → không xử lý hai lần
+      if not SysUtils.RenameFile(InboxDir + names[i], InboxDir + names[i] + '.taken') then
         Continue;
+      try
+        sl.LoadFromFile(InboxDir + names[i] + '.taken');
+      except
+        sl.Clear;
       end;
-      SysUtils.DeleteFile(InboxDir + names[i]);   // xoá = báo cho phiên gửi biết đã nhận
+      SysUtils.DeleteFile(InboxDir + names[i] + '.taken');   // file .args biến mất = báo cho phiên gửi biết đã nhận
       for k := 0 to sl.Count - 1 do
         if sl[k] <> '' then
         begin

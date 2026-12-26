@@ -1,4 +1,7 @@
-# tVideoAuto – Bảng thuật ngữ Việt ↔ Anh (Glossary)
+# tMediaKit – Bảng thuật ngữ Việt ↔ Anh (Glossary)
+
+> Phần **tMediaKit** ngay dưới đây là chuẩn riêng của app. Các phần sau (Chung, Livestream, Xử lý & YouTube…) kế thừa từ
+> tVideoAuto – vẫn dùng cho quy ước chung và chữ của các unit chép từ `tva_*`.
 
 Chuẩn dịch cho `lang/*.po`. Ưu tiên từ người dùng phổ thông quen trên YouTube Studio / TikTok / các app tải video;
 thuật ngữ kỹ thuật (remux, archive) chỉ dùng trong tài liệu, giao diện dùng lời dễ hiểu.
@@ -12,6 +15,41 @@ thuật ngữ kỹ thuật (remux, archive) chỉ dùng trong tài liệu, giao 
   Sign-in & cookies · Upload & publish · Telegram · AI assistant (MCP) · Linked apps · Tools · License & updates*); hộp *Tùy chọn tải › Tải xuống · Lưu trữ & cập nhật*. Đổi tên một mục → tìm và sửa mọi chuỗi "Cài đặt › …" / "Settings › …".
 - English: "sign in" (không "log in / login"); "video ID"; số nhiều của live là **livestreams** (không viết "lives");
   "drive" cho ổ đĩa (không "disk").
+
+## tMediaKit (dựng video · karaoke · audio · ảnh)
+
+| Tiếng Việt | English | Ghi chú |
+|---|---|---|
+| tVid / tKar / tAud / tPix | tVid / tKar / tAud / tPix | tên chế độ, không dịch |
+| Trang chính | Home | |
+| Tự canh lời | Auto-sync lyrics | whisper.cpp trên máy |
+| Canh bằng phím Space | Sync with Space key | |
+| Khử giọng (lọc) / Bỏ giọng ca | Remove vocals (filter) / Remove vocals (stereo) | trừ kênh giữa – **không** gọi là "separation" |
+| Tách giọng AI | AI vocal separation | Demucs – Pro; **không** gọi là "vocal removal" |
+| Beat · Xuất beat | Backing track · Export backing track | không viết "instrumental" trong giao diện |
+| Tông (±6 nửa cung) | Key (±6 semitones) | |
+| Lời, Mở lời | Lyrics, Open lyrics | |
+| Câu · Nghe câu · Lặp câu | Line · Play line · Loop line | một dòng lời = *line* |
+| Sớm hơn / Muộn hơn 0,1 s | 0.1 s earlier / later | |
+| Xem thử | Preview | bản dựng thử ngắn, không phải phát thời gian thực |
+| Xuất | Export | không dùng "Render" trong giao diện |
+| Hàng loạt… | Batch… | Pro |
+| Tách (S) · Clip | Split (S) · Clip | |
+| Đầu đọc | Playhead | |
+| Chuyển cảnh | Transition | |
+| Chữ · Lớp phủ · Logo | Text · Overlay · Logo | |
+| Nhạc nền · Nhạc | Background music · Music | hai chỗ khác nhau trong tVid – phải phân biệt |
+| Phụ đề tự động | Auto subtitles | |
+| Nền mờ | Blurred fill | khung dọc/ngang lấp bằng chính video làm mờ |
+| Lưu khung hình | Save frame | |
+| Đoạn chọn | Selection | tAud |
+| Chuẩn hóa âm lượng | Normalize loudness | LUFS |
+| Giảm ồn · Lọc giọng nói · Nén dải động | Reduce noise · Voice filter · Dynamic compression | |
+| Cắt khoảng lặng · Im lặng | Trim silence · Silence | |
+| Lưu bản sao · Lưu đè | Save a copy · Overwrite | |
+| Hoàn tác · Làm lại · Dừng | Undo · Redo · Stop | |
+| Chuyển nhanh · Thông tin media | Quick convert · Media info | menu chuột phải |
+| Trợ lý AI (MCP) | AI assistant (MCP) | |
 
 ## Chung
 

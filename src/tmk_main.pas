@@ -625,8 +625,8 @@ var
   mi: TMenuItem;
 begin
   Caption := AppName + ' – ' + _(AppTagline);
-  Width := Min(S(1180), Screen.WorkAreaWidth - 40);
-  Height := Min(S(760), Screen.WorkAreaHeight - 60);
+  Width := Min(S(1180), Screen.WorkAreaWidth - S(40));
+  Height := Min(S(760), Screen.WorkAreaHeight - S(60));
   Position := poScreenCenter;
   Font.Name := UIFontBody;
   Font.Size := FS(9);
@@ -1181,6 +1181,10 @@ begin
   if ActiveView = nil then
     Exit;
   typing := (ActiveControl is TCustomEdit) or (ActiveControl is TCustomComboBox);
+  // ô chọn dạng danh sách (không gõ chữ được): chỉ phím điều hướng thuộc về nó – phím chữ (R xoay ảnh…) vẫn là phím tắt
+  if (ActiveControl is TCustomComboBox) and (TComboBox(ActiveControl).Style in [csDropDownList, csOwnerDrawFixed, csOwnerDrawVariable])
+    and not TCustomComboBox(ActiveControl).DroppedDown then
+    typing := Key in [VK_UP, VK_DOWN, VK_HOME, VK_END, VK_PRIOR, VK_NEXT, VK_RETURN, VK_F4];
   // thanh trượt / ô tích đang giữ tiêu điểm: ← → (và Space) là của control đó, không chuyển ảnh / phát nhạc
   if (ActiveControl is TCustomTrackBar) and (Key in [VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_HOME, VK_END, VK_PRIOR, VK_NEXT]) then
     typing := True;
@@ -1356,8 +1360,14 @@ begin
 end;
 
 procedure TMainForm.HelpClick(Sender: TObject);
+const
+  SEC: array[TMode] of string = ('6', '5', '4', '3');   // mục hướng dẫn của tVid / tKar / tAud / tPix {noi18n}
 begin
-  ShowGuide(gkUser);
+  // F1 / nút Hướng dẫn mở đúng mục của chế độ đang dùng (tGKIT mục 8); ở Trang chính → đầu trang
+  if ActiveView <> nil then
+    ShowGuide(gkUser, SEC[ActiveView.Mode])
+  else
+    ShowGuide(gkUser);
 end;
 
 procedure TMainForm.AboutClick(Sender: TObject);
@@ -1645,7 +1655,7 @@ begin
     MessageDlg(AppName, _('Đang có việc chạy nền – đợi xong rồi di chuyển.'), mtInformation, [mbOK], 0);
     Exit;
   end;
-  old := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))));
+  old := ExcludeTrailingPathDelimiter(ExtractFilePath(SelfExe));
   dst := KitPickDir('tmk', ExtractFilePath(old) + AppName, Format(_('Di chuyển %s'), [AppName]), False);
   if dst = '' then
     Exit;
@@ -1707,7 +1717,7 @@ begin
   end;
   if old <> '' then
     MessageDlg(AppName, Format(_('Đã chuyển %s từ %s tới %s.'), [AppName, old,
-      ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))))]) + LineEnding + LineEnding +
+      ExcludeTrailingPathDelimiter(ExtractFilePath(SelfExe))]) + LineEnding + LineEnding +
       _('Đã sửa lối tắt Desktop / Start menu. Danh sách Mở gần đây và cấu hình được giữ nguyên.'), mtInformation, [mbOK], 0);
 end;
 

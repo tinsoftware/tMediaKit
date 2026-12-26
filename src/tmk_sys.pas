@@ -8,7 +8,7 @@ unit tmk_sys;
 interface
 
 uses
-  Classes, SysUtils, Process;
+  Classes, SysUtils, Process, Zipper;
 
 type
   TLineEvent = procedure(const Line: string) of object;
@@ -47,9 +47,19 @@ threadvar
   { cờ huỷ của luồng đang chạy (TWorker gán) – RunCapture thấy cờ bật thì dừng tiến trình con, trả -2 }
   CaptureCancel: PBoolean;
 
+{ luồng hiện tại đã được yêu cầu dừng (bấm Dừng) – vòng lặp hàng loạt kiểm tra để thoát sớm }
+function CaptureCancelled: Boolean;
+
 { số kiểu ffmpeg / JSON (dấu chấm thập phân) – không theo ngôn ngữ máy (Windows tiếng Việt dùng dấu phẩy) }
 function DotFmt: TFormatSettings;
 function ExeDir: string;
+{ đường dẫn đầy đủ của chính exe, UTF-8 (Windows: GetModuleFileNameW – ParamStr(0) là ANSI, thư mục có dấu bị hỏng) }
+function SelfExe: string;
+{ giải nén zip KHÔNG tin cậy vào OutDir: từ chối mục có đường dẫn tuyệt đối, ổ đĩa, '..' hoặc liên kết tượng trưng (zip slip);
+  Flat = bỏ thư mục con, chỉ lấy tên file. False + Err khi zip hỏng / có mục nguy hiểm (không giải nén gì) }
+function SafeUnzip(const Zip, OutDir: string; Flat: Boolean; out Err: string): Boolean;
+{ tạo file rỗng chỉ khi CHƯA có (nguyên tử – hai tiến trình không cùng giữ một tên); False nếu đã có / không tạo được }
+function CreateExclusive(const FN: string): Boolean;
 { biến môi trường dạng UTF-8 (Windows: đọc bản Unicode – đường dẫn có dấu không hỏng) }
 function EnvUtf8(const Name: string): string;
 { tham số dòng lệnh dạng UTF-8 (Windows: ParamStr là bảng mã ANSI → "Kênh thử" thành "K?nh th?") }
@@ -259,13 +269,19 @@ begin
   Result := FProc.ProcessID;
 end;
 
+function CaptureCancelled: Boolean;
+begin
+  Result := (CaptureCancel <> nil) and CaptureCancel^;
+end;
+
 function RunCapture(const Exe: string; const Args: array of string; out Output: string; TimeoutMs: Integer): Integer;
 var
   p: TProcess;
   buf: string;
   n: Integer;
   t: QWord;
-  a: string;
+  a, kout: string;
+  cc: PBoolean;
 begin
   Output := '';
   Result := -1;
@@ -278,6 +294,11 @@ begin
     p.ShowWindow := swoHIDE;
     CopyEnvUtf8(p.Environment);
     try
+      if CaptureCancelled then
+      begin
+        Output := 'cancelled';   {noi18n}
+        Exit(-2);   // đã bấm Dừng: không chạy thêm tiến trình nào (hàng loạt / bước dọn dẹp sau)
+      end;
       p.Execute;
     except
       on E: Exception do
@@ -306,6 +327,18 @@ begin
       end;
       if (CaptureCancel <> nil) and CaptureCancel^ and p.Running then
       begin
+        // diệt cả tiến trình con (VD demucs.cmd / python chạy mô hình) – không để chạy ngầm tiếp sau khi Dừng
+        cc := CaptureCancel;
+        CaptureCancel := nil;   // RunCapture lồng bên trong không bị cờ huỷ chặn
+        try
+          {$IFDEF WINDOWS}
+          KillTree(p.ProcessID);
+          {$ELSE}
+          RunCapture('pkill', ['-KILL', '-P', IntToStr(p.ProcessID)], kout, 3000);
+          {$ENDIF}
+        finally
+          CaptureCancel := cc;
+        end;
         p.Terminate(130);
         Output := Output + LineEnding + 'cancelled';
         Exit(-2);
@@ -338,6 +371,82 @@ begin
     Exit(IncludeTrailingPathDelimiter(ExtractFilePath(UTF8Encode(WideString(PWideChar(@buf[0]))))));
   {$ENDIF}
   Result := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
+end;
+
+function SelfExe: string;
+begin
+  Result := ExpandFileName(ExeDir + ExtractFileName(ParamStr(0)));   // tên exe là ASCII; thư mục lấy bản Unicode
+end;
+
+function CreateExclusive(const FN: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  h: THandle;
+begin
+  h := CreateFileW(PWideChar(UTF8Decode(FN)), GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0);
+  Result := h <> INVALID_HANDLE_VALUE;
+  if Result then
+    CloseHandle(h);
+end;
+{$ELSE}
+var
+  h: cint;
+begin
+  h := fpOpen(FN, O_WRONLY or O_CREAT or O_EXCL, &644);
+  Result := h >= 0;
+  if Result then
+    fpClose(h);
+end;
+{$ENDIF}
+
+function SafeUnzip(const Zip, OutDir: string; Flat: Boolean; out Err: string): Boolean;
+var
+  uz: TUnZipper;
+  i, k: Integer;
+  nm: string;
+  parts: TStringArray;
+begin
+  Result := False;
+  Err := '';
+  uz := TUnZipper.Create;
+  try
+    try
+      uz.FileName := Zip;
+      uz.OutputPath := OutDir;
+      uz.Examine;
+      for i := 0 to uz.Entries.Count - 1 do
+      begin
+        nm := StringReplace(uz.Entries[i].ArchiveFileName, '\', '/', [rfReplaceAll]);
+        if (nm = '') or (nm[1] = '/') or (Pos(':', nm) > 0) then
+        begin
+          Err := 'unsafe zip entry: ' + nm;   {noi18n}
+          Exit;
+        end;
+        parts := nm.Split(['/']);
+        for k := 0 to High(parts) do
+          if parts[k] = '..' then
+          begin
+            Err := 'unsafe zip entry: ' + nm;   {noi18n}
+            Exit;
+          end;
+        // liên kết tượng trưng (zip tạo trên Unix: kiểu file ở 16 bit cao của thuộc tính) → không theo
+        if ((uz.Entries[i].Attributes shr 16) and $F000) = $A000 then
+        begin
+          Err := 'symlink in zip: ' + nm;   {noi18n}
+          Exit;
+        end;
+      end;
+      uz.Flat := Flat;
+      ForceDirectories(OutDir);
+      uz.UnZipAllFiles;
+      Result := True;
+    except
+      on E: Exception do
+        Err := E.Message;
+    end;
+  finally
+    uz.Free;
+  end;
 end;
 
 function IsPortable: boolean;
@@ -666,7 +775,7 @@ begin
   ReleaseInstanceLock;
   p := TProcess.Create(nil);
   try
-    p.Executable := ParamStr(0);
+    p.Executable := SelfExe;
     p.Parameters.Add('--relaunch');
     p.InheritHandles := False;
     p.Options := [];

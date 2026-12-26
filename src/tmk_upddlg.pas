@@ -30,7 +30,18 @@ type
     procedure BtnUpdate(Sender: TObject);
     procedure BtnLater(Sender: TObject);
     procedure BtnSkip(Sender: TObject);
+    procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
+
+procedure TUpdForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = 27 then   // Esc = Để sau (tGKIT: mọi hộp thoại đóng bằng Esc)
+  begin
+    Key := 0;
+    FChoice := ucLater;
+    ModalResult := mrCancel;
+  end;
+end;
 
 procedure TUpdForm.BtnUpdate(Sender: TObject);
 begin
@@ -113,11 +124,13 @@ begin
     f.Font.Name := UIFontBody;
     f.Font.Size := FS(9);
     f.Color := clWhite;
+    f.KeyPreview := True;
+    f.OnKeyDown := @f.FormKey;
 
     head := TPanel.Create(f);
     head.Parent := f;
     head.Align := alTop;
-    head.Height := S(76);
+    head.Height := S(76);   // 2 dòng (tiêu đề + bản đang dùng)
     head.BevelOuter := bvNone;
     head.Color := ClrNavy;
     l1 := TLabel.Create(f);
@@ -127,12 +140,12 @@ begin
     l1.Font.Style := [fsBold];
     l1.Font.Size := FS(14);
     l1.Font.Color := clWhite;
-    l1.SetBounds(S(20), S(12), S(540), S(28));
+    l1.SetBounds(S(20), S(12), f.Width - S(40), S(28));
     l2 := TLabel.Create(f);
     l2.Parent := head;
     l2.Caption := Format(_('Bạn đang dùng bản %s.'), [AppVersion]);
-    l2.Font.Color := HexToColor('#94A3B8');
-    l2.SetBounds(S(20), S(46), S(540), S(20));
+    l2.Font.Color := HexToColor('#94A3B8');   // như dòng phụ TTmkHeader
+    l2.SetBounds(S(20), S(46), f.Width - S(40), S(20));
 
     foot := TPanel.Create(f);
     foot.Parent := f;

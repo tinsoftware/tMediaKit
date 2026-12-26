@@ -98,12 +98,12 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <ul>
 <li><strong>Chung:</strong> ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;</li>
 <li><strong>Công cụ:</strong> tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;</li>
-<li><strong>Ứng dụng liên kết:</strong> mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi tMediaKit bằng <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (tự vào đúng chế độ) hoặc <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; Khi cài app khác, chọn <strong>thư mục cài</strong> (gợi ý cạnh các app tinsoftware đã có, cài thẳng vào thư mục chọn – không lồng thêm thư mục con). App đã có trên máy có nút <strong>Di chuyển…</strong> để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt).</li>
+<li><strong>Ứng dụng liên kết:</strong> mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). App khác gọi tMediaKit bằng <code>tMediaKit &quot;&lt;file&gt;&quot;</code> (tự vào đúng chế độ) hoặc <code>tMediaKit --mode tvid|tkar|taud|tpix</code>; Khi cài app khác, chọn <strong>thư mục cài</strong> (gợi ý cạnh các app tinsoftware đã có, cài thẳng vào thư mục chọn – không lồng thêm thư mục con). App đã có trên máy có nút <strong>Di chuyển…</strong> để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt).</li>
 <li><strong>Bản quyền &amp; cập nhật:</strong> kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ. Mục <strong>Thư mục cài</strong> ghi nơi tMediaKit đang nằm, có <strong>Mở thư mục</strong> và <strong>Di chuyển…</strong>: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu, menu chuột phải và cấu hình trợ lý AI.</li>
 <li><strong>Trợ lý AI (MCP):</strong> nút <strong>Thêm vào mọi trợ lý AI có trên máy</strong> (xem mục 7).</li>
 <li><strong>Menu chuột phải:</strong> bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).</li>
 </ul>
-<p>Mọi hộp thoại đóng bằng phím <strong>Esc</strong>. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút <strong>Dừng</strong> ở dòng trạng thái của chế độ.</p>
+<p>Mọi hộp thoại đóng bằng phím <strong>Esc</strong>. Việc đang chạy (xuất, nhận dạng giọng nói, tách giọng, tải công cụ) dừng được bằng nút <strong>Dừng</strong> ở dòng trạng thái của chế độ – file kết quả làm dở bị xoá, việc hàng loạt dừng ở file đang làm. <strong>F1</strong> mở đúng mục hướng dẫn của chế độ đang dùng.</p>
 <h2 id="3-tpix--xem--sửa-ảnh">3. tPix – Xem &amp; sửa ảnh</h2>
 <div class="tbl"><table><thead><tr><th>Việc</th><th>Cách làm</th></tr></thead><tbody>
 <tr><td>Xem ảnh</td><td>Mở ảnh / kéo thả. ← → (hoặc Page Up / Page Down, Space) chuyển ảnh trong cùng thư mục</td></tr>
@@ -236,7 +236,7 @@ tMediaKit-cli --vid-import &lt;project.xml|fcpxml|otio|edl|draft_content.json&gt
 tMediaKit-cli --vid-render &lt;project&gt; &lt;kết quả.mp4|gif|mp3&gt;   # dựng project tVid / project nhập được
 tMediaKit-cli --vid-args &lt;project.tmkv|edl&gt; &lt;mp4&gt;   # in lệnh ffmpeg xuất project
 tMediaKit-cli --capabilities                         # khả năng nhận khi app tKit khác gọi (JSON)
-tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tmk&gt;       # tìm app tKit khác trên máy (mã 1 = chưa có)
+tMediaKit-cli --find-app &lt;tfa|tnk|tva|tck|tdk|tcc|tmk&gt;       # tìm app tKit khác trên máy (mã 1 = chưa có)
 tMediaKit-cli --mcp [--mcp-roots &quot;&lt;thư mục;…&gt;&quot;]      # máy chủ MCP cho trợ lý AI (trợ lý AI tự chạy)
 tMediaKit-cli --mcp-clients                          # trợ lý AI trên máy + đã thêm tmediakit chưa
 tMediaKit-cli --mcp-install &lt;tên|all&gt; [--mcp-roots …] # thêm tmediakit vào cấu hình trợ lý AI
@@ -245,10 +245,10 @@ tMediaKit-cli --mcp-config                           # in đoạn cấu hình mc
 tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột phải Explorer (Windows)</code></pre>
 <h2 id="9-câu-hỏi-thường-gặp">9. Câu hỏi thường gặp</h2>
 <ul>
-<li><strong>Khử giọng chưa sạch?</strong> Bản này trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Tách giọng bằng AI sẽ có ở bản sau.</li>
+<li><strong>Khử giọng chưa sạch?</strong> Khử giọng (lọc) trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Dùng <strong>Tách giọng AI</strong> (Demucs, bản Pro) để có beat sạch hơn nhiều.</li>
 <li><strong>Tự canh lời lệch vài chữ?</strong> Nghe lại, chọn câu lệch rồi dùng <em>Canh bằng phím Space</em> từ câu đó; hoặc Sớm hơn / Muộn hơn.</li>
 <li><strong>Xuất video báo lỗi?</strong> Đọc dòng lỗi ở hộp thoại; thường do file nguồn đã bị chuyển / xóa. Gửi dòng lỗi cho tinsoftware nếu cần.</li>
-<li><strong>Dữ liệu ở đâu?</strong> Windows: <code>%APPDATA%\tMediaKit\</code> (công cụ tải về ở <code>tools\</code>, mô hình nhận dạng ở <code>models\</code>).</li>
+<li><strong>Dữ liệu ở đâu?</strong> Windows: <code>%LOCALAPPDATA%\tMediaKit\</code>; Linux: <code>~/.config/tMediaKit/</code> – hoặc cạnh file exe khi dùng portable. Xem chính xác ở Giới thiệu › Dữ liệu lưu tại (công cụ tải về ở <code>tools\</code>, mô hình nhận dạng ở <code>models\</code>).</li>
 </ul>
 <p>Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng.</p>
 <footer>Phát triển bởi <b><span class="tin">tin</span><span class="sw">software</span></b> ·

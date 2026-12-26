@@ -798,14 +798,14 @@ end;
 
 function TSettingsForm.InstDirText: string;
 begin
-  Result := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0)))) + '  ·  ' +
+  Result := ExcludeTrailingPathDelimiter(ExtractFilePath(SelfExe)) + '  ·  ' +
     IfThen(IsPortable, _('bản portable – dữ liệu nằm trong thư mục này, đi theo khi di chuyển'),
       Format(_('dữ liệu ở %s (không di chuyển)'), [ExcludeTrailingPathDelimiter(DataDir)]));
 end;
 
 procedure TSettingsForm.InstOpenClick(Sender: TObject);
 begin
-  OpenDocument(ExtractFilePath(ExpandFileName(ParamStr(0))));
+  OpenDocument(ExtractFilePath(SelfExe));
 end;
 
 procedure TSettingsForm.MoveSelfClick(Sender: TObject);
@@ -1224,7 +1224,7 @@ begin
   L(_(RightsNote), False, ClrWarn, S(20));
   Gap;
   L(_('Phím tắt'), True, ClrInk, S(20));
-  L(_('F1 hướng dẫn · Ctrl+, cài đặt · Esc về màn hình chính · Ctrl+S lưu project · Space phát / dừng · S tách clip (tVid)'),
+  L(_('F1 hướng dẫn · Ctrl+, cài đặt · Ctrl+1…4 chuyển chế độ · Esc về màn hình chính · Ctrl+S lưu · Ctrl+Z hoàn tác · Space phát / dừng (tVid, tAud, tPix) · S tách clip (tVid)'),
     False, ClrText, S(20));
   Gap;
   L(_('Dòng lệnh: tMediaKit-cli --help · Công cụ: ffmpeg, whisper.cpp, FluidSynth (tự tải khi cần), Demucs (tùy chọn).'), False,

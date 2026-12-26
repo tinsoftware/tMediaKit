@@ -525,7 +525,6 @@ end;
 
 function ApplyWindows(const ZipFile: string; out Err: string): Boolean;
 var
-  uz: TUnZipper;
   stage, dst: string;
   sr: TSearchRec;
   done: TStringList;
@@ -535,25 +534,11 @@ begin
   stage := UpdateStageDir + 'new' + PathDelim;
   RemoveTree(stage);
   ForceDirectories(stage);
-  uz := TUnZipper.Create;
-  try
-    uz.FileName := ZipFile;
-    uz.OutputPath := stage;
-    try
-      uz.UnZipAllFiles;
-    except
-      on E: Exception do
-      begin
-        Err := E.Message;
-        Exit;
-      end;
-    end;
-  finally
-    uz.Free;
-  end;
-  if not FileExists(stage + ExtractFileName(ParamStr(0))) then
+  if not SafeUnzip(ZipFile, stage, False, Err) then
+    Exit;
+  if not FileExists(stage + ExtractFileName(SelfExe)) then
   begin
-    Err := ExtractFileName(ParamStr(0)) + '?';
+    Err := ExtractFileName(SelfExe) + '?';
     Exit;
   end;
   done := TStringList.Create;
