@@ -61,6 +61,7 @@ function AudioPeaks(const Src: string; Count: Integer; out Peaks: TPeaks; out Er
 function FilterPath(const P: string): string;
 { file tạm không trùng trong DataDir/tmp (Ext gồm dấu chấm) }
 function TempName(const Ext: string): string;
+procedure DelTree(const Dir: string);
 procedure CleanTemp;
 { phát thử bằng ffplay từ T giây (Len > 0: chỉ phát Len giây); NoVideo: chỉ tiếng. Gọi StopPlay để dừng. }
 function PlayFile(const FN: string; T, Len: Double; NoVideo: Boolean; out Err: string): Boolean;
@@ -99,6 +100,29 @@ begin
   Result := d + Format('t%x-%x-%d%s', [GetProcessID, GetTickCount64 and $FFFFFF, GTempSeq, Ext]);
 end;
 
+{ xoá cả cây thư mục (không theo liên kết tượng trưng) }
+procedure DelTree(const Dir: string);
+var
+  sr: TSearchRec;
+  d: string;
+begin
+  d := IncludeTrailingPathDelimiter(Dir);
+  if FindFirst(d + '*', faAnyFile or faSymLink, sr) = 0 then
+  try
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) then
+        DelTree(d + sr.Name)
+      else
+        DeleteFile(d + sr.Name);
+    until FindNext(sr) <> 0;
+  finally
+    FindClose(sr);
+  end;
+  RemoveDir(d);
+end;
+
 procedure CleanTemp;
 var
   d: string;
@@ -108,8 +132,12 @@ begin
   if FindFirst(d + '*', faAnyFile, sr) = 0 then
   try
     repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
       if (sr.Attr and faDirectory) = 0 then
-        DeleteFile(d + sr.Name);
+        DeleteFile(d + sr.Name)
+      else
+        DelTree(d + sr.Name);   // thư mục giải nén MP3+G, tách giọng… cũng dọn
     until FindNext(sr) <> 0;
   finally
     FindClose(sr);

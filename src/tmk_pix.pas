@@ -523,7 +523,7 @@ end;
 { xem trước: ffmpeg xử lý ảnh gốc theo chuỗi sửa, thu vừa 1600 × 1200 → PNG tạm }
 procedure TPixView.Render;
 var
-  dst, err: string;
+  dst, err, key: string;
 begin
   if FFile = '' then
     Exit;
@@ -543,20 +543,22 @@ begin
   Screen.Cursor := crHourGlass;
   try
     // giải mã ảnh gốc (HEIC, RAW, ảnh 24 MP…) một lần ra bản thu nhỏ; mỗi lần kéo thanh trượt chỉ lọc bản nhỏ này
-    if FPrevFor <> FFile then
+    key := FFile + '|' + IntToStr(FileAge(FFile));   // Lưu đè / sửa ngoài app → giờ sửa đổi → giải mã lại
+    if FPrevFor <> key then
     begin
       if FPrevSrc <> '' then
         DeleteFile(FPrevSrc);
       FPrevSrc := TempName('.png');
       if GrabFrame(FFile, 0, '', 1600, 1600, FPrevSrc, err) then
-        FPrevFor := FFile
+        FPrevFor := key
       else
       begin
         FPrevSrc := '';
         FPrevFor := '';
       end;
     end;
-    if GrabFrame(IfThen(FPrevFor = FFile, FPrevSrc, FFile), 0, VF, 1600, 1200, dst, err) then
+    // làm nét / làm mờ tính theo điểm ảnh: lọc trên bản thu nhỏ sẽ mạnh / nhẹ khác hẳn bản lưu → dùng ảnh gốc
+    if GrabFrame(IfThen((FPrevFor = key) and (FEdit.Sharp = 0), FPrevSrc, FFile), 0, VF, 1600, 1200, dst, err) then
     begin
       try
         FPic.LoadFromFile(dst);
@@ -862,6 +864,8 @@ begin
   try
   for i := 0 to FBatchFiles.Count - 1 do
   begin
+    if CaptureCancelled then
+      Break;   // đã bấm Dừng
     args := ['-i', FBatchFiles[i]];
     n := 2;
     if FBatchVF <> '' then

@@ -32,7 +32,6 @@ type
     FProjFile: string;
     FMemoSync: string;
     FUndo: array of TKarLines;   // hoàn tác: ảnh chụp lời + mốc trước Tự canh lời / canh Space / dời giờ / sửa chữ (tối đa 30)
-    FUndoText: array of string;
     FPeaks: TPeaks;
     FPeaksTmp: TPeaks;
     FPlayTimer: TTimer;
@@ -452,7 +451,7 @@ end;
 procedure TKarView.SyncFromMemo;
 var
   nl: TKarLines;
-  i, j, k, best: Integer;
+  i, j, k, best, last: Integer;
   used, got: array of Boolean;
 begin
   if Memo.Text = FMemoSync then
@@ -464,10 +463,20 @@ begin
   SetLength(got, Length(nl));
   for i := 0 to High(used) do
     used[i] := False;
+  last := -1;
   for i := 0 to High(nl) do
   begin
     got[i] := False;
     best := -1;
+    // giữ thứ tự: tìm tiếp sau câu vừa khớp trước (điệp khúc lặp lại không nhận mốc của lần hát trước)
+    for k := last + 1 to High(FP.Lines) do
+      if (not used[k]) and (Length(FP.Lines[k].Words) = Length(nl[i].Words)) and
+        (KarToText([FP.Lines[k]]) = KarToText([nl[i]])) then
+      begin
+        best := k;
+        Break;
+      end;
+    if best < 0 then
     for k := 0 to High(FP.Lines) do
       if (not used[k]) and (Length(FP.Lines[k].Words) = Length(nl[i].Words)) and
         (KarToText([FP.Lines[k]]) = KarToText([nl[i]])) and ((best < 0) or (Abs(k - i) < Abs(best - i))) then
@@ -481,6 +490,7 @@ begin
       end;
       used[best] := True;
       got[i] := True;
+      last := best;
     end;
   end;
   for i := 0 to Min(High(nl), High(FP.Lines)) do
@@ -783,7 +793,7 @@ begin
       Fail(_('File KaraFun này được mã hóa. tMediaKit chỉ đọc file KFN không mã hóa (không bẻ khóa nội dung có bản quyền).') + ' ' +
         _('Nếu là bài của bạn, hãy lưu lại trong KaraFun Studio mà không bật mã hóa, hoặc xuất lời ra LRC / ASS rồi mở.'))
     else
-      Fail(_('Không đọc được lời: ') + err);
+      Fail(_('Không đọc được lời: ') + KarErrText(err));
     Exit;
   end;
   PushUndo;   // mở lời mới thay lời đang có – hoàn tác được
@@ -920,7 +930,6 @@ begin
   FP := p;
   FProjFile := fn;
   FUndo := nil;      // project khác – lịch sử hoàn tác cũ không còn ý nghĩa
-  FUndoText := nil;
   RecentAdd(mdKar, fn);
   WriteOpts;
   SetMemoFromLines;
@@ -1066,6 +1075,7 @@ begin
     Exit;
   end;
   // lời đã bị sửa trong lúc canh → không áp kết quả lên dòng khác
+  SyncFromMemo;   // chữ sửa trong ô lời lúc đang canh cũng phải được so
   if KarToText(FP.Lines) <> FAlignText then
   begin
     Fail(_('Lời đã thay đổi trong lúc canh – bỏ kết quả. Bấm Tự canh lời lần nữa.'));
@@ -1203,13 +1213,10 @@ begin
   if n >= 30 then
   begin
     Delete(FUndo, 0, 1);
-    Delete(FUndoText, 0, 1);
     n := Length(FUndo);
   end;
   SetLength(FUndo, n + 1);
-  SetLength(FUndoText, n + 1);
   FUndo[n] := c;
-  FUndoText[n] := Memo.Text;
 end;
 
 procedure TKarView.UndoClick(Sender: TObject);
@@ -1225,10 +1232,10 @@ begin
     Exit;
   end;
   FP.Lines := FUndo[n - 1];
-  Memo.Text := FUndoText[n - 1];
+  // ô lời dựng lại từ chính bản lưu (không lưu chữ trong ô riêng – chữ chưa đồng bộ sẽ lệch với các câu)
+  SetMemoFromLines;
   FMemoSync := Memo.Text;
   SetLength(FUndo, n - 1);
-  SetLength(FUndoText, n - 1);
   FDirty := True;
   RefreshList;
   ListClick(nil);
@@ -1608,6 +1615,8 @@ var
 begin
   for i := 0 to FBatch.Count - 1 do
   begin
+    if CaptureCancelled then
+      Break;   // đã bấm Dừng
     if not KarLoadProject(FBatch[i], p, err) then
     begin
       Inc(FBatchFail);

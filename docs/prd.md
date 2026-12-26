@@ -57,6 +57,23 @@ dùng phổ thông; mở được project của phần mềm quen thuộc để 
   - tAud: Cắt / Im lặng dùng `atrim + concat` cho chính xác từng mẫu; đọc đỉnh sóng trực tiếp từ WAV, đo lại khi phóng to.
   - tKar: canh theo `vocals.wav` của Demucs khi có.
   - Di chuyển… chép thư mục trên luồng giao diện; chuyển nhanh nhiều file mở nhiều cửa sổ cùng lúc (gom một hàng đợi).
+- **Rà soát 26/12/2026 – còn lại (chưa làm):**
+  - Công cụ tải về (ffmpeg, whisper.cpp, FluidSynth, mô hình) mới chỉ dựa vào HTTPS – ghim phiên bản + SHA-256 như bản cập nhật app.
+  - Hộp xác nhận còn dùng Có / Không – đổi sang nút chính ghi đúng hành động (LƯU ĐÈ, BỎ THAY ĐỔI…) qua một hàm chung (tGKIT mục 7).
+  - Hộp Có bản mới: thanh đầu `TTmkHeader`, nút phụ bên trái, kẻ chân; F1 trong Cài đặt / Giới thiệu; biến `TMK_DLG` để chụp hộp thoại.
+  - Thư mục dữ liệu chưa theo tGKIT mục 11 (`%APPDATA%\tinsoftware\tMediaKit`) – cần chuyển dữ liệu một lần.
+  - tKar chưa có Làm lại (Ctrl+Y) như tAud / tVid; menu chuột phải chưa có ngoại lệ Shift / "app đang bận" (skill tkit-link 7c).
+- **Đề xuất mới (26/12/2026):** ★ = nên làm trước
+  - ★ Karaoke MP4 **hai rãnh tiếng** (Beat / Có lời) – đổi bằng nút chọn tiếng trên TV, VLC, đầu karaoke.
+  - ★ **Phụ đề song ngữ** offline (gốc + tiếng Anh, whisper `--translate`), hai kiểu chữ ASS.
+  - ★ **Xoá dữ liệu riêng tư** (GPS / EXIF / metadata) cho ảnh, video – không nén lại, có hàng loạt + menu chuột phải + MCP.
+  - Chuẩn hóa âm lượng **theo nền tảng** (YouTube / Spotify −14, podcast −16, phát thanh −23 LUFS), đo 2 lượt, báo LUFS trước / sau.
+  - Tách băng / CD thu một file thành **từng bài** (dò khoảng lặng, kéo điểm cắt, đặt tên, xuất + `.cue`; đọc `.cue`).
+  - Làm sạch giọng bằng **RNNoise** (`arnndn`) – kiểm giấy phép mô hình trước.
+  - **Chống rung** video điện thoại (`vidstab`, thiếu thì `deshake`).
+  - **Ảnh tổng hợp khung hình** + gợi ý 3 ảnh bìa từ video.
+  - **Sửa video bằng bản chữ** + tự bỏ khoảng lặng / tiếng đệm "ờ, à, ừm".
+  - tKar **chép mốc điệp khúc** đã canh sang các lần lặp; chuẩn hoá lời tiếng Việt (NFC, vị trí dấu, tự ngắt dòng).
 - **Tính năng gợi ý:** chèn chữ / logo vào ảnh (tPix), kéo khung để cắt ảnh, giữ phím xem ảnh gốc; xuất karaoke dọc 9:16;
   tVid: kéo ngang timeline, hít vào đầu đọc / mép clip, ảnh thu nhỏ trên hàng clip, đóng băng khung hình, mờ đầu / cuối video,
   xuất một đoạn; MCP `image_edit`; menu chuột phải chỉ hiện với file media (`AppliesTo`).

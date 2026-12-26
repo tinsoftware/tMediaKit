@@ -45,6 +45,7 @@ type
     procedure BuyClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
     procedure FootResize(Sender: TObject);
+    procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
   public
     constructor CreateDlg(AOwner: TComponent);
   end;
@@ -65,6 +66,15 @@ end;
 procedure ApplyProState;
 begin
   ResetProState;
+end;
+
+procedure TProForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = 27 then   // Esc đóng (tGKIT) – trừ khi đang ở ô nhập có thả xuống
+  begin
+    Key := 0;
+    ModalResult := mrCancel;
+  end;
 end;
 
 constructor TProForm.CreateDlg(AOwner: TComponent);
@@ -106,6 +116,8 @@ begin
   inherited CreateNew(AOwner, 1);
   Caption := _('Kích hoạt Pro') + ' – ' + AppName;
   BorderStyle := bsDialog;
+  KeyPreview := True;
+  OnKeyDown := @FormKey;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
   Font.Size := FS(9);

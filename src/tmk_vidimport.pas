@@ -28,6 +28,14 @@ uses
 
 { ───────── chung ───────── }
 
+{ số từ file project (không tin cậy): NaN / vô cực / quá lớn → giá trị mặc định }
+function NumDef(const S: string; Def: Double; const FS: TFormatSettings): Double;
+begin
+  Result := StrToFloatDef(S, Def, FS);
+  if IsNan(Result) or IsInfinite(Result) or (Abs(Result) > 1e12) then
+    Result := Def;
+end;
+
 function UrlDecode(const S: string): string;
 var
   i: Integer;
@@ -68,6 +76,18 @@ begin
   {$ENDIF}
 end;
 
+{ 'concat:a|b', 'pipe:0', 'tcp:…' – tiền tố giao thức ffmpeg (≥ 2 chữ trước ':'; 'C:' là ổ đĩa) }
+function IsProtoPath(const P: string): Boolean;
+var
+  i, c: Integer;
+begin
+  c := Pos(':', P);
+  Result := c > 2;
+  for i := 1 to c - 1 do
+    if not (P[i] in ['a'..'z', 'A'..'Z', '0'..'9', '_', '-', '+', '.']) then
+      Exit(False);
+end;
+
 { tìm file nguồn: đúng đường dẫn → cạnh file project → thư mục con cùng tên; không thấy thì ghi vào Missing }
 function Resolve(const Raw, BaseDir: string; var Missing: string): string;
 var
@@ -75,10 +95,16 @@ var
 begin
   p := UrlToPath(Raw);
   Result := p;
-  if (p = '') or FileExists(p) then
-    Exit;
   nm := ExtractFileName(StringReplace(p, '\', '/', [rfReplaceAll]));
   nm := ExtractFileName(StringReplace(nm, '/', PathDelim, [rfReplaceAll]));
+  // project lạ có thể trỏ http://…, concat:…, pipe:… – ffmpeg sẽ tải / chạy giao thức đó → chỉ nhận đường dẫn trên máy
+  if (Pos('://', p) > 0) or IsProtoPath(p) then
+  begin
+    p := nm;
+    Result := '';
+  end;
+  if (p = '') or ((Result <> '') and FileExists(p)) then
+    Exit;
   if FileExists(BaseDir + nm) then
     Exit(BaseDir + nm);
   if FileExists(BaseDir + 'media' + PathDelim + nm) then
@@ -237,7 +263,7 @@ begin
   r := Child(N, 'rate');
   if r = nil then
     Exit;
-  Result := StrToFloatDef(ChildText(r, 'timebase'), Def, DotFS);
+  Result := NumDef(ChildText(r, 'timebase'), Def, DotFS);
   if SameText(ChildText(r, 'ntsc'), 'TRUE') then
     Result := Result * 1000 / 1001;
   if Result <= 0 then
@@ -300,18 +326,18 @@ begin
         begin
           if it.NodeName = 'transitionitem' then
           begin
-            st := StrToFloatDef(ChildText(it, 'start'), 0, DotFS);
-            en := StrToFloatDef(ChildText(it, 'end'), 0, DotFS);
+            st := NumDef(ChildText(it, 'start'), 0, DotFS);
+            en := NumDef(ChildText(it, 'end'), 0, DotFS);
             pendingTrans := TransName(ChildText(Child(it, 'effect'), 'name'));
             pendingDur := Max(0.1, (en - st) / fps);
           end
           else if it.NodeName = 'clipitem' then
           begin
             cfps := RateOf(it, fps);
-            st := StrToFloatDef(ChildText(it, 'start'), -1, DotFS);
-            en := StrToFloatDef(ChildText(it, 'end'), -1, DotFS);
-            ins := StrToFloatDef(ChildText(it, 'in'), 0, DotFS);
-            outs := StrToFloatDef(ChildText(it, 'out'), 0, DotFS);
+            st := NumDef(ChildText(it, 'start'), -1, DotFS);
+            en := NumDef(ChildText(it, 'end'), -1, DotFS);
+            ins := NumDef(ChildText(it, 'in'), 0, DotFS);
+            outs := NumDef(ChildText(it, 'out'), 0, DotFS);
             if st < 0 then
               st := lastEnd * fps;
             if en < 0 then
@@ -382,9 +408,9 @@ begin
           if it.NodeName = 'clipitem' then
           begin
             cfps := RateOf(it, fps);
-            st := StrToFloatDef(ChildText(it, 'start'), 0, DotFS);
-            ins := StrToFloatDef(ChildText(it, 'in'), 0, DotFS);
-            outs := StrToFloatDef(ChildText(it, 'out'), 0, DotFS);
+            st := NumDef(ChildText(it, 'start'), 0, DotFS);
+            ins := NumDef(ChildText(it, 'in'), 0, DotFS);
+            outs := NumDef(ChildText(it, 'out'), 0, DotFS);
             f := Child(it, 'file');
             src := '';
             if f <> nil then
@@ -434,9 +460,9 @@ begin
     Delete(t, Length(t), 1);
   p := Pos('/', t);
   if p > 0 then
-    Result := StrToFloatDef(Copy(t, 1, p - 1), 0, DotFS) / Max(1, StrToFloatDef(Copy(t, p + 1, MaxInt), 1, DotFS))
+    Result := NumDef(Copy(t, 1, p - 1), 0, DotFS) / Max(1, NumDef(Copy(t, p + 1, MaxInt), 1, DotFS))
   else
-    Result := StrToFloatDef(t, 0, DotFS);
+    Result := NumDef(t, 0, DotFS);
 end;
 
 function ImportFcpxml(Doc: TXMLDocument; const BaseDir: string; var P: TVidProject; var Missing, Notes: string): Boolean;
@@ -454,7 +480,7 @@ var
 
   function AssetStart(const Id: string): Double;
   begin
-    Result := StrToFloatDef(astart.Values[Id], 0, DotFS);
+    Result := NumDef(astart.Values[Id], 0, DotFS);
   end;
 
   { clip trên spine: asset-clip (ref) · clip / ref-clip chứa video / asset-clip (ref) }
@@ -575,6 +601,28 @@ begin
   Result := Length(P.Clips) > 0;
 end;
 
+{ XML có khai báo thực thể (<!ENTITY …>): đọc được file trên máy vào đường dẫn clip (XXE) hoặc nổ bộ nhớ – project thật
+  của các phần mềm dựng không dùng → từ chối }
+function XmlHasEntities(const FN: string): Boolean;
+var
+  fs: TFileStream;
+  buf: string;
+  n: Integer;
+begin
+  Result := False;
+  fs := TFileStream.Create(FN, fmOpenRead or fmShareDenyNone);
+  try
+    n := Min(fs.Size, 1 shl 20);   // DTD luôn ở đầu file
+    SetLength(buf, n);
+    if n > 0 then
+      fs.ReadBuffer(buf[1], n);
+  finally
+    fs.Free;
+  end;
+  buf := UpperCase(buf);
+  Result := (Pos('<!ENTITY', buf) > 0) or (Pos('SYSTEM "', buf) > 0) and (Pos('<!DOCTYPE', buf) > 0);
+end;
+
 function ImportXmlFile(const FN, BaseDir: string; var P: TVidProject; var Missing, Notes, Err: string): Boolean;
 var
   doc: TXMLDocument;
@@ -583,6 +631,11 @@ begin
   doc := nil;
   try
     try
+      if XmlHasEntities(FN) then
+      begin
+        Err := 'XML: entities not allowed';   {noi18n}
+        Exit;
+      end;
       ReadXMLFile(doc, FN);
     except
       on E: Exception do
@@ -914,7 +967,7 @@ begin
                   if trans.IndexOfName(tid) >= 0 then
                   begin
                     P.Clips[High(P.Clips)].Trans := TransName(trans.Values[tid]);
-                    P.Clips[High(P.Clips)].TransDur := Max(0.1, StrToFloatDef(transDur.Values[tid], 500000, DotFS) / 1e6);
+                    P.Clips[High(P.Clips)].TransDur := Max(0.1, NumDef(transDur.Values[tid], 500000, DotFS) / 1e6);
                   end;
                 end;
             end;
@@ -977,7 +1030,7 @@ begin
     (nm = 'draft_content.json') or (nm = 'draft_info.json');   {noi18n}
 end;
 
-function ImportProject(const FN: string; EdlFps: Double; out P: TVidProject; out Missing, Notes, Err: string): Boolean;
+function ImportProject0(const FN: string; EdlFps: Double; out P: TVidProject; out Missing, Notes, Err: string): Boolean;
 var
   e, nm, dir, f: string;
 begin
@@ -1004,6 +1057,21 @@ begin
     Result := ImportCapCut(FN, dir, P, Missing, Notes, Err)
   else
     Result := False;
+end;
+
+function ImportProject(const FN: string; EdlFps: Double; out P: TVidProject; out Missing, Notes, Err: string): Boolean;
+begin
+  // file project lạ / hỏng: mọi ngoại lệ (JSON sai kiểu, nút thiếu…) thành lỗi đọc, không làm đổ app / CLI
+  try
+    Result := ImportProject0(FN, EdlFps, P, Missing, Notes, Err);
+  except
+    on E: Exception do
+    begin
+      P := NewProject;
+      Err := E.ClassName + ': ' + E.Message;
+      Result := False;
+    end;
+  end;
 end;
 
 end.

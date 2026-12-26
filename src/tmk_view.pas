@@ -43,6 +43,7 @@ type
     FJob: TThread;
     FJobMsg: string;
     FJobDone: TJobDone;
+    FJobOut: string;          // file kết quả của lệnh ffmpeg đang chạy – dừng giữa chừng thì xoá (không để file cụt trông như xong)
     FTimer: TTimer;
     FOnHome: TNotifyEvent;
     FAfterTools: TNotifyEvent;
@@ -57,6 +58,7 @@ type
     procedure ToolsDone(Ok: Boolean; const Err: string);
     procedure BarResize(Sender: TObject);
   protected
+    FStopping: Boolean;       // đang gọi …Done sau khi người dùng bấm Dừng: Fail không hiện hộp lỗi
     FMode: TMode;
     Bar: TPanel;
     Work: TPanel;              // vùng làm việc (alClient) – chế độ tự dựng bên trong
@@ -376,6 +378,10 @@ begin
   end;
   FJobMsg := Msg;
   FJobDone := Done;
+  FJobOut := '';
+  if (Length(Args) > 0) and (Args[High(Args)] <> '') and (Args[High(Args)][1] <> '-') and
+    (ExtractFilePath(Args[High(Args)]) <> '') then
+    FJobOut := Args[High(Args)];
   FJob := TFFTask.Create(FFmpegExe, Args, TotalSec);
   FStopBtn.Visible := True;
   SetStatus(Msg);
@@ -391,12 +397,15 @@ begin
   end;
   FJobMsg := Msg;
   FJobDone := Done;
+  FJobOut := '';
   FJob := TWorker.Create(W);
   FStopBtn.Visible := True;
   SetStatus(Msg);
 end;
 
 procedure TModeView.CancelJob;
+var
+  d: TJobDone;
 begin
   if FJob = nil then
     Exit;
@@ -408,15 +417,31 @@ begin
   FreeAndNil(FJob);
   if FStopBtn <> nil then
     FStopBtn.Visible := False;
+  // ffmpeg bị ngắt vẫn đóng file thành MP4 / MP3 hợp lệ nhưng cụt → xoá để không tưởng là đã xong
+  if (FJobOut <> '') and FileExists(FJobOut) then
+    DeleteFile(FJobOut);
+  FJobOut := '';
+  SetStatus(FJobMsg + ' – ' + _('đã dừng'));
+  // gọi …Done với lỗi để chế độ trả trạng thái về như trước (file đang mở, dạng sóng, nút…) – không hiện hộp lỗi
+  d := FJobDone;
+  FJobDone := nil;
+  if Assigned(d) then
+  begin
+    FStopping := True;
+    try
+      d(False, _('đã dừng'));
+    finally
+      FStopping := False;
+    end;
+    SetStatus(FJobMsg + ' – ' + _('đã dừng'));
+  end;
 end;
 
 procedure TModeView.StopClick(Sender: TObject);
 begin
   if FJob = nil then
     Exit;
-  FJobDone := nil;   // dừng chủ động: không xử lý kết quả dở
   CancelJob;
-  SetStatus(FJobMsg + ' – ' + _('đã dừng'));
 end;
 
 procedure TModeView.Tick(Sender: TObject);
@@ -449,6 +474,7 @@ begin
   FJob.WaitFor;
   FreeAndNil(FJob);
   FStopBtn.Visible := False;
+  FJobOut := '';
   d := FJobDone;
   FJobDone := nil;
   if ok then
@@ -573,6 +599,8 @@ end;
 
 procedure TModeView.Fail(const Msg: string);
 begin
+  if FStopping then
+    Exit;   // người dùng vừa bấm Dừng – dòng trạng thái đã ghi "đã dừng"
   MessageDlg(AppName, Msg, mtError, [mbOK], 0);
 end;
 
