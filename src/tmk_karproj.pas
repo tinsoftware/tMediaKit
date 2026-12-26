@@ -65,7 +65,7 @@ function KarProjStyle(const P: TKarProject): TKarStyle;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser, zipper, tmk_media, tmk_sys;
+  StrUtils, Math, fpjson, jsonparser, tmk_sys, tmk_media;
 
 function DotFS: TFormatSettings;
 begin
@@ -435,27 +435,14 @@ end;
 
 function KarMp3gUnzip(const Zip, OutDir: string; out Cdg, Audio: string): Boolean;
 var
-  uz: TUnZipper;
   sr: TSearchRec;
+  err: string;
 begin
   Cdg := '';
   Audio := '';
-  ForceDirectories(OutDir);
-  uz := TUnZipper.Create;
-  try
-    uz.FileName := Zip;
-    uz.OutputPath := OutDir;
-    // Flat: bỏ đường dẫn trong gói – mục tên "../../x" (zip slip) không được ghi ra ngoài OutDir
-    // (TUnZipper của FPC 3.2 không tự chặn); gói MP3+G vốn chỉ có .cdg + .mp3 nằm phẳng
-    uz.Flat := True;
-    try
-      uz.UnZipAllFiles;
-    except
-      Exit(False);   // gói hỏng / mã hoá
-    end;
-  finally
-    uz.Free;
-  end;
+  // zip MP3+G tải từ mạng: không tin tên mục (zip slip) – chỉ lấy file, bỏ thư mục con
+  if not SafeUnzip(Zip, OutDir, True, err) then
+    Exit(False);
   if FindFirst(IncludeTrailingPathDelimiter(OutDir) + '*', faAnyFile, sr) = 0 then
   try
     repeat

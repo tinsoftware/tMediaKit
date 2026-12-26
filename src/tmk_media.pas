@@ -81,6 +81,7 @@ function AudioPeaks(const Src: string; Count: Integer; out Peaks: TPeaks; out Er
 function FilterPath(const P: string): string;
 { file tạm không trùng trong DataDir/tmp (Ext gồm dấu chấm) }
 function TempName(const Ext: string): string;
+procedure DelTree(const Dir: string);
 procedure CleanTemp;
 { phát thử bằng ffplay từ T giây (Len > 0: chỉ phát Len giây); NoVideo: chỉ tiếng. Gọi StopPlay để dừng. }
 function PlayFile(const FN: string; T, Len: Double; NoVideo: Boolean; out Err: string): Boolean;
@@ -119,25 +120,28 @@ begin
   Result := d + Format('t%x-%x-%d%s', [GetProcessID, GetTickCount64 and $FFFFFF, InterLockedIncrement(GTempSeq), Ext]);
 end;
 
+{ xoá cả cây thư mục (không theo liên kết tượng trưng) }
 procedure DelTree(const Dir: string);
 var
   sr: TSearchRec;
+  d: string;
 begin
-  if FindFirst(Dir + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
+  d := IncludeTrailingPathDelimiter(Dir);
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
       // thư mục thật thì vào trong; liên kết (symlink / junction) chỉ gỡ liên kết, không đi theo
       if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) then
-        DelTree(Dir + sr.Name + PathDelim)
-      else if not DeleteFile(Dir + sr.Name) then
-        RemoveDir(Dir + sr.Name);
+        DelTree(d + sr.Name)
+      else if not DeleteFile(d + sr.Name) then
+        RemoveDir(d + sr.Name);   // junction Windows gỡ bằng RemoveDir
     until FindNext(sr) <> 0;
   finally
     FindClose(sr);
   end;
-  RemoveDir(Dir);
+  RemoveDir(d);
 end;
 
 procedure CleanTemp;
@@ -158,7 +162,7 @@ begin
       if (Pos(mine, sr.Name) <> 1) and (Now - FileDateToDateTime(sr.Time) < 1) then
         Continue;
       if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) then
-        DelTree(d + sr.Name + PathDelim)   // thư mục giải nén gói MP3+G (TempName(''))
+        DelTree(d + sr.Name)   // thư mục giải nén gói MP3+G, tách giọng… (TempName(''))
       else
         DeleteFile(d + sr.Name);
     until FindNext(sr) <> 0;

@@ -64,6 +64,8 @@ function KarToText(const L: TKarLines): string;
 function KarLoad(const FN: string; out L: TKarLines; out Err: string): Boolean;
 { như KarLoad, kèm tên bài / ca sĩ / file nhạc nếu file lời có (UltraStar, KAR) }
 function KarLoadEx(const FN: string; out L: TKarLines; out Meta: TKarMeta; out Err: string): Boolean;
+{ mã lỗi kỹ thuật của KarLoadEx ('empty', 'truncated'…) → câu hiển thị (đã dịch); lỗi lạ giữ nguyên văn để dò }
+function KarErrText(const Err: string): string;
 { nhân mọi mốc với K (đổi tốc độ nhạc ×f → K = 1 / f) }
 procedure KarScale(var L: TKarLines; K: Double);
 { "[Nam] lời…" → vai + phần lời còn lại; -1 nếu dòng không bắt đầu bằng dấu vai }
@@ -90,7 +92,7 @@ function NormWord(const S: string; Fold: Boolean): string;
 implementation
 
 uses
-  StrUtils, Math, RegExpr, fpjson, jsonparser, tmk_vnenc, tmk_kfn, tmk_sys;
+  StrUtils, Math, RegExpr, fpjson, jsonparser, tmk_vnenc, tmk_kfn, tmk_sys, tmk_i18n;
 
 function DotFS: TFormatSettings;
 begin
@@ -1011,7 +1013,7 @@ var
 
   function U8: Byte;
   begin
-    if pos < Length(buf) then Result := buf[pos] else Result := 0;
+    if (pos >= 0) and (pos < Length(buf)) then Result := buf[pos] else Result := 0;
     Inc(pos);
   end;
 
@@ -1030,12 +1032,15 @@ var
   function VLQ: Int64;
   var
     b: Byte;
+    n: Integer;
   begin
     Result := 0;
+    n := 0;
     repeat
       b := U8;
       Result := (Result shl 7) or (b and $7F);
-    until (b and $80 = 0) or (pos >= Length(buf));
+      Inc(n);
+    until (b and $80 = 0) or (pos >= Length(buf)) or (n >= 4);   // chuẩn MIDI: tối đa 4 byte (≤ 0x0FFFFFFF)
   end;
 
   { tick → giây theo bản đồ nhịp (tempo) }
@@ -1084,6 +1089,8 @@ begin
     while i + 8 <= Length(buf) do
     begin
       len := buf[i + 4] or (buf[i + 5] shl 8) or (buf[i + 6] shl 16) or (Int64(buf[i + 7]) shl 24);
+      if len > Length(buf) - i - 8 then
+        len := Length(buf) - i - 8;   // độ dài khối ghi sai / quá lớn → không vòng lặp vô hạn, không đọc tràn
       if (buf[i] = Ord('d')) and (buf[i + 1] = Ord('a')) and (buf[i + 2] = Ord('t')) and (buf[i + 3] = Ord('a')) then
       begin
         buf := Copy(buf, i + 8, len);
@@ -1101,6 +1108,8 @@ begin
   division := U16;
   if (division and $8000) <> 0 then
     Exit;              // nhịp SMPTE – chưa hỗ trợ
+  if (division = 0) or (len > Length(buf)) then
+    Exit;              // file hỏng
   pos := 8 + len;
   texts := nil;
   tempos := nil;
@@ -1149,6 +1158,8 @@ begin
       else if (typ = $F0) or (typ = $F7) then
       begin
         len := VLQ;
+        if len > trackEnd - pos then
+          Break;              // SysEx dài hơn phần còn lại của rãnh → file hỏng
         pos := pos + len;
       end
       else
@@ -1329,6 +1340,18 @@ begin
     sl.Free;
   end;
   Result := Length(L) > 0;
+end;
+
+function KarErrText(const Err: string): string;
+begin
+  if (Err = 'empty') or (Err = '') then   {noi18n}
+    Result := _('file không có lời, hoặc định dạng không đúng / file hỏng.')
+  else if (Err = 'not KFN') or (Err = 'truncated') or (Err = 'bad header') or (Err = 'bad directory') then   {noi18n}
+    Result := _('file KaraFun hỏng hoặc không đúng định dạng.')
+  else if Err = 'no Song.ini' then   {noi18n}
+    Result := _('gói KaraFun không có phần lời (thiếu Song.ini).')
+  else
+    Result := _('file hỏng hoặc không đúng định dạng') + ' (' + Err + ')';
 end;
 
 function KarLoadEx(const FN: string; out L: TKarLines; out Meta: TKarMeta; out Err: string): Boolean;

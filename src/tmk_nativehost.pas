@@ -185,7 +185,7 @@ begin
   f := KitFind('tmk');
   {$IFDEF TMK_CONSOLE}
   // bản dòng lệnh không mở được cửa sổ – thiếu tMediaKit.exe bên cạnh thì báo
-  if f.Ok and SameText(ExpandFileName(f.Path), ExpandFileName(ParamStr(0))) then
+  if f.Ok and SameText(ExpandFileName(f.Path), SelfExe) then
     f.Ok := False;
   {$ENDIF}
   if not f.Ok then

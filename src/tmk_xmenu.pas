@@ -184,7 +184,7 @@ function ExePath: string;
 var
   g: string;
 begin
-  Result := ParamStr(0);
+  Result := SelfExe;   // bản Unicode – thư mục có dấu không làm hỏng lệnh trong sổ đăng ký
   // gọi từ bản dòng lệnh (tMediaKit-cli.exe --explorer-menu on) → menu trỏ tới bản giao diện cạnh đó
   if Pos('-cli', LowerCase(ExtractFileName(Result))) > 0 then
   begin
@@ -214,6 +214,11 @@ begin
   for i := 0 to High(BASES) do
     DelTree(BASES[i] + XKEY);
   Result := not XMenuInstalled;
+end;
+
+function XMenuStamp: string;
+begin
+  Result := ExePath + '|' + IntToStr(MENU_REV) + '|' + XMenuTitle;
 end;
 
 function XMenuInstall(const Off: string): Boolean;
@@ -302,12 +307,24 @@ begin
   finally
     r.Free;
   end;
+  // dấu: exe + bản menu + tiêu đề lúc ghi – XMenuRefresh so với dấu này (không phụ thuộc mục nào đang bật)
+  if Result then
+    with TStringList.Create do
+    try
+      Text := XMenuStamp;
+      try
+        SaveToFile(DataDir + 'xmenu.stamp');
+      except
+      end;
+    finally
+      Free;
+    end;
 end;
 
 procedure XMenuRefresh(const Off: string);
 var
   r: TRegistry;
-  old, cur, want: string;
+  old, cur, want, stamp: string;
   newStyle: Boolean;
 begin
   if not XMenuInstalled then
@@ -333,8 +350,23 @@ begin
     r.Free;
   end;
   want := '"' + ExePath + '" "%1"';
-  // exe dời chỗ (portable / Di chuyển…), đổi ngôn ngữ / tên menu, đổi cấu trúc menu → ghi lại
-  if not newStyle or (cur <> XMenuTitle) or ((old <> '') and (old <> want)) then
+  stamp := '';
+  if FileExists(DataDir + 'xmenu.stamp') then
+    with TStringList.Create do
+    try
+      LoadFromFile(DataDir + 'xmenu.stamp');
+      stamp := Trim(Text);
+    finally
+      Free;
+    end;
+  // exe dời chỗ (portable / Di chuyển…), đổi ngôn ngữ / tên menu, đổi cấu trúc menu → ghi lại.
+  // Có dấu thì tin dấu (đúng cả khi mục "Mở" hoặc mọi mục file bị tắt); bản cũ chưa có dấu → so như trước
+  if stamp <> '' then
+  begin
+    if stamp <> XMenuStamp then
+      XMenuInstall(Off);
+  end
+  else if not newStyle or (cur <> XMenuTitle) or ((old <> '') and (old <> want)) then
     XMenuInstall(Off);
 end;
 {$ELSE}
