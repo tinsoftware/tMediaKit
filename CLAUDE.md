@@ -92,6 +92,8 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
 - **Phát hành:** đẩy thẻ `v<VERSION>.N` (VD `v0.4.0`) (hoặc Actions › Run workflow › Phát hành) → Release ở kho này + `tinsoftware/tMediaKit-releases`
   (secret `RELEASES_TOKEN`), kèm `tMediaKit-update.json`, README và `docs/huong-dan-su-dung.md` / `docs/user-guide.md`.
   Sửa tính năng thì sửa cả hai file hướng dẫn.
+  **Ghi chú phát hành:** viết `docs/release-notes/v<thẻ>.md` cho người dùng (Mới / Nhanh hơn / Sửa lỗi + phần English) trước khi
+  phát hành – `scripts/release-notes.sh` dùng file này; không có thì lấy tiêu đề commit (khó đọc).
 - Lõi không phụ thuộc LCL để `tMediaKit-cli` build bằng `fpc` thường. Biến cục bộ không đặt tên `s`/`Icon`/`Hint`/`Text`/`Monitor`
   trong form (trùng `S()` / thuộc tính TForm).
 - **i18n:** chuỗi hiển thị viết tiếng Việt trong `_('…')`; sửa xong chạy `python3 scripts/i18n.py` rồi **dịch mục mới trong

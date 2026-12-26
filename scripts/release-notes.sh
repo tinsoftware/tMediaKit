@@ -5,6 +5,7 @@
 # Commit chỉ sửa bản web (web/) không vào ghi chú bản máy tính.
 # Mốc so sánh: bản cuối đã có trên tMediaKit-releases (tham số 2, CI truyền) – lần phát hành hỏng giữa chừng thì
 # thay đổi của nó vẫn gộp vào lần sau; không có / không tìm thấy thẻ đó → thẻ v* gần nhất.
+# Viết tay: tạo docs/release-notes/v0.4.6.md (## Có gì mới…, Mới / Nhanh hơn / Sửa lỗi, phần English) trước khi phát hành.
 # Dùng: scripts/release-notes.sh <thẻ mới, VD v1.0.13> [thẻ của bản phát hành trước]
 set -euo pipefail
 tag="${1:?thẻ mới}"
@@ -17,6 +18,10 @@ range="${prev:+$prev..}HEAD"
 max=40
 mapfile -t lines < <(git log "$range" --no-merges --format='%s' -- . ':!web' ':!.claude' ':!CLAUDE.md' ':!docs/gd2-web.md' |
   grep -viE '^(merge|gộp |revert "|wip\b|bump|\[skip ci\])' | awk '!seen[$0]++' || true)
+# ghi chú viết tay cho người dùng (docs/release-notes/<thẻ>.md) → dùng thay danh sách tiêu đề commit
+if [ -f "docs/release-notes/$tag.md" ]; then
+  cat "docs/release-notes/$tag.md"
+else
 echo "## Có gì mới trong tMediaKit $tag"
 echo
 if [ "${#lines[@]}" -eq 0 ]; then
@@ -24,6 +29,7 @@ if [ "${#lines[@]}" -eq 0 ]; then
 else
   for ((i = 0; i < ${#lines[@]} && i < max; i++)); do echo "- ${lines[$i]}"; done
   [ "${#lines[@]}" -gt "$max" ] && echo "- … và $(( ${#lines[@]} - max )) thay đổi khác."
+fi
 fi
 echo
 echo "---"

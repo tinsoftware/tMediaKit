@@ -1144,7 +1144,7 @@ var
   end;
 
 begin
-  inherited CreateShell(AOwner, _('Giới thiệu ') + AppName, '', S(600));
+  inherited CreateShell(AOwner, _('Giới thiệu ') + AppName, '', S(640));   // tGKIT mục 7: Giới thiệu rộng 640px (CreateShell tự co theo màn hình hẹp)
   BorderStyle := bsDialog;
   tw := ClientWidth - S(48) - S(16);
   b := FootBtn(_('Kiểm tra bản mới'), 'refresh-cw', S(24), @UpdClick);
