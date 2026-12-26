@@ -65,7 +65,7 @@ function KarProjStyle(const P: TKarProject): TKarStyle;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser, zipper, tmk_media;
+  StrUtils, Math, fpjson, jsonparser, zipper, tmk_media, tmk_sys;
 
 function DotFS: TFormatSettings;
 begin
@@ -130,12 +130,7 @@ begin
     end;
     root.Add('lines', lines);
     sl.Text := root.FormatJSON;
-    try
-      sl.SaveToFile(FN);
-      Result := True;
-    except
-      Result := False;
-    end;
+    Result := SaveStringsAtomic(sl, FN);   // ghi .tmp rồi đổi tên – không làm hỏng file cũ khi mất điện / ổ đầy
   finally
     sl.Free;
     root.Free;
@@ -450,7 +445,14 @@ begin
   try
     uz.FileName := Zip;
     uz.OutputPath := OutDir;
-    uz.UnZipAllFiles;
+    // Flat: bỏ đường dẫn trong gói – mục tên "../../x" (zip slip) không được ghi ra ngoài OutDir
+    // (TUnZipper của FPC 3.2 không tự chặn); gói MP3+G vốn chỉ có .cdg + .mp3 nằm phẳng
+    uz.Flat := True;
+    try
+      uz.UnZipAllFiles;
+    except
+      Exit(False);   // gói hỏng / mã hoá
+    end;
   finally
     uz.Free;
   end;

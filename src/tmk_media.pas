@@ -49,9 +49,29 @@ type
     property Finished: Boolean read FFinished;
   end;
 
+  { TGrabTask – lấy một khung hình (GrabFrame) trong luồng nền cho khung xem trước: kéo đầu đọc trên dòng thời gian
+    không làm đơ cửa sổ khi file nặng (4K HEVC, ổ mạng chậm). Giao diện hỏi Finished theo bộ đếm giờ. }
+
+  TGrabTask = class(TThread)
+  private
+    FSrc, FVF, FDst, FErr: string;
+    FT: Double;
+    FMaxW, FMaxH: Integer;
+    FOk, FFinished: Boolean;
+  protected
+    procedure Execute; override;
+  public
+    Key: string;   // khoá yêu cầu (clip + thời điểm + bộ lọc) – so với yêu cầu mới nhất khi xong
+    constructor Create(const Src: string; T: Double; const VF: string; MaxW, MaxH: Integer; const Dst: string);
+    property Dst: string read FDst;
+    property Ok: Boolean read FOk;
+    property Finished: Boolean read FFinished;
+  end;
+
 function Probe(const FN: string): TMediaInfo;
-{ chạy ffmpeg đồng bộ (việc ngắn: ảnh, khung hình); False + Err (vài dòng cuối) nếu lỗi }
-function FFRun(const Args: array of string; out Err: string): Boolean;
+{ chạy ffmpeg đồng bộ (việc ngắn: ảnh, khung hình); False + Err (vài dòng cuối) nếu lỗi.
+  TimeoutMs > 0: quá thời gian thì dừng ffmpeg (file hỏng / ổ mạng treo không làm treo theo) }
+function FFRun(const Args: array of string; out Err: string; TimeoutMs: Integer = 0): Boolean;
 { khung hình tại T giây → PNG, thu vừa MaxW × MaxH (0 = giữ nguyên); VF thêm trước khi thu (có thể '') }
 function GrabFrame(const Src: string; T: Double; const VF: string; MaxW, MaxH: Integer; const Dst: string;
   out Err: string): Boolean;
@@ -95,20 +115,51 @@ var
 begin
   d := DataDir + 'tmp' + PathDelim;
   ForceDirectories(d);
-  Inc(GTempSeq);
-  Result := d + Format('t%x-%x-%d%s', [GetProcessID, GetTickCount64 and $FFFFFF, GTempSeq, Ext]);
+  // luồng nền (dạng sóng, hàng loạt) và luồng giao diện cùng gọi – tăng số thứ tự nguyên tử
+  Result := d + Format('t%x-%x-%d%s', [GetProcessID, GetTickCount64 and $FFFFFF, InterLockedIncrement(GTempSeq), Ext]);
+end;
+
+procedure DelTree(const Dir: string);
+var
+  sr: TSearchRec;
+begin
+  if FindFirst(Dir + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
+  try
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      // thư mục thật thì vào trong; liên kết (symlink / junction) chỉ gỡ liên kết, không đi theo
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) then
+        DelTree(Dir + sr.Name + PathDelim)
+      else if not DeleteFile(Dir + sr.Name) then
+        RemoveDir(Dir + sr.Name);
+    until FindNext(sr) <> 0;
+  finally
+    FindClose(sr);
+  end;
+  RemoveDir(Dir);
 end;
 
 procedure CleanTemp;
 var
-  d: string;
+  d, mine: string;
   sr: TSearchRec;
 begin
+  // DataDir/tmp dùng chung với bản dòng lệnh, máy chủ MCP và lệnh nhanh (--quick) đang chạy cùng lúc: chỉ xoá file
+  // của chính tiến trình này (tiền tố t<pid>-) hoặc đã cũ hơn 1 ngày (phiên trước bị tắt ngang) – không xoá .ass / .pcm
+  // mà tiến trình khác đang dùng
   d := DataDir + 'tmp' + PathDelim;
-  if FindFirst(d + '*', faAnyFile, sr) = 0 then
+  mine := Format('t%x-', [GetProcessID]);
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
-      if (sr.Attr and faDirectory) = 0 then
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      if (Pos(mine, sr.Name) <> 1) and (Now - FileDateToDateTime(sr.Time) < 1) then
+        Continue;
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) then
+        DelTree(d + sr.Name + PathDelim)   // thư mục giải nén gói MP3+G (TempName(''))
+      else
         DeleteFile(d + sr.Name);
     until FindNext(sr) <> 0;
   finally
@@ -134,7 +185,7 @@ begin
   end;
 end;
 
-function FFRun(const Args: array of string; out Err: string): Boolean;
+function FFRun(const Args: array of string; out Err: string; TimeoutMs: Integer): Boolean;
 var
   a: array of string;
   i: Integer;
@@ -152,7 +203,7 @@ begin
   a[2] := '-nostdin';
   for i := 0 to High(Args) do
     a[i + 3] := Args[i];
-  Result := RunCapture(FFmpegExe, a, o, 0) = 0;
+  Result := RunCapture(FFmpegExe, a, o, TimeoutMs) = 0;
   if not Result then
     Err := TailLines(o, 4);
 end;
@@ -237,10 +288,11 @@ begin
   end;
   if f = '' then
     f := 'null';
+  // một khung hình: tối đa 30 giây (trước đây không giới hạn – file hỏng / ổ mạng mất kết nối làm treo luôn cửa sổ)
   if T > 0 then
-    Result := FFRun(['-ss', FNum(T), '-i', Src, '-frames:v', '1', '-vf', f, Dst], Err)
+    Result := FFRun(['-ss', FNum(T), '-i', Src, '-frames:v', '1', '-vf', f, Dst], Err, 30000)
   else
-    Result := FFRun(['-i', Src, '-frames:v', '1', '-vf', f, Dst], Err);
+    Result := FFRun(['-i', Src, '-frames:v', '1', '-vf', f, Dst], Err, 30000);
   Result := Result and FileExists(Dst);
   if (not Result) and (Err = '') then
     Err := _('Không lấy được khung hình.');
@@ -431,6 +483,34 @@ begin
       Exit(-1);
     Result := Result * 60 + v;
   end;
+end;
+
+{ TGrabTask }
+
+constructor TGrabTask.Create(const Src: string; T: Double; const VF: string; MaxW, MaxH: Integer; const Dst: string);
+begin
+  FSrc := Src;
+  FT := T;
+  FVF := VF;
+  FMaxW := MaxW;
+  FMaxH := MaxH;
+  FDst := Dst;
+  FreeOnTerminate := False;
+  inherited Create(False);
+end;
+
+procedure TGrabTask.Execute;
+begin
+  try
+    FOk := GrabFrame(FSrc, FT, FVF, FMaxW, FMaxH, FDst, FErr);
+  except
+    on E: Exception do
+    begin
+      FOk := False;
+      FErr := E.Message;
+    end;
+  end;
+  FFinished := True;
 end;
 
 { TFFTask }
