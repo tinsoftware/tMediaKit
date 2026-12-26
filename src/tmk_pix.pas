@@ -716,9 +716,10 @@ begin
   end;
   if FBatchExt <> FBatchOut then
   begin
-    DeleteFile(FBatchOut);
-    if not RenameFile(FBatchExt, FBatchOut) then
+    // thay một bước (không xoá file gốc trước – đổi tên lỗi thì vẫn còn file gốc)
+    if not ReplaceFile(FBatchExt, FBatchOut) then
     begin
+      DeleteFile(FBatchExt);
       Fail(_('Không thay được file gốc: ') + FBatchOut);
       Exit;
     end;
@@ -862,6 +863,8 @@ begin
   try
   for i := 0 to FBatchFiles.Count - 1 do
   begin
+    if WorkCancelled then
+      Break;   // bấm Dừng: không xử lý tiếp các ảnh còn lại
     args := ['-i', FBatchFiles[i]];
     n := 2;
     if FBatchVF <> '' then

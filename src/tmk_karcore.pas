@@ -1557,12 +1557,7 @@ begin
       prevEnd := b;
       Inc(n);
     end;
-    try
-      sl.SaveToFile(FN);
-      Result := True;
-    except
-      Result := False;
-    end;
+    Result := SaveStringsAtomic(sl, FN);   // ghi .tmp rồi đổi tên – không làm hỏng file cũ khi mất điện / ổ đầy
   finally
     sl.Free;
   end;
@@ -1604,12 +1599,7 @@ begin
         s := s + '<' + LrcTime(KarLineEnd(L[i])) + '>';
       sl.Add(TrimRight(s));
     end;
-    try
-      sl.SaveToFile(FN);
-      Result := True;
-    except
-      Result := False;
-    end;
+    Result := SaveStringsAtomic(sl, FN);   // ghi .tmp rồi đổi tên – không làm hỏng file cũ khi mất điện / ổ đầy
   finally
     sl.Free;
   end;
