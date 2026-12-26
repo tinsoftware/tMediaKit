@@ -9,7 +9,7 @@ program tmk;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, Dialogs, SysUtils, tmk_sys,
-  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_settings, tmk_kitlink, tmk_license, tmk_single, tmk_xtools, tmk_main;
+  tmk_brand, tmk_cli, tmk_ui, tmk_i18n, tkit_link, tmk_update, tmk_settings, tmk_kitlink, tmk_license, tmk_single, tmk_xtools, tmk_main, tkit_browser, tmk_nativehost;
 
 {$R *.res}
 
@@ -34,6 +34,12 @@ begin
 end;
 
 begin
+  // trình duyệt gọi (extension tKit tinsoftware) khi máy chỉ có tMediaKit.exe – phục vụ như tMediaKit-cli, không mở cửa sổ
+  if KitIsNativeHostLaunch then
+  begin
+    NativeHostRun;
+    Halt(0);
+  end;
   if IsCliMode then
   begin
     ExitCode := RunCli;

@@ -329,6 +329,8 @@ jobs:
           grep -q 'mcp_servers.tmediakit' $H/.codex/config.toml
           HOME=$H XDG_CONFIG_HOME=$H/.config ./bin/tMediaKit-cli --mcp-uninstall cursor
           ! grep -q tmediakit $H/.cursor/mcp.json
+          # extension trình duyệt tKit tinsoftware (Native Messaging, PROTOCOL.md mục 8): khung tin + --browser-install vào HOME tạm
+          python3 scripts/test_nativehost.py ./bin/tMediaKit-cli out/nativehost
       - name: Bản dịch
         run: python3 scripts/i18n.py --check
       - name: Đóng gói Linux (x86_64, GTK2)
