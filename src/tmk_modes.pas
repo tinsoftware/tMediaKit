@@ -33,7 +33,7 @@ function FileKindOf(const FileName: string): TFileKind;
 implementation
 
 uses
-  SysUtils, Classes, zipper, tmk_i18n;
+  SysUtils, Classes, Math, zipper, tmk_i18n;
 
 { gói .zip có file .cdg (MP3+G karaoke) không – chỉ đọc danh mục, không giải nén }
 function ZipHasCdg(const FN: string): Boolean;
@@ -124,12 +124,55 @@ begin
     Result := fkUnknown;
 end;
 
+{ .xml / .txt là đuôi rất chung (cấu hình, ghi chú, nhật ký…) – xem 4 KB đầu: .xml phải là project dựng (xmeml của
+  Premiere / DaVinci / FCP 7 hoặc fcpxml), .txt phải là chữ (không có byte 0, ≤ 2 MB). File không đọc được (đường dẫn
+  tương đối khi lọc theo tên, ổ mạng…) → theo đuôi như trước }
+function ContentFits(const FileName, Ext: string): Boolean;
+var
+  fs: TFileStream;
+  buf: string;
+  n: Integer;
+begin
+  Result := True;
+  if (Ext <> '.xml') and (Ext <> '.txt') then
+    Exit;
+  try
+    fs := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+  except
+    Exit;
+  end;
+  try
+    try
+      if (Ext = '.txt') and (fs.Size > 2 * 1024 * 1024) then
+        Exit(False);
+      SetLength(buf, 4096);
+      n := fs.Read(buf[1], Length(buf));
+      SetLength(buf, Max(n, 0));
+      if (Copy(buf, 1, 2) = #$FF#$FE) or (Copy(buf, 1, 2) = #$FE#$FF) then
+        Result := True   // UTF-16 có BOM (lời karaoke xuất từ Notepad cũ) – byte 0 là bình thường
+      else if Ext = '.txt' then
+        Result := Pos(#0, buf) = 0
+      else
+        Result := (Pos('<xmeml', buf) > 0) or (Pos('<fcpxml', buf) > 0);
+    except
+      Result := True;
+    end;
+  finally
+    fs.Free;
+  end;
+end;
+
 function ModeOfFile(const FileName: string; out M: TMode): Boolean;
 var
   ext: string;
 begin
   Result := True;
   ext := LowerCase(ExtractFileExt(FileName));
+  if not ContentFits(FileName, ext) then
+  begin
+    M := mdVid;
+    Exit(False);
+  end;
   if FileKindOf(FileName) = fkVidProject then
     M := mdVid
   else if InList(ext, EXT_KAR) or ((ext = '.zip') and ZipHasCdg(FileName)) then

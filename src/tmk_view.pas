@@ -43,6 +43,8 @@ type
     FJob: TThread;
     FJobMsg: string;
     FJobDone: TJobDone;
+    FJobOut: string;          // file kết quả của lệnh ffmpeg đang chạy (tham số cuối) – xoá khi dừng / lỗi
+    FJobStart: TDateTime;
     FTimer: TTimer;
     FOnHome: TNotifyEvent;
     FAfterTools: TNotifyEvent;
@@ -56,6 +58,7 @@ type
     procedure WorkInstallWhisper;
     procedure ToolsDone(Ok: Boolean; const Err: string);
     procedure BarResize(Sender: TObject);
+    procedure DropPartialOut;
   protected
     FMode: TMode;
     Bar: TPanel;
@@ -376,6 +379,12 @@ begin
   end;
   FJobMsg := Msg;
   FJobDone := Done;
+  // ffmpeg: tham số cuối là file kết quả
+  FJobOut := '';
+  if (Length(Args) > 0) and (Args[High(Args)] <> '') and (Args[High(Args)][1] <> '-') and
+    (Pos('pipe:', Args[High(Args)]) <> 1) then
+    FJobOut := Args[High(Args)];
+  FJobStart := Now;
   FJob := TFFTask.Create(FFmpegExe, Args, TotalSec);
   FStopBtn.Visible := True;
   SetStatus(Msg);
@@ -391,6 +400,7 @@ begin
   end;
   FJobMsg := Msg;
   FJobDone := Done;
+  FJobOut := '';
   FJob := TWorker.Create(W);
   FStopBtn.Visible := True;
   SetStatus(Msg);
@@ -405,9 +415,22 @@ begin
   else if FJob is TWorker then
     TWorker(FJob).Cancel;   // whisper / Demucs / tải công cụ: dừng tiến trình con ngay, không chờ hết việc
   FJob.WaitFor;
+  if (FJob is TFFTask) and TFFTask(FJob).Ok then
+    FJobOut := '';   // xong trọn vẹn ngay trước khi bấm Dừng / đóng – giữ file
   FreeAndNil(FJob);
+  DropPartialOut;   // dừng giữa chừng: không để lại video / ảnh dở (mở ra lỗi, tưởng là bản đã xuất)
   if FStopBtn <> nil then
     FStopBtn.Visible := False;
+end;
+
+procedure TModeView.DropPartialOut;
+var
+  dt: TDateTime;
+begin
+  // chỉ xoá file do chính lệnh này vừa ghi (sửa sau lúc bắt đầu) – file có sẵn mà ffmpeg chưa kịp mở thì giữ
+  if (FJobOut <> '') and FileAge(FJobOut, dt) and (dt >= FJobStart - 3 / 86400) then
+    DeleteFile(FJobOut);
+  FJobOut := '';
 end;
 
 procedure TModeView.StopClick(Sender: TObject);
@@ -448,6 +471,10 @@ begin
   end;
   FJob.WaitFor;
   FreeAndNil(FJob);
+  if ok then
+    FJobOut := ''
+  else
+    DropPartialOut;
   FStopBtn.Visible := False;
   d := FJobDone;
   FJobDone := nil;

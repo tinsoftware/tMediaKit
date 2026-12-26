@@ -1542,8 +1542,7 @@ begin
     ok := KarSaveLrc(fn, FP.Lines)
   else if SameText(ExtractFileExt(fn), '.txt') then
   begin
-    Memo.Lines.SaveToFile(fn);
-    ok := True;
+    ok := SaveStringsAtomic(Memo.Lines, fn);
   end
   else
   begin
@@ -1608,6 +1607,8 @@ var
 begin
   for i := 0 to FBatch.Count - 1 do
   begin
+    if WorkCancelled then
+      Break;   // bấm Dừng: không dựng tiếp các project còn lại
     if not KarLoadProject(FBatch[i], p, err) then
     begin
       Inc(FBatchFail);

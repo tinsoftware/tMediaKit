@@ -259,6 +259,18 @@ begin
     raise Bad('file not found: ' + Result);
 end;
 
+function IsSymLinkPath(const P: string): Boolean;
+var
+  sr: TSearchRec;
+begin
+  Result := False;
+  if FindFirst(P, faAnyFile or faSymLink{%H-}, sr) = 0 then
+  begin
+    Result := (sr.Attr and faSymLink{%H-}) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+end;
+
 { file kết quả: thư mục cha có sẵn, không ghi đè (trừ khi overwrite), đuôi thuộc danh sách cho phép }
 function OutPath(Args: TJSONObject; const K: string; const Exts: array of string): string;
 var
@@ -274,6 +286,10 @@ begin
     raise Bad(Format('unsupported output extension "%s" for %s – use one of: %s', [e, K, string.Join(' ', Exts)]));
   if not DirectoryExists(ExtractFileDir(Result)) then
     raise Bad('output folder does not exist: ' + ExtractFileDir(Result));
+  // liên kết tượng trưng (kể cả liên kết hỏng – FileExists không thấy): ffmpeg / TStringList ghi theo liên kết ra file đích
+  // ở chỗ khác → vượt --mcp-roots và lách "không ghi đè"; không ghi vào liên kết
+  if IsSymLinkPath(Result) then
+    raise Bad('output path is a symbolic link – choose a normal file name: ' + Result);
   if FileExists(Result) and not JBool(Args, 'overwrite', False) then
     raise Bad('output file already exists (pass overwrite=true to replace it): ' + Result);
 end;

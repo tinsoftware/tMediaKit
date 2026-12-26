@@ -138,10 +138,15 @@ begin
   names := TStringList.Create;
   sl := TStringList.Create;
   try
-    if FindFirst(InboxDir + '*.args', faAnyFile, sr) = 0 then
+    if FindFirst(InboxDir + '*.args*', faAnyFile, sr) = 0 then
     try
       repeat
-        names.Add(sr.Name);
+        // phiên gửi chỉ chờ 10 giây rồi tự rút thư: thư (hoặc .tmp) cũ hơn 2 phút là sót lại do phiên gửi bị tắt ngang
+        // → bỏ, không bất ngờ mở file của lần trước khi app mở lại
+        if Now - FileDateToDateTime(sr.Time) > 2 / (24 * 60) then
+          SysUtils.DeleteFile(InboxDir + sr.Name)
+        else if ExtractFileExt(sr.Name) = '.args' then
+          names.Add(sr.Name);
       until FindNext(sr) <> 0;
     finally
       SysUtils.FindClose(sr);
