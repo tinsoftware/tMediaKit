@@ -52,10 +52,12 @@ Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng �
 - **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). App khác gọi
   tMediaKit bằng `tMediaKit "<file>"` (tự vào đúng chế độ) hoặc `tMediaKit --mode tvid|tkar|taud|tpix`;
   Khi cài app khác, chọn **thư mục cài** (gợi ý cạnh các app tinsoftware đã có, cài thẳng vào thư mục chọn – không lồng thêm thư
-  mục con). App đã có trên máy có nút **Di chuyển…** để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt).
+  mục con). App đã có trên máy có nút **Di chuyển…** để chuyển sang thư mục khác (giữ cấu hình, sửa lối tắt). Cuối trang có khối
+  **Trình duyệt – extension tKit tinsoftware** (xem mục 7).
 - **Bản quyền & cập nhật:** kích hoạt Pro (mã TMK-… hoặc mã trọn bộ tKit TKS-…), tự kiểm tra bản mới, dọn bản cũ. Mục **Thư mục cài**
   ghi nơi tMediaKit đang nằm, có **Mở thư mục** và **Di chuyển…**: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang
-  chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu, menu chuột phải và cấu hình trợ lý AI.
+  chỗ mới, mở lại app ở đó rồi xoá chỗ cũ, tự sửa lối tắt Desktop / Start menu, menu chuột phải, cấu hình trợ lý AI và trình duyệt
+  đã kết nối extension tKit.
 - **Trợ lý AI (MCP):** nút **Thêm vào mọi trợ lý AI có trên máy** (xem mục 7).
 - **Menu chuột phải:** bật / tắt menu chuột phải Explorer và từng lệnh trong đó (Windows – xem mục 7).
 
@@ -219,6 +221,19 @@ và **Gỡ**; phía dưới có cách tự sửa tay từng bước và câu h�
   trong Cài đặt hoặc Di chuyển… thư mục cài. Mỗi lần gọi ghi vào `mcp-log.csv` (nút **Mở nhật ký MCP**). Tên file, thời lượng, lời bài
   hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.
 
+### Extension trình duyệt tKit tinsoftware
+
+Extension **tKit tinsoftware** (Chrome, Edge, Brave, Cốc Cốc, Firefox) dùng chung cho mọi app tKit. **Cài đặt › Ứng dụng liên kết ›
+Trình duyệt – extension tKit tinsoftware › KẾT NỐI TRÌNH DUYỆT** đăng ký tMediaKit với các trình duyệt có trên máy (chỉ cho người
+dùng hiện tại, không cần quyền quản trị; **Gỡ kết nối** để bỏ). Cài extension rồi bấm **Làm mới** trong extension.
+
+- **Chuột phải** lên đường dẫn tệp đang chọn trên trang (`C:\Nhạc\bai.mp3`, `\\máy\chia sẻ\clip.mp4`), lên link `file:///…` hoặc trên
+  trang đang mở một tệp `file:///…` › **Mở trong tMediaKit**: app mở tệp vào đúng chế độ (video → tVid, nhạc → tAud, lời karaoke → tKar,
+  ảnh → tPix); tMediaKit đang mở thì tệp mở trong cửa sổ đó. Tệp không có / không phải media → extension báo lỗi, không mở app.
+- **Popup** của extension: mở thẳng **tVid · tKar · tAud · tPix**, nút **Mở tMediaKit**, dòng *Mở gần đây* (tệp mở gần nhất).
+- Extension chỉ nhờ tMediaKit **mở** tệp – không tải tệp lên, không sửa / xoá tệp, không mở cổng mạng, không đọc lịch sử duyệt web.
+  Mọi chỉnh sửa, xuất làm trong cửa sổ tMediaKit như thường.
+
 ### Bản Pro
 
 Dùng thử Pro 30 ngày; sau đó các tính năng sau cần mã kích hoạt (TMK-… hoặc mã trọn bộ tKit TKS-…):
@@ -250,6 +265,9 @@ tMediaKit-cli --mcp-install <tên|all> [--mcp-roots …] # thêm tmediakit vào 
 tMediaKit-cli --mcp-uninstall <tên|all>              # gỡ khỏi cấu hình trợ lý AI
 tMediaKit-cli --mcp-config                           # in đoạn cấu hình mcpServers
 tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột phải Explorer (Windows)
+tMediaKit-cli --browser-status                       # trình duyệt nào đã kết nối extension tKit tinsoftware
+tMediaKit-cli --browser-install [chrome,edge,brave,firefox…]   # kết nối (không ghi = mọi trình duyệt có trên máy)
+tMediaKit-cli --browser-uninstall [ds]               # gỡ kết nối
 ```
 
 ## 9. Câu hỏi thường gặp

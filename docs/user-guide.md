@@ -52,11 +52,12 @@ The **version button** is always shown; its color tells the update status:
 - **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit). Other apps open
   tMediaKit with `tMediaKit "<file>"` (right mode chosen automatically) or `tMediaKit --mode tvid|tkar|taud|tpix`;
   When installing another app you choose the **install folder** (suggested next to your other tinsoftware apps; installed straight
-  into the folder, no extra sub-folder). Installed apps have a **Move…** button to relocate them (settings kept, shortcuts fixed).
+  into the folder, no extra sub-folder). Installed apps have a **Move…** button to relocate them (settings kept, shortcuts fixed). The
+  page ends with the **Browser – tKit tinsoftware extension** block (see section 7).
 - **License & updates:** activate Pro (TMK-… key or tKit suite key TKS-…), automatic update check, clean old versions. **Install
   folder** shows where tMediaKit lives, with **Open folder** and **Move…**: the whole install folder (settings, license, portable data)
   is copied to the new place, the app reopens there and the old folder is deleted; Desktop / Start menu shortcuts, the right-click
-  menu and AI assistant configs are fixed.
+  menu, AI assistant configs and browsers connected to the tKit extension are fixed.
 - **AI assistant (MCP):** **Add to every AI assistant on this computer** button (see section 7).
 - **Right-click menu:** turn the Explorer right-click menu and each of its commands on / off (Windows – see section 7).
 
@@ -200,6 +201,20 @@ assistant and open it again. Each row has **Add / fix** and **Remove**; below ar
   kept when you click Add / fix in Settings or Move… the install folder. Every call is logged in `mcp-log.csv` (**Open MCP log**).
   File names, durations and lyrics returned to the assistant go to that AI provider; videos, music and images are not sent.
 
+### tKit tinsoftware browser extension
+
+The **tKit tinsoftware** extension (Chrome, Edge, Brave, Cốc Cốc, Firefox) is shared by every tKit app. **Settings › Linked apps ›
+Browser – tKit tinsoftware extension › CONNECT BROWSERS** registers tMediaKit with the browsers on this computer (current user only,
+no admin rights; **Disconnect** removes it). Install the extension, then click **Refresh** in the extension.
+
+- **Right-click** a file path selected on a page (`C:\Music\song.mp3`, `\\server\share\clip.mp4`), a `file:///…` link or a page
+  showing a `file:///…` file › **Open in tMediaKit**: the app opens the file in the right mode (video → tVid, music → tAud, karaoke
+  lyrics → tKar, image → tPix); if tMediaKit is already open, the file goes to that window. Missing / non-media files → the extension
+  shows an error and the app is not opened.
+- Extension **popup**: open **tVid · tKar · tAud · tPix** directly, an **Open tMediaKit** button and a *Recent* line (last opened file).
+- The extension only asks tMediaKit to **open** files – it never uploads, modifies or deletes files, opens no network port and does
+  not read your browsing history. Editing and exporting happen in the tMediaKit window as usual.
+
 ### Pro
 
 Pro is free to try for 30 days; after that these features need an activation key (TMK-… or tKit suite key TKS-…):
@@ -230,6 +245,9 @@ tMediaKit-cli --mcp-install <name|all> [--mcp-roots …]   # add tmediakit to AI
 tMediaKit-cli --mcp-uninstall <name|all>           # remove it from AI assistant configs
 tMediaKit-cli --mcp-config                         # print the mcpServers snippet
 tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-click menu (Windows)
+tMediaKit-cli --browser-status                     # which browsers are connected to the tKit tinsoftware extension
+tMediaKit-cli --browser-install [chrome,edge,brave,firefox…]   # connect (no list = every browser on this computer)
+tMediaKit-cli --browser-uninstall [list]           # disconnect
 ```
 
 Only use videos, music, lyrics and images you own or have permission to use.

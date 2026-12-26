@@ -38,7 +38,7 @@ var
 implementation
 
 uses
-  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
+  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license, tkit_browser;
 
 procedure CliErr(const Msg: string);
 begin
@@ -296,7 +296,8 @@ begin
     Exit;
   a := Arg(1);
   Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
-    (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu');
+    (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu') or
+    (a = '--browser-status') or (a = '--browser-install') or (a = '--browser-uninstall');
 end;
 
 procedure Usage;
@@ -334,6 +335,8 @@ begin
   WriteLn('      ', _('gỡ tmediakit khỏi cấu hình trợ lý AI'));
   WriteLn('  tMediaKit-cli --explorer-menu on|off [--off <mã lệnh,…>]');   {noi18n}
   WriteLn('      ', _('bật / tắt menu chuột phải tMediaKit trong Explorer (Windows, không cần quyền quản trị); --off tắt từng lệnh: 01open, 02tvid, 03tkar, 04taud, 05tpix, 06quick, 07info'));
+  WriteLn('  tMediaKit-cli --browser-status | --browser-install [chrome,edge,…] | --browser-uninstall [ds]');   {noi18n}
+  WriteLn('      ', _('kết nối / gỡ extension trình duyệt tKit tinsoftware (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox) – chỉ cho người dùng hiện tại'));
   WriteLn('  tMediaKit-cli --mcp-config');   {noi18n}
   WriteLn('      ', _('in đoạn cấu hình mcpServers để dán vào trợ lý AI'));
   WriteLn;
@@ -477,6 +480,49 @@ begin
       Exit(Arg(i + 1));
 end;
 
+{ extension trình duyệt tKit tinsoftware (skill tkit-link mục 7d): --browser-status · --browser-install [chrome,edge,…] ·
+  --browser-uninstall [ds] – không ghi danh sách = mọi trình duyệt có trên máy }
+function CmdBrowser(const A: string): Integer;
+var
+  b: TKitBrowser;
+  st: TKitBrowserState;
+  lst, m: string;
+  ok: Boolean;
+begin
+  Result := 0;
+  lst := '';
+  if (A <> '--browser-status') and (ArgCount >= 2) then
+    lst := LowerCase(Arg(2));
+  if (lst <> '') and (lst[1] = '-') then
+    lst := '';
+  for b := Low(TKitBrowser) to High(TKitBrowser) do
+  begin
+    st := KitBrowserState('tmk', b);   {noi18n}
+    if A = '--browser-status' then
+    begin
+      WriteLn(Format('%-15s %s', [KIT_BROWSER_NAMES[b], IfThen(not st.Present, _('không có'), IfThen(st.Registered, _('đã kết nối'), _('chưa kết nối')))]));   {noi18n}
+      if st.Registered then
+        WriteLn('                ' + st.Detail);   {noi18n}
+      Continue;
+    end;
+    // không ghi danh sách → mọi trình duyệt có trên máy; có danh sách → đúng các trình duyệt đó (kể cả chưa thấy thư mục)
+    if lst = '' then
+    begin
+      if not st.Present then
+        Continue;
+    end
+    else if Pos(LowerCase(StringReplace(StringReplace(KIT_BROWSER_NAMES[b], 'Google ', '', []), 'Microsoft ', '', [])), lst) = 0 then   {noi18n}
+      Continue;
+    if A = '--browser-install' then
+      ok := KitBrowserInstall('tmk', McpCliExe, b, m)   {noi18n}
+    else
+      ok := KitBrowserUninstall('tmk', b, m);   {noi18n}
+    WriteLn(m);
+    if not ok then
+      Result := 1;
+  end;
+end;
+
 function RunCli: Integer;
 var
   i: Integer;
@@ -541,6 +587,8 @@ begin
       WriteLn(Format(_('Đã thêm menu chuột phải "%s".'), [XMenuTitle]));
     end;
   end
+  else if (a = '--browser-status') or (a = '--browser-install') or (a = '--browser-uninstall') then
+    Exit(CmdBrowser(a))
   else if a = '--version' then
     WriteLn(AppName, ' ', AppVersion)
   else if a = '--capabilities' then
