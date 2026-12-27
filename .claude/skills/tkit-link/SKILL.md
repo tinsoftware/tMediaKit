@@ -93,6 +93,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tMediaKit | `detect` | (dòng lệnh) `--detect <file…>` | chế độ hợp với từng file: `tvid` dựng video · `tkar` karaoke · `taud` audio · `tpix` ảnh |
 | tMediaKit | `kar-convert`, `kar-project`, `kar-render` | (dòng lệnh) `--kar-convert <lời> <kết quả.ass\|lrc>` · `--kar-project <lời> <nhạc> <p.tmkk>` · `--kar-render <p.tmkk> <kết quả.mp4\|mp3>` | đổi lời karaoke · tạo project · dựng video karaoke / xuất beat |
 | tMediaKit | `vid-import`, `vid-render`, `vid-args` | (dòng lệnh) `--vid-import <project> <p.tmkv>` · `--vid-render <project> <kết quả.mp4\|gif\|mp3>` · `--vid-args <project> <kết quả.mp4>` | nhập project Premiere / DaVinci / Final Cut / OTIO / EDL / CapCut · dựng · in lệnh ffmpeg |
+| tMediaKit | `privacy-clean` | (dòng lệnh) `--privacy-scan <file>` · `--privacy-clean <file> [kết quả]` · lệnh nhanh `tMediaKit --quick clean "<file>"` | xóa dữ liệu riêng tư (GPS, ngày giờ, đời máy, tác giả) của ảnh / video / audio – ghi bản sạch cạnh file gốc, JPEG / PNG không nén lại, video / audio chép nguyên luồng; MCP `privacy_clean` |
 | tMediaKit | – | `tMediaKit "<file>"` | mở file bằng giao diện, app tự chọn chế độ (`ModeOfFile`) |
 | tMediaKit | `mode` | `"<file>" --mode tvid\|tkar\|taud\|tpix` | mở file thẳng vào chế độ đó (đang chạy → chuyển sang cửa sổ đang mở) |
 | tMediaKit | `mcp` | (dòng lệnh) `--mcp [--mcp-roots <ds>]` | máy chủ MCP cho trợ lý AI – công cụ media chỉ tạo file mới, không ghi đè, không xoá |
@@ -360,7 +361,7 @@ Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bả
   `<key>.*` theo luật của app (phạm vi, nhật ký, Pro) – không trả mật khẩu / khoá; `Hello` khai `pages` + `actions` (`KitAction`).
 - Giao diện: cuối trang Cài đặt › Ứng dụng liên kết – khối **Trình duyệt – extension tKit tinsoftware**: dòng trạng thái `KitBrowserSummary`,
   nút **KẾT NỐI TRÌNH DUYỆT** (`KitBrowserInstallAll`) · **Gỡ kết nối**; dòng lệnh `--browser-status` / `--browser-install [ds]` / `--browser-uninstall [ds]`;
-  sau Di chuyển… gọi `KitBrowserRefresh`. Chỉ đăng ký khi người dùng bấm. Bản đầu tiên: tNetKit (`tnk.ping/ports/vendor/whois/dns/device`).
+  sau Di chuyển… gọi `KitBrowserRefresh`. Chỉ đăng ký khi người dùng bấm. Bản đầu tiên: tNetKit (`tnk.ping/ports/vendor/whois/dns/device`; đợt 2 thêm `tnk.local` / `tnk.scan` – popup và cầu nối bản web).
 - **Đã dùng:** tNetKit (`tnk_nativehost`) · tVideoAuto (`tva_nativehost`) · tCleanKit (`tck_nativehost`) · tMediaKit (`tmk_nativehost`) · tDesKit (`tdk_nativehost`) · tCamKit (`tcc_nativehost`) · **tFolderAudit** (`tfa_nativehost`: `tfa.open`, `tfa.downloads` – chỉ mở bản giao diện với tham số mục 5;
   bản giao diện `tFolderAudit.exe` cũng nhận làm chương trình nhận khi máy chỉ có exe đó). Ngữ cảnh mới tFA cần extension hỗ trợ: `contexts: popup`
   (nút trong popup, không cần chọn chữ) · `match: path` (đường dẫn Windows / UNC / `file://`).
