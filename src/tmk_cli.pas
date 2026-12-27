@@ -342,7 +342,7 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--kar-normalize') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--kar-normalize') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or (a = '--data-dir') or
     (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu') or
     (a = '--privacy-scan') or (a = '--privacy-clean') or (a = '--contact-sheet') or
     (a = '--browser-status') or (a = '--browser-install') or (a = '--browser-uninstall');
@@ -377,6 +377,8 @@ begin
   WriteLn('      ', _('in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)'));
   WriteLn('  tMediaKit-cli --contact-sheet <video> [ảnh.png] [--grid 3x3|4x4|5x5]');   {noi18n}
   WriteLn('      ', _('ảnh tổng hợp khung hình: lưới khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải'));
+  WriteLn('  tMediaKit-cli --data-dir');   {noi18n}
+  WriteLn('      ', _('in thư mục dữ liệu đang dùng (cấu hình, công cụ đã tải) và kiểu: env / portable / standard / legacy'));
   WriteLn('  tMediaKit-cli --capabilities');   {noi18n}
   WriteLn('      ', _('khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)'));
   WriteLn('  tMediaKit-cli --find-app <tfa|tnk|tva|tck|tdk|tcc|tmk>');   {noi18n}
@@ -700,6 +702,9 @@ begin
     Exit(CmdBrowser(a))
   else if a = '--version' then
     WriteLn(AppName, ' ', AppVersion)
+  else if a = '--data-dir' then
+    // dòng 1: đường dẫn (script dùng được), dòng 2: kiểu (tGKIT mục 11)
+    WriteLn(DataDir, LineEnding, DATA_KIND_KEYS[DataKind])
   else if a = '--capabilities' then
     WriteLn(KitCapabilitiesJson('tmk', AppVersion, TMK_CAPS))   {noi18n}
   else if a = '--find-app' then

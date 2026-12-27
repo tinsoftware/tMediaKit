@@ -96,7 +96,7 @@ var
   l1, l2: TLabel;
   m: TMemo;
   b: TTmkButton;
-  x: Integer;
+  x, xl: Integer;
 
   function Btn(const Cap, AIcon: string; K: TBtnKind; Ev: TNotifyEvent): TTmkButton;
   begin
@@ -180,11 +180,13 @@ begin
       b := Btn(_('MỞ TRANG TẢI'), 'external-link', bkPrimary, @f.BtnUpdate);
     b.Upper := True;
     // tGKIT: nút chính bên phải, nút phụ bên trái
+    // Btn đặt nút từ phải sang (x giảm dần) → đặt lại Left sau khi tạo; trước đây x bị trừ thêm bề rộng nút
+    // nên "Bỏ qua bản này" lấn ra ngoài mép trái và che "Để sau"
     b := Btn(_('Để sau'), '', bkLight, @f.BtnLater);
     b.Left := S(16);
-    x := b.Left + b.Width + S(8);
+    xl := b.Left + b.Width + S(8);
     b := Btn(_('Bỏ qua bản này'), '', bkGhost, @f.BtnSkip);
-    b.Left := x;
+    b.Left := xl;
 
     f.ShowModal;
     Result := f.FChoice;

@@ -98,6 +98,14 @@ type
     function HandleKey(Key: Word; Shift: TShiftState): Boolean; virtual;
     { rời chế độ / đóng app: hỏi lưu nếu có thay đổi }
     function CanLeave: Boolean; virtual;
+    { có thay đổi chưa lưu }
+    function Dirty: Boolean;
+    { mở file mới từ menu chuột phải / lần mở sau khi chế độ đang bận (tMediaKit đang chạy): người dùng chọn
+      "Dừng & làm việc mới" → dừng việc nền (Done(False…) như bấm Dừng); DropChanges = bỏ đánh dấu thay đổi chưa lưu }
+    procedure StopJob;
+    procedure DropChanges;
+    { ghi một dòng ở thanh trạng thái của chế độ (cửa sổ chính dùng – VD "file sẽ mở khi xong việc") }
+    procedure ShowNote(const Msg: string);
     property Mode: TMode read FMode;
     property OnHome: TNotifyEvent read FOnHome write FOnHome;
   end;
@@ -112,6 +120,8 @@ procedure FitButtonBar(ABar: TPanel; X0: Integer);
 
 { hỏi xác nhận theo tGKIT mục 7: nút chính ghi đúng hành động (VD "Lưu đè", "Bỏ thay đổi") + nút Huỷ; Esc = Huỷ }
 function AskAction(const Msg, Action: string): Boolean;
+{ như AskAction nhưng thêm nút phụ: 1 = Action (mặc định), 2 = Second, 0 = Huỷ / Esc }
+function AskAction3(const Msg, Action, Second: string): Integer;
 
 implementation
 
@@ -120,7 +130,20 @@ uses
 
 function AskAction(const Msg, Action: string): Boolean;
 begin
-  Result := QuestionDlg(AppName, Msg, mtConfirmation, [mrYes, Action, 'IsDefault', mrCancel, _('Hủy'), 'IsCancel'], 0) = mrYes;
+  // "&" trong chữ nút là phím tắt của LCL ("Dừng & rời đi" hiện thành "Dừng _rời đi") → viết đôi để hiện đúng
+  Result := QuestionDlg(AppName, Msg, mtConfirmation, [mrYes, StringReplace(Action, '&', '&&', [rfReplaceAll]), 'IsDefault',
+    mrCancel, _('Hủy'), 'IsCancel'], 0) = mrYes;
+end;
+
+function AskAction3(const Msg, Action, Second: string): Integer;
+begin
+  case QuestionDlg(AppName, Msg, mtConfirmation, [mrYes, StringReplace(Action, '&', '&&', [rfReplaceAll]), 'IsDefault',
+    mrNo, StringReplace(Second, '&', '&&', [rfReplaceAll]), mrCancel, _('Hủy'), 'IsCancel'], 0) of
+    mrYes: Result := 1;
+    mrNo: Result := 2;
+  else
+    Result := 0;
+  end;
 end;
 
 function AskText(const Caption, Prompt: string; var Value: string): Boolean;
@@ -659,6 +682,26 @@ end;
 function TModeView.HasPending: Boolean;
 begin
   Result := Busy or FDirty;
+end;
+
+function TModeView.Dirty: Boolean;
+begin
+  Result := FDirty;
+end;
+
+procedure TModeView.StopJob;
+begin
+  CancelJob;
+end;
+
+procedure TModeView.DropChanges;
+begin
+  FDirty := False;
+end;
+
+procedure TModeView.ShowNote(const Msg: string);
+begin
+  SetStatus(Msg);
 end;
 
 function TModeView.CanLeave: Boolean;

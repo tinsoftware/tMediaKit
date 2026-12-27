@@ -214,6 +214,9 @@ jobs:
           TMK_DATA=out/data python3 scripts/test_kar_formats.py ./bin/tMediaKit-cli out/fmt
           # tách bài theo khoảng lặng / .cue, đọc JSON loudnorm (tmk_audsplit)
           mkdir -p lib/test && fpc -Fusrc -FUlib/test -FEbin scripts/test_audsplit.pas > /dev/null && ./bin/test_audsplit
+          # thư mục dữ liệu (tGKIT mục 11: portable / chuẩn / giữ thư mục cũ) + đọc mã băm tệp tải về (GitHub digest, Hugging Face, LFS)
+          fpc -Fusrc -FUlib/test -FEbin scripts/test_datadir.pas > /dev/null && ./bin/test_datadir
+          test "$(TMK_DATA=out/dd ./bin/tMediaKit-cli --data-dir | tail -1)" = env
           # tVid: EDL (CMX 3600) → lệnh ffmpeg; dựng thật 2 clip từ video mẫu do ffmpeg tạo
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=d=6:s=640x360:r=25 -f lavfi -i sine=d=6 -shortest -c:v libx264 -c:a aac -y out/mau/clip.mp4
           printf 'TITLE: thu\nFCM: NON-DROP FRAME\n\n001  AX  V  C  00:00:01:00 00:00:03:00 00:00:00:00 00:00:02:00\n* FROM CLIP NAME: clip.mp4\n002  AX  V  C  00:00:04:00 00:00:05:12 00:00:02:00 00:00:03:12\n* FROM CLIP NAME: clip.mp4\n' > out/mau/thu.edl
@@ -432,7 +435,7 @@ jobs:
           ./bin/tMediaKit-cli.exe --explorer-menu off
           if (Test-Path $k) { throw 'Gỡ menu chuột phải chưa sạch' }
           Remove-Item Env:TMK_DATA
-      - name: Chụp ảnh giao diện (màn hình chính + 4 chế độ – lỗi thì ghi crash.log và CI báo đỏ)
+      - name: Chụp ảnh giao diện (màn hình chính + 4 chế độ + hộp thoại – lỗi thì ghi crash.log và CI báo đỏ)
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory -Force shots | Out-Null
@@ -453,6 +456,22 @@ jobs:
             Start-Sleep -Seconds 1
           }
           $env:TMK_OPEN = ''
+          # hộp thoại (tGKIT mục 7): TMK_DLG mở sẵn sau khi cửa sổ chính hiện – bản mới dùng dữ liệu giả 9.9.9, không tải gì
+          foreach ($d in @('about', 'settings', 'pro', 'update', 'guide')) {
+            $env:TMK_DLG = $d
+            $p = Start-Process ./bin/tMediaKit.exe -PassThru
+            Start-Sleep -Seconds 7
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots/dlg-$d.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            if ($p.HasExited) { Write-Host "::error::tMediaKit thoát khi mở hộp thoại '$d' (mã $($p.ExitCode))" }
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 1
+          }
+          $env:TMK_DLG = ''
           if (Test-Path out/data/crash.log) {
             $c = (Get-Content out/data/crash.log -Raw) -replace "`r?`n", ' | '
             Write-Host "::error::crash.log: $c"
