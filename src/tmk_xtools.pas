@@ -18,7 +18,7 @@ implementation
 
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, ExtCtrls, StdCtrls, Dialogs, LCLIntf, LCLType, Process, StrUtils,
-  tmk_brand, tmk_sys, tmk_i18n, tmk_ui, tmk_media, tmk_tools, tmk_modes;
+  tmk_brand, tmk_sys, tmk_i18n, tmk_ui, tmk_media, tmk_tools, tmk_modes, tmk_privacy;
 
 type
   TDlThread = class(TThread)
@@ -39,12 +39,15 @@ type
     FTask: TFFTask;
     FDl: TDlThread;
     FFmt, FSrc, FDst: string;
+    FFound: string;          // Xoá dữ liệu riêng tư: những gì tìm thấy
     FTotal: Double;
     FInfo: Boolean;
     procedure Tick(Sender: TObject);
     procedure MainClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
     procedure StartConvert;
+    procedure StartClean;
+    function CleanMsg: string;
     procedure ShowInfo;
     procedure SetPct(P: Double);
     procedure Finish(Ok: Boolean; const Msg: string);
@@ -172,8 +175,13 @@ begin
     ShowInfo
   else
   begin
-    FTitle.Caption := Format(_('Chuyển sang %s'), [UpperCase(FFmt)]);
-    if FFmpegExe = '' then
+    if FFmt = 'clean' then
+      FTitle.Caption := _('Xoá dữ liệu riêng tư')
+    else
+      FTitle.Caption := Format(_('Chuyển sang %s'), [UpperCase(FFmt)]);
+    if (FFmt = 'clean') and (PrivacyKind(FSrc) in [pkJpeg, pkPng]) then
+      StartConvert                 // JPEG / PNG xoá thẳng trên byte – không cần ffmpeg
+    else if FFmpegExe = '' then
     begin
       if MessageDlg(AppName, _('tMediaKit cần ffmpeg (miễn phí) để xử lý video, âm thanh. Tải về ngay (khoảng 80 MB)?'),
         mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
@@ -206,6 +214,47 @@ begin
   inherited Destroy;
 end;
 
+{ Xoá dữ liệu riêng tư: báo những gì tìm thấy rồi ghi bản sạch cạnh file gốc (không nén lại, không ghi đè) }
+procedure TQuickForm.StartClean;
+var
+  e, err: string;
+begin
+  if PrivacyKind(FSrc) = pkNone then
+  begin
+    Finish(False, _('Loại file này chưa hỗ trợ xoá dữ liệu riêng tư.'));
+    Exit;
+  end;
+  FFound := PrivacyScan(FSrc);
+  e := ExtractFileExt(PrivacyDefaultOut(FSrc));
+  FDst := UniqueOut(FSrc, ' (' + _('sạch') + ')' + e);
+  if PrivacyKind(FSrc) in [pkJpeg, pkPng] then
+  begin
+    if PrivacyCleanDirect(FSrc, FDst, err) then
+    begin
+      SetPct(100);
+      Finish(True, CleanMsg);
+    end
+    else
+    begin
+      DeleteFile(FDst);
+      Finish(False, err);
+    end;
+    Exit;
+  end;
+  FStatus.Caption := _('Đang xoá dữ liệu riêng tư…') + LineEnding + ExtractFileName(FDst);
+  FTask := TFFTask.Create(FFmpegExe, PrivacyFFArgs(FSrc, FDst), Probe(FSrc).Duration);
+  FTimer.Enabled := True;
+end;
+
+function TQuickForm.CleanMsg: string;
+begin
+  if FFound = '' then
+    Result := _('Không thấy vị trí, ngày giờ hay đời máy trong file. Đã ghi bản sạch:') + ' ' + ExtractFileName(FDst)
+  else
+    Result := _('Đã xoá:') + ' ' + StringReplace(Trim(FFound), LineEnding, ', ', [rfReplaceAll]) + LineEnding +
+      ExtractFileName(FDst);
+end;
+
 procedure TQuickForm.StartConvert;
 var
   m: TMediaInfo;
@@ -219,6 +268,11 @@ var
   end;
 
 begin
+  if FFmt = 'clean' then
+  begin
+    StartClean;
+    Exit;
+  end;
   m := Probe(FSrc);
   ext := '.' + FFmt;
   FDst := UniqueOut(FSrc, ext);
@@ -294,7 +348,10 @@ begin
   if FTask.Ok and FileExists(FDst) then
   begin
     SetPct(100);
-    Finish(True, _('Xong:') + ' ' + ExtractFileName(FDst));
+    if FFmt = 'clean' then
+      Finish(True, CleanMsg)
+    else
+      Finish(True, _('Xong:') + ' ' + ExtractFileName(FDst));
   end
   else
   begin

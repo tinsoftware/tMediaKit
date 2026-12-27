@@ -316,6 +316,12 @@ jobs:
           assert r[6]['isError'] and 'outside' in r[6]['content'][0]['text'], r[6]
           print('MCP ok')
           PY
+          # Xoá dữ liệu riêng tư: video có toạ độ GPS → bản sạch không còn location, hình chép nguyên (không nén lại)
+          ffmpeg -loglevel error -y -i "$M/clip.mp4" -metadata location="+21.0285+105.8542/" -metadata artist=Me -c copy out/gps.mp4
+          ./bin/tMediaKit-cli --privacy-scan out/gps.mp4 | grep -q GPS
+          ./bin/tMediaKit-cli --privacy-clean out/gps.mp4 out/gps-clean.mp4
+          if ffprobe -v error -show_entries format_tags -of default=nw=1 out/gps-clean.mp4 | grep -qiE 'location|artist'; then echo "::error::privacy-clean còn metadata"; exit 1; fi
+          test "$(ffmpeg -loglevel error -i out/gps.mp4 -map 0:v -f md5 -)" = "$(ffmpeg -loglevel error -i out/gps-clean.mp4 -map 0:v -f md5 -)"
           # Thêm vào mọi trợ lý AI (HOME giả): Claude Desktop có 2 khối { } + mcpServers trong preferences → gộp, dời ra gốc,
           # giữ số thực; Cursor, Codex được thêm; --mcp-clients báo đã thêm; --mcp-uninstall cursor gỡ sạch
           H=$PWD/out/home; mkdir -p $H/.config/Claude $H/.cursor $H/.codex

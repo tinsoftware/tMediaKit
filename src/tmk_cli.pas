@@ -38,7 +38,7 @@ var
 implementation
 
 uses
-  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
+  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license, tmk_privacy;
 
 procedure CliErr(const Msg: string);
 begin
@@ -303,7 +303,8 @@ begin
     Exit;
   a := Arg(1);
   Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
-    (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu');
+    (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu') or
+    (a = '--privacy-scan') or (a = '--privacy-clean');
 end;
 
 procedure Usage;
@@ -314,6 +315,8 @@ begin
   WriteLn('  tMediaKit-cli --version');   {noi18n}
   WriteLn('  tMediaKit-cli --help');      {noi18n}
   WriteLn('  tMediaKit-cli --detect <file> [file…]');   {noi18n}
+  WriteLn('  tMediaKit-cli --privacy-scan <file>');   {noi18n}
+  WriteLn('  tMediaKit-cli --privacy-clean <file> [out]');   {noi18n}
   WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
   WriteLn('  tMediaKit-cli --kar-convert <lời.lrc|ass|ssa|srt|txt|ksc|kar|mid> <kết quả.ass|lrc>');   {noi18n}
   WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
@@ -488,7 +491,7 @@ function RunCli: Integer;
 var
   i: Integer;
   m: TMode;
-  a: string;
+  a, f, dst, err: string;
 begin
   I18nInit('auto');
   KitLinkInit;   // ghi danh tMediaKit (bản dòng lệnh cũng ghi – skill tkit-link mục 3)
@@ -616,6 +619,39 @@ begin
       Result := VidImport(Arg(2), Arg(3))
     else
       Result := VidRender(Arg(2), Arg(3));
+  end
+  else if (a = '--privacy-scan') or (a = '--privacy-clean') then
+  begin
+    if ArgCount < 2 then
+    begin
+      CliErr(_('Thiếu đường dẫn file.'));
+      Exit(2);
+    end;
+    if a = '--privacy-scan' then
+    begin
+      f := PrivacyScan(Arg(2));
+      if f = '' then
+        WriteLn(_('Không thấy dữ liệu riêng tư đáng chú ý.'))
+      else
+        Write(f);
+    end
+    else
+    begin
+      dst := '';
+      if ArgCount >= 3 then
+        dst := Arg(3);
+      if PrivacyCleanFile(Arg(2), dst, f, err) then
+      begin
+        if f <> '' then
+          Write(f);
+        WriteLn(dst);
+      end
+      else
+      begin
+        CliErr(err);
+        Result := 1;
+      end;
+    end;
   end
   else if a = '--vid-args' then
   begin

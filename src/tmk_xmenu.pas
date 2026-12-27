@@ -60,7 +60,7 @@ const
     'Software\Classes\Directory\Background\shell\', 'Software\Classes\*\shell\');
   BASE_SCOPE: array[0..3] of TXScope = (xsDir, xsDir, xsDir, xsFile);
   ECF_SEPARATORBEFORE = $20;
-  MENU_REV = 1;   // tăng khi đổi thứ tự / cấu trúc menu → máy đã cài tự ghi lại khi mở app
+  MENU_REV = 2;   // tăng khi đổi thứ tự / cấu trúc menu → máy đã cài tự ghi lại khi mở app
   {$ENDIF}
 
 function XMenuTitle: string;
@@ -112,6 +112,7 @@ begin
     S2(Subs, '6png', _('Sang PNG (ảnh)'), '--quick png "%P"', False, False);
   end;
   A('07info', _('Thông tin media…'), '--media-info "%P"', [xsFile]);
+  A('08clean', _('Xoá dữ liệu riêng tư (GPS, EXIF)'), '--quick clean "%P"', [xsFile]);
 end;
 
 { tên khoá trong registry: số thứ tự hiện + mã (Explorer xếp mục con theo tên khoá) – VD 04open }

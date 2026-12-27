@@ -14,3 +14,4 @@ assets/gen/
 backup/
 *.zip
 __pycache__/
+.claude/worktrees/

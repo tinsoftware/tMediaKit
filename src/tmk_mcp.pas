@@ -38,7 +38,7 @@ uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   Math, StrUtils, fpjson, jsonparser,
-  tmk_brand, tmk_sys, tmk_modes, tmk_media, tmk_tools, tmk_karcore, tmk_license, tmk_cli, tmk_vidcore, tmk_vidimport, tmk_karproj;
+  tmk_brand, tmk_sys, tmk_modes, tmk_media, tmk_tools, tmk_karcore, tmk_license, tmk_cli, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_privacy;
 
 {$IFDEF UNIX}
 {$LINKLIB c}
@@ -649,6 +649,32 @@ begin
   Result := Done(dst, '');
 end;
 
+function ToolPrivacy(Args: TJSONObject): TJSONObject;
+var
+  src, dst, found, err: string;
+begin
+  src := InPath(Args, 'src');
+  if PrivacyKind(src) = pkNone then
+    raise Bad('unsupported file type for privacy_clean: ' + ExtractFileExt(src));
+  if Trim(JStr(Args, 'dst')) = '' then
+  begin
+    dst := PrivacyDefaultOut(src);
+    CheckRoots(dst);
+  end
+  else
+    dst := OutPath(Args, 'dst', [LowerCase(ExtractFileExt(PrivacyDefaultOut(src)))]);
+  if SameText(dst, src) then
+    raise Bad('dst must differ from src – the original is never modified');
+  if not (PrivacyKind(src) in [pkJpeg, pkPng]) then
+    NeedFF;
+  if FileExists(dst) then
+    DeleteFile(dst);   // OutPath đã chặn khi không có overwrite
+  if not PrivacyCleanFile(src, dst, found, err) then
+    raise Bad(err);
+  Result := Done(dst, '');
+  Result.Add('removed', Trim(found));
+end;
+
 function ToolStatus(Args: TJSONObject): TJSONObject;
 var
   o: TJSONObject;
@@ -762,6 +788,12 @@ begin
     Schema([Prop('string', 'Source file.'), Prop('string', 'Output path; the extension picks the format.'), Prop('string', 'Start time (seconds or hh:mm:ss), optional.'),
       Prop('string', 'Length to keep (seconds or hh:mm:ss), optional.'), Prop('integer', 'Max output width in pixels (video / image), optional.'), OverP],
     ['src', 'dst', 'start', 'duration', 'max_width', 'overwrite'], ['src', 'dst']), False));
+  Result.Add(Tool('privacy_clean', 'Remove private metadata', 'Write a copy of a photo, video or audio file without private metadata: GPS location, capture date, ' +
+    'camera / phone model, author, XMP / IPTC. JPEG / PNG are rewritten losslessly (pixels untouched, orientation kept); video / audio ' +
+    'streams are copied without re-encoding. The original is never modified. Returns what was found and removed.',
+    Schema([Prop('string', 'Source file (jpg, png, webp, heic, mp4, mov, mkv, mp3, m4a…).'),
+      Prop('string', 'Output path, optional – default "<name> (clean).<ext>" next to the source.'), OverP],
+    ['src', 'dst', 'overwrite'], ['src']), False));
   Result.Add(Tool('tools_status', 'tMediaKit status', 'Version, data folder, which helper tools are installed (ffmpeg, whisper.cpp, Demucs, FluidSynth), Pro status and allowed folders.',
     Schema([], [], []), True));
   Result.Add(Tool('install_ffmpeg', 'Install ffmpeg', 'Download ffmpeg / ffprobe from their official release builds into the tMediaKit tools folder (needed for rendering and media info). ' +
@@ -782,6 +814,7 @@ begin
     'video_import': Result := ToolVidImport(Args);
     'video_render': Result := ToolVidRender(Args);
     'convert_media': Result := ToolConvert(Args);
+    'privacy_clean': Result := ToolPrivacy(Args);
     'tools_status': Result := ToolStatus(Args);
     'install_ffmpeg': Result := ToolInstallFFmpeg(Args);
   else
