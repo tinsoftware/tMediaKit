@@ -718,9 +718,10 @@ begin
   end;
   if FBatchExt <> FBatchOut then
   begin
-    DeleteFile(FBatchOut);
-    if not RenameFile(FBatchExt, FBatchOut) then
+    // thay một bước (không xoá file gốc trước – đổi tên lỗi thì vẫn còn file gốc)
+    if not ReplaceFile(FBatchExt, FBatchOut) then
     begin
+      DeleteFile(FBatchExt);
       Fail(_('Không thay được file gốc: ') + FBatchOut);
       Exit;
     end;

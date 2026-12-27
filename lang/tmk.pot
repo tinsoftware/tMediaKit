@@ -10,6 +10,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-Language: vi\n"
 
+#: src/tkit_browser.pas:37
+msgid "Cốc Cốc"
+msgstr ""
+
+#: src/tkit_browser.pas:363
+msgid "Không thấy bản dòng lệnh của app: %s"
+msgstr ""
+
+#: src/tkit_browser.pas:381
+msgid "không ghi được registry"
+msgstr ""
+
+#: src/tkit_browser.pas:415 src/tmk_cli.pas:322 src/tmk_settings.pas:960
+msgid "đã gỡ"
+msgstr ""
+
+#: src/tkit_browser.pas:415
+msgid "không xóa được "
+msgstr ""
+
+#: src/tkit_browser.pas:434
+msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
+msgstr ""
+
+#: src/tkit_browser.pas:460 src/tmk_cli.pas:612
+msgid "đã kết nối"
+msgstr ""
+
+#: src/tkit_browser.pas:460
+msgid "chưa"
+msgstr ""
+
+#: src/tkit_browser.pas:463
+msgid "Không thấy trình duyệt hỗ trợ trên máy này."
+msgstr ""
+
+#: src/tkit_browser.pas:692
+msgid "Không thấy app trên máy này."
+msgstr ""
+
+#: src/tkit_browser.pas:701
+msgid "Không mở được app."
+msgstr ""
+
 #: src/tkit_license.pas:31 src/tkit_license.pas:480
 msgid "tKit Trọn bộ"
 msgstr ""
@@ -126,7 +170,7 @@ msgstr ""
 msgid "Chọn đường dẫn…"
 msgstr ""
 
-#: src/tkit_link.pas:630 src/tmk_settings.pas:486
+#: src/tkit_link.pas:630 src/tmk_settings.pas:509
 msgid "Di chuyển…"
 msgstr ""
 
@@ -150,7 +194,7 @@ msgstr ""
 msgid "Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại."
 msgstr ""
 
-#: src/tkit_link.pas:665 src/tkit_link.pas:1086 src/tmk_kitlink.pas:96 src/tmk_kitlink.pas:252
+#: src/tkit_link.pas:665 src/tkit_link.pas:1091 src/tmk_kitlink.pas:96 src/tmk_kitlink.pas:252
 msgid "%s chưa có trên máy này."
 msgstr ""
 
@@ -174,7 +218,7 @@ msgstr ""
 msgid "Tải & cài lại"
 msgstr ""
 
-#: src/tkit_link.pas:684 src/tmk_proform.pas:163 src/tmk_proform.pas:397 src/tmk_settings.pas:240
+#: src/tkit_link.pas:684 src/tmk_proform.pas:163 src/tmk_proform.pas:397 src/tmk_settings.pas:248
 msgid "Đóng"
 msgstr ""
 
@@ -182,75 +226,75 @@ msgstr ""
 msgid "Không chép được %s: %s"
 msgstr ""
 
-#: src/tkit_link.pas:953 src/tkit_link.pas:1386
+#: src/tkit_link.pas:953 src/tkit_link.pas:1391
 msgid "Không tạo được thư mục %s (cần quyền quản trị?)"
 msgstr ""
 
-#: src/tkit_link.pas:1092 src/tkit_link.pas:1150
+#: src/tkit_link.pas:1097 src/tkit_link.pas:1155
 msgid "Thư mục mới trùng hoặc nằm trong thư mục đang cài."
 msgstr ""
 
-#: src/tkit_link.pas:1097 src/tkit_link.pas:1155
+#: src/tkit_link.pas:1102 src/tkit_link.pas:1160
 msgid "Thư mục %s không trống – chọn thư mục trống hoặc chưa có."
 msgstr ""
 
-#: src/tkit_link.pas:1102
+#: src/tkit_link.pas:1107
 msgid "%s đang chạy – đóng app rồi thử lại."
 msgstr ""
 
-#: src/tkit_link.pas:1105 src/tkit_link.pas:1159
+#: src/tkit_link.pas:1110 src/tkit_link.pas:1164
 msgid "Đang chép %s → %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1116 src/tkit_link.pas:1167
+#: src/tkit_link.pas:1121 src/tkit_link.pas:1172
 msgid "Bản chép không đủ tệp – giữ nguyên chỗ cũ."
 msgstr ""
 
-#: src/tkit_link.pas:1120
+#: src/tkit_link.pas:1125
 msgid "Đang xoá thư mục cũ…"
 msgstr ""
 
-#: src/tkit_link.pas:1122
+#: src/tkit_link.pas:1127
 msgid "Đã chuyển nhưng còn sót tệp ở %s – xoá tay giúp."
 msgstr ""
 
-#: src/tkit_link.pas:1259
+#: src/tkit_link.pas:1264
 msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
 msgstr ""
 
-#: src/tkit_link.pas:1263
+#: src/tkit_link.pas:1268
 msgid "Đang hỏi bản phát hành mới nhất…"
 msgstr ""
 
-#: src/tkit_link.pas:1309
+#: src/tkit_link.pas:1314
 msgid "Bản phát hành %s không có %s"
 msgstr ""
 
-#: src/tkit_link.pas:1332
+#: src/tkit_link.pas:1337
 msgid "Bản phát hành %s không có mã SHA-256 – không cài"
 msgstr ""
 
-#: src/tkit_link.pas:1338
+#: src/tkit_link.pas:1343
 msgid "Đang tải %s %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1348
+#: src/tkit_link.pas:1353
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
 msgstr ""
 
-#: src/tkit_link.pas:1353
+#: src/tkit_link.pas:1358
 msgid "Đang giải nén vào %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1365
+#: src/tkit_link.pas:1370
 msgid "Giải nén: "
 msgstr ""
 
-#: src/tkit_link.pas:1403
+#: src/tkit_link.pas:1408
 msgid "Gói %s không có %s"
 msgstr ""
 
-#: src/tkit_link.pas:1435
+#: src/tkit_link.pas:1440
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr ""
 
@@ -278,11 +322,11 @@ msgstr ""
 msgid "Phát / dừng (Space)"
 msgstr ""
 
-#: src/tmk_aud.pas:795 src/tmk_kar.pas:167 src/tmk_vid.pas:803
+#: src/tmk_aud.pas:795 src/tmk_kar.pas:167 src/tmk_vid.pas:805
 msgid "Hoàn tác (Ctrl+Z)"
 msgstr ""
 
-#: src/tmk_aud.pas:796 src/tmk_kar.pas:168 src/tmk_vid.pas:804
+#: src/tmk_aud.pas:796 src/tmk_kar.pas:168 src/tmk_vid.pas:806
 msgid "Làm lại (Ctrl+Y)"
 msgstr ""
 
@@ -390,7 +434,7 @@ msgstr ""
 msgid "Bỏ thay đổi"
 msgstr ""
 
-#: src/tmk_aud.pas:962 src/tmk_aud.pas:2355
+#: src/tmk_aud.pas:962 src/tmk_aud.pas:2369
 msgid "File không có âm thanh: "
 msgstr ""
 
@@ -510,7 +554,7 @@ msgstr ""
 msgid "Audio / video"
 msgstr ""
 
-#: src/tmk_aud.pas:1243 src/tmk_aud.pas:1659 src/tmk_aud.pas:2288 src/tmk_aud.pas:2349
+#: src/tmk_aud.pas:1243 src/tmk_aud.pas:1659 src/tmk_aud.pas:2302 src/tmk_aud.pas:2363
 msgid "Mọi file"
 msgstr ""
 
@@ -542,7 +586,7 @@ msgstr ""
 msgid "Fade ra 3 giây cuối"
 msgstr ""
 
-#: src/tmk_aud.pas:1313 src/tmk_vid.pas:966 src/tmk_vid.pas:1016
+#: src/tmk_aud.pas:1313 src/tmk_vid.pas:974 src/tmk_vid.pas:1024
 msgid "Âm lượng"
 msgstr ""
 
@@ -566,7 +610,7 @@ msgstr ""
 msgid "Đang chuẩn hóa âm lượng (%s) – đo rồi áp"
 msgstr ""
 
-#: src/tmk_aud.pas:1476 src/tmk_aud.pas:1484 src/tmk_aud.pas:1955 src/tmk_aud.pas:2193
+#: src/tmk_aud.pas:1476 src/tmk_aud.pas:1484 src/tmk_aud.pas:1969 src/tmk_aud.pas:2207
 msgid "đã dừng"
 msgstr ""
 
@@ -598,7 +642,7 @@ msgstr ""
 msgid "Đang giảm ồn"
 msgstr ""
 
-#: src/tmk_aud.pas:1564 src/tmk_kar.pas:259 src/tmk_vid.pas:965
+#: src/tmk_aud.pas:1564 src/tmk_kar.pas:259 src/tmk_vid.pas:973
 msgid "Tốc độ"
 msgstr ""
 
@@ -622,7 +666,7 @@ msgstr ""
 msgid "Đổi tông %s nửa cung"
 msgstr ""
 
-#: src/tmk_aud.pas:1674 src/tmk_pix.pas:754
+#: src/tmk_aud.pas:1674 src/tmk_pix.pas:755
 msgid "sửa"
 msgstr ""
 
@@ -634,11 +678,11 @@ msgstr ""
 msgid "Không lưu được: "
 msgstr ""
 
-#: src/tmk_aud.pas:1697 src/tmk_pix.pas:729 src/tmk_vid.pas:3017
+#: src/tmk_aud.pas:1697 src/tmk_pix.pas:730 src/tmk_vid.pas:3045
 msgid "Đã lưu: "
 msgstr ""
 
-#: src/tmk_aud.pas:1712 src/tmk_kar.pas:1722 src/tmk_pix.pas:800 src/tmk_proform.pas:56
+#: src/tmk_aud.pas:1712 src/tmk_kar.pas:1721 src/tmk_pix.pas:801 src/tmk_proform.pas:56
 msgid "Xuất hàng loạt (karaoke, ảnh, audio)"
 msgstr ""
 
@@ -658,7 +702,7 @@ msgstr ""
 msgid "Chuyển mọi file audio trong %s sang định dạng mới (kết quả ở thư mục con tMediaKit)."
 msgstr ""
 
-#: src/tmk_aud.pas:1731 src/tmk_aud.pas:2024
+#: src/tmk_aud.pas:1731 src/tmk_aud.pas:2038
 msgid "Định dạng"
 msgstr ""
 
@@ -678,167 +722,167 @@ msgstr ""
 msgid "Đang chuyển %d file → %s"
 msgstr ""
 
-#: src/tmk_aud.pas:1847
+#: src/tmk_aud.pas:1861
 msgid "Xong: %d file, lỗi %d. Kết quả ở %s"
 msgstr ""
 
-#: src/tmk_aud.pas:1861
+#: src/tmk_aud.pas:1875
 msgid "Tách theo khoảng lặng…"
 msgstr ""
 
-#: src/tmk_aud.pas:1866
+#: src/tmk_aud.pas:1880
 msgid "Tách theo file .cue…"
 msgstr ""
 
-#: src/tmk_aud.pas:1894 src/tmk_aud.pas:2013
+#: src/tmk_aud.pas:1908 src/tmk_aud.pas:2027
 msgid "Tách thành nhiều bài"
 msgstr ""
 
-#: src/tmk_aud.pas:1894
+#: src/tmk_aud.pas:1908
 msgid "Tìm điểm tách"
 msgstr ""
 
-#: src/tmk_aud.pas:1896
+#: src/tmk_aud.pas:1910
 msgid "Tìm các khoảng lặng giữa các bài để tách một bản ghi dài (buổi diễn, băng cassette, đĩa than…) thành từng bài. Điểm tách hiện trên dạng sóng để bạn xem và bỏ bớt trước khi xuất."
 msgstr ""
 
-#: src/tmk_aud.pas:1897
+#: src/tmk_aud.pas:1911
 msgid "Ngưỡng im lặng (dB)"
 msgstr ""
 
-#: src/tmk_aud.pas:1905
+#: src/tmk_aud.pas:1919
 msgid "Khoảng lặng tối thiểu (giây)"
 msgstr ""
 
-#: src/tmk_aud.pas:1913
+#: src/tmk_aud.pas:1927
 msgid "Bài ngắn nhất (giây)"
 msgstr ""
 
-#: src/tmk_aud.pas:1922
+#: src/tmk_aud.pas:1936
 msgid "Ngưỡng −60 … −30 dB (mặc định −40): bản thu có tiếng ồn nền thì tăng lên (VD −35). Khoảng lặng 0,5 … 5 giây (mặc định 2). Bài ngắn hơn mức \"bài ngắn nhất\" được gộp vào bài sau."
 msgstr ""
 
-#: src/tmk_aud.pas:1942 src/tmk_vid.pas:2806
+#: src/tmk_aud.pas:1956 src/tmk_vid.pas:2834
 msgid "Đang tìm khoảng lặng"
 msgstr ""
 
-#: src/tmk_aud.pas:1970
+#: src/tmk_aud.pas:1984
 msgid "Không tìm được khoảng lặng: "
 msgstr ""
 
-#: src/tmk_aud.pas:1975
+#: src/tmk_aud.pas:1989
 msgid "Không tìm thấy khoảng lặng nào đủ dài để tách. Thử tăng ngưỡng (VD −35 dB) hoặc giảm khoảng lặng tối thiểu."
 msgstr ""
 
-#: src/tmk_aud.pas:2013
+#: src/tmk_aud.pas:2027
 msgid "Tách theo file .cue"
 msgstr ""
 
-#: src/tmk_aud.pas:2013 src/tmk_vid.pas:821
+#: src/tmk_aud.pas:2027 src/tmk_vid.pas:823
 msgid "Xuất"
 msgstr ""
 
-#: src/tmk_aud.pas:2019
+#: src/tmk_aud.pas:2033
 msgid "File .cue có %d bài · nguồn: %s. Bỏ tích một bài để gộp nó vào bài trước."
 msgstr ""
 
-#: src/tmk_aud.pas:2022
+#: src/tmk_aud.pas:2036
 msgid "Tìm thấy %d điểm tách (vạch cam đánh số trên dạng sóng). Bỏ tích một bài để gộp nó vào bài trước."
 msgstr ""
 
-#: src/tmk_aud.pas:2032
+#: src/tmk_aud.pas:2046
 msgid "Thư mục lưu"
 msgstr ""
 
-#: src/tmk_aud.pas:2035
+#: src/tmk_aud.pas:2049
 msgid "Chọn…"
 msgstr ""
 
-#: src/tmk_aud.pas:2042
+#: src/tmk_aud.pas:2056
 msgid "các bài"
 msgstr ""
 
-#: src/tmk_aud.pas:2045
+#: src/tmk_aud.pas:2059
 msgid "Tên file"
 msgstr ""
 
-#: src/tmk_aud.pas:2051
+#: src/tmk_aud.pas:2065
 msgid "{nn} = số bài (01, 02…) · {n} = số bài (1, 2…) · {name} = tên bài trong file .cue, không có thì tên file gốc"
 msgstr ""
 
-#: src/tmk_aud.pas:2073
+#: src/tmk_aud.pas:2087
 msgid "Dò lại…"
 msgstr ""
 
-#: src/tmk_aud.pas:2101
+#: src/tmk_aud.pas:2115
 msgid "Chưa chọn thư mục lưu."
 msgstr ""
 
-#: src/tmk_aud.pas:2158
+#: src/tmk_aud.pas:2172
 msgid "Thư mục đã có %d file trùng tên. Ghi đè?"
 msgstr ""
 
-#: src/tmk_aud.pas:2158
+#: src/tmk_aud.pas:2172
 msgid "Ghi đè"
 msgstr ""
 
-#: src/tmk_aud.pas:2163
+#: src/tmk_aud.pas:2177
 msgid "Đang xuất %d bài → %s"
 msgstr ""
 
-#: src/tmk_aud.pas:2186
+#: src/tmk_aud.pas:2200
 msgid "Không tạo được thư mục: "
 msgstr ""
 
-#: src/tmk_aud.pas:2254
+#: src/tmk_aud.pas:2268
 msgid "Không xuất được: "
 msgstr ""
 
-#: src/tmk_aud.pas:2259
+#: src/tmk_aud.pas:2273
 msgid "Đã xuất %d / %d bài, lỗi %d: %s"
 msgstr ""
 
-#: src/tmk_aud.pas:2262 src/tmk_aud.pas:2263
+#: src/tmk_aud.pas:2276 src/tmk_aud.pas:2277
 msgid "Đã xuất %d bài + file .cue vào %s"
 msgstr ""
 
-#: src/tmk_aud.pas:2264
+#: src/tmk_aud.pas:2278
 msgid "Mở thư mục?"
 msgstr ""
 
-#: src/tmk_aud.pas:2264 src/tmk_kar.pas:1645 src/tmk_settings.pas:485 src/tmk_vid.pas:2178
+#: src/tmk_aud.pas:2278 src/tmk_kar.pas:1645 src/tmk_settings.pas:508 src/tmk_vid.pas:2206
 msgid "Mở thư mục"
 msgstr ""
 
-#: src/tmk_aud.pas:2288
+#: src/tmk_aud.pas:2302
 msgid "File CUE"
 msgstr ""
 
-#: src/tmk_aud.pas:2295
+#: src/tmk_aud.pas:2309
 msgid "File quá lớn"
 msgstr ""
 
-#: src/tmk_aud.pas:2305
+#: src/tmk_aud.pas:2319
 msgid "Không đọc được file: "
 msgstr ""
 
-#: src/tmk_aud.pas:2313
+#: src/tmk_aud.pas:2327
 msgid "File .cue không đúng định dạng: "
 msgstr ""
 
-#: src/tmk_aud.pas:2319
+#: src/tmk_aud.pas:2333
 msgid "File .cue này gồm nhiều file audio (mỗi bài một file) – các bài đã được tách sẵn."
 msgstr ""
 
-#: src/tmk_aud.pas:2348
+#: src/tmk_aud.pas:2362
 msgid "Không thấy file audio mà file .cue nhắc tới – chọn file audio."
 msgstr ""
 
-#: src/tmk_aud.pas:2349
+#: src/tmk_aud.pas:2363
 msgid "Audio"
 msgstr ""
 
-#: src/tmk_aud.pas:2376
+#: src/tmk_aud.pas:2390
 msgid "Mốc thời gian trong file .cue vượt quá độ dài file audio."
 msgstr ""
 
@@ -862,7 +906,7 @@ msgstr ""
 msgid "Không đọc được lời: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:70 src/tmk_cli.pas:209 src/tmk_cli.pas:445 src/tmk_kar.pas:980
+#: src/tmk_cli.pas:70 src/tmk_cli.pas:209 src/tmk_cli.pas:448 src/tmk_kar.pas:980
 msgid "Không ghi được: "
 msgstr ""
 
@@ -874,11 +918,11 @@ msgstr ""
 msgid "Gói không có file .cdg: %s"
 msgstr ""
 
-#: src/tmk_cli.pas:108 src/tmk_cli.pas:121 src/tmk_cli.pas:469 src/tmk_cli.pas:538
+#: src/tmk_cli.pas:108 src/tmk_cli.pas:121 src/tmk_cli.pas:472 src/tmk_cli.pas:541
 msgid "Chưa có ffmpeg."
 msgstr ""
 
-#: src/tmk_cli.pas:116 src/tmk_cli.pas:416
+#: src/tmk_cli.pas:116 src/tmk_cli.pas:419
 msgid "Không đọc được project: %s (%s)"
 msgstr ""
 
@@ -890,11 +934,11 @@ msgstr ""
 msgid "cấu hình lỗi / đặt sai chỗ – chạy --mcp-install để sửa"
 msgstr ""
 
-#: src/tmk_cli.pas:288 src/tmk_cli.pas:322 src/tmk_settings.pas:875 src/tmk_settings.pas:937
+#: src/tmk_cli.pas:288 src/tmk_cli.pas:322 src/tmk_settings.pas:898 src/tmk_settings.pas:960
 msgid "đã thêm"
 msgstr ""
 
-#: src/tmk_cli.pas:289 src/tmk_settings.pas:877
+#: src/tmk_cli.pas:289 src/tmk_settings.pas:900
 msgid "có trên máy – chưa thêm"
 msgstr ""
 
@@ -902,15 +946,11 @@ msgstr ""
 msgid "không thấy trên máy"
 msgstr ""
 
-#: src/tmk_cli.pas:322 src/tmk_settings.pas:937
-msgid "đã gỡ"
-msgstr ""
-
-#: src/tmk_cli.pas:322 src/tmk_view.pas:491
+#: src/tmk_cli.pas:322 src/tmk_view.pas:509
 msgid "lỗi"
 msgstr ""
 
-#: src/tmk_cli.pas:330 src/tmk_cli.pas:617
+#: src/tmk_cli.pas:330 src/tmk_cli.pas:663
 msgid "Lỗi: cần tên trợ lý AI hoặc all – xem --mcp-clients"
 msgstr ""
 
@@ -918,187 +958,199 @@ msgstr ""
 msgid "Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại để nhận máy chủ MCP."
 msgstr ""
 
-#: src/tmk_cli.pas:354
+#: src/tmk_cli.pas:355
 msgid "Cách dùng:"
 msgstr ""
 
-#: src/tmk_cli.pas:358
+#: src/tmk_cli.pas:359
 msgid "in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra"
 msgstr ""
 
-#: src/tmk_cli.pas:361
+#: src/tmk_cli.pas:362
 msgid "tìm / xóa vị trí GPS, ngày giờ, đời máy, tác giả trong ảnh, video, audio – ghi bản sạch, không nén lại"
 msgstr ""
 
-#: src/tmk_cli.pas:363
+#: src/tmk_cli.pas:364
 msgid "đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao"
 msgstr ""
 
-#: src/tmk_cli.pas:365
+#: src/tmk_cli.pas:366
 msgid "tạo project karaoke từ file lời (có thời gian) và file nhạc"
 msgstr ""
 
-#: src/tmk_cli.pas:367
+#: src/tmk_cli.pas:368
 msgid "dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg"
 msgstr ""
 
-#: src/tmk_cli.pas:368
+#: src/tmk_cli.pas:369
 msgid "--two-tracks: MP4 hai rãnh tiếng – Beat (mặc định) và Có lời, chọn rãnh trong trình phát"
 msgstr ""
 
-#: src/tmk_cli.pas:370
+#: src/tmk_cli.pas:371
 msgid "chuẩn hóa lời tiếng Việt: dựng sẵn chữ có dấu, dấu thanh kiểu mới (hòa, khỏe, thủy), gộp khoảng trắng"
 msgstr ""
 
-#: src/tmk_cli.pas:372
+#: src/tmk_cli.pas:373
 msgid "nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut thành project tVid"
 msgstr ""
 
-#: src/tmk_cli.pas:374
+#: src/tmk_cli.pas:375
 msgid "dựng project tVid (hoặc project nhập được) thành video MP4, GIF hoặc âm thanh MP3"
 msgstr ""
 
-#: src/tmk_cli.pas:376
+#: src/tmk_cli.pas:377
 msgid "in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)"
 msgstr ""
 
-#: src/tmk_cli.pas:378
+#: src/tmk_cli.pas:379
 msgid "ảnh tổng hợp khung hình: lưới khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải"
 msgstr ""
 
-#: src/tmk_cli.pas:380
+#: src/tmk_cli.pas:381
 msgid "khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)"
 msgstr ""
 
-#: src/tmk_cli.pas:382
+#: src/tmk_cli.pas:383
 msgid "tìm app tKit khác trên máy: đường dẫn, phiên bản, nơi tìm thấy (mã thoát 1 = chưa có)"
 msgstr ""
 
-#: src/tmk_cli.pas:384
+#: src/tmk_cli.pas:385
 msgid "máy chủ MCP qua stdio cho trợ lý AI (trợ lý AI tự chạy – không chạy tay); chỉ tạo file mới, không ghi đè, không xoá"
 msgstr ""
 
-#: src/tmk_cli.pas:386
+#: src/tmk_cli.pas:387
 msgid "liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio)"
 msgstr ""
 
-#: src/tmk_cli.pas:388
+#: src/tmk_cli.pas:389
 msgid "tự thêm tmediakit vào cấu hình trợ lý AI (sao lưu tệp cũ)"
 msgstr ""
 
-#: src/tmk_cli.pas:390
+#: src/tmk_cli.pas:391
 msgid "gỡ tmediakit khỏi cấu hình trợ lý AI"
 msgstr ""
 
-#: src/tmk_cli.pas:392
+#: src/tmk_cli.pas:393
 msgid "bật / tắt menu chuột phải tMediaKit trong Explorer (Windows, không cần quyền quản trị); --off tắt từng lệnh: 01open, 02tvid, 03tkar, 04taud, 05tpix, 06quick, 07info"
 msgstr ""
 
-#: src/tmk_cli.pas:394
+#: src/tmk_cli.pas:395
+msgid "kết nối / gỡ extension trình duyệt tKit tinsoftware (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox) – chỉ cho người dùng hiện tại"
+msgstr ""
+
+#: src/tmk_cli.pas:397
 msgid "in đoạn cấu hình mcpServers để dán vào trợ lý AI"
 msgstr ""
 
-#: src/tmk_cli.pas:396
+#: src/tmk_cli.pas:399
 msgid "Mở file bằng giao diện: tMediaKit <file> – app tự chọn đúng chế độ."
 msgstr ""
 
-#: src/tmk_cli.pas:408
+#: src/tmk_cli.pas:411
 msgid "Không nhập được project: %s (%s)"
 msgstr ""
 
-#: src/tmk_cli.pas:410
+#: src/tmk_cli.pas:413
 msgid "Không tìm thấy file nguồn:"
 msgstr ""
 
-#: src/tmk_cli.pas:448
+#: src/tmk_cli.pas:451
 msgid "%d clip, %d lớp phủ, %d âm thanh, %d chữ, dài %s giây → %s"
 msgstr ""
 
-#: src/tmk_cli.pas:464
+#: src/tmk_cli.pas:467
 msgid "Project chưa có clip nào (cần ít nhất một video hoặc ảnh)."
 msgstr ""
 
-#: src/tmk_cli.pas:477 src/tmk_proform.pas:396
+#: src/tmk_cli.pas:480 src/tmk_proform.pas:396
 msgid "%s là tính năng PRO."
 msgstr ""
 
-#: src/tmk_cli.pas:477 src/tmk_proform.pas:56 src/tmk_vid.pas:2133
+#: src/tmk_cli.pas:480 src/tmk_proform.pas:56 src/tmk_vid.pas:2161
 msgid "Xuất video 2K / 4K"
 msgstr ""
 
-#: src/tmk_cli.pas:521
+#: src/tmk_cli.pas:524
 msgid "%d clip, dài %s giây"
 msgstr ""
 
-#: src/tmk_cli.pas:533 src/tmk_vid.pas:2652 src/tmk_xtools.pas:519
+#: src/tmk_cli.pas:536 src/tmk_vid.pas:2680 src/tmk_xtools.pas:519
 msgid "Không tìm thấy file:"
 msgstr ""
 
-#: src/tmk_cli.pas:610
+#: src/tmk_cli.pas:612
+msgid "không có"
+msgstr ""
+
+#: src/tmk_cli.pas:612
+msgid "chưa kết nối"
+msgstr ""
+
+#: src/tmk_cli.pas:656
 msgid "Dán vào cấu hình MCP của trợ lý AI: Claude Desktop – claude_desktop_config.json (Settings › Developer › Edit Config);"
 msgstr ""
 
-#: src/tmk_cli.pas:611
+#: src/tmk_cli.pas:657
 msgid "Claude Code – lệnh: claude mcp add --scope user tmediakit -- \"<đường dẫn cli>\" --mcp; VS Code – .vscode/mcp.json (\"servers\")."
 msgstr ""
 
-#: src/tmk_cli.pas:628
+#: src/tmk_cli.pas:674
 msgid "Menu chuột phải chỉ có trên Windows."
 msgstr ""
 
-#: src/tmk_cli.pas:633
+#: src/tmk_cli.pas:679
 msgid "Cần on hoặc off sau --explorer-menu."
 msgstr ""
 
-#: src/tmk_cli.pas:639
+#: src/tmk_cli.pas:685
 msgid "Đã gỡ menu chuột phải tMediaKit."
 msgstr ""
 
-#: src/tmk_cli.pas:647 src/tmk_settings.pas:992
+#: src/tmk_cli.pas:693 src/tmk_settings.pas:1015
 msgid "Không ghi được menu chuột phải vào registry."
 msgstr ""
 
-#: src/tmk_cli.pas:650
+#: src/tmk_cli.pas:696
 msgid "Đã thêm menu chuột phải \"%s\"."
 msgstr ""
 
-#: src/tmk_cli.pas:661
+#: src/tmk_cli.pas:709
 msgid "Thiếu khoá app sau --find-app."
 msgstr ""
 
-#: src/tmk_cli.pas:672
+#: src/tmk_cli.pas:720
 msgid "Thiếu đường dẫn file sau --detect."
 msgstr ""
 
-#: src/tmk_cli.pas:688 src/tmk_cli.pas:714
+#: src/tmk_cli.pas:736 src/tmk_cli.pas:762
 msgid "Cần 2 tham số: file lời nguồn và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:697
+#: src/tmk_cli.pas:745
 msgid "Cần 3 tham số: file lời, file nhạc, file project."
 msgstr ""
 
-#: src/tmk_cli.pas:702 src/tmk_cli.pas:723 src/tmk_cli.pas:780
+#: src/tmk_cli.pas:750 src/tmk_cli.pas:771 src/tmk_cli.pas:828
 msgid "Cần 2 tham số: file project và file kết quả."
 msgstr ""
 
-#: src/tmk_cli.pas:735
+#: src/tmk_cli.pas:783
 msgid "Thiếu đường dẫn file."
 msgstr ""
 
-#: src/tmk_cli.pas:742
+#: src/tmk_cli.pas:790
 msgid "Không thấy dữ liệu riêng tư đáng chú ý."
 msgstr ""
 
-#: src/tmk_cli.pas:768
+#: src/tmk_cli.pas:816
 msgid "Thiếu đường dẫn video sau --contact-sheet."
 msgstr ""
 
-#: src/tmk_cli.pas:787
+#: src/tmk_cli.pas:835
 msgid "Không hiểu tham số: %s (xem --help)"
 msgstr ""
 
-#: src/tmk_guideform.pas:644 src/tmk_guideform.pas:988 src/tmk_settings.pas:851
+#: src/tmk_guideform.pas:644 src/tmk_guideform.pas:988 src/tmk_settings.pas:874
 msgid "Sao chép"
 msgstr ""
 
@@ -1150,11 +1202,11 @@ msgstr ""
 msgid "Công cụ lời"
 msgstr ""
 
-#: src/tmk_kar.pas:160 src/tmk_vid.pas:800
+#: src/tmk_kar.pas:160 src/tmk_vid.pas:802
 msgid "Mở project"
 msgstr ""
 
-#: src/tmk_kar.pas:161 src/tmk_vid.pas:801
+#: src/tmk_kar.pas:161 src/tmk_vid.pas:803
 msgid "Lưu project (Ctrl+S)"
 msgstr ""
 
@@ -1174,7 +1226,7 @@ msgstr ""
 msgid "Muộn hơn 0,1 s"
 msgstr ""
 
-#: src/tmk_kar.pas:170 src/tmk_vid.pas:820
+#: src/tmk_kar.pas:170 src/tmk_vid.pas:822
 msgid "Xem thử"
 msgstr ""
 
@@ -1246,7 +1298,7 @@ msgstr ""
 msgid "Nghe lặp"
 msgstr ""
 
-#: src/tmk_kar.pas:368 src/tmk_ui.pas:176 src/tmk_view.pas:196
+#: src/tmk_kar.pas:368 src/tmk_ui.pas:176 src/tmk_view.pas:198
 msgid "Dừng"
 msgstr ""
 
@@ -1310,7 +1362,7 @@ msgstr ""
 msgid "Không thấy file nhạc cùng tên cạnh file .cdg. Chọn file nhạc của bài (MP3…)."
 msgstr ""
 
-#: src/tmk_kar.pas:864 src/tmk_vid.pas:2063
+#: src/tmk_kar.pas:864 src/tmk_vid.pas:2091
 msgid "Nhạc"
 msgstr ""
 
@@ -1326,7 +1378,7 @@ msgstr ""
 msgid "Đang chuyển CD+G sang MP4"
 msgstr ""
 
-#: src/tmk_kar.pas:885 src/tmk_kar.pas:1645 src/tmk_vid.pas:2178
+#: src/tmk_kar.pas:885 src/tmk_kar.pas:1645 src/tmk_vid.pas:2206
 msgid "Đã xuất: "
 msgstr ""
 
@@ -1342,11 +1394,11 @@ msgstr ""
 msgid "Project karaoke"
 msgstr ""
 
-#: src/tmk_kar.pas:934 src/tmk_vid.pas:1571
+#: src/tmk_kar.pas:934 src/tmk_vid.pas:1599
 msgid "Không mở được project: "
 msgstr ""
 
-#: src/tmk_kar.pas:977 src/tmk_vid.pas:1627
+#: src/tmk_kar.pas:977 src/tmk_vid.pas:1655
 msgid "Đã lưu project: "
 msgstr ""
 
@@ -1366,11 +1418,11 @@ msgstr ""
 msgid "Đang nghe bài hát và canh lời (có thể mất vài phút)"
 msgstr ""
 
-#: src/tmk_kar.pas:1058 src/tmk_vid.pas:2011 src/tmk_vid.pas:2853
+#: src/tmk_kar.pas:1058 src/tmk_vid.pas:2039 src/tmk_vid.pas:2881
 msgid "Không tách được tiếng: "
 msgstr ""
 
-#: src/tmk_kar.pas:1065 src/tmk_vid.pas:2016 src/tmk_vid.pas:2029 src/tmk_vid.pas:2861
+#: src/tmk_kar.pas:1065 src/tmk_vid.pas:2044 src/tmk_vid.pas:2057 src/tmk_vid.pas:2889
 msgid "whisper.cpp lỗi: "
 msgstr ""
 
@@ -1402,7 +1454,7 @@ msgstr ""
 msgid "Đang canh: gõ Space khi bắt đầu câu %d / %d. Esc để dừng."
 msgstr ""
 
-#: src/tmk_kar.pas:1249 src/tmk_vid.pas:2314
+#: src/tmk_kar.pas:1249 src/tmk_vid.pas:2342
 msgid "Không còn gì để hoàn tác."
 msgstr ""
 
@@ -1546,7 +1598,7 @@ msgstr ""
 msgid "Đang dựng bản xem thử 20 giây"
 msgstr ""
 
-#: src/tmk_kar.pas:1602 src/tmk_vid.pas:2119
+#: src/tmk_kar.pas:1602 src/tmk_vid.pas:2147
 msgid "Không dựng được bản xem thử: "
 msgstr ""
 
@@ -1562,11 +1614,11 @@ msgstr ""
 msgid "Đang xuất video karaoke"
 msgstr ""
 
-#: src/tmk_kar.pas:1642 src/tmk_vid.pas:2175
+#: src/tmk_kar.pas:1642 src/tmk_vid.pas:2203
 msgid "Không xuất được video: "
 msgstr ""
 
-#: src/tmk_kar.pas:1645 src/tmk_vid.pas:2178 src/tmk_vid.pas:3083
+#: src/tmk_kar.pas:1645 src/tmk_vid.pas:2206 src/tmk_vid.pas:3111
 msgid "Mở thư mục chứa file?"
 msgstr ""
 
@@ -1594,27 +1646,27 @@ msgstr ""
 msgid "Lời thường"
 msgstr ""
 
-#: src/tmk_kar.pas:1709
+#: src/tmk_kar.pas:1708
 msgid "Đã lưu lời: "
 msgstr ""
 
-#: src/tmk_kar.pas:1731
+#: src/tmk_kar.pas:1730
 msgid "Chọn thư mục chứa các project karaoke (.tmkk)"
 msgstr ""
 
-#: src/tmk_kar.pas:1749
+#: src/tmk_kar.pas:1748
 msgid "Thư mục không có project karaoke (.tmkk). Lưu project cho từng bài trước (nút Lưu project)."
 msgstr ""
 
-#: src/tmk_kar.pas:1755
+#: src/tmk_kar.pas:1754
 msgid "Đang xuất %d video karaoke"
 msgstr ""
 
-#: src/tmk_kar.pas:1795
+#: src/tmk_kar.pas:1794
 msgid "Xong %d video, lỗi %d:"
 msgstr ""
 
-#: src/tmk_kar.pas:1797
+#: src/tmk_kar.pas:1796
 msgid "Xong %d video karaoke (cạnh từng file project)."
 msgstr ""
 
@@ -1638,11 +1690,11 @@ msgstr ""
 msgid "Chọn một câu đã canh trong danh sách để chỉnh thời gian từng chữ."
 msgstr ""
 
-#: src/tmk_karproj.pas:403 src/tmk_karproj.pas:408
+#: src/tmk_karproj.pas:398 src/tmk_karproj.pas:403
 msgid "Beat"
 msgstr ""
 
-#: src/tmk_karproj.pas:404 src/tmk_karproj.pas:409
+#: src/tmk_karproj.pas:399 src/tmk_karproj.pas:404
 msgid "Có lời"
 msgstr ""
 
@@ -1674,7 +1726,7 @@ msgstr ""
 msgid "Chọn thư mục khác…"
 msgstr ""
 
-#: src/tmk_kitlink.pas:205 src/tmk_kitlink.pas:227 src/tmk_vid.pas:1911 src/tmk_vid.pas:1962
+#: src/tmk_kitlink.pas:205 src/tmk_kitlink.pas:227 src/tmk_vid.pas:1939 src/tmk_vid.pas:1990
 msgid "Huỷ"
 msgstr ""
 
@@ -1698,15 +1750,15 @@ msgstr ""
 msgid "Cài thẳng vào đây"
 msgstr ""
 
-#: src/tmk_kitlink.pas:255 src/tmk_kitlink.pas:260 src/tmk_main.pas:1659 src/tmk_main.pas:1664
+#: src/tmk_kitlink.pas:255 src/tmk_kitlink.pas:260 src/tmk_main.pas:1661 src/tmk_main.pas:1666
 msgid "Di chuyển %s"
 msgstr ""
 
-#: src/tmk_kitlink.pas:261 src/tmk_main.pas:1665
+#: src/tmk_kitlink.pas:261 src/tmk_main.pas:1667
 msgid "Từ: %s"
 msgstr ""
 
-#: src/tmk_kitlink.pas:261 src/tmk_main.pas:1665
+#: src/tmk_kitlink.pas:261 src/tmk_main.pas:1667
 msgid "Tới: %s"
 msgstr ""
 
@@ -1714,7 +1766,7 @@ msgstr ""
 msgid "Chép cả thư mục (giữ cấu hình), kiểm tra đủ tệp rồi mới xoá chỗ cũ; sửa lối tắt Desktop / Start menu. Lần mở đầu ở chỗ mới, app đó tự sửa menu Explorer, lịch chạy, trợ lý AI."
 msgstr ""
 
-#: src/tmk_kitlink.pas:278 src/tmk_main.pas:1676
+#: src/tmk_kitlink.pas:278 src/tmk_main.pas:1678
 msgid "Không chuyển được %s: %s"
 msgstr ""
 
@@ -1814,175 +1866,175 @@ msgstr ""
 msgid "Kích hoạt: Cài đặt › Bản quyền & cập nhật › Kích hoạt Pro."
 msgstr ""
 
-#: src/tmk_main.pas:658 src/tmk_settings.pas:377
+#: src/tmk_main.pas:659 src/tmk_settings.pas:389
 msgid "Cỡ chữ & giao diện"
 msgstr ""
 
-#: src/tmk_main.pas:659 src/tmk_settings.pas:1213
+#: src/tmk_main.pas:660 src/tmk_settings.pas:1236
 msgid "Hướng dẫn sử dụng (F1)"
 msgstr ""
 
-#: src/tmk_main.pas:660
+#: src/tmk_main.pas:661
 msgid "Giới thiệu, kiểm tra bản mới, phím tắt"
 msgstr ""
 
-#: src/tmk_main.pas:661
+#: src/tmk_main.pas:662
 msgid "Cài đặt (Ctrl+,)"
 msgstr ""
 
-#: src/tmk_main.pas:671 src/tmk_settings.pas:369
+#: src/tmk_main.pas:672 src/tmk_settings.pas:381
 msgid "Theo hệ thống"
 msgstr ""
 
-#: src/tmk_main.pas:694
+#: src/tmk_main.pas:695
 msgid "Giới thiệu %s"
 msgstr ""
 
-#: src/tmk_main.pas:722
+#: src/tmk_main.pas:723
 msgid "Kéo thả file vào cửa sổ để mở đúng chế độ"
 msgstr ""
 
-#: src/tmk_main.pas:725
+#: src/tmk_main.pas:726
 msgid "Tải, ghi live, xử lý & đăng video tự động"
 msgstr ""
 
-#: src/tmk_main.pas:726
+#: src/tmk_main.pas:727
 msgid "Dung lượng & phân quyền thư mục"
 msgstr ""
 
-#: src/tmk_main.pas:727
+#: src/tmk_main.pas:728
 msgid "Quét mạng & kiểm kê thiết bị cho IT"
 msgstr ""
 
-#: src/tmk_main.pas:728
+#: src/tmk_main.pas:729
 msgid "Dọn rác máy tính, rác AI & ứng dụng an toàn"
 msgstr ""
 
-#: src/tmk_main.pas:744
+#: src/tmk_main.pas:745
 msgid "Bạn muốn làm gì?"
 msgstr ""
 
-#: src/tmk_main.pas:761
+#: src/tmk_main.pas:762
 msgid "Hoặc kéo thả video, nhạc, ảnh, file karaoke hay project vào cửa sổ – tMediaKit tự mở đúng chế độ."
 msgstr ""
 
-#: src/tmk_main.pas:768
+#: src/tmk_main.pas:769
 msgid "Mở gần đây"
 msgstr ""
 
-#: src/tmk_main.pas:776
+#: src/tmk_main.pas:777
 msgid "Xóa danh sách"
 msgstr ""
 
-#: src/tmk_main.pas:990
+#: src/tmk_main.pas:991
 msgid "Chưa nhận ra loại file: %s"
 msgstr ""
 
-#: src/tmk_main.pas:1006
+#: src/tmk_main.pas:1007
 msgid "Đã mở bằng %s. Các file không hợp chế độ này được bỏ qua:"
 msgstr ""
 
-#: src/tmk_main.pas:1323 src/tmk_settings.pas:708
+#: src/tmk_main.pas:1325 src/tmk_settings.pas:731
 msgid "Mở lại tMediaKit ngay để áp dụng?"
 msgstr ""
 
-#: src/tmk_main.pas:1323
+#: src/tmk_main.pas:1325
 msgid "Mở lại ngay"
 msgstr ""
 
-#: src/tmk_main.pas:1415
+#: src/tmk_main.pas:1417
 msgid "Có lỗi xảy ra: "
 msgstr ""
 
-#: src/tmk_main.pas:1416
+#: src/tmk_main.pas:1418
 msgid "Chi tiết đã ghi vào: "
 msgstr ""
 
-#: src/tmk_main.pas:1416
+#: src/tmk_main.pas:1418
 msgid "Gửi file này cho tinsoftware để sửa nhanh."
 msgstr ""
 
-#: src/tmk_main.pas:1490 src/tmk_main.pas:1492
+#: src/tmk_main.pas:1492 src/tmk_main.pas:1494
 msgid "Không kiểm tra được bản mới: "
 msgstr ""
 
-#: src/tmk_main.pas:1498
+#: src/tmk_main.pas:1500
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr ""
 
-#: src/tmk_main.pas:1514
+#: src/tmk_main.pas:1516
 msgid "Không tải được bản cập nhật: "
 msgstr ""
 
-#: src/tmk_main.pas:1560
+#: src/tmk_main.pas:1562
 msgid "Đang tải bản %s…"
 msgstr ""
 
-#: src/tmk_main.pas:1578
+#: src/tmk_main.pas:1580
 msgid "Khởi động lại để cập nhật"
 msgstr ""
 
-#: src/tmk_main.pas:1579
+#: src/tmk_main.pas:1581
 msgid "Đã tải bản %s – bấm để khởi động lại và dùng bản mới (đang dùng %s)."
 msgstr ""
 
-#: src/tmk_main.pas:1585
+#: src/tmk_main.pas:1587
 msgid "Đang tải %s…"
 msgstr ""
 
-#: src/tmk_main.pas:1586
+#: src/tmk_main.pas:1588
 msgid "Đang tải bản %s ở nền (đang dùng %s)."
 msgstr ""
 
-#: src/tmk_main.pas:1595
+#: src/tmk_main.pas:1597
 msgid "Đang dùng bản mới nhất (%s) · kiểm tra lúc %s – bấm để xem Giới thiệu."
 msgstr ""
 
-#: src/tmk_main.pas:1601
+#: src/tmk_main.pas:1603
 msgid "Có bản %s"
 msgstr ""
 
-#: src/tmk_main.pas:1603
+#: src/tmk_main.pas:1605
 msgid "Có bản mới %s (đang dùng %s) – bấm để xem có gì mới và cập nhật."
 msgstr ""
 
-#: src/tmk_main.pas:1609
+#: src/tmk_main.pas:1611
 msgid "%s · đã cũ"
 msgstr ""
 
-#: src/tmk_main.pas:1610
+#: src/tmk_main.pas:1612
 msgid "Bấm để cập nhật."
 msgstr ""
 
-#: src/tmk_main.pas:1617
+#: src/tmk_main.pas:1619
 msgid "Phiên bản %s · chưa kiểm tra bản mới – bấm để kiểm tra ngay."
 msgstr ""
 
-#: src/tmk_main.pas:1655
+#: src/tmk_main.pas:1657
 msgid "Đang có việc chạy nền – đợi xong rồi di chuyển."
 msgstr ""
 
-#: src/tmk_main.pas:1666
+#: src/tmk_main.pas:1668
 msgid "App sẽ chép cả thư mục cài sang chỗ mới, mở lại ở đó rồi xoá chỗ cũ. Lối tắt Desktop / Start menu được sửa theo."
 msgstr ""
 
-#: src/tmk_main.pas:1697
+#: src/tmk_main.pas:1699
 msgid "Đã chép sang %s nhưng không mở được app ở đó: %s"
 msgstr ""
 
-#: src/tmk_main.pas:1719
+#: src/tmk_main.pas:1721
 msgid "Đã chuyển %s từ %s tới %s."
 msgstr ""
 
-#: src/tmk_main.pas:1721
+#: src/tmk_main.pas:1723
 msgid "Đã sửa lối tắt Desktop / Start menu. Danh sách Mở gần đây và cấu hình được giữ nguyên."
 msgstr ""
 
-#: src/tmk_main.pas:1731
+#: src/tmk_main.pas:1733
 msgid "Đã tải bản mới – bản cập nhật sẽ được cài khi bạn bấm lại nút Có bản mới."
 msgstr ""
 
-#: src/tmk_main.pas:1737
+#: src/tmk_main.pas:1739
 msgid "Không cài được bản cập nhật: "
 msgstr ""
 
@@ -1998,19 +2050,19 @@ msgstr ""
 msgid "(đã sửa lỗi tệp có hai khối { })"
 msgstr ""
 
-#: src/tmk_media.pas:281
+#: src/tmk_media.pas:309
 msgid "Không lấy được khung hình."
 msgstr ""
 
-#: src/tmk_media.pas:364
+#: src/tmk_media.pas:392
 msgid "Chưa có ffplay (đi kèm ffmpeg) để phát thử."
 msgstr ""
 
-#: src/tmk_media.pas:552
+#: src/tmk_media.pas:608
 msgid "Đã dừng."
 msgstr ""
 
-#: src/tmk_media.pas:597 src/tmk_vid.pas:3049
+#: src/tmk_media.pas:653 src/tmk_vid.pas:3077
 msgid "Không đọc được hình của video này."
 msgstr ""
 
@@ -2046,7 +2098,71 @@ msgstr ""
 msgid "Mở ảnh tức thì, cắt, xoay, chỉnh màu, bộ lọc, viền, đổi định dạng và kích thước hàng loạt."
 msgstr ""
 
-#: src/tmk_pix.pas:207 src/tmk_vid.pas:3017
+#: src/tmk_nativehost.pas:194
+msgid "Không thấy bản giao diện tMediaKit trên máy này (tMediaKit.exe cạnh tMediaKit-cli.exe)."
+msgstr ""
+
+#: src/tmk_nativehost.pas:201
+msgid "Không mở được tMediaKit."
+msgstr ""
+
+#: src/tmk_nativehost.pas:222
+msgid "Chưa có đường dẫn tệp media."
+msgstr ""
+
+#: src/tmk_nativehost.pas:224
+msgid "\"%s\" không phải đường dẫn tệp trên máy (C:\\…, \\\\máy\\chia sẻ\\… hoặc file:///…)."
+msgstr ""
+
+#: src/tmk_nativehost.pas:239
+msgid "%s là thư mục – chọn một tệp video, nhạc, lời karaoke hoặc ảnh."
+msgstr ""
+
+#: src/tmk_nativehost.pas:245
+msgid "Không thấy tệp %s (đã xoá, ổ / máy chủ chưa kết nối hoặc không có quyền)."
+msgstr ""
+
+#: src/tmk_nativehost.pas:251
+msgid "tMediaKit không mở được loại tệp này (%s)."
+msgstr ""
+
+#: src/tmk_nativehost.pas:263
+msgid "Đã mở trong tMediaKit"
+msgstr ""
+
+#: src/tmk_nativehost.pas:264
+msgid "Tệp"
+msgstr ""
+
+#: src/tmk_nativehost.pas:265
+msgid "Chế độ"
+msgstr ""
+
+#: src/tmk_nativehost.pas:266
+msgid "tMediaKit đang chạy thì tệp mở trong cửa sổ đang mở. Mọi chỉnh sửa / xuất làm trong cửa sổ tMediaKit – tệp gốc không bị sửa."
+msgstr ""
+
+#: src/tmk_nativehost.pas:279
+msgid "Đã mở tMediaKit"
+msgstr ""
+
+#: src/tmk_nativehost.pas:295
+msgid "Mở gần đây: %s · %s"
+msgstr ""
+
+#: src/tmk_nativehost.pas:297
+msgid "Chưa mở tệp nào gần đây."
+msgstr ""
+
+#: src/tmk_nativehost.pas:313
+msgid "Mở trong tMediaKit"
+msgstr ""
+
+#: src/tmk_nativehost.pas:314
+msgid "Mở tMediaKit"
+msgstr ""
+
+#: src/tmk_pix.pas:207 src/tmk_vid.pas:3045
 msgid "Mở ảnh"
 msgstr ""
 
@@ -2062,7 +2178,7 @@ msgstr ""
 msgid "Lưu bản sao"
 msgstr ""
 
-#: src/tmk_pix.pas:212 src/tmk_pix.pas:786
+#: src/tmk_pix.pas:212 src/tmk_pix.pas:787
 msgid "Lưu đè"
 msgstr ""
 
@@ -2082,7 +2198,7 @@ msgstr ""
 msgid "Phải"
 msgstr ""
 
-#: src/tmk_pix.pas:291 src/tmk_vid.pas:986
+#: src/tmk_pix.pas:291 src/tmk_vid.pas:994
 msgid "Lật ngang"
 msgstr ""
 
@@ -2102,7 +2218,7 @@ msgstr ""
 msgid "Độ sáng"
 msgstr ""
 
-#: src/tmk_pix.pas:310 src/tmk_vid.pas:983
+#: src/tmk_pix.pas:310 src/tmk_vid.pas:991
 msgid "Tương phản"
 msgstr ""
 
@@ -2122,7 +2238,7 @@ msgstr ""
 msgid "Bộ lọc màu"
 msgstr ""
 
-#: src/tmk_pix.pas:328 src/tmk_pix.pas:352 src/tmk_vid.pas:968 src/tmk_vid.pas:995
+#: src/tmk_pix.pas:328 src/tmk_pix.pas:352 src/tmk_vid.pas:976 src/tmk_vid.pas:1003
 msgid "Không"
 msgstr ""
 
@@ -2202,55 +2318,55 @@ msgstr ""
 msgid "Không lưu được ảnh: "
 msgstr ""
 
-#: src/tmk_pix.pas:724
+#: src/tmk_pix.pas:725
 msgid "Không thay được file gốc: "
 msgstr ""
 
-#: src/tmk_pix.pas:771
+#: src/tmk_pix.pas:772
 msgid "Ảnh chưa có chỉnh sửa nào."
 msgstr ""
 
-#: src/tmk_pix.pas:782
+#: src/tmk_pix.pas:783
 msgid "Không lưu đè được ảnh %s – dùng Lưu bản sao (JPG / PNG / WebP / AVIF)."
 msgstr ""
 
-#: src/tmk_pix.pas:785
+#: src/tmk_pix.pas:786
 msgid "Ghi đè ảnh gốc %s? Không hoàn tác được."
 msgstr ""
 
-#: src/tmk_pix.pas:786
+#: src/tmk_pix.pas:787
 msgid "Thông tin ảnh (EXIF: ngày chụp, vị trí) có thể không được giữ."
 msgstr ""
 
-#: src/tmk_pix.pas:809
+#: src/tmk_pix.pas:810
 msgid "Chọn thư mục ảnh cần xử lý"
 msgstr ""
 
-#: src/tmk_pix.pas:819
+#: src/tmk_pix.pas:820
 msgid "Xử lý hàng loạt"
 msgstr ""
 
-#: src/tmk_pix.pas:820
+#: src/tmk_pix.pas:821
 msgid "Định dạng kết quả (jpg, png, webp, avif). Chỉnh sửa đang chọn (xoay, cắt, màu, kích thước) áp cho mọi ảnh:"
 msgstr ""
 
-#: src/tmk_pix.pas:825
+#: src/tmk_pix.pas:826
 msgid "Định dạng chưa hỗ trợ: "
 msgstr ""
 
-#: src/tmk_pix.pas:840
+#: src/tmk_pix.pas:841
 msgid "Thư mục không có ảnh."
 msgstr ""
 
-#: src/tmk_pix.pas:848
+#: src/tmk_pix.pas:849
 msgid "Đang xử lý %d ảnh → %s"
 msgstr ""
 
-#: src/tmk_pix.pas:906
+#: src/tmk_pix.pas:907
 msgid "Xong: %d ảnh, lỗi %d. Kết quả ở %s"
 msgstr ""
 
-#: src/tmk_pix.pas:907
+#: src/tmk_pix.pas:908
 msgid "Hàng loạt: %d xong, %d lỗi"
 msgstr ""
 
@@ -2322,7 +2438,7 @@ msgstr ""
 msgid "File kết quả phải khác file gốc."
 msgstr ""
 
-#: src/tmk_proform.pas:117 src/tmk_proform.pas:131 src/tmk_settings.pas:1156
+#: src/tmk_proform.pas:117 src/tmk_proform.pas:131 src/tmk_settings.pas:1179
 msgid "Kích hoạt Pro"
 msgstr ""
 
@@ -2366,7 +2482,7 @@ msgstr ""
 msgid "Chép link trang kích hoạt"
 msgstr ""
 
-#: src/tmk_proform.pas:214 src/tmk_settings.pas:459
+#: src/tmk_proform.pas:214 src/tmk_settings.pas:482
 msgid "Tính năng PRO:"
 msgstr ""
 
@@ -2442,388 +2558,420 @@ msgstr ""
 msgid "Đã gỡ mã kích hoạt."
 msgstr ""
 
-#: src/tmk_proform.pas:397 src/tmk_settings.pas:456
+#: src/tmk_proform.pas:397 src/tmk_settings.pas:479
 msgid "Kích hoạt Pro…"
 msgstr ""
 
-#: src/tmk_settings.pas:353 src/tmk_settings.pas:353
+#: src/tmk_settings.pas:365 src/tmk_settings.pas:365
 msgid "Cài đặt"
 msgstr ""
 
-#: src/tmk_settings.pas:367
+#: src/tmk_settings.pas:379
 msgid "Chung"
 msgstr ""
 
-#: src/tmk_settings.pas:368
+#: src/tmk_settings.pas:380
 msgid "Ngôn ngữ & giao diện"
 msgstr ""
 
-#: src/tmk_settings.pas:369
+#: src/tmk_settings.pas:381
 msgid "Ngôn ngữ"
 msgstr ""
 
-#: src/tmk_settings.pas:385
+#: src/tmk_settings.pas:397
 msgid "Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng."
 msgstr ""
 
-#: src/tmk_settings.pas:386
+#: src/tmk_settings.pas:398
 msgid "Hiện ô giới thiệu app tinsoftware ở thanh trạng thái"
 msgstr ""
 
-#: src/tmk_settings.pas:389
+#: src/tmk_settings.pas:401
 msgid "Dữ liệu"
 msgstr ""
 
-#: src/tmk_settings.pas:390 src/tmk_settings.pas:1221
+#: src/tmk_settings.pas:402 src/tmk_settings.pas:1244
 msgid "Dữ liệu lưu tại: "
 msgstr ""
 
-#: src/tmk_settings.pas:390 src/tmk_settings.pas:1221
+#: src/tmk_settings.pas:402 src/tmk_settings.pas:1244
 msgid "  (portable – cạnh file exe)"
 msgstr ""
 
-#: src/tmk_settings.pas:391
+#: src/tmk_settings.pas:403
 msgid "Mở thư mục dữ liệu"
 msgstr ""
 
-#: src/tmk_settings.pas:396
+#: src/tmk_settings.pas:408
 msgid "Dọn file tạm"
 msgstr ""
 
-#: src/tmk_settings.pas:401
+#: src/tmk_settings.pas:413
 msgid "Công cụ"
 msgstr ""
 
-#: src/tmk_settings.pas:402
+#: src/tmk_settings.pas:414
 msgid "Công cụ xử lý (tự tải khi cần)"
 msgstr ""
 
-#: src/tmk_settings.pas:403
+#: src/tmk_settings.pas:415
 msgid "tMediaKit dùng các công cụ mã nguồn mở chạy ngay trên máy. App tự tải ffmpeg, whisper.cpp, FluidSynth lần đầu cần dùng."
 msgstr ""
 
-#: src/tmk_settings.pas:408
+#: src/tmk_settings.pas:420
 msgid "Mở thư mục công cụ"
 msgstr ""
 
-#: src/tmk_settings.pas:410
+#: src/tmk_settings.pas:422
 msgid "Tách giọng bằng AI dùng Demucs (cài bằng Python: pip install demucs). Không có Demucs thì tKar khử giọng bằng bộ lọc."
 msgstr ""
 
-#: src/tmk_settings.pas:451
-msgid "Bản quyền & cập nhật"
-msgstr ""
-
-#: src/tmk_settings.pas:452
-msgid "Bản quyền Pro"
-msgstr ""
-
-#: src/tmk_settings.pas:457
-msgid "Mua bản quyền"
-msgstr ""
-
-#: src/tmk_settings.pas:460
-msgid "Máy không có Internet: Kích hoạt Pro hiện \"Mã máy này\" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác."
+#: src/tmk_settings.pas:461
+msgid "Trình duyệt – extension tKit tinsoftware"
 msgstr ""
 
 #: src/tmk_settings.pas:462
-msgid "Cập nhật tMediaKit"
+msgid "Kết nối để extension tKit tinsoftware (Chrome, Edge, Brave, Cốc Cốc, Firefox) gọi được tMediaKit trên máy này."
 msgstr ""
 
 #: src/tmk_settings.pas:463
-msgid "Tự kiểm tra bản mới khi mở app (tối đa 1 lần / ngày)"
+msgid "Chuột phải lên đường dẫn tệp video / nhạc / ảnh (C:\\…, \\\\máy\\…, file:///…) › Mở trong tMediaKit – app tự chọn đúng chế độ; popup mở thẳng tVid, tKar, tAud, tPix."
+msgstr ""
+
+#: src/tmk_settings.pas:464
+msgid "Không mở cổng mạng; extension không đọc lịch sử duyệt web, không tải tệp lên."
 msgstr ""
 
 #: src/tmk_settings.pas:466
+msgid "Kết nối trình duyệt"
+msgstr ""
+
+#: src/tmk_settings.pas:468
+msgid "Gỡ kết nối"
+msgstr ""
+
+#: src/tmk_settings.pas:474
+msgid "Bản quyền & cập nhật"
+msgstr ""
+
+#: src/tmk_settings.pas:475
+msgid "Bản quyền Pro"
+msgstr ""
+
+#: src/tmk_settings.pas:480
+msgid "Mua bản quyền"
+msgstr ""
+
+#: src/tmk_settings.pas:483
+msgid "Máy không có Internet: Kích hoạt Pro hiện \"Mã máy này\" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác."
+msgstr ""
+
+#: src/tmk_settings.pas:485
+msgid "Cập nhật tMediaKit"
+msgstr ""
+
+#: src/tmk_settings.pas:486
+msgid "Tự kiểm tra bản mới khi mở app (tối đa 1 lần / ngày)"
+msgstr ""
+
+#: src/tmk_settings.pas:489
 msgid "Đang dùng bản %s. Bản mới lấy từ trang phát hành chính thức (GitHub Releases), có kiểm tra mã SHA-256 trước khi cài."
 msgstr ""
 
-#: src/tmk_settings.pas:468 src/tmk_settings.pas:1155
+#: src/tmk_settings.pas:491 src/tmk_settings.pas:1178
 msgid "Kiểm tra bản mới"
 msgstr ""
 
-#: src/tmk_settings.pas:470
+#: src/tmk_settings.pas:493
 msgid "Dọn dẹp bản cũ"
 msgstr ""
 
-#: src/tmk_settings.pas:481
+#: src/tmk_settings.pas:504
 msgid "Thư mục cài"
 msgstr ""
 
-#: src/tmk_settings.pas:488
+#: src/tmk_settings.pas:511
 msgid "Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu."
 msgstr ""
 
-#: src/tmk_settings.pas:493
+#: src/tmk_settings.pas:516
 msgid "Trợ lý AI (MCP)"
 msgstr ""
 
-#: src/tmk_settings.pas:494
+#: src/tmk_settings.pas:517
 msgid "Kết nối trợ lý AI"
 msgstr ""
 
-#: src/tmk_settings.pas:495
+#: src/tmk_settings.pas:518
 msgid "Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời: \"làm video karaoke từ bài này và file lời\", \"cắt 30 giây đầu bài hát thành MP3\", \"đổi các ảnh HEIC trong thư mục sang JPG\"."
 msgstr ""
 
-#: src/tmk_settings.pas:495
+#: src/tmk_settings.pas:518
 msgid "Trợ lý AI tự chạy tMediaKit-cli --mcp – không cần mở app."
 msgstr ""
 
-#: src/tmk_settings.pas:496
+#: src/tmk_settings.pas:519
 msgid "tMediaKit chỉ tạo file mới: không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm \"--mcp-roots\", \"D:\\Media\" vào args để giới hạn thư mục được đọc / ghi."
 msgstr ""
 
-#: src/tmk_settings.pas:497
+#: src/tmk_settings.pas:520
 msgid "Thêm nhanh vào trợ lý AI trên máy này"
 msgstr ""
 
-#: src/tmk_settings.pas:498
+#: src/tmk_settings.pas:521
 msgid "tMediaKit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác."
 msgstr ""
 
-#: src/tmk_settings.pas:498
+#: src/tmk_settings.pas:521
 msgid "Tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào \"preferences\". Xong thì thoát hẳn trợ lý AI rồi mở lại."
 msgstr ""
 
-#: src/tmk_settings.pas:499
+#: src/tmk_settings.pas:522
 msgid "Thêm vào mọi trợ lý AI có trên máy"
 msgstr ""
 
-#: src/tmk_settings.pas:504
+#: src/tmk_settings.pas:527
 msgid "Thêm / sửa"
 msgstr ""
 
-#: src/tmk_settings.pas:506
+#: src/tmk_settings.pas:529
 msgid "Gỡ"
 msgstr ""
 
-#: src/tmk_settings.pas:514
+#: src/tmk_settings.pas:537
 msgid "Hoặc tự sửa tay – Claude Desktop từng bước"
 msgstr ""
 
-#: src/tmk_settings.pas:515
+#: src/tmk_settings.pas:538
 msgid "1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng – đừng tự tìm trong AppData)."
 msgstr ""
 
-#: src/tmk_settings.pas:516
+#: src/tmk_settings.pas:539
 msgid "2. Tệp trống hoặc chỉ có {} → thay toàn bộ bằng đoạn dưới. Tệp đã có nội dung → chỉ chép phần \"mcpServers\": {…} vào bên trong cặp { } ngoài cùng, không dán thêm khối { } thứ hai ở cuối."
 msgstr ""
 
-#: src/tmk_settings.pas:517
+#: src/tmk_settings.pas:540
 msgid "3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tmediakit · running là xong."
 msgstr ""
 
-#: src/tmk_settings.pas:519
+#: src/tmk_settings.pas:542
 msgid "Claude Code"
 msgstr ""
 
-#: src/tmk_settings.pas:521
+#: src/tmk_settings.pas:544
 msgid "Kết nối xong – dùng thế nào?"
 msgstr ""
 
-#: src/tmk_settings.pas:522
+#: src/tmk_settings.pas:545
 msgid "Cứ hỏi bằng lời trong khung chat và nêu rõ đường dẫn file / thư mục – trợ lý AI tự gọi tMediaKit."
 msgstr ""
 
-#: src/tmk_settings.pas:522
+#: src/tmk_settings.pas:545
 msgid "Lần đầu Claude hỏi quyền chạy công cụ: chọn Allow / Always allow. Chưa có ffmpeg thì trợ lý AI sẽ hỏi rồi tải về."
 msgstr ""
 
-#: src/tmk_settings.pas:523
+#: src/tmk_settings.pas:546
 msgid "Trong D:\\Karaoke có những file nào? File nào là lời bài hát?"
 msgstr ""
 
-#: src/tmk_settings.pas:524
+#: src/tmk_settings.pas:547
 msgid "Làm video karaoke từ D:\\Karaoke\\bai-hat.mp3 và lời D:\\Karaoke\\bai-hat.lrc, lưu thành bai-hat.mp4."
 msgstr ""
 
-#: src/tmk_settings.pas:525
+#: src/tmk_settings.pas:548
 msgid "Cắt từ giây 30 tới giây 60 của D:\\Nhac\\song.mp3 thành MP3 mới."
 msgstr ""
 
-#: src/tmk_settings.pas:526
+#: src/tmk_settings.pas:549
 msgid "Đổi ảnh D:\\Anh\\IMG_0001.HEIC sang JPG rộng tối đa 1920 px."
 msgstr ""
 
-#: src/tmk_settings.pas:527
+#: src/tmk_settings.pas:550
 msgid "Nhập project Premiere D:\\Dung\\phim.xml rồi xuất MP4."
 msgstr ""
 
-#: src/tmk_settings.pas:528
+#: src/tmk_settings.pas:551
 msgid "Dữ liệu trả cho trợ lý AI (tên file, thời lượng, lời bài hát khi bạn hỏi) được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi. Mỗi lần gọi ghi vào mcp-log.csv."
 msgstr ""
 
-#: src/tmk_settings.pas:529
+#: src/tmk_settings.pas:552
 msgid "Mở nhật ký MCP"
 msgstr ""
 
-#: src/tmk_settings.pas:534
+#: src/tmk_settings.pas:557
 msgid "Menu chuột phải"
 msgstr ""
 
-#: src/tmk_settings.pas:535
+#: src/tmk_settings.pas:558
 msgid "Menu chuột phải của Explorer"
 msgstr ""
 
-#: src/tmk_settings.pas:536
+#: src/tmk_settings.pas:559
 msgid "Thêm menu \"%s\" vào menu chuột phải của file và thư mục: mở thẳng đúng chế độ, chuyển nhanh sang MP3 / MP4 / GIF / JPG, xem thông tin media."
 msgstr ""
 
-#: src/tmk_settings.pas:536
+#: src/tmk_settings.pas:559
 msgid "Ghi vào HKCU – không cần quyền quản trị, gỡ sạch được. Windows 11: nằm trong \"Hiện thêm tuỳ chọn\"."
 msgstr ""
 
-#: src/tmk_settings.pas:539
+#: src/tmk_settings.pas:562
 msgid "Chỉ có trên Windows."
 msgstr ""
 
-#: src/tmk_settings.pas:540
+#: src/tmk_settings.pas:563
 msgid "Bật menu chuột phải tMediaKit"
 msgstr ""
 
-#: src/tmk_settings.pas:543
+#: src/tmk_settings.pas:566
 msgid "Các lệnh trong menu"
 msgstr ""
 
-#: src/tmk_settings.pas:553
+#: src/tmk_settings.pas:576
 msgid "Một cửa sổ"
 msgstr ""
 
-#: src/tmk_settings.pas:554
+#: src/tmk_settings.pas:577
 msgid "Mở file khi tMediaKit đang chạy (menu chuột phải, nhấp đúp, app tKit khác gọi): file được chuyển sang cửa sổ đang mở, không mở thêm cửa sổ."
 msgstr ""
 
-#: src/tmk_settings.pas:554
+#: src/tmk_settings.pas:577
 msgid "Chọn nhiều file cùng lúc được mở một lần. Lệnh Chuyển nhanh / Thông tin media chạy riêng trong cửa sổ nhỏ."
 msgstr ""
 
-#: src/tmk_settings.pas:555
+#: src/tmk_settings.pas:578
 msgid "IT triển khai hàng loạt: tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]"
 msgstr ""
 
-#: src/tmk_settings.pas:763
+#: src/tmk_settings.pas:786
 msgid "Đã dọn file tạm."
 msgstr ""
 
-#: src/tmk_settings.pas:771
+#: src/tmk_settings.pas:794
 msgid "có"
 msgstr ""
 
-#: src/tmk_settings.pas:773
+#: src/tmk_settings.pas:796
 msgid "chưa có"
 msgstr ""
 
-#: src/tmk_settings.pas:807
+#: src/tmk_settings.pas:830
 msgid "bản portable – dữ liệu nằm trong thư mục này, đi theo khi di chuyển"
 msgstr ""
 
-#: src/tmk_settings.pas:808
+#: src/tmk_settings.pas:831
 msgid "dữ liệu ở %s (không di chuyển)"
 msgstr ""
 
-#: src/tmk_settings.pas:831
+#: src/tmk_settings.pas:854
 msgid "Không có bản cũ / file tạm của lần cập nhật trước."
 msgstr ""
 
-#: src/tmk_settings.pas:833
+#: src/tmk_settings.pas:856
 msgid "Bản cũ & file tạm của lần cập nhật trước: %d mục · %s MB (tự dọn khi mở app)."
 msgstr ""
 
-#: src/tmk_settings.pas:873
+#: src/tmk_settings.pas:896
 msgid "tệp lỗi – bấm Thêm / sửa để sửa"
 msgstr ""
 
-#: src/tmk_settings.pas:879
+#: src/tmk_settings.pas:902
 msgid "chưa cài"
 msgstr ""
 
-#: src/tmk_settings.pas:917
+#: src/tmk_settings.pas:940
 msgid "Không thấy trợ lý AI nào trên máy. Cài Claude Desktop (claude.ai/download) hoặc bấm Thêm / sửa ở từng dòng."
 msgstr ""
 
-#: src/tmk_settings.pas:920
+#: src/tmk_settings.pas:943
 msgid "Bước cuối: thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại."
 msgstr ""
 
-#: src/tmk_settings.pas:921
+#: src/tmk_settings.pas:944
 msgid "Hỏi thử: \"Trong thư mục D:\\Karaoke có những file nào?\""
 msgstr ""
 
-#: src/tmk_settings.pas:951
+#: src/tmk_settings.pas:974
 msgid "Chưa có lần gọi nào từ trợ lý AI."
 msgstr ""
 
-#: src/tmk_settings.pas:1152
+#: src/tmk_settings.pas:1175
 msgid "Giới thiệu "
 msgstr ""
 
-#: src/tmk_settings.pas:1168
+#: src/tmk_settings.pas:1191
 msgid "Phiên bản "
 msgstr ""
 
-#: src/tmk_settings.pas:1170
+#: src/tmk_settings.pas:1193
 msgid "Một app gọn cho 4 việc: tVid dựng video, tKar làm karaoke, tAud sửa audio, tPix xem & sửa ảnh. Mở được project của phần mềm quen thuộc."
 msgstr ""
 
-#: src/tmk_settings.pas:1187
+#: src/tmk_settings.pas:1210
 msgid "Phát triển bởi "
 msgstr ""
 
-#: src/tmk_settings.pas:1196
+#: src/tmk_settings.pas:1219
 msgid "Thấy app hữu ích?"
 msgstr ""
 
-#: src/tmk_settings.pas:1197
+#: src/tmk_settings.pas:1220
 msgid "Ủng hộ tinsoftware"
 msgstr ""
 
-#: src/tmk_settings.pas:1198
+#: src/tmk_settings.pas:1221
 msgid "(cà phê giúp code chạy nhanh hơn)"
 msgstr ""
 
-#: src/tmk_settings.pas:1210
+#: src/tmk_settings.pas:1233
 msgid "Hướng dẫn"
 msgstr ""
 
-#: src/tmk_settings.pas:1216
+#: src/tmk_settings.pas:1239
 msgid "Hướng dẫn dòng lệnh"
 msgstr ""
 
-#: src/tmk_settings.pas:1219
+#: src/tmk_settings.pas:1242
 msgid "Quyền riêng tư"
 msgstr ""
 
-#: src/tmk_settings.pas:1223
+#: src/tmk_settings.pas:1246
 msgid "Chính sách quyền riêng tư"
 msgstr ""
 
-#: src/tmk_settings.pas:1225
+#: src/tmk_settings.pas:1248
 msgid "Điều khoản sử dụng"
 msgstr ""
 
-#: src/tmk_settings.pas:1228
+#: src/tmk_settings.pas:1251
 msgid "Bản quyền nội dung"
 msgstr ""
 
-#: src/tmk_settings.pas:1231
+#: src/tmk_settings.pas:1254
 msgid "Phím tắt"
 msgstr ""
 
-#: src/tmk_settings.pas:1232
+#: src/tmk_settings.pas:1255
 msgid "F1 hướng dẫn · Ctrl+, cài đặt · Ctrl+1…4 chuyển chế độ · Esc về màn hình chính · Ctrl+S lưu · Ctrl+Z hoàn tác · Space phát / dừng (tVid, tAud, tPix) · S tách clip (tVid)"
 msgstr ""
 
-#: src/tmk_settings.pas:1235
+#: src/tmk_settings.pas:1258
 msgid "Dòng lệnh: tMediaKit-cli --help · Công cụ: ffmpeg, whisper.cpp, FluidSynth (tự tải khi cần), Demucs (tùy chọn)."
 msgstr ""
 
-#: src/tmk_settings.pas:1237
+#: src/tmk_settings.pas:1260
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC) · soundfont GeneralUser GS (S. Christian Collins)."
 msgstr ""
 
-#: src/tmk_settings.pas:1239
+#: src/tmk_settings.pas:1262
 msgid "Mô hình làm sạch giọng nói RNNoise © Mozilla, Jean-Marc Valin, Xiph.Org Foundation (BSD-3-Clause)."
+msgstr ""
+
+#: src/tmk_settings.pas:1348
+msgid "Đã kết nối %d trình duyệt. Cài extension tKit tinsoftware rồi bấm Làm mới trong extension."
+msgstr ""
+
+#: src/tmk_settings.pas:1367
+msgid "Chưa kết nối trình duyệt nào."
 msgstr ""
 
 #: src/tmk_tools.pas:104
@@ -2842,7 +2990,7 @@ msgstr ""
 msgid "Không tìm thấy đủ file trong gói tải về."
 msgstr ""
 
-#: src/tmk_tools.pas:227 src/tmk_view.pas:544
+#: src/tmk_tools.pas:227 src/tmk_view.pas:562
 msgid "Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại."
 msgstr ""
 
@@ -2922,7 +3070,7 @@ msgstr ""
 msgid "&OK"
 msgstr ""
 
-#: src/tmk_ui.pas:175 src/tmk_view.pas:121
+#: src/tmk_ui.pas:175 src/tmk_view.pas:123
 msgid "Hủy"
 msgstr ""
 
@@ -2974,11 +3122,11 @@ msgstr ""
 msgid "chưa có bản phát hành công khai trên GitHub"
 msgstr ""
 
-#: src/tmk_update.pas:887
+#: src/tmk_update.pas:888
 msgid "Bản %s đã ra %d ngày mà máy này chưa cập nhật."
 msgstr ""
 
-#: src/tmk_update.pas:889
+#: src/tmk_update.pas:890
 msgid "Bản đang dùng (%s) cách bản mới nhất (%s) %d bản."
 msgstr ""
 
@@ -3014,711 +3162,711 @@ msgstr ""
 msgid "Bỏ qua bản này"
 msgstr ""
 
-#: src/tmk_vid.pas:490
+#: src/tmk_vid.pas:492
 msgid "Lớp phủ (logo, hình trong hình)"
 msgstr ""
 
-#: src/tmk_vid.pas:491 src/tmk_vid.pas:814
+#: src/tmk_vid.pas:493 src/tmk_vid.pas:816
 msgid "Chữ"
 msgstr ""
 
-#: src/tmk_vid.pas:492
+#: src/tmk_vid.pas:494
 msgid "Phụ đề"
 msgstr ""
 
-#: src/tmk_vid.pas:493
+#: src/tmk_vid.pas:495
 msgid "Âm thanh & nhạc nền"
 msgstr ""
 
-#: src/tmk_vid.pas:503
+#: src/tmk_vid.pas:505
 msgid "chống rung"
 msgstr ""
 
-#: src/tmk_vid.pas:525
+#: src/tmk_vid.pas:527
 msgid "Kéo thả video / ảnh vào đây hoặc bấm Thêm clip"
 msgstr ""
 
-#: src/tmk_vid.pas:799
+#: src/tmk_vid.pas:801
 msgid "Thêm clip"
 msgstr ""
 
-#: src/tmk_vid.pas:802
+#: src/tmk_vid.pas:804
 msgid "Nhập project (Premiere, DaVinci, Final Cut, CapCut, OTIO, EDL)"
 msgstr ""
 
-#: src/tmk_vid.pas:806
+#: src/tmk_vid.pas:808
 msgid "Tách (S)"
 msgstr ""
 
-#: src/tmk_vid.pas:807
+#: src/tmk_vid.pas:809
 msgid "Xóa (Delete)"
 msgstr ""
 
-#: src/tmk_vid.pas:808
+#: src/tmk_vid.pas:810
 msgid "Đưa clip sang trái"
 msgstr ""
 
-#: src/tmk_vid.pas:809
+#: src/tmk_vid.pas:811
 msgid "Đưa clip sang phải"
 msgstr ""
 
-#: src/tmk_vid.pas:810
+#: src/tmk_vid.pas:812
 msgid "Nhân đôi clip (Ctrl+D)"
 msgstr ""
 
-#: src/tmk_vid.pas:811
+#: src/tmk_vid.pas:813
 msgid "Lưu khung hình tại đầu đọc thành ảnh"
 msgstr ""
 
-#: src/tmk_vid.pas:812
+#: src/tmk_vid.pas:814
 msgid "Công cụ video (chống rung, bỏ khoảng lặng, ảnh tổng hợp…)"
 msgstr ""
 
-#: src/tmk_vid.pas:815 src/tmk_vid.pas:1818
+#: src/tmk_vid.pas:817 src/tmk_vid.pas:1846
 msgid "Lớp phủ"
 msgstr ""
 
-#: src/tmk_vid.pas:816 src/tmk_vid.pas:1890
+#: src/tmk_vid.pas:818 src/tmk_vid.pas:1918
 msgid "Âm thanh"
 msgstr ""
 
-#: src/tmk_vid.pas:817
+#: src/tmk_vid.pas:819
 msgid "Phụ đề tự động"
 msgstr ""
 
-#: src/tmk_vid.pas:818 src/tmk_vid.pas:945
+#: src/tmk_vid.pas:820 src/tmk_vid.pas:953
 msgid "Nhạc nền"
 msgstr ""
 
-#: src/tmk_vid.pas:851
+#: src/tmk_vid.pas:853
 msgid "tVid · Thêm clip hoặc kéo thả video / ảnh / nhạc. Bấm timeline đặt đầu đọc, kéo mép clip để cắt, S tách, Delete xóa, lăn chuột phóng to."
 msgstr ""
 
-#: src/tmk_vid.pas:937
+#: src/tmk_vid.pas:945
 msgid "Khung"
 msgstr ""
 
-#: src/tmk_vid.pas:939
+#: src/tmk_vid.pas:947
 msgid "Nền mờ"
 msgstr ""
 
-#: src/tmk_vid.pas:941
+#: src/tmk_vid.pas:949
 msgid "Chất lượng"
 msgstr ""
 
-#: src/tmk_vid.pas:947
+#: src/tmk_vid.pas:955
 msgid "Fade nhạc"
 msgstr ""
 
-#: src/tmk_vid.pas:949
+#: src/tmk_vid.pas:957
 msgid "Nhỏ nhạc khi có tiếng"
 msgstr ""
 
-#: src/tmk_vid.pas:951
+#: src/tmk_vid.pas:959
 msgid "Xuất bằng GPU (NVIDIA)"
 msgstr ""
 
-#: src/tmk_vid.pas:960
+#: src/tmk_vid.pas:968
 msgid "Bấm chọn một clip, chữ, lớp phủ hoặc âm thanh trên timeline để chỉnh."
 msgstr ""
 
-#: src/tmk_vid.pas:969 src/tmk_vid.pas:995
+#: src/tmk_vid.pas:977 src/tmk_vid.pas:1003
 msgid "Mờ dần"
 msgstr ""
 
-#: src/tmk_vid.pas:970
+#: src/tmk_vid.pas:978
 msgid "Hòa tan"
 msgstr ""
 
-#: src/tmk_vid.pas:971
+#: src/tmk_vid.pas:979
 msgid "Qua màu đen"
 msgstr ""
 
-#: src/tmk_vid.pas:972
+#: src/tmk_vid.pas:980
 msgid "Qua màu trắng"
 msgstr ""
 
-#: src/tmk_vid.pas:973
+#: src/tmk_vid.pas:981
 msgid "Trượt trái"
 msgstr ""
 
-#: src/tmk_vid.pas:974
+#: src/tmk_vid.pas:982
 msgid "Trượt phải"
 msgstr ""
 
-#: src/tmk_vid.pas:975
+#: src/tmk_vid.pas:983
 msgid "Quét ngang"
 msgstr ""
 
-#: src/tmk_vid.pas:976
+#: src/tmk_vid.pas:984
 msgid "Quét lên"
 msgstr ""
 
-#: src/tmk_vid.pas:977
+#: src/tmk_vid.pas:985
 msgid "Mở tròn"
 msgstr ""
 
-#: src/tmk_vid.pas:978
+#: src/tmk_vid.pas:986
 msgid "Mở giữa"
 msgstr ""
 
-#: src/tmk_vid.pas:979
+#: src/tmk_vid.pas:987
 msgid "Ô vuông"
 msgstr ""
 
-#: src/tmk_vid.pas:980
+#: src/tmk_vid.pas:988
 msgid "Chuyển cảnh vào"
 msgstr ""
 
-#: src/tmk_vid.pas:982
+#: src/tmk_vid.pas:990
 msgid "Sáng"
 msgstr ""
 
-#: src/tmk_vid.pas:984
+#: src/tmk_vid.pas:992
 msgid "Màu"
 msgstr ""
 
-#: src/tmk_vid.pas:985
+#: src/tmk_vid.pas:993
 msgid "Xoay"
 msgstr ""
 
-#: src/tmk_vid.pas:987
+#: src/tmk_vid.pas:995
 msgid "Zoom chậm (ảnh)"
 msgstr ""
 
-#: src/tmk_vid.pas:991 src/tmk_vid.pas:1005
+#: src/tmk_vid.pas:999 src/tmk_vid.pas:1013
 msgid "Vị trí"
 msgstr ""
 
-#: src/tmk_vid.pas:991
+#: src/tmk_vid.pas:999
 msgid "dưới"
 msgstr ""
 
-#: src/tmk_vid.pas:991
+#: src/tmk_vid.pas:999
 msgid "giữa"
 msgstr ""
 
-#: src/tmk_vid.pas:991
+#: src/tmk_vid.pas:999
 msgid "trên"
 msgstr ""
 
-#: src/tmk_vid.pas:992 src/tmk_vid.pas:1006
+#: src/tmk_vid.pas:1000 src/tmk_vid.pas:1014
 msgid "Cỡ"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Màu chữ"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Trắng"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Vàng"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Đỏ"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Xanh lá"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Xanh dương"
 msgstr ""
 
-#: src/tmk_vid.pas:993
+#: src/tmk_vid.pas:1001
 msgid "Đen"
 msgstr ""
 
-#: src/tmk_vid.pas:994
+#: src/tmk_vid.pas:1002
 msgid "Nền chữ"
 msgstr ""
 
-#: src/tmk_vid.pas:995
+#: src/tmk_vid.pas:1003
 msgid "Hiệu ứng"
 msgstr ""
 
-#: src/tmk_vid.pas:995
+#: src/tmk_vid.pas:1003
 msgid "Bật lên"
 msgstr ""
 
-#: src/tmk_vid.pas:1000
+#: src/tmk_vid.pas:1008
 msgid "Bấm đúp vào chữ trên timeline để sửa nội dung."
 msgstr ""
 
-#: src/tmk_vid.pas:1005
+#: src/tmk_vid.pas:1013
 msgid "Trên trái"
 msgstr ""
 
-#: src/tmk_vid.pas:1005
+#: src/tmk_vid.pas:1013
 msgid "Trên phải"
 msgstr ""
 
-#: src/tmk_vid.pas:1005
+#: src/tmk_vid.pas:1013
 msgid "Dưới trái"
 msgstr ""
 
-#: src/tmk_vid.pas:1005
+#: src/tmk_vid.pas:1013
 msgid "Dưới phải"
 msgstr ""
 
-#: src/tmk_vid.pas:1005
+#: src/tmk_vid.pas:1013
 msgid "Giữa"
 msgstr ""
 
-#: src/tmk_vid.pas:1011
+#: src/tmk_vid.pas:1019
 msgid "Kéo lớp phủ trên timeline để dời, kéo mép để đổi thời gian hiện."
 msgstr ""
 
-#: src/tmk_vid.pas:1017
+#: src/tmk_vid.pas:1025
 msgid "Fade vào / ra"
 msgstr ""
 
-#: src/tmk_vid.pas:1022
+#: src/tmk_vid.pas:1030
 msgid "Kéo đoạn âm thanh để dời, kéo mép để cắt đầu / đuôi."
 msgstr ""
 
-#: src/tmk_vid.pas:1255
+#: src/tmk_vid.pas:1264
 msgid "%d clip · dài %s · đầu đọc %s"
 msgstr ""
 
-#: src/tmk_vid.pas:1432
+#: src/tmk_vid.pas:1460
 msgid "Timeline chưa có clip nào – bấm Thêm clip."
 msgstr ""
 
-#: src/tmk_vid.pas:1506 src/tmk_vid.pas:1873
+#: src/tmk_vid.pas:1534 src/tmk_vid.pas:1901
 msgid "Không dùng được các file sau:"
 msgstr ""
 
-#: src/tmk_vid.pas:1525
+#: src/tmk_vid.pas:1553
 msgid "Video / ảnh"
 msgstr ""
 
-#: src/tmk_vid.pas:1586
+#: src/tmk_vid.pas:1614
 msgid "File .prproj là project Premiere Pro (định dạng riêng, đổi theo từng phiên bản)."
 msgstr ""
 
-#: src/tmk_vid.pas:1587
+#: src/tmk_vid.pas:1615
 msgid "Trong Premiere: chọn sequence › File › Export › Final Cut Pro XML…, rồi bấm Nhập project và chọn file .xml đó."
 msgstr ""
 
-#: src/tmk_vid.pas:1588 src/tmk_vid.pas:1592
+#: src/tmk_vid.pas:1616 src/tmk_vid.pas:1620
 msgid "tVid lấy được clip, tốc độ, chuyển cảnh, lớp phủ, âm thanh và chữ."
 msgstr ""
 
-#: src/tmk_vid.pas:1590
+#: src/tmk_vid.pas:1618
 msgid "File .veg là project Vegas Pro (định dạng nhị phân riêng, không công bố)."
 msgstr ""
 
-#: src/tmk_vid.pas:1591
+#: src/tmk_vid.pas:1619
 msgid "Trong Vegas: File › Export › Final Cut Pro 7 / DaVinci Resolve (*.xml), rồi bấm Nhập project và chọn file .xml đó."
 msgstr ""
 
-#: src/tmk_vid.pas:1607 src/tmk_vid.pas:1618
+#: src/tmk_vid.pas:1635 src/tmk_vid.pas:1646
 msgid "Project tVid"
 msgstr ""
 
-#: src/tmk_vid.pas:1637
+#: src/tmk_vid.pas:1665
 msgid "Project phần mềm khác"
 msgstr ""
 
-#: src/tmk_vid.pas:1664
+#: src/tmk_vid.pas:1692
 msgid "Nhập EDL"
 msgstr ""
 
-#: src/tmk_vid.pas:1664
+#: src/tmk_vid.pas:1692
 msgid "Số khung hình / giây của timeline gốc (VD 25, 30, 29.97, 24):"
 msgstr ""
 
-#: src/tmk_vid.pas:1671
+#: src/tmk_vid.pas:1699
 msgid "Không đọc được project CapCut. CapCut bản mới mã hóa file project – hãy dùng bản CapCut cũ hơn, hoặc xuất XML từ CapCut / DaVinci rồi nhập."
 msgstr ""
 
-#: src/tmk_vid.pas:1673
+#: src/tmk_vid.pas:1701
 msgid "Project không có clip hình nào đọc được."
 msgstr ""
 
-#: src/tmk_vid.pas:1693
+#: src/tmk_vid.pas:1721
 msgid "Đã nhập project. Không tìm thấy các file nguồn sau (đặt cạnh file project rồi nhập lại):"
 msgstr ""
 
-#: src/tmk_vid.pas:1695
+#: src/tmk_vid.pas:1723
 msgid "Đã nhập %d clip, %d lớp phủ, %d âm thanh, %d chữ. Hiệu ứng màu, keyframe, mặt nạ của phần mềm gốc không chuyển sang."
 msgstr ""
 
-#: src/tmk_vid.pas:1708
+#: src/tmk_vid.pas:1736
 msgid "Không tách được: đầu đọc phải nằm trong một clip, cách mép clip ít nhất 0,1 giây."
 msgstr ""
 
-#: src/tmk_vid.pas:1720
+#: src/tmk_vid.pas:1748
 msgid "Bấm chọn một clip, chữ, lớp phủ, âm thanh hoặc phụ đề trên timeline trước."
 msgstr ""
 
-#: src/tmk_vid.pas:1758 src/tmk_vid.pas:1761
+#: src/tmk_vid.pas:1786 src/tmk_vid.pas:1789
 msgid "Thêm chữ"
 msgstr ""
 
-#: src/tmk_vid.pas:1758
+#: src/tmk_vid.pas:1786
 msgid "Nội dung chữ (hiện tại đầu đọc):"
 msgstr ""
 
-#: src/tmk_vid.pas:1761 src/tmk_vid.pas:1818
+#: src/tmk_vid.pas:1789 src/tmk_vid.pas:1846
 msgid "Hiện trong bao nhiêu giây?"
 msgstr ""
 
-#: src/tmk_vid.pas:1779
+#: src/tmk_vid.pas:1807
 msgid "Sửa chữ"
 msgstr ""
 
-#: src/tmk_vid.pas:1779 src/tmk_vid.pas:1794
+#: src/tmk_vid.pas:1807 src/tmk_vid.pas:1822
 msgid "Nội dung (để trống = xóa):"
 msgstr ""
 
-#: src/tmk_vid.pas:1794 src/tmk_vid.pas:1808
+#: src/tmk_vid.pas:1822 src/tmk_vid.pas:1836
 msgid "Sửa phụ đề"
 msgstr ""
 
-#: src/tmk_vid.pas:1808
+#: src/tmk_vid.pas:1836
 msgid "Dòng thứ hai – bản dịch (để trống = bỏ):"
 msgstr ""
 
-#: src/tmk_vid.pas:1835
+#: src/tmk_vid.pas:1863
 msgid "Logo / ảnh / video"
 msgstr ""
 
-#: src/tmk_vid.pas:1906
+#: src/tmk_vid.pas:1934
 msgid "Thay phụ đề hiện có bằng phụ đề nhận dạng mới?"
 msgstr ""
 
-#: src/tmk_vid.pas:1906
+#: src/tmk_vid.pas:1934
 msgid "Thay phụ đề"
 msgstr ""
 
-#: src/tmk_vid.pas:1909
+#: src/tmk_vid.pas:1937
 msgid "Phụ đề tự động – chọn kiểu phụ đề:"
 msgstr ""
 
-#: src/tmk_vid.pas:1910
+#: src/tmk_vid.pas:1938
 msgid "Song ngữ: dòng lời gốc ở trên, dòng tiếng Anh (whisper dịch ngay trên máy) nhỏ hơn ở dưới – lâu gấp đôi."
 msgstr ""
 
-#: src/tmk_vid.pas:1911
+#: src/tmk_vid.pas:1939
 msgid "Một ngôn ngữ"
 msgstr ""
 
-#: src/tmk_vid.pas:1911
+#: src/tmk_vid.pas:1939
 msgid "Song ngữ (thêm dòng tiếng Anh)"
 msgstr ""
 
-#: src/tmk_vid.pas:1960
+#: src/tmk_vid.pas:1988
 msgid "Mô hình %s nhận dạng tốt nhưng không dịch được sang tiếng Anh. Tải thêm mô hình %s (khoảng %d MB, một lần) để làm phụ đề song ngữ?"
 msgstr ""
 
-#: src/tmk_vid.pas:1962
+#: src/tmk_vid.pas:1990
 msgid "Tải mô hình"
 msgstr ""
 
-#: src/tmk_vid.pas:1962
+#: src/tmk_vid.pas:1990
 msgid "Chỉ làm một ngôn ngữ"
 msgstr ""
 
-#: src/tmk_vid.pas:1965
+#: src/tmk_vid.pas:1993
 msgid "Đang tải mô hình nhận dạng giọng nói"
 msgstr ""
 
-#: src/tmk_vid.pas:1978
+#: src/tmk_vid.pas:2006
 msgid "Đang nhận dạng giọng nói và dịch sang tiếng Anh để làm phụ đề song ngữ (có thể mất vài phút)"
 msgstr ""
 
-#: src/tmk_vid.pas:1980
+#: src/tmk_vid.pas:2008
 msgid "Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)"
 msgstr ""
 
-#: src/tmk_vid.pas:2019
+#: src/tmk_vid.pas:2047
 msgid "Không nhận ra lời nói nào."
 msgstr ""
 
-#: src/tmk_vid.pas:2023
+#: src/tmk_vid.pas:2051
 msgid "Lời nói đã là tiếng Anh – không cần dòng dịch."
 msgstr ""
 
-#: src/tmk_vid.pas:2032
+#: src/tmk_vid.pas:2060
 msgid "whisper không trả về bản dịch tiếng Anh nào."
 msgstr ""
 
-#: src/tmk_vid.pas:2053
+#: src/tmk_vid.pas:2081
 msgid "Đã tạo %d dòng phụ đề. Bấm đúp vào phụ đề trên timeline để sửa chữ."
 msgstr ""
 
-#: src/tmk_vid.pas:2068
+#: src/tmk_vid.pas:2096
 msgid "Bỏ nhạc nền?"
 msgstr ""
 
-#: src/tmk_vid.pas:2068
+#: src/tmk_vid.pas:2096
 msgid "Bỏ nhạc nền"
 msgstr ""
 
-#: src/tmk_vid.pas:2110
+#: src/tmk_vid.pas:2138
 msgid "Đang dựng bản xem thử 8 giây"
 msgstr ""
 
-#: src/tmk_vid.pas:2144
+#: src/tmk_vid.pas:2172
 msgid "Video MP4"
 msgstr ""
 
-#: src/tmk_vid.pas:2144
+#: src/tmk_vid.pas:2172
 msgid "Ảnh động GIF"
 msgstr ""
 
-#: src/tmk_vid.pas:2144
+#: src/tmk_vid.pas:2172
 msgid "Âm thanh MP3"
 msgstr ""
 
-#: src/tmk_vid.pas:2162
+#: src/tmk_vid.pas:2190
 msgid "Đang xuất video"
 msgstr ""
 
-#: src/tmk_vid.pas:2169
+#: src/tmk_vid.pas:2197
 msgid "Xuất bằng GPU không thành công (máy có thể không có card NVIDIA). Xuất lại bằng CPU?"
 msgstr ""
 
-#: src/tmk_vid.pas:2169
+#: src/tmk_vid.pas:2197
 msgid "Xuất bằng CPU"
 msgstr ""
 
-#: src/tmk_vid.pas:2333 src/tmk_vid.pas:2542
+#: src/tmk_vid.pas:2361 src/tmk_vid.pas:2570
 msgid "Bấm chọn một clip trên timeline trước."
 msgstr ""
 
-#: src/tmk_vid.pas:2362
+#: src/tmk_vid.pas:2390
 msgid "Đã lưu khung hình: "
 msgstr ""
 
-#: src/tmk_vid.pas:2364
+#: src/tmk_vid.pas:2392
 msgid "Không lưu được khung hình: "
 msgstr ""
 
-#: src/tmk_vid.pas:2451 src/tmk_vid.pas:2506
+#: src/tmk_vid.pas:2479 src/tmk_vid.pas:2534
 msgid "Bỏ khoảng lặng"
 msgstr ""
 
-#: src/tmk_vid.pas:2457
+#: src/tmk_vid.pas:2485
 msgid "Ngưỡng im lặng (dB – càng âm càng ít bị coi là lặng)"
 msgstr ""
 
-#: src/tmk_vid.pas:2458
+#: src/tmk_vid.pas:2486
 msgid "Chỉ bỏ khoảng lặng dài từ (giây)"
 msgstr ""
 
-#: src/tmk_vid.pas:2459
+#: src/tmk_vid.pas:2487
 msgid "Chừa lại mỗi bên (giây)"
 msgstr ""
 
-#: src/tmk_vid.pas:2476
+#: src/tmk_vid.pas:2504
 msgid "Bỏ cả tiếng đệm (ờ, à, ừm…)"
 msgstr ""
 
-#: src/tmk_vid.pas:2486
+#: src/tmk_vid.pas:2514
 msgid "Nhận dạng giọng nói bằng whisper.cpp ngay trên máy. Các tiếng đệm cần bỏ, ngăn cách bằng dấu phẩy:"
 msgstr ""
 
-#: src/tmk_vid.pas:2547
+#: src/tmk_vid.pas:2575
 msgid "Clip đang chọn là ảnh – công cụ này dùng cho clip video."
 msgstr ""
 
-#: src/tmk_vid.pas:2552
+#: src/tmk_vid.pas:2580
 msgid "Clip đang chọn không có tiếng."
 msgstr ""
 
-#: src/tmk_vid.pas:2583
+#: src/tmk_vid.pas:2611
 msgid "Chống rung clip"
 msgstr ""
 
-#: src/tmk_vid.pas:2584
+#: src/tmk_vid.pas:2612
 msgid "Bỏ chống rung (về file gốc)"
 msgstr ""
 
-#: src/tmk_vid.pas:2586
+#: src/tmk_vid.pas:2614
 msgid "Bỏ khoảng lặng, tiếng đệm…"
 msgstr ""
 
-#: src/tmk_vid.pas:2588
+#: src/tmk_vid.pas:2616
 msgid "Ảnh tổng hợp khung hình…"
 msgstr ""
 
-#: src/tmk_vid.pas:2589
+#: src/tmk_vid.pas:2617
 msgid "Gợi ý ảnh bìa (3 ảnh)"
 msgstr ""
 
-#: src/tmk_vid.pas:2591
+#: src/tmk_vid.pas:2619
 msgid "Lưu phụ đề .srt…"
 msgstr ""
 
-#: src/tmk_vid.pas:2592
+#: src/tmk_vid.pas:2620
 msgid "Phụ đề tự động…"
 msgstr ""
 
-#: src/tmk_vid.pas:2685
+#: src/tmk_vid.pas:2713
 msgid "Chống rung – bước 1/2: dò độ rung"
 msgstr ""
 
-#: src/tmk_vid.pas:2691
+#: src/tmk_vid.pas:2719
 msgid "Đang chống rung"
 msgstr ""
 
-#: src/tmk_vid.pas:2699 src/tmk_vid.pas:2719 src/tmk_vid.pas:2726
+#: src/tmk_vid.pas:2727 src/tmk_vid.pas:2747 src/tmk_vid.pas:2754
 msgid "Không chống rung được: "
 msgstr ""
 
-#: src/tmk_vid.pas:2705
+#: src/tmk_vid.pas:2733
 msgid "Chống rung – bước 2/2: làm mượt hình"
 msgstr ""
 
-#: src/tmk_vid.pas:2747
+#: src/tmk_vid.pas:2775
 msgid "Clip đã đổi trong lúc chống rung – chọn clip rồi làm lại."
 msgstr ""
 
-#: src/tmk_vid.pas:2753
+#: src/tmk_vid.pas:2781
 msgid "Đã chống rung %d clip. Bỏ chống rung: chuột phải vào clip › Bỏ chống rung."
 msgstr ""
 
-#: src/tmk_vid.pas:2755
+#: src/tmk_vid.pas:2783
 msgid "Đã chống rung %d clip (bộ lọc deshake – bản ffmpeg này không có vidstab)."
 msgstr ""
 
-#: src/tmk_vid.pas:2766
+#: src/tmk_vid.pas:2794
 msgid "Đã bỏ chống rung – clip dùng lại file gốc."
 msgstr ""
 
-#: src/tmk_vid.pas:2804
+#: src/tmk_vid.pas:2832
 msgid "Đang tìm khoảng lặng và tiếng đệm (nhận dạng giọng nói)"
 msgstr ""
 
-#: src/tmk_vid.pas:2837
+#: src/tmk_vid.pas:2865
 msgid "Không đọc được tiếng của clip: "
 msgstr ""
 
-#: src/tmk_vid.pas:2899
+#: src/tmk_vid.pas:2927
 msgid "Trong đó có %d tiếng đệm."
 msgstr ""
 
-#: src/tmk_vid.pas:2901
+#: src/tmk_vid.pas:2929
 msgid "whisper không nghe ra tiếng đệm nào trong danh sách."
 msgstr ""
 
-#: src/tmk_vid.pas:2933
+#: src/tmk_vid.pas:2961
 msgid "Clip đã đổi trong lúc tìm khoảng lặng – chọn clip rồi làm lại."
 msgstr ""
 
-#: src/tmk_vid.pas:2939
+#: src/tmk_vid.pas:2967
 msgid "Cả clip đều im lặng ở ngưỡng này – không bỏ gì. Thử ngưỡng âm hơn (VD −45 dB)."
 msgstr ""
 
-#: src/tmk_vid.pas:2957
+#: src/tmk_vid.pas:2985
 msgid "Không thấy khoảng lặng nào đủ dài trong clip."
 msgstr ""
 
-#: src/tmk_vid.pas:2965
+#: src/tmk_vid.pas:2993
 msgid "Đã bỏ %d đoạn, ngắn đi %s giây. Hoàn tác: Ctrl+Z."
 msgstr ""
 
-#: src/tmk_vid.pas:2981
+#: src/tmk_vid.pas:3009
 msgid "Ảnh tổng hợp khung hình của cả video:"
 msgstr ""
 
-#: src/tmk_vid.pas:2982
+#: src/tmk_vid.pas:3010
 msgid "Chọn số khung hình (ảnh PNG lưu cạnh video):"
 msgstr ""
 
-#: src/tmk_vid.pas:3004
+#: src/tmk_vid.pas:3032
 msgid "Đang làm ảnh tổng hợp khung hình"
 msgstr ""
 
-#: src/tmk_vid.pas:3014
+#: src/tmk_vid.pas:3042
 msgid "Không làm được ảnh tổng hợp: "
 msgstr ""
 
-#: src/tmk_vid.pas:3017
+#: src/tmk_vid.pas:3045
 msgid "Mở ảnh?"
 msgstr ""
 
-#: src/tmk_vid.pas:3037
+#: src/tmk_vid.pas:3065
 msgid "Đang chọn khung hình đẹp nhất cho ảnh bìa"
 msgstr ""
 
-#: src/tmk_vid.pas:3074
+#: src/tmk_vid.pas:3102
 msgid "Không làm được ảnh bìa: "
 msgstr ""
 
-#: src/tmk_vid.pas:3082
+#: src/tmk_vid.pas:3110
 msgid "Đã lưu %d ảnh gợi ý làm ảnh bìa cạnh video:"
 msgstr ""
 
-#: src/tmk_vid.pas:3096
+#: src/tmk_vid.pas:3124
 msgid "Chưa có phụ đề – dùng Phụ đề tự động hoặc kéo thả file SRT vào."
 msgstr ""
 
-#: src/tmk_vid.pas:3105
+#: src/tmk_vid.pas:3133
 msgid "Phụ đề SRT"
 msgstr ""
 
-#: src/tmk_vid.pas:3110
+#: src/tmk_vid.pas:3138
 msgid "Đã lưu phụ đề: "
 msgstr ""
 
-#: src/tmk_view.pas:180
+#: src/tmk_view.pas:182
 msgid "Trang chính"
 msgstr ""
 
-#: src/tmk_view.pas:181
+#: src/tmk_view.pas:183
 msgid "Về màn hình chính (Esc)"
 msgstr ""
 
-#: src/tmk_view.pas:384 src/tmk_view.pas:403
+#: src/tmk_view.pas:388 src/tmk_view.pas:409
 msgid "Đang có việc chạy – chờ xong rồi thử lại."
 msgstr ""
 
-#: src/tmk_view.pas:489
+#: src/tmk_view.pas:507
 msgid "xong"
 msgstr ""
 
-#: src/tmk_view.pas:546
+#: src/tmk_view.pas:564
 msgid "tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?"
 msgstr ""
 
-#: src/tmk_view.pas:546
+#: src/tmk_view.pas:564
 msgid "Tải ffmpeg"
 msgstr ""
 
-#: src/tmk_view.pas:550
+#: src/tmk_view.pas:568
 msgid "Đang tải ffmpeg"
 msgstr ""
 
-#: src/tmk_view.pas:561
+#: src/tmk_view.pas:579
 msgid "Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?"
 msgstr ""
 
-#: src/tmk_view.pas:562
+#: src/tmk_view.pas:580
 msgid "Tải về"
 msgstr ""
 
-#: src/tmk_view.pas:566
+#: src/tmk_view.pas:584
 msgid "Đang tải whisper.cpp và mô hình"
 msgstr ""
 
-#: src/tmk_view.pas:651
+#: src/tmk_view.pas:669
 msgid "Đang có việc chạy. Dừng việc đó và rời chế độ này?"
 msgstr ""
 
-#: src/tmk_view.pas:651
+#: src/tmk_view.pas:669
 msgid "Dừng & rời đi"
 msgstr ""
 
-#: src/tmk_view.pas:656
+#: src/tmk_view.pas:674
 msgid "Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?"
 msgstr ""
 
@@ -3874,7 +4022,7 @@ msgstr ""
 msgid "Đang tải ffmpeg – chờ tải xong rồi đóng (tải dở sẽ phải tải lại)."
 msgstr ""
 
-#: tmk.lpr:61
+#: tmk.lpr:67
 msgid "tMediaKit đang chạy."
 msgstr ""
 

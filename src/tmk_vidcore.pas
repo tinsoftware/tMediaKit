@@ -188,7 +188,7 @@ function CoverArgs(const Src, Dst: string; A, Len: Double): TStringArray;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser, tmk_assets;
+  StrUtils, Math, fpjson, jsonparser, tmk_assets, tmk_sys;
 
 function DotFS: TFormatSettings;
 begin
@@ -591,12 +591,7 @@ begin
     root.Add('texts', TextsToJson(P.Texts));
     root.Add('subs', TextsToJson(P.Subs));
     sl.Text := root.FormatJSON;
-    try
-      sl.SaveToFile(FN);
-      Result := True;
-    except
-      Result := False;
-    end;
+    Result := SaveStringsAtomic(sl, FN);   // ghi .tmp rồi đổi tên – không làm hỏng file cũ khi mất điện / ổ đầy
   finally
     sl.Free;
     root.Free;
@@ -891,12 +886,7 @@ begin
       sl.Add(Format('Dialogue: 1,%s,%s,%s,,0,0,0,,{%s}%s', [AssTime(P.Texts[i].T0), AssTime(P.Texts[i].T1), st, tag,
         AssText(P.Texts[i].Text)]));
     end;
-    try
-      sl.SaveToFile(FN);
-      Result := True;
-    except
-      Result := False;
-    end;
+    Result := SaveStringsAtomic(sl, FN);   // ghi .tmp rồi đổi tên – không làm hỏng file cũ khi mất điện / ổ đầy
   finally
     sl.Free;
   end;

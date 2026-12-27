@@ -79,7 +79,7 @@ begin
       sl.Add(MODE_KEYS[A[i].Mode] + #9 + IntToStr(DateTimeToUnix(A[i].When, False)) + #9 + A[i].Path);
     try
       ForceDirectories(DataDir);
-      sl.SaveToFile(RecentFile);
+      SaveStringsAtomic(sl, RecentFile);
     except
       // thư mục dữ liệu chỉ đọc – bỏ qua, không làm phiền người dùng
     end;

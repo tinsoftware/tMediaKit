@@ -167,7 +167,7 @@ implementation
 
 uses
   StrUtils, Process, tmk_kitlink, tmk_single, tmk_xmenu, tmk_mcpclients, tmk_cli, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform, tmk_tools,
-  tkit_link;
+  tkit_link, tkit_browser;
 
 type
   { hỏi máy chủ cập nhật / tải gói cập nhật trong luồng nền – giao diện hỏi Finished theo bộ đếm giờ }
@@ -339,8 +339,8 @@ begin
   Result := S(20) + S(40) + S(14) + h1 + S(2) + h2 + S(10) + lines * h3 + S(24);
 end;
 
-{ KitOnMoved của tMediaKit (skill tkit-link mục 6c): lối tắt đã được KitHandleMoved sửa; ở đây sửa menu chuột phải Explorer
-  và đường dẫn tMediaKit-cli trong cấu hình các trợ lý AI đã thêm tmediakit. Dữ liệu portable đi theo thư mục cài, danh sách
+{ KitOnMoved của tMediaKit (skill tkit-link mục 6c): lối tắt đã được KitHandleMoved sửa; ở đây sửa menu chuột phải Explorer,
+  đường dẫn tMediaKit-cli trong cấu hình các trợ lý AI đã thêm tmediakit và ở các trình duyệt đã kết nối extension tKit. Dữ liệu portable đi theo thư mục cài, danh sách
   Mở gần đây trỏ tới file của người dùng nên không đổi. }
 procedure TmkAfterMove(const OldDir, NewDir: string);
 var
@@ -351,6 +351,7 @@ begin
   for i := 0 to High(MCP_CLIENTS) do
     if McpClientState(i).Configured then
       McpClientInstall(i, McpCliExe, McpExtraArgs, msg);
+  KitBrowserRefresh('tmk', McpCliExe);   // extension trình duyệt: ghi lại đường dẫn tMediaKit-cli mới   {noi18n}
 end;
 
 { TModeSwitch }
@@ -1051,11 +1052,12 @@ var
   m, forced: TMode;
   hasForced: Boolean;
 begin
-  // tKit Link / menu chuột phải: "tMediaKit --mode tvid|tkar|taud|tpix [file]" mở thẳng chế độ (cap "mode")
+  // tKit Link / menu chuột phải: "tMediaKit --mode tvid|tkar|taud|tpix [file]" mở thẳng chế độ (cap "mode");
+  // "--page <chế độ>" như "--mode" – extension trình duyệt (tkit.open, PROTOCOL mục 3) mở trang bằng --page
   hasForced := False;
   forced := mdVid;
   for i := 0 to High(A) - 1 do
-    if (A[i] = '--mode') and ModeOfKey(A[i + 1], m) then
+    if ((A[i] = '--mode') or (A[i] = '--page')) and ModeOfKey(A[i + 1], m) then
     begin
       forced := m;
       hasForced := True;
@@ -1063,7 +1065,7 @@ begin
   L := TStringList.Create;
   try
     for i := 0 to High(A) do
-      if ((i = 0) or ((A[i - 1] <> '--moved-from') and (A[i - 1] <> '--mode'))) and (FileExists(A[i]) or DirectoryExists(A[i])) then
+      if ((i = 0) or ((A[i - 1] <> '--moved-from') and (A[i - 1] <> '--mode') and (A[i - 1] <> '--page'))) and (FileExists(A[i]) or DirectoryExists(A[i])) then
         L.Add(A[i]);   // bỏ thư mục cũ sau --moved-from (Di chuyển… – chưa xoá kịp)
     if hasForced then
     begin

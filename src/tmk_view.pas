@@ -43,7 +43,8 @@ type
     FJob: TThread;
     FJobMsg: string;
     FJobDone: TJobDone;
-    FJobOut: string;          // file kết quả của lệnh ffmpeg đang chạy – dừng giữa chừng thì xoá (không để file cụt trông như xong)
+    FJobOut: string;          // file kết quả của lệnh ffmpeg đang chạy (tham số cuối) – xoá khi dừng / lỗi (file cụt trông như xong)
+    FJobStart: TDateTime;
     FTimer: TTimer;
     FOnHome: TNotifyEvent;
     FAfterTools: TNotifyEvent;
@@ -57,6 +58,7 @@ type
     procedure WorkInstallWhisper;
     procedure ToolsDone(Ok: Boolean; const Err: string);
     procedure BarResize(Sender: TObject);
+    procedure DropPartialOut;
   protected
     FStopping: Boolean;       // đang gọi …Done sau khi người dùng bấm Dừng: Fail không hiện hộp lỗi
     FMode: TMode;
@@ -219,6 +221,8 @@ end;
 destructor TModeView.Destroy;
 begin
   FTimer.Enabled := False;
+  // đang huỷ chế độ (trường của lớp con đã giải phóng): dừng việc nhưng không gọi …Done
+  FJobDone := nil;
   CancelJob;
   inherited Destroy;
 end;
@@ -386,10 +390,12 @@ begin
   end;
   FJobMsg := Msg;
   FJobDone := Done;
+  // ffmpeg: tham số cuối là file kết quả (đường dẫn đầy đủ – bỏ qua pipe:1, -f null -)
   FJobOut := '';
   if (Length(Args) > 0) and (Args[High(Args)] <> '') and (Args[High(Args)][1] <> '-') and
     (ExtractFilePath(Args[High(Args)]) <> '') then
     FJobOut := Args[High(Args)];
+  FJobStart := Now;
   FJob := TFFTask.Create(FFmpegExe, Args, TotalSec);
   FStopBtn.Visible := True;
   SetStatus(Msg);
@@ -422,13 +428,12 @@ begin
   else if FJob is TWorker then
     TWorker(FJob).Cancel;   // whisper / Demucs / tải công cụ: dừng tiến trình con ngay, không chờ hết việc
   FJob.WaitFor;
+  if (FJob is TFFTask) and TFFTask(FJob).Ok then
+    FJobOut := '';   // xong trọn vẹn ngay trước khi bấm Dừng / đóng – giữ file
   FreeAndNil(FJob);
+  DropPartialOut;   // dừng giữa chừng: không để lại video / ảnh dở (mở ra lỗi, tưởng là bản đã xuất)
   if FStopBtn <> nil then
     FStopBtn.Visible := False;
-  // ffmpeg bị ngắt vẫn đóng file thành MP4 / MP3 hợp lệ nhưng cụt → xoá để không tưởng là đã xong
-  if (FJobOut <> '') and FileExists(FJobOut) then
-    DeleteFile(FJobOut);
-  FJobOut := '';
   SetStatus(FJobMsg + ' – ' + _('đã dừng'));
   // gọi …Done với lỗi để chế độ trả trạng thái về như trước (file đang mở, dạng sóng, nút…) – không hiện hộp lỗi
   d := FJobDone;
@@ -443,6 +448,16 @@ begin
     end;
     SetStatus(FJobMsg + ' – ' + _('đã dừng'));
   end;
+end;
+
+procedure TModeView.DropPartialOut;
+var
+  dt: TDateTime;
+begin
+  // chỉ xoá file do chính lệnh này vừa ghi (sửa sau lúc bắt đầu) – file có sẵn mà ffmpeg chưa kịp mở thì giữ
+  if (FJobOut <> '') and FileAge(FJobOut, dt) and (dt >= FJobStart - 3 / 86400) then
+    DeleteFile(FJobOut);
+  FJobOut := '';
 end;
 
 procedure TModeView.StopClick(Sender: TObject);
@@ -481,8 +496,11 @@ begin
   end;
   FJob.WaitFor;
   FreeAndNil(FJob);
+  if ok then
+    FJobOut := ''
+  else
+    DropPartialOut;
   FStopBtn.Visible := False;
-  FJobOut := '';
   d := FJobDone;
   FJobDone := nil;
   if ok then

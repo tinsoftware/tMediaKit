@@ -136,12 +136,7 @@ begin
     end;
     root.Add('lines', lines);
     sl.Text := root.FormatJSON;
-    try
-      sl.SaveToFile(FN);
-      Result := True;
-    except
-      Result := False;
-    end;
+    Result := SaveStringsAtomic(sl, FN);   // ghi .tmp rồi đổi tên – không làm hỏng file cũ khi mất điện / ổ đầy
   finally
     sl.Free;
     root.Free;

@@ -507,15 +507,16 @@ var
   p: string;
 begin
   p := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(p + '*', faAnyFile, sr) = 0 then
+  if FindFirst(p + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
-      if (sr.Attr and faDirectory) <> 0 then
+      // thư mục liên kết (symlink / junction): chỉ gỡ liên kết – trước đây đi vào trong và xoá nội dung thư mục đích
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) then
         RemoveTree(p + sr.Name)
-      else
-        DeleteFile(p + sr.Name);
+      else if not DeleteFile(p + sr.Name) then
+        RemoveDir(p + sr.Name);   // junction Windows gỡ bằng RemoveDir
     until FindNext(sr) <> 0;
   finally
     FindClose(sr);
