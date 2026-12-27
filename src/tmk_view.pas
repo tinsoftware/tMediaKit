@@ -108,10 +108,18 @@ function AskText(const Caption, Prompt: string; var Value: string): Boolean;
 { thanh nút co giãn (dùng cho thanh nút chính và hàng nút phụ của chế độ): nút phụ thu còn biểu tượng từ phải sang khi chật }
 procedure FitButtonBar(ABar: TPanel; X0: Integer);
 
+{ hỏi xác nhận theo tGKIT mục 7: nút chính ghi đúng hành động (VD "Lưu đè", "Bỏ thay đổi") + nút Huỷ; Esc = Huỷ }
+function AskAction(const Msg, Action: string): Boolean;
+
 implementation
 
 uses
   tmk_brand, tmk_i18n, tmk_tools;
+
+function AskAction(const Msg, Action: string): Boolean;
+begin
+  Result := QuestionDlg(AppName, Msg, mtConfirmation, [mrYes, Action, 'IsDefault', mrCancel, _('Hủy'), 'IsCancel'], 0) = mrYes;
+end;
 
 function AskText(const Caption, Prompt: string; var Value: string): Boolean;
 begin
@@ -535,8 +543,7 @@ begin
   {$IFDEF LINUX}
   Fail(_('Linux: cài ffmpeg bằng trình quản lý gói (VD: sudo apt install ffmpeg) rồi mở lại.'));
   {$ELSE}
-  if MessageDlg(AppName, _('tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?'),
-    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+  if not AskAction(_('tMediaKit dùng ffmpeg để đọc và xuất media. Máy này chưa có – tải về ngay (khoảng 130 MB, một lần)?'), _('Tải ffmpeg')) then
     Exit;
   FToolErr := '';
   FAfterTools := Next;
@@ -551,8 +558,8 @@ begin
     Next(Self);
     Exit;
   end;
-  if MessageDlg(AppName, Format(_('Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?'),
-    [WHISPER_MODELS[1], WHISPER_MB[1]]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+  if not AskAction(Format(_('Nhận dạng giọng nói chạy ngay trên máy bằng whisper.cpp. Cần tải whisper.cpp và mô hình %s (khoảng %d MB, một lần) – tải ngay?'),
+    [WHISPER_MODELS[1], WHISPER_MB[1]]), _('Tải về')) then
     Exit;
   FToolErr := '';
   FAfterTools := Next;
@@ -641,12 +648,12 @@ begin
   Result := True;
   if Busy then
   begin
-    if MessageDlg(AppName, _('Đang có việc chạy. Dừng việc đó và rời chế độ này?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    if not AskAction(_('Đang có việc chạy. Dừng việc đó và rời chế độ này?'), _('Dừng & rời đi')) then
       Exit(False);
     CancelJob;
   end;
   if FDirty then
-    Result := MessageDlg(AppName, _('Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+    Result := AskAction(_('Có thay đổi chưa lưu. Vẫn rời đi (bỏ thay đổi)?'), _('Bỏ thay đổi'));
 end;
 
 end.

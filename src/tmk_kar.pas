@@ -826,8 +826,7 @@ begin
   if ((e = '.kar') or (e = '.mid') or (e = '.midi')) and (FP.Audio = '') then
   begin
     FMidiSrc := FN;
-    if MessageDlg(AppName, _('File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?'),
-      mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    if AskAction(_('File MIDI chưa có nhạc. Phát MIDI ra âm thanh (FluidSynth + soundfont GeneralUser GS – tải một lần khoảng 35 MB) để làm nhạc karaoke?'), _('Phát MIDI')) then
       NeedFF(@MidiAfterTools);
   end;
 end;
@@ -866,8 +865,7 @@ begin
       Exit;
   end;
   FCdgAudio := aud;
-  if MessageDlg(AppName, _('CD+G (MP3+G) là karaoke dựng sẵn dạng hình, không có lời dạng chữ để sửa. Chuyển thành video MP4 (1920 × 1080)?'),
-    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+  if not AskAction(_('CD+G (MP3+G) là karaoke dựng sẵn dạng hình, không có lời dạng chữ để sửa. Chuyển thành video MP4 (1920 × 1080)?'), _('Chuyển sang MP4')) then
     Exit;
   if not AskSave(ChangeFileExt(ExtractFileName(FCdg), '.mp4'), 'MP4|*.mp4', FCdgOut) then   {noi18n}
     Exit;
@@ -1525,8 +1523,7 @@ begin
   Result := False;
   if SeparatorExe = '' then
   begin
-    if MessageDlg(AppName, _('Tách giọng AI cần Demucs (cài: pip install demucs). Máy chưa có – dùng Khử giọng (lọc) lần này?'),
-      mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    if AskAction(_('Tách giọng AI cần Demucs (cài: pip install demucs). Máy chưa có – dùng Khử giọng (lọc) lần này?'), _('Dùng Khử giọng (lọc)')) then
     begin
       CbVocal.ItemIndex := VOCAL_FILTER;
       ReadOpts;
@@ -1624,8 +1621,8 @@ begin
   if not EnsureVocal(@ExportClick) then
     Exit;
   timed := KarTimedCount(FP.Lines, total);
-  if (timed < total) and (MessageDlg(AppName, Format(_('Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?'),
-    [timed, total]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+  if (timed < total) and (not AskAction(Format(_('Mới canh %d / %d câu – câu chưa canh sẽ không hiện. Vẫn xuất?'),
+    [timed, total]), _('Vẫn xuất'))) then
     Exit;
   def := ChangeFileExt(FP.Audio, '') + ' (karaoke).mp4';
   if not AskSave(def, 'MP4|*.mp4', fn) then   {noi18n}
@@ -1645,7 +1642,7 @@ begin
     Fail(_('Không xuất được video: ') + Err);
     Exit;
   end;
-  if MessageDlg(AppName, _('Đã xuất: ') + FOut + LineEnding + _('Mở thư mục chứa file?'), mtInformation, [mbYes, mbNo], 0) = mrYes then
+  if AskAction(_('Đã xuất: ') + FOut + LineEnding + _('Mở thư mục chứa file?'), _('Mở thư mục')) then
     OpenInShell(ExtractFilePath(FOut));
 end;
 

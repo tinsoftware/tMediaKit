@@ -469,7 +469,7 @@ begin
     Exit;
   // mở ảnh khác (Mở ảnh, kéo thả, menu chuột phải) khi ảnh đang có chỉnh sửa chưa lưu → hỏi như khi chuyển ảnh
   if FDirty and (FFile <> '') and (FFile <> FN) and
-    (MessageDlg(AppName, _('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+    (not AskAction(_('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), _('Bỏ thay đổi'))) then
     Exit;
   RecentAdd(mdPix, FN);
   ScanFolder(FN);
@@ -625,7 +625,7 @@ procedure TPixView.PrevClick(Sender: TObject);
 begin
   if FFiles.Count = 0 then
     Exit;
-  if FDirty and (MessageDlg(AppName, _('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+  if FDirty and (not AskAction(_('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), _('Bỏ thay đổi'))) then
     Exit;
   FIdx := (FIdx - 1 + FFiles.Count) mod FFiles.Count;
   ResetEdit;
@@ -637,7 +637,7 @@ procedure TPixView.NextClick(Sender: TObject);
 begin
   if FFiles.Count = 0 then
     Exit;
-  if FDirty and (MessageDlg(AppName, _('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+  if FDirty and (not AskAction(_('Ảnh này có chỉnh sửa chưa lưu. Bỏ và chuyển ảnh?'), _('Bỏ thay đổi'))) then
     Exit;
   FIdx := (FIdx + 1) mod FFiles.Count;
   ResetEdit;
@@ -782,8 +782,8 @@ begin
     Info(Format(_('Không lưu đè được ảnh %s – dùng Lưu bản sao (JPG / PNG / WebP / AVIF).'), [UpperCase(Copy(ExtractFileExt(FFile), 2, 10))]));
     Exit;
   end;
-  if MessageDlg(AppName, Format(_('Ghi đè ảnh gốc %s? Không hoàn tác được.'), [ExtractFileName(FFile)]) + LineEnding +
-    _('Thông tin ảnh (EXIF: ngày chụp, vị trí) có thể không được giữ.'), mtWarning, [mbYes, mbNo], 0) = mrYes then
+  if AskAction(Format(_('Ghi đè ảnh gốc %s? Không hoàn tác được.'), [ExtractFileName(FFile)]) + LineEnding +
+    _('Thông tin ảnh (EXIF: ngày chụp, vị trí) có thể không được giữ.'), _('Lưu đè')) then
     DoSave(FFile, True);
 end;
 

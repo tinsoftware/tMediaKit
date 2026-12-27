@@ -933,7 +933,7 @@ procedure TAudView.OpenFile(const FN: string);
 begin
   if not FileExists(FN) then
     Exit;
-  if FDirty and (MessageDlg(AppName, _('Có thay đổi chưa lưu. Bỏ và mở file khác?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+  if FDirty and (not AskAction(_('Có thay đổi chưa lưu. Bỏ và mở file khác?'), _('Bỏ thay đổi'))) then
     Exit;
   FSrcOld := FSrc;
   FSrc := ExpandFileName(FN);
@@ -2155,8 +2155,7 @@ begin
   finally
     used.Free;
   end;
-  if (nExist > 0) and (MessageDlg(AppName, Format(_('Thư mục đã có %d file trùng tên. Ghi đè?'), [nExist]),
-    mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+  if (nExist > 0) and (not AskAction(Format(_('Thư mục đã có %d file trùng tên. Ghi đè?'), [nExist]), _('Ghi đè'))) then
     Exit;
   FSpFail := 0;
   FSpErr := '';
@@ -2261,8 +2260,8 @@ begin
   else
   begin
     SetStatus(Format(_('Đã xuất %d bài + file .cue vào %s'), [n, FSpDir]));
-    if MessageDlg(AppName, Format(_('Đã xuất %d bài + file .cue vào %s'), [n, FSpDir]) + LineEnding + LineEnding +
-      _('Mở thư mục?'), mtInformation, [mbYes, mbNo], 0) = mrYes then
+    if AskAction(Format(_('Đã xuất %d bài + file .cue vào %s'), [n, FSpDir]) + LineEnding + LineEnding +
+      _('Mở thư mục?'), _('Mở thư mục')) then
       OpenInShell(FSpDir);
   end;
 end;
