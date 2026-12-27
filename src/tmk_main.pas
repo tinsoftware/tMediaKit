@@ -101,6 +101,8 @@ type
     InboxTimer: TTimer;
     FInboxQueue: TStringArray;   // tham số đã nhận (phiên gửi đã thoát), chờ lúc không có hộp thoại để mở
     FInboxBusy: Boolean;   // hộp thư một cửa sổ (tmk_single) – mở file từ menu chuột phải khi app đang chạy
+    FInboxLater: TStringArray;   // "Để sau": tham số chờ chế độ đích xong việc / hết thay đổi chưa lưu
+    DlgTimer: TTimer;   // TMK_DLG – mở sẵn một hộp thoại để chụp ảnh (tGKIT mục 7)
     BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTmkButton;
     LangMenu, ZoomMenu: TTmkPopup;
     StatusBar: TPanel;
@@ -124,6 +126,10 @@ type
     function AllCanLeave: Boolean;
     function AnyJobRunning: Boolean;
     procedure InboxTick(Sender: TObject);
+    { chế độ sẽ nhận các tham số A (không dò ffprobe) và chế độ đó có đang bận / có thay đổi sẽ bị thay không }
+    function InboxTarget(const A: TStringArray; out V: TModeView; out Replace: Boolean): Boolean;
+    function InboxPending(const A: TStringArray): Boolean;
+    procedure DlgTick(Sender: TObject);
     { tham số mở app (file / thư mục, --mode tvid|tkar|taud|tpix) – lần đầu và khi lần mở sau chuyển sang (tmk_single) }
     procedure HandleArgs(const A: TStringArray);
     procedure HeaderResize(Sender: TObject);
@@ -166,7 +172,7 @@ var
 implementation
 
 uses
-  StrUtils, Process, tmk_kitlink, tmk_single, tmk_xmenu, tmk_mcpclients, tmk_cli, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform, tmk_tools,
+  StrUtils, Process, tmk_proform, tmk_kitlink, tmk_single, tmk_xmenu, tmk_mcpclients, tmk_cli, tmk_brand, tmk_i18n, tmk_sys, tmk_media, tmk_pix, tmk_aud, tmk_kar, tmk_vid, tmk_upddlg, tmk_settings, tmk_guideform, tmk_tools,
   tkit_link, tkit_browser;
 
 type
@@ -1023,8 +1029,16 @@ begin
   CleanTemp;
   RefreshVerBtn;
   // tự kiểm tra bản mới khi mở app – tối đa 1 lần / ngày, im lặng nếu lỗi mạng
-  if UpdateCheckDue and (GetEnvironmentVariable('TMK_OPEN') = '') then
+  if UpdateCheckDue and (GetEnvironmentVariable('TMK_OPEN') = '') and (GetEnvironmentVariable('TMK_DLG') = '') then
     StartCheck(True);
+  // ảnh chụp hộp thoại (CI): TMK_DLG=about|settings|pro|update|guide – mở sau khi cửa sổ chính đã vẽ xong
+  if GetEnvironmentVariable('TMK_DLG') <> '' then
+  begin
+    DlgTimer := TTimer.Create(Self);
+    DlgTimer.Interval := 800;
+    DlgTimer.OnTimer := @DlgTick;
+    DlgTimer.Enabled := True;
+  end;
   // kiểm thử / ảnh chụp: TMK_OPEN=tvid|tkar|taud|tpix mở sẵn chế độ đó
   if ModeOfKey(GetEnvironmentVariable('TMK_OPEN'), m) then
     OpenMode(m, '');
@@ -1081,10 +1095,89 @@ begin
   end;
 end;
 
+function TMainForm.InboxTarget(const A: TStringArray; out V: TModeView; out Replace: Boolean): Boolean;
+var
+  i: Integer;
+  m, pick: TMode;
+  files: TStringList;
+  score: array[TMode] of Integer;
+  all: Boolean;
+  hasForced: Boolean;
+begin
+  V := nil;
+  Replace := False;
+  hasForced := False;
+  pick := mdVid;
+  files := TStringList.Create;
+  try
+    for i := 0 to High(A) do
+      if ((A[i] = '--mode') or (A[i] = '--page')) and (i < High(A)) and ModeOfKey(A[i + 1], m) then
+      begin
+        pick := m;
+        hasForced := True;
+      end
+      else if (A[i] <> '') and (A[i][1] <> '-') and FileExists(A[i]) then
+        files.Add(A[i]);
+    if files.Count = 0 then
+      Exit(False);   // chỉ chuyển chế độ / đưa cửa sổ lên – không mất gì, không hỏi
+    if not hasForced then
+    begin
+      // như OpenDropped: chế độ đang mở nhận hết → ở lại; không thì chế độ hợp với đa số file (không dò ffprobe ở đây)
+      all := ActiveView <> nil;
+      if all then
+        for i := 0 to files.Count - 1 do
+          if not ActiveView.Accepts(files[i]) then
+            all := False;
+      if all then
+        pick := ActiveView.Mode
+      else
+      begin
+        for m := Low(TMode) to High(TMode) do
+          score[m] := 0;
+        for i := 0 to files.Count - 1 do
+          if ModeOfFile(files[i], m) then
+            Inc(score[m], IfThen(FileKindOf(files[i]) in [fkVidProject, fkKarProject], 1000, 1));
+        i := 0;
+        for m := Low(TMode) to High(TMode) do
+          if score[m] > i then
+          begin
+            i := score[m];
+            pick := m;
+          end;
+        if i = 0 then
+          Exit(False);
+      end;
+    end;
+    V := Views[pick];
+    if V = nil then
+      Exit(False);
+    // tVid: thả clip là THÊM vào dòng thời gian (không mất gì); chỉ project .tmkv mới thay project đang mở
+    Replace := pick <> mdVid;
+    if not Replace then
+      for i := 0 to files.Count - 1 do
+        if FileKindOf(files[i]) = fkVidProject then
+          Replace := True;
+    Result := V.JobRunning or (Replace and V.Dirty);
+  finally
+    files.Free;
+  end;
+end;
+
+function TMainForm.InboxPending(const A: TStringArray): Boolean;
+var
+  v: TModeView;
+  r: Boolean;
+begin
+  Result := InboxTarget(A, v, r);
+end;
+
 procedure TMainForm.InboxTick(Sender: TObject);
 var
   a: TStringArray;
   i: Integer;
+  v: TModeView;
+  replace: Boolean;
+  msg: string;
 begin
   // nhận ngay (phiên gửi chỉ chờ 10 giây) rồi xếp hàng; đang có hộp thoại (lưu, Cài đặt, hỏi…) thì để sau – không mở lồng
   a := SingleTake;
@@ -1093,7 +1186,21 @@ begin
     SetLength(FInboxQueue, Length(FInboxQueue) + 1);
     FInboxQueue[High(FInboxQueue)] := a[i];
   end;
-  if (Length(FInboxQueue) = 0) or FInboxBusy or (Application.ModalLevel > 0) then
+  if FInboxBusy or (Application.ModalLevel > 0) then
+    Exit;
+  // "Để sau": chế độ đích đã xong việc / đã lưu → mở các file đang chờ
+  if (Length(FInboxLater) > 0) and not InboxPending(FInboxLater) then
+  begin
+    a := FInboxLater;
+    FInboxLater := nil;
+    FInboxBusy := True;
+    try
+      HandleArgs(a);
+    finally
+      FInboxBusy := False;
+    end;
+  end;
+  if Length(FInboxQueue) = 0 then
     Exit;
   a := FInboxQueue;
   FInboxQueue := nil;
@@ -1105,9 +1212,75 @@ begin
   BringToFront;
   FInboxBusy := True;
   try
+    // chế độ đích đang chạy việc / có thay đổi sẽ bị thay → hỏi, không lặng lẽ thay (skill tkit-link mục 7c).
+    // Không có "Mở cửa sổ mới": mỗi thư mục dữ liệu chỉ một phiên (khoá running.lock) → "Để sau" giữ việc đang làm
+    if InboxTarget(a, v, replace) then
+    begin
+      if v.JobRunning then
+        msg := Format(_('%s đang có việc chạy. Dừng việc đó để mở file mới?'), [MODE_NAMES[v.Mode]])
+      else
+        msg := Format(_('%s có thay đổi chưa lưu. Bỏ thay đổi để mở file mới?'), [MODE_NAMES[v.Mode]]);
+      case AskAction3(msg, IfThen(v.JobRunning, _('Dừng & làm việc mới'), _('Bỏ thay đổi & mở file mới')),
+        _('Để sau (giữ việc đang làm)')) of
+        1:
+          begin
+            if v.JobRunning then
+              v.StopJob;
+            if replace then
+              v.DropChanges;
+          end;
+        2:
+          begin
+            for i := 0 to High(a) do
+            begin
+              SetLength(FInboxLater, Length(FInboxLater) + 1);
+              FInboxLater[High(FInboxLater)] := a[i];
+            end;
+            v.ShowNote(_('File mới sẽ được mở khi việc đang làm xong (hoặc sau khi lưu).'));
+            Exit;
+          end;
+      else
+        Exit;
+      end;
+    end;
     HandleArgs(a);
   finally
     FInboxBusy := False;
+  end;
+end;
+
+{ TMK_DLG (ảnh chụp CI, tGKIT mục 7): mở sẵn một hộp thoại – bản mới dùng dữ liệu giả, không tải gì }
+procedure TMainForm.DlgTick(Sender: TObject);
+var
+  u: TUpdateInfo;
+  k: string;
+begin
+  DlgTimer.Enabled := False;
+  k := LowerCase(GetEnvironmentVariable('TMK_DLG'));
+  if k = 'about' then
+    ShowAbout(Self, @CheckClick, @HelpClick)
+  else if k = 'settings' then
+    ShowSettings(Self, SP_GENERAL, @CheckClick, @RelaunchApp)
+  else if k = 'pro' then
+    ShowProActivate(Self)
+  else if k = 'guide' then
+    ShowGuide(gkUser)
+  else if k = 'update' then
+  begin
+    u := Default(TUpdateInfo);
+    u.Ok := True;
+    u.Newer := True;
+    u.Version := '9.9.9';
+    u.Published := FormatDateTime('yyyy-mm-dd', Date);
+    u.AssetName := 'tMediaKit-win64.zip';   {noi18n}
+    u.AssetUrl := 'https://example.invalid/tMediaKit-win64.zip';   {noi18n}
+    u.AssetSize := 21 * 1024 * 1024;
+    u.Notes := '## Mới' + LineEnding + '- Kiểm tra SHA-256 mọi công cụ tải về (ffmpeg, whisper.cpp, mô hình, FluidSynth)' + LineEnding +   {noi18n}
+      '- Mở file từ menu chuột phải khi đang bận: hỏi Dừng & làm việc mới / Để sau' + LineEnding +   {noi18n}
+      '## Sửa lỗi' + LineEnding + '- Tải tiếp mô hình nhận dạng giọng nói không còn hỏng khi tệp cũ sai' + LineEnding + LineEnding +   {noi18n}
+      '## English' + LineEnding + '- SHA-256 check for every downloaded tool' + LineEnding +   {noi18n}
+      '- Files sent from the Explorer menu while busy: Stop & start new / Later';   {noi18n}
+    UpdateDialog(u, True);   // chỉ để chụp – bỏ qua lựa chọn
   end;
 end;
 

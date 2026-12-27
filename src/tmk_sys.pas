@@ -96,12 +96,43 @@ function DiskFreeOf(const Dir: string; out Total: Int64): Int64;
 { curl có sẵn (Windows 10+ / macOS / Linux) }
 function CurlExe: string;
 
+{ ───── chọn thư mục dữ liệu (tGKIT mục 11) ─────
+  1. TMK_DATA (thử nghiệm, IT)                                  → dkEnv
+  2. cạnh exe đã có portable.txt hoặc thư mục data              → dkPortable  (ExeDir/data)
+  3. thư mục chuẩn đã có (…/tinsoftware/tMediaKit)              → dkStandard
+  4. thư mục cũ đã có (trước chuẩn: %LOCALAPPDATA%\tMediaKit, %APPDATA%\tMediaKit, ~/.config/tMediaKit,
+     ~/Library/Application Support/tMediaKit) – giữ nguyên, không dời → người dùng cũ không mất cấu hình / công cụ đã tải
+                                                                → dkLegacy
+  5. thư mục exe ghi được và không phải thư mục hệ thống         → dkPortable  (ExeDir/data, tạo mới)
+  6. còn lại: %APPDATA%\tinsoftware\tMediaKit · ~/.config/tinsoftware/tMediaKit → dkStandard }
+type
+  TDataKind = (dkEnv, dkPortable, dkStandard, dkLegacy);
+const
+  DATA_KIND_KEYS: array[TDataKind] of string = ('env', 'portable', 'standard', 'legacy');   {noi18n}
+type
+  TDataDirEnv = record
+    DataEnv: string;               // giá trị TMK_DATA
+    ExeDir: string;                // thư mục chứa exe
+    Standard: string;              // thư mục chuẩn
+    Legacy: TStringArray;          // thư mục cũ, theo thứ tự ưu tiên
+    NoWrite: TStringArray;         // tiền tố thư mục hệ thống – không đặt dữ liệu cạnh exe dù ghi được
+  end;
+
+{ quyết định thuần (chỉ đọc đĩa: thư mục có chưa, ghi thử cạnh exe) – kiểm thử được với môi trường giả }
+function DataDirFor(const E: TDataDirEnv; out Kind: TDataKind): string;
+{ môi trường thật của máy này }
+function DataDirEnvNow: TDataDirEnv;
+{ kiểu thư mục dữ liệu đang dùng }
+function DataKind: TDataKind;
+{ ghi thử được vào thư mục Dir (tạo rồi xoá một tệp tạm) }
+function DirWritable(const Dir: string): Boolean;
+
 implementation
 
 uses
   {$IFDEF WINDOWS}Windows, ShellApi,{$ENDIF}
   {$IFDEF UNIX}BaseUnix, Unix,{$ENDIF}
-  tmk_brand;
+  StrUtils, tmk_brand;
 
 { Tiến trình con (yt-dlp là Python) phải in UTF-8 để tên video có dấu không bị lỗi.
   Windows: đặt biến cho chính tiến trình này (khởi động) → con tự kế thừa; KHÔNG chép môi trường qua TProcess vì
@@ -488,8 +519,8 @@ end;
 
 function IsPortable: boolean;
 begin
-  // bản portable: có file portable.txt (hoặc thư mục data) cạnh exe
-  Result := FileExists(ExeDir + 'portable.txt') or DirectoryExists(ExeDir + 'data');
+  // dữ liệu nằm cạnh exe (portable.txt / thư mục data, hoặc thư mục exe ghi được khi cài mới – tGKIT mục 11)
+  Result := DataKind = dkPortable;
 end;
 
 {$IFDEF WINDOWS}
@@ -555,32 +586,150 @@ begin
   {$ENDIF}
 end;
 
-function DataDir: string;
+function DirWritable(const Dir: string): Boolean;
+var
+  fn: string;
+  h: THandle;
+begin
+  Result := False;
+  if (Dir = '') or not DirectoryExists(Dir) then
+    Exit;
+  fn := IncludeTrailingPathDelimiter(Dir) + '.tmk-write-test-' + IntToStr(GetProcessID) + '.tmp';
+  h := FileCreate(fn);
+  if h = THandle(-1) then
+    Exit;
+  FileClose(h);
+  SysUtils.DeleteFile(fn);
+  Result := True;
+end;
+
+function SamePrefix(const Path, Prefix: string): Boolean;
+var
+  a, b: string;
+begin
+  if Prefix = '' then
+    Exit(False);
+  a := IncludeTrailingPathDelimiter(Path);
+  b := IncludeTrailingPathDelimiter(Prefix);
+  {$IFDEF WINDOWS}
+  Result := AnsiStartsText(b, a);
+  {$ELSE}
+  Result := Copy(a, 1, Length(b)) = b;
+  {$ENDIF}
+end;
+
+function DataDirFor(const E: TDataDirEnv; out Kind: TDataKind): string;
+var
+  d: string;
+  sys: Boolean;
+begin
+  if E.DataEnv <> '' then
+  begin
+    Kind := dkEnv;
+    Exit(IncludeTrailingPathDelimiter(E.DataEnv));
+  end;
+  Kind := dkPortable;
+  Result := IncludeTrailingPathDelimiter(E.ExeDir) + 'data' + PathDelim;
+  if FileExists(IncludeTrailingPathDelimiter(E.ExeDir) + 'portable.txt') or DirectoryExists(Result) then
+    Exit;
+  Kind := dkStandard;
+  if (E.Standard <> '') and DirectoryExists(E.Standard) then
+    Exit(IncludeTrailingPathDelimiter(E.Standard));
+  Kind := dkLegacy;
+  for d in E.Legacy do
+    if (d <> '') and DirectoryExists(d) then
+      Exit(IncludeTrailingPathDelimiter(d));
+  sys := False;
+  for d in E.NoWrite do
+    if SamePrefix(E.ExeDir, d) then
+      sys := True;
+  Kind := dkPortable;
+  if not sys and DirWritable(E.ExeDir) then
+    Exit;
+  Kind := dkStandard;
+  Result := IncludeTrailingPathDelimiter(E.Standard);
+end;
+
+function DataDirEnvNow: TDataDirEnv;
+var
+  cfg: string;
+
+  procedure Add(var A: TStringArray; const V: string);
+  begin
+    if V = '' then
+      Exit;
+    SetLength(A, Length(A) + 1);
+    A[High(A)] := V;
+  end;
+
+begin
+  Result.DataEnv := EnvUtf8('TMK_DATA');
+  Result.ExeDir := ExeDir;
+  Result.Legacy := nil;
+  Result.NoWrite := nil;
+  // tên app cố định (không theo tên exe) → tMediaKit.exe và tMediaKit-cli.exe dùng chung dữ liệu
+  {$IF defined(WINDOWS)}
+  if EnvUtf8('APPDATA') <> '' then
+    Result.Standard := IncludeTrailingPathDelimiter(EnvUtf8('APPDATA')) + 'tinsoftware' + PathDelim + AppName + PathDelim
+  else
+    Result.Standard := IncludeTrailingPathDelimiter(EnvUtf8('LOCALAPPDATA')) + 'tinsoftware' + PathDelim + AppName + PathDelim;
+  if EnvUtf8('LOCALAPPDATA') <> '' then
+    Add(Result.Legacy, IncludeTrailingPathDelimiter(EnvUtf8('LOCALAPPDATA')) + AppName + PathDelim);
+  if EnvUtf8('APPDATA') <> '' then
+    Add(Result.Legacy, IncludeTrailingPathDelimiter(EnvUtf8('APPDATA')) + AppName + PathDelim);
+  Add(Result.NoWrite, EnvUtf8('ProgramFiles'));
+  Add(Result.NoWrite, EnvUtf8('ProgramFiles(x86)'));
+  Add(Result.NoWrite, EnvUtf8('ProgramW6432'));
+  Add(Result.NoWrite, EnvUtf8('SystemRoot'));
+  {$ELSE}
+  cfg := EnvUtf8('XDG_CONFIG_HOME');
+  if cfg = '' then
+    cfg := EnvUtf8('HOME') + '/.config';
+  cfg := IncludeTrailingPathDelimiter(cfg);
+  Result.Standard := cfg + 'tinsoftware/' + AppName + '/';
+  Add(Result.Legacy, cfg + AppName + '/');
+  {$IFDEF DARWIN}
+  Add(Result.Legacy, EnvUtf8('HOME') + '/Library/Application Support/' + AppName + '/');
+  // trong gói .app: không ghi vào gói (hỏng chữ ký, cập nhật thay cả gói)
+  if Pos('.app/Contents/', Result.ExeDir) > 0 then
+    Add(Result.NoWrite, Result.ExeDir);
+  {$ENDIF}
+  Add(Result.NoWrite, '/usr/');
+  Add(Result.NoWrite, '/bin/');
+  Add(Result.NoWrite, '/sbin/');
+  Add(Result.NoWrite, '/lib/');
+  Add(Result.NoWrite, '/snap/');
+  Add(Result.NoWrite, '/nix/');
+  Add(Result.NoWrite, '/app/');   // flatpak
+  {$ENDIF}
+end;
+
+var
+  GDataEnv: string = #0;   // TMK_DATA lúc chọn (đổi → chọn lại)
+  GDataDir: string = '';
+  GDataKind: TDataKind = dkStandard;
+
+procedure PickDataDir;
 var
   env: string;
 begin
   env := EnvUtf8('TMK_DATA');
-  if env <> '' then
-    Result := IncludeTrailingPathDelimiter(env)
-  else if IsPortable then
-    Result := ExeDir + 'data' + PathDelim
-  else
-  begin
-    // cố định theo tên app (không theo tên exe) → tMediaKit.exe và tMediaKit-cli.exe dùng chung bảng kênh
-    {$IF defined(WINDOWS)}
-    Result := EnvUtf8('LOCALAPPDATA');
-    if Result = '' then
-      Result := EnvUtf8('APPDATA');
-    Result := IncludeTrailingPathDelimiter(Result) + AppName + PathDelim;
-    {$ELSEIF defined(DARWIN)}
-    Result := EnvUtf8('HOME') + '/Library/Application Support/' + AppName + '/';
-    {$ELSE}
-    Result := EnvUtf8('XDG_CONFIG_HOME');
-    if Result = '' then
-      Result := EnvUtf8('HOME') + '/.config';
-    Result := IncludeTrailingPathDelimiter(Result) + AppName + '/';
-    {$ENDIF}
-  end;
+  if (GDataDir <> '') and (env = GDataEnv) then
+    Exit;
+  GDataDir := DataDirFor(DataDirEnvNow, GDataKind);
+  GDataEnv := env;
+end;
+
+function DataKind: TDataKind;
+begin
+  PickDataDir;
+  Result := GDataKind;
+end;
+
+function DataDir: string;
+begin
+  PickDataDir;
+  Result := GDataDir;
   ForceDirectories(Result);
 end;
 
