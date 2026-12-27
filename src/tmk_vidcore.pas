@@ -6,7 +6,10 @@
     độ phân giải 720p – 4K, 24 – 60 khung/giây; xuất MP4, GIF, MP3.
   - Lưu / mở project .tmkv (JSON); nhập EDL (CMX 3600 – Premiere, DaVinci Resolve, Vegas xuất được).
   - Dựng lệnh ffmpeg xuất video: mỗi clip cắt + đổi tốc độ + đưa về khung → nối (concat) → chữ & phụ đề (ASS) → trộn nhạc nền.
-  - Phụ đề tự động: whisper.cpp trên tiếng của cả timeline → SRT → track phụ đề. }
+  - Phụ đề tự động: whisper.cpp trên tiếng của cả timeline → SRT → track phụ đề; song ngữ: Text2 (bản dịch tiếng Anh,
+    ghép theo thời gian – PairBilingual), ASS kiểu Sub2 nhỏ hơn, SRT 2 dòng.
+  - Công cụ video: chống rung (clip trỏ sang bản chống rung, giữ OrigSrc để bỏ), bỏ khoảng lặng / tiếng đệm (ParseSilences,
+    KeepParts, ReplaceClipParts), ảnh tổng hợp khung hình (ContactSheetArgs), gợi ý ảnh bìa (CoverArgs). }
 unit tmk_vidcore;
 
 {$mode objfpc}{$H+}
@@ -31,6 +34,10 @@ type
     Rotate: Integer;       // 0 / 90 / 180 / 270
     FlipH: Boolean;
     Zoom: Boolean;         // ảnh: zoom chậm (Ken Burns)
+    { chống rung: Src là bản đã chống rung (chỉ đoạn quanh InT..OutT); OrigSrc = file gốc, OrigDur = thời lượng file gốc,
+      StabOff = giây đầu bản chống rung ứng với file gốc (InT gốc = InT + StabOff) – '' = chưa chống rung }
+    OrigSrc: string;
+    OrigDur, StabOff: Double;
   end;
   TVidClips = array of TVidClip;
 
@@ -65,6 +72,7 @@ type
     Color: string;         // '#RRGGBB'
     Box: Boolean;          // nền tối sau chữ
     Anim: Integer;         // 0 không, 1 mờ dần, 2 bật lên
+    Text2: string;         // phụ đề song ngữ: dòng thứ hai (bản dịch tiếng Anh) – chữ nhỏ hơn, dưới dòng gốc; '' = không có
   end;
   TVidTexts = array of TVidText;
 
@@ -85,6 +93,12 @@ type
   end;
 
   TExportFmt = (efMp4, efGif, efMp3, efWav16k);
+
+  { đoạn thời gian (giây) – khoảng lặng, tiếng đệm, phần giữ lại }
+  TTimeRange = record
+    A, B: Double;
+  end;
+  TTimeRanges = array of TTimeRange;
 
 const
   ASPECTS: array[0..3] of string = ('16:9', '9:16', '1:1', '4:5');
@@ -139,10 +153,42 @@ function ExportArgs(const P: TVidProject; const Dst, AssFile, FontDir: string; S
 function ParseSrtTexts(const FN: string): TVidTexts;
 function DotFS: TFormatSettings;
 
+{ ───── phụ đề song ngữ ───── }
+{ ghép bản dịch En vào Text2 của Subs theo thời gian: mỗi đoạn dịch về đoạn gốc chồng lên nó nhiều nhất (không chồng thì
+  đoạn gần nhất trong 1 giây); nhiều đoạn dịch cùng một đoạn gốc thì nối lại. Trả về số dòng gốc có bản dịch }
+function PairBilingual(var Subs: TVidTexts; const En: TVidTexts): Integer;
+{ ghi phụ đề SRT (dòng gốc + dòng thứ hai nếu có) }
+function SaveSubsSrt(const FN: string; const Subs: TVidTexts): Boolean;
+
+{ ───── bỏ khoảng lặng / tiếng đệm ───── }
+{ đọc "silence_start: X" / "silence_end: Y" của bộ lọc silencedetect; Len = độ dài đoạn đã đo (khoảng lặng chưa kết thúc) }
+function ParseSilences(const Log: string; Len: Double): TTimeRanges;
+{ phần giữ lại của đoạn InT..OutT sau khi bỏ các đoạn Removes (cùng hệ thời gian); phần ngắn hơn MinKeep bỏ luôn }
+function KeepParts(InT, OutT: Double; const Removes: TTimeRanges; MinKeep: Double): TTimeRanges;
+{ thay clip Idx bằng các clip con (cùng file, cùng chỉnh) theo Parts (thời gian trong file gốc); chuyển cảnh giữ ở clip đầu }
+procedure ReplaceClipParts(var P: TVidProject; Idx: Integer; const Parts: TTimeRanges);
+
+{ ───── chống rung ───── }
+{ đổi clip sang bản chống rung Stab (đoạn StabFrom.. của file gốc); Dur = thời lượng bản chống rung }
+procedure ApplyStab(var C: TVidClip; const Stab: string; StabFrom, Dur: Double);
+{ trở lại file gốc }
+procedure RevertStab(var C: TVidClip);
+
+{ ───── ảnh tổng hợp khung hình / ảnh bìa ───── }
+{ phông cho chữ trên ảnh (drawtext): phông nhúng trong app, không có thì phông hệ thống; '' nếu không tìm thấy }
+function SheetFontFile: string;
+{ "1:02:03" / "2:05" }
+function HmsStr(T: Double): string;
+{ tham số ffmpeg: lưới Cols × Rows khung hình cách đều (mỗi khung có mốc thời gian) + dòng đầu (chữ trong file HeaderF).
+  FontF / HeaderF đã qua FilterPath; FontF = '' → không có chữ }
+function ContactSheetArgs(const Src, Dst, FontF, HeaderF: string; Dur: Double; W, H, Cols, Rows: Integer): TStringArray;
+{ tham số ffmpeg: khung hình tiêu biểu nhất (bộ lọc thumbnail) trong 8 khung rải đều của đoạn A..A+Len }
+function CoverArgs(const Src, Dst: string; A, Len: Double): TStringArray;
+
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser;
+  StrUtils, Math, fpjson, jsonparser, tmk_assets;
 
 function DotFS: TFormatSettings;
 begin
@@ -434,6 +480,8 @@ begin
     o.Add('color', A[i].Color);
     o.Add('box', A[i].Box);
     o.Add('anim', A[i].Anim);
+    if A[i].Text2 <> '' then
+      o.Add('text2', A[i].Text2);
     Result.Add(o);
   end;
 end;
@@ -458,6 +506,7 @@ begin
     Result[i].Color := o.Get('color', '#FFFFFF');
     Result[i].Box := o.Get('box', False);
     Result[i].Anim := o.Get('anim', 0);
+    Result[i].Text2 := o.Get('text2', '');
   end;
 end;
 
@@ -502,6 +551,12 @@ begin
       o.Add('rotate', P.Clips[i].Rotate);
       o.Add('flipH', P.Clips[i].FlipH);
       o.Add('zoom', P.Clips[i].Zoom);
+      if P.Clips[i].OrigSrc <> '' then
+      begin
+        o.Add('origSrc', P.Clips[i].OrigSrc);
+        o.Add('origDur', P.Clips[i].OrigDur);
+        o.Add('stabOff', P.Clips[i].StabOff);
+      end;
       arr.Add(o);
     end;
     root.Add('clips', arr);
@@ -606,6 +661,9 @@ begin
           c.Rotate := o.Get('rotate', 0);
           c.FlipH := o.Get('flipH', False);
           c.Zoom := o.Get('zoom', False);
+          c.OrigSrc := o.Get('origSrc', '');
+          c.OrigDur := o.Get('origDur', 0.0);
+          c.StabOff := Max(0, o.Get('stabOff', 0.0));
           // giá trị lạ (file sửa tay / trợ lý AI ghi) → kẹp về khoảng hợp lệ: speed ≤ 0 từng làm treo AtempoOf
           c.Speed := EnsureRange(c.Speed, 0.1, 10);
           c.TransDur := EnsureRange(c.TransDur, 0, 5);
@@ -806,6 +864,9 @@ begin
     // phụ đề: chữ trắng trên dải nền mờ (BorderStyle 3)
     sl.Add(Format('Style: Sub,Exo 2,%d,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1',
       [Round(52 * k), Max(4, Round(10 * k)), Round(80 * k), Round(80 * k), Round(60 * k)]));
+    // dòng thứ hai của phụ đề song ngữ: nhỏ hơn (75%), xám nhạt hơn một chút
+    sl.Add(Format('Style: Sub2,Exo 2,%d,&H00D8D8D8,&H00D8D8D8,&H64000000,&H64000000,0,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1',
+      [Round(39 * k), Max(3, Round(8 * k)), Round(80 * k), Round(80 * k), Round(60 * k)]));
     // chữ có nền (BorderStyle 3 – hộp tối sau chữ)
     sl.Add(Format('Style: TxtBox,Exo 2,%d,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1',
       [Round(64 * k), Max(4, Round(12 * k)), Round(60 * k), Round(60 * k), Round(80 * k)]));
@@ -813,7 +874,11 @@ begin
     sl.Add('[Events]');
     sl.Add('Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text');
     for i := 0 to High(P.Subs) do
-      sl.Add(Format('Dialogue: 0,%s,%s,Sub,,0,0,0,,%s', [AssTime(P.Subs[i].T0), AssTime(P.Subs[i].T1), AssText(P.Subs[i].Text)]));
+      if Trim(P.Subs[i].Text2) <> '' then
+        sl.Add(Format('Dialogue: 0,%s,%s,Sub,,0,0,0,,%s\N{\rSub2}%s', [AssTime(P.Subs[i].T0), AssTime(P.Subs[i].T1),
+          AssText(P.Subs[i].Text), AssText(Trim(P.Subs[i].Text2))]))
+      else
+        sl.Add(Format('Dialogue: 0,%s,%s,Sub,,0,0,0,,%s', [AssTime(P.Subs[i].T0), AssTime(P.Subs[i].T1), AssText(P.Subs[i].Text)]));
     for i := 0 to High(P.Texts) do
     begin
       fs := Round(Max(16, P.Texts[i].Size) * k);
@@ -1196,6 +1261,389 @@ begin
   finally
     sl.Free;
   end;
+end;
+
+{ ───────── phụ đề song ngữ ───────── }
+
+function PairBilingual(var Subs: TVidTexts; const En: TVidTexts): Integer;
+var
+  i, j, best: Integer;
+  ov, bestOv, d, bestD: Double;
+  own: array of Integer;
+begin
+  Result := 0;
+  for i := 0 to High(Subs) do
+    Subs[i].Text2 := '';
+  if (Length(Subs) = 0) or (Length(En) = 0) then
+    Exit;
+  SetLength(own, Length(En));
+  for j := 0 to High(En) do
+  begin
+    best := -1;
+    bestOv := 0;
+    for i := 0 to High(Subs) do
+    begin
+      ov := Min(Subs[i].T1, En[j].T1) - Max(Subs[i].T0, En[j].T0);
+      if ov > bestOv + 1e-6 then
+      begin
+        bestOv := ov;
+        best := i;
+      end;
+    end;
+    if best < 0 then
+    begin
+      // không chồng lên đoạn nào: đoạn gốc có tâm gần nhất, trong 1 giây
+      bestD := 1;
+      for i := 0 to High(Subs) do
+      begin
+        d := Abs((Subs[i].T0 + Subs[i].T1) / 2 - (En[j].T0 + En[j].T1) / 2) - (Subs[i].T1 - Subs[i].T0) / 2 -
+          (En[j].T1 - En[j].T0) / 2;
+        if d <= bestD then
+        begin
+          bestD := d;
+          best := i;
+        end;
+      end;
+    end;
+    own[j] := best;
+  end;
+  // En đã theo thứ tự thời gian (whisper) → nối theo thứ tự
+  for j := 0 to High(En) do
+    if (own[j] >= 0) and (Trim(En[j].Text) <> '') then
+    begin
+      i := own[j];
+      if Subs[i].Text2 = '' then
+        Inc(Result)
+      else
+        Subs[i].Text2 := Subs[i].Text2 + ' ';
+      Subs[i].Text2 := Subs[i].Text2 + StringReplace(Trim(En[j].Text), LineEnding, ' ', [rfReplaceAll]);
+    end;
+end;
+
+function SrtTime(T: Double): string;
+var
+  ms: Int64;
+begin
+  if T < 0 then
+    T := 0;
+  ms := Round(T * 1000);
+  Result := Format('%.2d:%.2d:%.2d,%.3d', [ms div 3600000, (ms div 60000) mod 60, (ms div 1000) mod 60, ms mod 1000]);
+end;
+
+function SaveSubsSrt(const FN: string; const Subs: TVidTexts): Boolean;
+var
+  sl: TStringList;
+  i: Integer;
+begin
+  sl := TStringList.Create;
+  try
+    for i := 0 to High(Subs) do
+    begin
+      sl.Add(IntToStr(i + 1));
+      sl.Add(SrtTime(Subs[i].T0) + ' --> ' + SrtTime(Subs[i].T1));
+      sl.Add(Trim(Subs[i].Text));
+      if Trim(Subs[i].Text2) <> '' then
+        sl.Add(Trim(Subs[i].Text2));
+      sl.Add('');
+    end;
+    try
+      sl.WriteBOM := False;
+      sl.SaveToFile(FN);
+      Result := True;
+    except
+      Result := False;
+    end;
+  finally
+    sl.Free;
+  end;
+end;
+
+{ ───────── bỏ khoảng lặng / tiếng đệm ───────── }
+
+function NumAfter(const Line, Key: string; out V: Double): Boolean;
+var
+  p, e: Integer;
+begin
+  Result := False;
+  p := Pos(Key, Line);
+  if p = 0 then
+    Exit;
+  p := p + Length(Key);
+  while (p <= Length(Line)) and (Line[p] = ' ') do
+    Inc(p);
+  e := p;
+  while (e <= Length(Line)) and (Line[e] in ['0'..'9', '.', '-', 'e', 'E', '+']) do
+    Inc(e);
+  Result := TryStrToFloat(Copy(Line, p, e - p), V, DotFS);
+end;
+
+function ParseSilences(const Log: string; Len: Double): TTimeRanges;
+var
+  sl: TStringList;
+  i: Integer;
+  v, a: Double;
+  open: Boolean;
+
+  procedure Add(X, Y: Double);
+  begin
+    if Y <= X then
+      Exit;
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)].A := X;
+    Result[High(Result)].B := Y;
+  end;
+
+begin
+  Result := nil;
+  open := False;
+  a := 0;
+  sl := TStringList.Create;
+  try
+    sl.Text := Log;
+    for i := 0 to sl.Count - 1 do
+      if NumAfter(sl[i], 'silence_start:', v) then
+      begin
+        a := Max(0, v);
+        open := True;
+      end
+      else if NumAfter(sl[i], 'silence_end:', v) then
+      begin
+        if open then
+          Add(a, v);
+        open := False;
+      end;
+    if open and (Len > a) then
+      Add(a, Len);
+  finally
+    sl.Free;
+  end;
+end;
+
+function KeepParts(InT, OutT: Double; const Removes: TTimeRanges; MinKeep: Double): TTimeRanges;
+var
+  r: TTimeRanges;
+  i, j: Integer;
+  t: TTimeRange;
+  cur: Double;
+
+  procedure Keep(X, Y: Double);
+  begin
+    if Y - X < MinKeep then
+      Exit;
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)].A := X;
+    Result[High(Result)].B := Y;
+  end;
+
+begin
+  Result := nil;
+  // chỉ phần nằm trong clip, sắp theo thời gian
+  r := nil;
+  for i := 0 to High(Removes) do
+    if (Removes[i].B > InT) and (Removes[i].A < OutT) and (Removes[i].B > Removes[i].A) then
+    begin
+      SetLength(r, Length(r) + 1);
+      r[High(r)].A := Max(InT, Removes[i].A);
+      r[High(r)].B := Min(OutT, Removes[i].B);
+    end;
+  for i := 1 to High(r) do
+  begin
+    t := r[i];
+    j := i - 1;
+    while (j >= 0) and (r[j].A > t.A) do
+    begin
+      r[j + 1] := r[j];
+      Dec(j);
+    end;
+    r[j + 1] := t;
+  end;
+  cur := InT;
+  for i := 0 to High(r) do
+  begin
+    if r[i].A > cur then
+      Keep(cur, r[i].A);
+    cur := Max(cur, r[i].B);
+  end;
+  if OutT > cur then
+    Keep(cur, OutT);
+end;
+
+procedure ReplaceClipParts(var P: TVidProject; Idx: Integer; const Parts: TTimeRanges);
+var
+  c: TVidClip;
+  n, i, j: Integer;
+begin
+  if (Idx < 0) or (Idx > High(P.Clips)) or (Length(Parts) = 0) then
+    Exit;
+  c := P.Clips[Idx];
+  n := Length(Parts);
+  SetLength(P.Clips, Length(P.Clips) + n - 1);
+  // dời các clip sau ra sau n - 1 chỗ
+  for j := High(P.Clips) downto Idx + n do
+    P.Clips[j] := P.Clips[j - n + 1];
+  for i := 0 to n - 1 do
+  begin
+    P.Clips[Idx + i] := c;
+    P.Clips[Idx + i].InT := Parts[i].A;
+    P.Clips[Idx + i].OutT := Parts[i].B;
+    if i > 0 then
+      P.Clips[Idx + i].Trans := '';
+  end;
+end;
+
+{ ───────── chống rung ───────── }
+
+procedure ApplyStab(var C: TVidClip; const Stab: string; StabFrom, Dur: Double);
+begin
+  if C.OrigSrc <> '' then
+    RevertStab(C);
+  C.OrigSrc := C.Src;
+  C.OrigDur := C.SrcDur;
+  C.StabOff := StabFrom;
+  C.Src := Stab;
+  C.InT := Max(0, C.InT - StabFrom);
+  C.OutT := Max(C.InT + 0.04, C.OutT - StabFrom);
+  if Dur > 0 then
+  begin
+    C.SrcDur := Dur;
+    C.OutT := Min(C.OutT, Dur);
+  end;
+end;
+
+procedure RevertStab(var C: TVidClip);
+begin
+  if C.OrigSrc = '' then
+    Exit;
+  C.Src := C.OrigSrc;
+  C.SrcDur := C.OrigDur;
+  C.InT := C.InT + C.StabOff;
+  C.OutT := C.OutT + C.StabOff;
+  C.OrigSrc := '';
+  C.OrigDur := 0;
+  C.StabOff := 0;
+end;
+
+{ ───────── ảnh tổng hợp khung hình / ảnh bìa ───────── }
+
+function SheetFontFile: string;
+const
+  SYS: array[0..7] of string = (
+    'C:\Windows\Fonts\segoeui.ttf', 'C:\Windows\Fonts\arial.ttf',   {noi18n}
+    '/System/Library/Fonts/Supplemental/Arial.ttf', '/Library/Fonts/Arial.ttf',   {noi18n}
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/TTF/DejaVuSans.ttf',   {noi18n}
+    '/usr/share/fonts/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf');   {noi18n}
+var
+  i: Integer;
+begin
+  Result := AssetFile(ResFontBodyBold, 'Exo2-Bold.ttf');   {noi18n}
+  if (Result <> '') and FileExists(Result) then
+    Exit;
+  for i := 0 to High(SYS) do
+    if FileExists(SYS[i]) then
+      Exit(SYS[i]);
+  Result := '';
+end;
+
+function HmsStr(T: Double): string;
+var
+  s: Integer;
+begin
+  s := Max(0, Trunc(T));
+  if s >= 3600 then
+    Result := Format('%d:%.2d:%.2d', [s div 3600, (s div 60) mod 60, s mod 60])
+  else
+    Result := Format('%d:%.2d', [s div 60, s mod 60]);
+end;
+
+function ContactSheetArgs(const Src, Dst, FontF, HeaderF: string; Dur: Double; W, H, Cols, Rows: Integer): TStringArray;
+var
+  a: TStringList;
+  i, cnt, cw, ch, fs, hh: Integer;
+  t: Double;
+  fc, lab: string;
+begin
+  Cols := EnsureRange(Cols, 1, 8);
+  Rows := EnsureRange(Rows, 1, 8);
+  cnt := Cols * Rows;
+  case Cols of
+    1..3: cw := 560;
+    4: cw := 460;
+  else
+    cw := 368;
+  end;
+  if (W > 0) and (H > 0) then
+    ch := Round(cw * H / W)
+  else
+    ch := cw * 9 div 16;
+  ch := EnsureRange(ch, cw div 3, cw * 2);
+  ch := ch - ch mod 2;
+  fs := Max(14, ch div 10);
+  a := TStringList.Create;
+  try
+    fc := '';
+    for i := 0 to cnt - 1 do
+    begin
+      // giữa từng ô thời gian – không lấy sát cuối file (có file không giải mã được khung cuối)
+      t := Max(0, Dur) * (i + 0.5) / cnt;
+      a.Add('-ss');
+      a.Add(N(t));
+      a.Add('-i');
+      a.Add(Src);
+      fc := fc + Format('[%d:v]trim=end_frame=1,setpts=PTS-STARTPTS,scale=%d:%d:force_original_aspect_ratio=decrease,' +
+        'pad=%d:%d:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=rgb24', [i, cw, ch, cw, ch]);
+      if FontF <> '' then
+      begin
+        lab := StringReplace(HmsStr(t), ':', '\:', [rfReplaceAll]);
+        fc := fc + Format(',drawtext=fontfile=%s:expansion=none:text=''%s'':fontsize=%d:fontcolor=white:' +
+          'box=1:boxcolor=black@0.6:boxborderw=4:x=w-tw-8:y=h-th-8', [FontF, lab, fs]);
+      end;
+      fc := fc + Format('[c%d];', [i]);
+    end;
+    for i := 0 to cnt - 1 do
+      fc := fc + Format('[c%d]', [i]);
+    fc := fc + Format('concat=n=%d:v=1:a=0,tile=%dx%d:padding=8:margin=12:color=white', [cnt, Cols, Rows]);
+    if (FontF <> '') and (HeaderF <> '') then
+    begin
+      hh := 64;
+      fc := fc + Format(',pad=iw:ih+%d:0:%d:color=white,drawtext=fontfile=%s:expansion=none:textfile=%s:' +
+        'fontsize=26:fontcolor=0x1F2937:x=14:y=(%d-th)/2+6', [hh, hh, FontF, HeaderF, hh]);
+    end;
+    a.Add('-filter_complex');
+    a.Add(fc);
+    a.Add('-an');
+    a.Add('-frames:v');
+    a.Add('1');
+    a.Add(Dst);
+    SetLength(Result, a.Count);
+    for i := 0 to a.Count - 1 do
+      Result[i] := a[i];
+  finally
+    a.Free;
+  end;
+end;
+
+function CoverArgs(const Src, Dst: string; A, Len: Double): TStringArray;
+const
+  SAMPLES = 8;
+var
+  i: Integer;
+  fc: string;
+begin
+  // SAMPLES khung rải đều trong đoạn (mỗi khung tua nhanh tới chỗ – không giải mã cả đoạn), bộ lọc thumbnail chọn một
+  SetLength(Result, SAMPLES * 4);
+  fc := '';
+  for i := 0 to SAMPLES - 1 do
+  begin
+    Result[i * 4] := '-ss';
+    Result[i * 4 + 1] := N(Max(0, A) + Max(0.5, Len) * (i + 0.5) / SAMPLES);
+    Result[i * 4 + 2] := '-i';
+    Result[i * 4 + 3] := Src;
+    fc := fc + Format('[%d:v]trim=end_frame=1,setpts=PTS-STARTPTS,setsar=1[f%d];', [i, i]);
+  end;
+  for i := 0 to SAMPLES - 1 do
+    fc := fc + Format('[f%d]', [i]);
+  fc := fc + Format('concat=n=%d:v=1:a=0,thumbnail=%d', [SAMPLES, SAMPLES]);
+  Result := Concat(Result, ['-filter_complex', fc, '-an', '-frames:v', '1', Dst]);
 end;
 
 end.

@@ -1,6 +1,7 @@
 { tMediaKit – lệnh nhanh từ menu chuột phải Explorer (skill tkit-link mục 7c): chạy RIÊNG trong một cửa sổ nhỏ rồi thoát,
   không mở cửa sổ chính, không giữ khoá một phiên.
     tMediaKit --quick mp3|wav|mp4|gif|jpg|png "<file>"   chuyển nhanh → file mới cạnh file gốc (không ghi đè: thêm " (1)"…)
+    tMediaKit --quick sheet "<video>"                    ảnh tổng hợp khung hình 4×4 (PNG cạnh video)
     tMediaKit --media-info "<file>"                      thông tin media (thời lượng, độ phân giải, âm thanh…)
   Chưa có ffmpeg → hỏi rồi tải từ bản phát hành chính thức (như khi mở app). }
 unit tmk_xtools;
@@ -38,7 +39,7 @@ type
     FTimer: TTimer;
     FTask: TFFTask;
     FDl: TDlThread;
-    FFmt, FSrc, FDst: string;
+    FFmt, FSrc, FDst, FHdr: string;
     FFound: string;          // Xoá dữ liệu riêng tư: những gì tìm thấy
     FTotal: Double;
     FInfo: Boolean;
@@ -177,6 +178,8 @@ begin
   begin
     if FFmt = 'clean' then
       FTitle.Caption := _('Xoá dữ liệu riêng tư')
+    else if FFmt = 'sheet' then
+      FTitle.Caption := _('Ảnh tổng hợp khung hình')
     else
       FTitle.Caption := Format(_('Chuyển sang %s'), [UpperCase(FFmt)]);
     if (FFmt = 'clean') and (PrivacyKind(FSrc) in [pkJpeg, pkPng]) then
@@ -211,6 +214,8 @@ begin
     FDl.WaitFor;
     FreeAndNil(FDl);
   end;
+  if FHdr <> '' then
+    DeleteFile(FHdr);
   inherited Destroy;
 end;
 
@@ -258,7 +263,7 @@ end;
 procedure TQuickForm.StartConvert;
 var
   m: TMediaInfo;
-  a: array of string;
+  a: TStringArray;
   ext: string;
 
   procedure Add(const V: string);
@@ -271,6 +276,21 @@ begin
   if FFmt = 'clean' then
   begin
     StartClean;
+    Exit;
+  end;
+  if FFmt = 'sheet' then
+  begin
+    // ảnh tổng hợp khung hình 4×4 – một lệnh ffmpeg, tiến độ chỉ có đầu / cuối
+    FDst := UniqueOut(FSrc, '_sheet.png');   {noi18n}
+    if not PrepContactSheet(FSrc, FDst, 4, 4, a, FHdr, ext) then
+    begin
+      DeleteFile(FDst);
+      Finish(False, ext);
+      Exit;
+    end;
+    FStatus.Caption := _('Đang ghép khung hình…') + LineEnding + ExtractFileName(FDst);
+    FTask := TFFTask.Create(FFmpegExe, a, 1);
+    FTimer.Enabled := True;
     Exit;
   end;
   m := Probe(FSrc);

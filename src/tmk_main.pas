@@ -1320,7 +1320,7 @@ end;
 
 procedure TMainForm.AskRelaunch;
 begin
-  if MessageDlg(AppName, _('Mở lại tMediaKit ngay để áp dụng?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+  if AskAction(_('Mở lại tMediaKit ngay để áp dụng?'), _('Mở lại ngay')) then
     RelaunchApp(Self);
 end;
 

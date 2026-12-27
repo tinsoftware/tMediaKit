@@ -77,11 +77,16 @@ function TimeStr(Sec: Double): string;
 function ParseTime(const S: string): Double;
 { số kiểu ffmpeg (dấu chấm thập phân) }
 function FNum(V: Double): string;
+{ ảnh tổng hợp khung hình (lưới Cols × Rows, mốc thời gian, dòng đầu: tên · thời lượng · độ phân giải): đọc thông tin video,
+  ghi dòng đầu ra file tạm HeaderF (người gọi xoá), trả tham số ffmpeg. False + Err khi không phải video đọc được }
+function PrepContactSheet(const Src, Dst: string; Cols, Rows: Integer; out Args: TStringArray; out HeaderF, Err: string): Boolean;
+{ tên file mới cạnh Src không trùng file có sẵn: "<tên><Suffix>.png", "<tên><Suffix> (1).png"… }
+function FreeName(const Src, Suffix, Ext: string): string;
 
 implementation
 
 uses
-  Math, StrUtils, tmk_sys, tmk_tools, tmk_i18n;
+  Math, StrUtils, tmk_sys, tmk_tools, tmk_i18n, tmk_vidcore;
 
 var
   GPlay: TProcess = nil;
@@ -559,6 +564,71 @@ begin
     FPct := 100;
   FFinished := True;
 end;
+
+function FreeName(const Src, Suffix, Ext: string): string;
+var
+  base: string;
+  n: Integer;
+begin
+  base := ChangeFileExt(Src, '') + Suffix;
+  Result := base + Ext;
+  n := 1;
+  while FileExists(Result) and (n < 1000) do
+  begin
+    Result := base + ' (' + IntToStr(n) + ')' + Ext;
+    Inc(n);
+  end;
+end;
+
+function PrepContactSheet(const Src, Dst: string; Cols, Rows: Integer; out Args: TStringArray; out HeaderF, Err: string): Boolean;
+var
+  m: TMediaInfo;
+  fnt, hdr: string;
+  sl: TStringList;
+  sz: Int64;
+begin
+  Result := False;
+  Args := nil;
+  HeaderF := '';
+  Err := '';
+  m := Probe(Src);
+  if not m.Ok or not m.HasVideo or (m.Duration <= 0) then
+  begin
+    Err := _('Không đọc được hình của video này.');
+    Exit;
+  end;
+  fnt := SheetFontFile;
+  if fnt <> '' then
+  begin
+    sz := FileSizeOf(Src);
+    hdr := ExtractFileName(Src) + '   ·   ' + HmsStr(m.Duration) + '   ·   ' + Format('%d × %d', [m.Width, m.Height]);   {noi18n}
+    if m.Fps > 0 then
+      hdr := hdr + '   ·   ' + FormatFloat('0.##', m.Fps, DotFmt) + ' fps';   {noi18n}
+    if sz > 0 then
+      hdr := hdr + '   ·   ' + FormatFloat('0.0', sz / 1048576, DotFmt) + ' MB';   {noi18n}
+    HeaderF := TempName('.txt');
+    sl := TStringList.Create;
+    try
+      sl.Text := hdr;
+      sl.WriteBOM := False;
+      try
+        sl.SaveToFile(HeaderF);
+      except
+        HeaderF := '';
+      end;
+    finally
+      sl.Free;
+    end;
+  end;
+  if fnt <> '' then
+    fnt := FilterPath(fnt);
+  if HeaderF <> '' then
+    Args := ContactSheetArgs(Src, Dst, fnt, FilterPath(HeaderF), m.Duration, m.Width, m.Height, Cols, Rows)
+  else
+    Args := ContactSheetArgs(Src, Dst, fnt, '', m.Duration, m.Width, m.Height, Cols, Rows);
+  Result := True;
+end;
+
 
 finalization
   StopPlay;

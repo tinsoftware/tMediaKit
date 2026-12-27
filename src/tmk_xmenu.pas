@@ -110,6 +110,7 @@ begin
     S2(Subs, '4gif', _('Sang GIF (10 giây đầu)'), '--quick gif "%P"', False, False);
     S2(Subs, '5jpg', _('Sang JPG (ảnh)'), '--quick jpg "%P"', False, True);
     S2(Subs, '6png', _('Sang PNG (ảnh)'), '--quick png "%P"', False, False);
+    S2(Subs, '7sheet', _('Ảnh tổng hợp khung hình (video)'), '--quick sheet "%P"', False, True);
   end;
   A('07info', _('Thông tin media…'), '--media-info "%P"', [xsFile]);
   A('08clean', _('Xoá dữ liệu riêng tư (GPS, EXIF)'), '--quick clean "%P"', [xsFile]);
