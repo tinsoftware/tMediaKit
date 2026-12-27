@@ -9,7 +9,8 @@
   - Phụ đề tự động: whisper.cpp trên tiếng của cả timeline → SRT → track phụ đề; song ngữ: Text2 (bản dịch tiếng Anh,
     ghép theo thời gian – PairBilingual), ASS kiểu Sub2 nhỏ hơn, SRT 2 dòng.
   - Công cụ video: chống rung (clip trỏ sang bản chống rung, giữ OrigSrc để bỏ), bỏ khoảng lặng / tiếng đệm (ParseSilences,
-    KeepParts, ReplaceClipParts), ảnh tổng hợp khung hình (ContactSheetArgs), gợi ý ảnh bìa (CoverArgs). }
+    KeepParts, ReplaceClipParts), sửa bằng bản chữ (TCutItem, CutItemsRemoves), dời chữ / phụ đề / lớp phủ theo phần đã cắt
+    (CutsOnTimeline, ShiftAfterCuts), ảnh tổng hợp khung hình (ContactSheetArgs), gợi ý ảnh bìa (CoverArgs). }
 unit tmk_vidcore;
 
 {$mode objfpc}{$H+}
@@ -100,6 +101,15 @@ type
   end;
   TTimeRanges = array of TTimeRange;
 
+  { sửa bằng bản chữ: một từ (hoặc một khoảng lặng dài) – A..B tính từ điểm vào của clip (giây trong file) }
+  TCutItem = record
+    Text: string;
+    A, B: Double;
+    Gap: Boolean;          // khoảng lặng dài giữa hai từ (không phải từ)
+    Cut: Boolean;          // đánh dấu bỏ
+  end;
+  TCutItems = array of TCutItem;
+
 const
   ASPECTS: array[0..3] of string = ('16:9', '9:16', '1:1', '4:5');
   IMAGE_SEC = 4;           // ảnh thêm vào timeline dài mặc định 4 giây
@@ -168,7 +178,28 @@ function KeepParts(InT, OutT: Double; const Removes: TTimeRanges; MinKeep: Doubl
 { thay clip Idx bằng các clip con (cùng file, cùng chỉnh) theo Parts (thời gian trong file gốc); chuyển cảnh giữ ở clip đầu }
 procedure ReplaceClipParts(var P: TVidProject; Idx: Integer; const Parts: TTimeRanges);
 
+{ ───── sửa bằng bản chữ / dời chữ theo phần đã cắt ───── }
+{ sắp theo thời gian rồi nối các đoạn chồng nhau hoặc cách nhau dưới MaxGap }
+function MergeRanges(const R: TTimeRanges; MaxGap: Double): TTimeRanges;
+{ chèn khoảng lặng dài từ MinGap giây (giữa hai từ, trước từ đầu, sau từ cuối – Len = độ dài đoạn) vào danh sách từ }
+function AddGapItems(const W: TCutItems; Len, MinGap: Double): TCutItems;
+{ các đoạn cần bỏ (cùng hệ thời gian với It): mỗi dãy mục liền nhau đã đánh dấu thành một đoạn; mép là từ thì chừa thêm
+  Pad (lấy cả hơi đầu / cuối từ), mép là khoảng lặng thì chừa lại Breath cho tự nhiên (trừ đầu / cuối đoạn); rồi nối các
+  đoạn cách nhau dưới MergeGap }
+function CutItemsRemoves(const It: TCutItems; Len, Pad, Breath, MergeGap: Double): TTimeRanges;
+{ các đoạn trên timeline sẽ mất khi thay clip Idx bằng Parts (thời gian trong file) – gọi TRƯỚC ReplaceClipParts }
+function CutsOnTimeline(const P: TVidProject; Idx: Integer; const Parts: TTimeRanges): TTimeRanges;
+{ thời điểm T của timeline cũ trên timeline mới sau khi bỏ Cuts (đã nối, sắp xếp); T rơi vào đoạn bỏ → đầu đoạn đó }
+function MapAfterCuts(T: Double; const Cuts: TTimeRanges): Double;
+{ dời chữ, phụ đề, lớp phủ, âm thanh đặt trên timeline theo các đoạn đã bỏ (thời gian timeline cũ): mục phía sau lùi lên,
+  mục chồng lên đoạn bỏ thì ngắn lại, chữ / phụ đề / lớp phủ nằm trọn trong đoạn bỏ thì xoá; âm thanh không bị cắt giữa
+  (chỉ dời, bắt đầu trong đoạn bỏ thì bỏ phần đầu cho khớp hình), nhạc nền giữ nguyên. Trả về số mục đã dời / sửa / xoá }
+function ShiftAfterCuts(var P: TVidProject; const Cuts: TTimeRanges): Integer;
+
 { ───── chống rung ───── }
+{ khoảng làm bản chống rung quanh đoạn InT..OutT của file dài Dur: file ≤ 10 phút → cả file (kéo dài clip thoải mái),
+  dài hơn → thêm 10 giây mỗi bên; Dur ≤ 0 (chưa biết) → thêm 10 giây mỗi bên }
+procedure StabRange(InT, OutT, Dur: Double; out A, B: Double);
 { đổi clip sang bản chống rung Stab (đoạn StabFrom.. của file gốc); Dur = thời lượng bản chống rung }
 procedure ApplyStab(var C: TVidClip; const Stab: string; StabFrom, Dur: Double);
 { trở lại file gốc }
@@ -659,6 +690,9 @@ begin
           c.OrigSrc := o.Get('origSrc', '');
           c.OrigDur := o.Get('origDur', 0.0);
           c.StabOff := Max(0, o.Get('stabOff', 0.0));
+          // bản chống rung đã bị xoá (dọn DataDir, mở ở máy khác) mà còn file gốc → dùng file gốc, không để clip đen
+          if (c.OrigSrc <> '') and not FileExists(c.Src) and FileExists(c.OrigSrc) then
+            RevertStab(c);
           // giá trị lạ (file sửa tay / trợ lý AI ghi) → kẹp về khoảng hợp lệ: speed ≤ 0 từng làm treo AtempoOf
           c.Speed := EnsureRange(c.Speed, 0.1, 10);
           c.TransDur := EnsureRange(c.TransDur, 0, 5);
@@ -1481,7 +1515,278 @@ begin
   end;
 end;
 
+{ ───────── sửa bằng bản chữ / dời chữ theo phần đã cắt ───────── }
+
+procedure SortRanges(var R: TTimeRanges);
+var
+  i, j: Integer;
+  t: TTimeRange;
+begin
+  for i := 1 to High(R) do
+  begin
+    t := R[i];
+    j := i - 1;
+    while (j >= 0) and (R[j].A > t.A) do
+    begin
+      R[j + 1] := R[j];
+      Dec(j);
+    end;
+    R[j + 1] := t;
+  end;
+end;
+
+function MergeRanges(const R: TTimeRanges; MaxGap: Double): TTimeRanges;
+var
+  r2: TTimeRanges;
+  i: Integer;
+begin
+  Result := nil;
+  r2 := nil;
+  for i := 0 to High(R) do
+    if R[i].B > R[i].A then
+    begin
+      SetLength(r2, Length(r2) + 1);
+      r2[High(r2)] := R[i];
+    end;
+  SortRanges(r2);
+  for i := 0 to High(r2) do
+    if (Length(Result) > 0) and (r2[i].A - Result[High(Result)].B < MaxGap) then
+      Result[High(Result)].B := Max(Result[High(Result)].B, r2[i].B)
+    else
+    begin
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)] := r2[i];
+    end;
+end;
+
+function AddGapItems(const W: TCutItems; Len, MinGap: Double): TCutItems;
+var
+  i: Integer;
+  prev: Double;
+
+  procedure Add(const It: TCutItem);
+  begin
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)] := It;
+  end;
+
+  procedure AddGap(A, B: Double);
+  var
+    g: TCutItem;
+  begin
+    if B - A < MinGap then
+      Exit;
+    g := Default(TCutItem);
+    g.A := A;
+    g.B := B;
+    g.Gap := True;
+    Add(g);
+  end;
+
+begin
+  Result := nil;
+  prev := 0;
+  for i := 0 to High(W) do
+  begin
+    if W[i].Gap then
+      Continue;
+    AddGap(prev, W[i].A);
+    Add(W[i]);
+    prev := Max(prev, W[i].B);
+  end;
+  if Len > 0 then
+    AddGap(prev, Len);
+end;
+
+function CutItemsRemoves(const It: TCutItems; Len, Pad, Breath, MergeGap: Double): TTimeRanges;
+var
+  r: TTimeRanges;
+  i, j: Integer;
+  a, b: Double;
+begin
+  r := nil;
+  i := 0;
+  while i <= High(It) do
+  begin
+    if not It[i].Cut then
+    begin
+      Inc(i);
+      Continue;
+    end;
+    j := i;
+    while (j < High(It)) and It[j + 1].Cut do
+      Inc(j);
+    a := It[i].A;
+    if not It[i].Gap then
+      a := a - Pad
+    else if a > 0.001 then
+      a := a + Breath;
+    b := It[j].B;
+    if not It[j].Gap then
+      b := b + Pad
+    else if (Len <= 0) or (b < Len - 0.001) then
+      b := b - Breath;
+    a := Max(0, a);
+    if Len > 0 then
+      b := Min(Len, b);
+    if b > a then
+    begin
+      SetLength(r, Length(r) + 1);
+      r[High(r)].A := a;
+      r[High(r)].B := b;
+    end;
+    i := j + 1;
+  end;
+  Result := MergeRanges(r, MergeGap);
+end;
+
+function CutsOnTimeline(const P: TVidProject; Idx: Integer; const Parts: TTimeRanges): TTimeRanges;
+var
+  c: TVidClip;
+  st, cur, sp: Double;
+  i: Integer;
+  ps: TTimeRanges;
+
+  procedure Add(A, B: Double);
+  begin
+    if B - A < 0.0005 then
+      Exit;
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)].A := st + (A - c.InT) / sp;
+    Result[High(Result)].B := st + (B - c.InT) / sp;
+  end;
+
+begin
+  Result := nil;
+  if (Idx < 0) or (Idx > High(P.Clips)) or (Length(Parts) = 0) then
+    Exit;
+  c := P.Clips[Idx];
+  sp := Max(0.01, c.Speed);
+  st := ClipStart(P, Idx);
+  ps := MergeRanges(Parts, 0);
+  cur := c.InT;
+  for i := 0 to High(ps) do
+  begin
+    Add(cur, Min(c.OutT, ps[i].A));
+    cur := Max(cur, ps[i].B);
+  end;
+  Add(cur, c.OutT);
+end;
+
+function MapAfterCuts(T: Double; const Cuts: TTimeRanges): Double;
+var
+  i: Integer;
+begin
+  Result := T;
+  for i := 0 to High(Cuts) do
+    if Cuts[i].A < T then
+      Result := Result - (Min(T, Cuts[i].B) - Cuts[i].A);
+end;
+
+function ShiftAfterCuts(var P: TVidProject; const Cuts: TTimeRanges): Integer;
+var
+  cs: TTimeRanges;
+  n: Integer;
+
+  { đoạn bỏ chứa T (A < T < B) → B, không thì T }
+  function CutEnd(T: Double): Double;
+  var
+    i: Integer;
+  begin
+    Result := T;
+    for i := 0 to High(cs) do
+      if (cs[i].A < T) and (T < cs[i].B) then
+        Exit(cs[i].B);
+  end;
+
+  procedure DoTexts(var Arr: TVidTexts);
+  var
+    i: Integer;
+    a, b: Double;
+  begin
+    for i := High(Arr) downto 0 do
+    begin
+      a := MapAfterCuts(Arr[i].T0, cs);
+      b := MapAfterCuts(Arr[i].T1, cs);
+      if b - a < 0.05 then
+      begin
+        DeleteText(Arr, i);
+        Inc(n);
+      end
+      else if not SameValue(a, Arr[i].T0, 0.0005) or not SameValue(b, Arr[i].T1, 0.0005) then
+      begin
+        Arr[i].T0 := a;
+        Arr[i].T1 := b;
+        Inc(n);
+      end;
+    end;
+  end;
+
+var
+  i: Integer;
+  a, b, e: Double;
+begin
+  Result := 0;
+  cs := MergeRanges(Cuts, 0);
+  if Length(cs) = 0 then
+    Exit;
+  n := 0;
+  DoTexts(P.Texts);
+  DoTexts(P.Subs);
+  for i := High(P.Overlays) downto 0 do
+  begin
+    a := MapAfterCuts(P.Overlays[i].T0, cs);
+    b := MapAfterCuts(P.Overlays[i].T1, cs);
+    if b - a < 0.05 then
+    begin
+      DeleteOverlay(P, i);
+      Inc(n);
+      Continue;
+    end;
+    if SameValue(a, P.Overlays[i].T0, 0.0005) and SameValue(b, P.Overlays[i].T1, 0.0005) then
+      Continue;
+    // video phủ bắt đầu trong đoạn bỏ: bỏ luôn phần hình đó để phần sau vẫn khớp
+    e := CutEnd(P.Overlays[i].T0);
+    if not P.Overlays[i].IsImage then
+      P.Overlays[i].InT := P.Overlays[i].InT + (e - P.Overlays[i].T0);
+    P.Overlays[i].T0 := a;
+    P.Overlays[i].T1 := b;
+    Inc(n);
+  end;
+  for i := 0 to High(P.Audios) do
+  begin
+    a := MapAfterCuts(P.Audios[i].At, cs);
+    if SameValue(a, P.Audios[i].At, 0.0005) then
+      Continue;
+    e := CutEnd(P.Audios[i].At);
+    if (e > P.Audios[i].At) and (P.Audios[i].OutT - (P.Audios[i].InT + e - P.Audios[i].At) >= 0.2) then
+      P.Audios[i].InT := P.Audios[i].InT + (e - P.Audios[i].At);
+    P.Audios[i].At := a;
+    Inc(n);
+  end;
+  Result := n;
+end;
+
 { ───────── chống rung ───────── }
+
+procedure StabRange(InT, OutT, Dur: Double; out A, B: Double);
+const
+  WHOLE = 600;     // file ≤ 10 phút: làm cả file
+  MARGIN = 10;     // file dài hơn: thêm 10 giây mỗi bên
+begin
+  if (Dur > 0) and (Dur <= WHOLE) then
+  begin
+    A := 0;
+    B := Dur;
+    Exit;
+  end;
+  A := Max(0, InT - MARGIN);
+  B := OutT + MARGIN;
+  if Dur > 0 then
+    B := Min(B, Dur);
+  if B < A + 0.5 then
+    B := A + 0.5;
+end;
 
 procedure ApplyStab(var C: TVidClip; const Stab: string; StabFrom, Dur: Double);
 begin

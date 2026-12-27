@@ -42,6 +42,7 @@ type
     FDragX: Integer;
     FOrigA, FOrigB, FOrigC: Double;
     FMoved: Boolean;
+    FStabClamp: Boolean;  // vừa kéo clip đã chống rung ra ngoài đoạn có bản chống rung (đã kẹp lại)
     FOnChange, FOnEdit, FOnEdited, FOnContext: TNotifyEvent;
     function XOf(T: Double): Integer;
     function TOf(X: Integer): Double;
@@ -69,6 +70,7 @@ type
     property Head: Double read FHead;
     property SelKind: TTlHit read FSelKind;
     property SelIdx: Integer read FSelIdx;
+    property StabClamp: Boolean read FStabClamp;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnEdit: TNotifyEvent read FOnEdit write FOnEdit;
     { đã kéo xong (cắt clip / dời / đổi độ dài) }
@@ -124,6 +126,10 @@ type
     FSheetSrc, FSheetOut, FSheetHdr: string;
     FSheetGrid: Integer;
     FCoverSrc, FCoverFiles: string;
+    FTrSrc: string;               // sửa bằng bản chữ: file của clip (bản chống rung nếu có – cùng hệ thời gian InT..OutT)
+    FTrIn, FTrOut: Double;
+    FTrItems: TCutItems;
+    FTrGaps: Boolean;
     procedure BuildOpts;
     procedure ClearHist;
     procedure Snap;
@@ -202,6 +208,13 @@ type
     procedure CoverWork;
     procedure CoverDone(Ok: Boolean; const Err: string);
     procedure SaveSrtClick;
+    function CutClip(Idx: Integer; const Parts: TTimeRanges): Integer;
+    function FindToolClip(const Src: string; InT, OutT: Double): Integer;
+    procedure TrClick;
+    procedure TrAfterFF(Sender: TObject);
+    procedure TrStart(Sender: TObject);
+    procedure TrWork;
+    procedure TrDone(Ok: Boolean; const Err: string);
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -588,6 +601,7 @@ begin
   t := TOf(X);
   FDrag := tdNone;
   FMoved := False;
+  FStabClamp := False;
   FDragX := X;
   k := RowAt(Y);
   FSelKind := thNone;
@@ -656,7 +670,7 @@ end;
 
 procedure TTimeline.MouseMove(Shift: TShiftState; X, Y: Integer);
 var
-  dt, a, b: Double;
+  dt, a, b, v: Double;
   i: Integer;
   c: ^TVidClip;
   k: TTlHit;
@@ -697,13 +711,22 @@ begin
         end
         else if FDrag = tdClipOut then
         begin
-          c^.OutT := FOrigB + dt * c^.Speed;
+          v := FOrigB + dt * c^.Speed;
+          // clip đã chống rung: chỉ kéo được trong bản chống rung (kẹp lại, không để khung đen) – báo khi thả chuột
+          if (c^.OrigSrc <> '') and (c^.SrcDur > 0) and (v > c^.SrcDur + 0.02) and
+            ((c^.OrigDur <= 0) or (c^.StabOff + c^.SrcDur < c^.OrigDur - 0.1)) then
+            FStabClamp := True;
           if c^.SrcDur > 0 then
-            c^.OutT := Min(c^.OutT, c^.SrcDur);
-          c^.OutT := Max(c^.InT + 0.1, c^.OutT);
+            v := Min(v, c^.SrcDur);
+          c^.OutT := Max(c^.InT + 0.1, v);
         end
         else if FDrag = tdClipIn then
-          c^.InT := EnsureRange(FOrigA + dt * c^.Speed, 0, c^.OutT - 0.1);
+        begin
+          v := FOrigA + dt * c^.Speed;
+          if (c^.OrigSrc <> '') and (v < -0.02) and (c^.StabOff > 0.05) then
+            FStabClamp := True;
+          c^.InT := EnsureRange(v, 0, c^.OutT - 0.1);
+        end;
       end;
     thText, thSub, thOverlay:
       begin
@@ -1271,6 +1294,8 @@ procedure TVidView.TlEdited(Sender: TObject);
 begin
   Changed;
   SyncOpts;
+  if Tl.StabClamp then
+    SetStatus(_('Clip đã chống rung chỉ kéo dài được trong đoạn đã chống rung. Cần dài hơn: Công cụ video › Chống rung clip lần nữa.'));
 end;
 
 procedure TVidView.FrameTick(Sender: TObject);
@@ -2597,7 +2622,7 @@ end;
 
 procedure TVidView.ShowTools(X, Y: Integer);
 const
-  CAP_N = 10;
+  CAP_N = 11;
 var
   caps: array[0..CAP_N - 1] of string;
   i: Integer;
@@ -2612,12 +2637,13 @@ begin
     caps[1] := _('Bỏ chống rung (về file gốc)');
     caps[2] := '-';
     caps[3] := _('Bỏ khoảng lặng, tiếng đệm…');
-    caps[4] := '-';
-    caps[5] := _('Ảnh tổng hợp khung hình…');
-    caps[6] := _('Gợi ý ảnh bìa (3 ảnh)');
-    caps[7] := '-';
-    caps[8] := _('Lưu phụ đề .srt…');
-    caps[9] := _('Phụ đề tự động…');
+    caps[4] := _('Sửa bằng bản chữ…');
+    caps[5] := '-';
+    caps[6] := _('Ảnh tổng hợp khung hình…');
+    caps[7] := _('Gợi ý ảnh bìa (3 ảnh)');
+    caps[8] := '-';
+    caps[9] := _('Lưu phụ đề .srt…');
+    caps[10] := _('Phụ đề tự động…');
     FToolsMenu := TTmkPopup.Create(Self);
     for i := 0 to CAP_N - 1 do
     begin
@@ -2628,7 +2654,8 @@ begin
         mi.OnClick := @ToolItem;
       FToolsMenu.Items.Add(mi);
     end;
-    FToolsMenu.SetIcons(['move', 'rotate-ccw', '', 'scissors', '', 'layout-grid', 'image-plus', '', 'file-text', 'wand-sparkles']);
+    FToolsMenu.SetIcons(['move', 'rotate-ccw', '', 'scissors', 'text-cursor-input', '', 'layout-grid', 'image-plus', '',
+      'file-text', 'wand-sparkles']);
   end;
   stab := (Tl.SelKind = thClip) and (Tl.SelIdx >= 0) and (Tl.SelIdx <= High(FProj.Clips)) and
     (FProj.Clips[Tl.SelIdx].OrigSrc <> '');
@@ -2644,10 +2671,11 @@ begin
     0: StabClick;
     1: UnstabClick;
     3: SilClick;
-    5: SheetClick;
-    6: CoverClick;
-    8: SaveSrtClick;
-    9: SubsClick(nil);
+    4: TrClick;
+    6: SheetClick;
+    7: CoverClick;
+    9: SaveSrtClick;
+    10: SubsClick(nil);
   end;
 end;
 
@@ -2686,11 +2714,8 @@ begin
     m := Probe(c.Src);
     dur := m.Duration;
   end;
-  // chỉ đoạn clip dùng + 1 giây mỗi bên – nhanh hơn làm cả file
-  a := Max(0, c.InT - 1);
-  b := c.OutT + 1;
-  if dur > 0 then
-    b := Min(b, dur);
+  // file ≤ 10 phút: làm cả file (kéo dài clip về sau vẫn có hình chống rung); dài hơn: đoạn dùng + 10 giây mỗi bên
+  StabRange(c.InT, c.OutT, dur, a, b);
   FStabSrc := c.Src;
   FStabFrom := a;
   FStabLen := Max(0.5, b - a);
@@ -2834,15 +2859,97 @@ begin
     RunWork(@SilWork, _('Đang tìm khoảng lặng'), @SilDone);
 end;
 
-procedure TVidView.SilWork;
+{ nhận dạng từng từ (whisper.cpp -ml 1 -sow, gợi ý để giữ tiếng đệm) đoạn InT..InT+Len của Src – thời gian từ tính từ
+  InT (giây trong file). Chạy trong luồng nền; lỗi → ngoại lệ; False = người dùng đã dừng }
+function WhisperWords(const Src: string; InT, Len: Double; out Words: TAsrWords): Boolean;
 var
   o, base, wav, err, mdl: string;
+  thr: Integer;
+begin
+  Words := nil;
+  Result := False;
+  base := TempName('');
+  wav := base + '.wav';
+  try
+    if not FFRun(['-ss', FNum(InT), '-t', FNum(Len), '-i', Src, '-vn', '-ac', '1', '-ar', '16000',
+      '-c:a', 'pcm_s16le', wav], err) then
+    begin
+      if CaptureCancelled then
+        Exit;
+      raise Exception.Create(_('Không tách được tiếng: ') + err);
+    end;
+    mdl := WhisperModelPath(Max(0, WhisperModelAny));
+    thr := Max(2, Min(8, TThread.ProcessorCount));
+    if RunCapture(WhisperExe, ['-m', mdl, '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
+      '--prompt', 'Ờ, ừm, à, ừ… uh, um, hmm.', '-oj', '-of', base], o, 0) <> 0 then   {noi18n}
+    begin
+      if CaptureCancelled then
+        Exit;
+      raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
+    end;
+    Words := AsrFromWhisperJson(base + '.json');
+    Result := not CaptureCancelled;
+  finally
+    DeleteFile(wav);
+    DeleteFile(base + '.json');
+  end;
+end;
+
+{ số đoạn bỏ = các khe giữa phần giữ lại (kể cả đầu / cuối clip); Kept = tổng phần giữ lại (giây trong file) }
+function CountCuts(InT, OutT: Double; const Parts: TTimeRanges; out Kept: Double): Integer;
+var
+  i: Integer;
+  lastB: Double;
+begin
+  Result := 0;
+  Kept := 0;
+  lastB := InT;
+  for i := 0 to High(Parts) do
+  begin
+    if Parts[i].A - lastB > 0.001 then
+      Inc(Result);
+    Kept := Kept + Parts[i].B - Parts[i].A;
+    lastB := Parts[i].B;
+  end;
+  if OutT - lastB > 0.001 then
+    Inc(Result);
+end;
+
+{ clip có thể đã bị dời chỗ trong lúc chạy công cụ → tìm lại theo file + đoạn }
+function TVidView.FindToolClip(const Src: string; InT, OutT: Double): Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to High(FProj.Clips) do
+    if (FProj.Clips[i].Src = Src) and SameValue(FProj.Clips[i].InT, InT, 0.001) and
+      SameValue(FProj.Clips[i].OutT, OutT, 0.001) then
+      Exit(i);
+end;
+
+{ thay clip Idx bằng các phần giữ lại + dời chữ / phụ đề / lớp phủ / âm thanh phía sau theo phần đã cắt – một bước
+  hoàn tác cho tất cả. Trả về số mục đã dời / sửa / xoá }
+function TVidView.CutClip(Idx: Integer; const Parts: TTimeRanges): Integer;
+var
+  cuts: TTimeRanges;
+begin
+  cuts := CutsOnTimeline(FProj, Idx, Parts);   // tính trên timeline cũ, trước khi thay clip
+  ReplaceClipParts(FProj, Idx, Parts);
+  Result := ShiftAfterCuts(FProj, cuts);
+  Tl.Select(thClip, Idx);
+  Changed;
+  TlChange(nil);
+end;
+
+procedure TVidView.SilWork;
+var
+  o: string;
   len: Double;
   sil, rem: TTimeRanges;
   ws: TAsrWords;
   pats: TStringList;
   toks: array of string;
-  i, j, k, n, thr: Integer;
+  i, j, k, n: Integer;
   ok: Boolean;
 
   procedure AddRem(A, B: Double);
@@ -2872,23 +2979,10 @@ begin
   // tiếng đệm: whisper từng từ (-ml 1 -sow), gợi ý (--prompt) để whisper giữ lại tiếng đệm thay vì bỏ qua
   if FSilFill and (FSilWords <> '') and not CaptureCancelled then
   begin
-    base := TempName('');
-    wav := base + '.wav';
     pats := TStringList.Create;
     try
-      if not FFRun(['-ss', FNum(FSilIn), '-t', FNum(len), '-i', FSilSrc, '-vn', '-ac', '1', '-ar', '16000',
-        '-c:a', 'pcm_s16le', wav], err) then
-        raise Exception.Create(_('Không tách được tiếng: ') + err);
-      mdl := WhisperModelPath(Max(0, WhisperModelAny));
-      thr := Max(2, Min(8, TThread.ProcessorCount));
-      if RunCapture(WhisperExe, ['-m', mdl, '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
-        '--prompt', 'Ờ, ừm, à, ừ… uh, um, hmm.', '-oj', '-of', base], o, 0) <> 0 then   {noi18n}
-      begin
-        if CaptureCancelled then
-          Exit;
-        raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
-      end;
-      ws := AsrFromWhisperJson(base + '.json');
+      if not WhisperWords(FSilSrc, FSilIn, len, ws) then
+        Exit;
       pats.Delimiter := ',';
       pats.StrictDelimiter := True;
       pats.DelimitedText := FSilWords;
@@ -2929,8 +3023,6 @@ begin
         FSilNote := _('whisper không nghe ra tiếng đệm nào trong danh sách.');
     finally
       pats.Free;
-      DeleteFile(wav);
-      DeleteFile(base + '.json');
     end;
   end;
   FSilRemoves := rem;
@@ -2938,9 +3030,9 @@ end;
 
 procedure TVidView.SilDone(Ok: Boolean; const Err: string);
 var
-  i, idx, n: Integer;
+  idx, n, moved: Integer;
   parts: TTimeRanges;
-  kept, lastB, cut: Double;
+  kept, cut: Double;
 begin
   if not Ok then
   begin
@@ -2948,14 +3040,7 @@ begin
     Exit;
   end;
   // clip có thể đã bị dời chỗ trong lúc chờ → tìm lại theo file + đoạn
-  idx := -1;
-  for i := 0 to High(FProj.Clips) do
-    if (FProj.Clips[i].Src = FSilSrc) and SameValue(FProj.Clips[i].InT, FSilIn, 0.001) and
-      SameValue(FProj.Clips[i].OutT, FSilOut, 0.001) then
-    begin
-      idx := i;
-      Break;
-    end;
+  idx := FindToolClip(FSilSrc, FSilIn, FSilOut);
   if idx < 0 then
   begin
     Info(_('Clip đã đổi trong lúc tìm khoảng lặng – chọn clip rồi làm lại.'));
@@ -2967,31 +3052,716 @@ begin
     Info(_('Cả clip đều im lặng ở ngưỡng này – không bỏ gì. Thử ngưỡng âm hơn (VD −45 dB).'));
     Exit;
   end;
-  // số đoạn bỏ = các khe giữa phần giữ lại (kể cả đầu / cuối clip)
-  n := 0;
-  kept := 0;
-  lastB := FSilIn;
-  for i := 0 to High(parts) do
-  begin
-    if parts[i].A - lastB > 0.001 then
-      Inc(n);
-    kept := kept + parts[i].B - parts[i].A;
-    lastB := parts[i].B;
-  end;
-  if FSilOut - lastB > 0.001 then
-    Inc(n);
+  n := CountCuts(FSilIn, FSilOut, parts, kept);
   if n = 0 then
   begin
     Info(_('Không thấy khoảng lặng nào đủ dài trong clip.') + IfThen(FSilNote <> '', LineEnding + FSilNote, ''));
     Exit;
   end;
   cut := (FSilOut - FSilIn - kept) / Max(0.01, FProj.Clips[idx].Speed);
-  ReplaceClipParts(FProj, idx, parts);
-  Tl.Select(thClip, idx);
-  Changed;   // một bước hoàn tác cho cả lần bỏ
-  TlChange(nil);
+  moved := CutClip(idx, parts);
   Info(Format(_('Đã bỏ %d đoạn, ngắn đi %s giây. Hoàn tác: Ctrl+Z.'), [n, FormatFloat('0.0', cut)]) +
+    IfThen(moved > 0, LineEnding + _('Chữ, phụ đề, lớp phủ phía sau đã dời theo.'), '') +
     IfThen(FSilNote <> '', LineEnding + FSilNote, ''));
+end;
+
+{ ───── sửa bằng bản chữ ───── }
+
+type
+  { bản chữ dạng "thẻ" từng từ, tự xuống dòng; bấm = đánh dấu bỏ / giữ, kéo = cả dải, bấm đúp = nghe thử }
+  TWordFlow = class(TCustomControl)
+  private
+    FRects: array of TRect;
+    FLineFirst: array of Integer;   // mục đầu mỗi dòng (vẽ mốc thời gian bên trái)
+    FAnchor, FLast, FHot: Integer;
+    FSnapCut: array of Boolean;
+    FVal, FDragging: Boolean;
+    FChipH, FGapX, FGapY, FTimeW: Integer;
+    function HitAt(X, Y: Integer; Nearest: Boolean): Integer;
+    procedure ApplyRange(J: Integer);
+  protected
+    procedure Paint; override;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseLeave; override;
+    procedure DblClick; override;
+  public
+    Items: TCutItems;
+    PlayIdx: Integer;
+    OnToggle, OnPlay: TNotifyEvent;
+    constructor Create(AOwner: TComponent); override;
+    function ItemCaption(I: Integer): string;
+    { xếp các thẻ trong bề rộng W, trả về chiều cao cần }
+    function Layout(W: Integer): Integer;
+  end;
+
+  { hộp thoại Sửa bằng bản chữ (tGKIT mục 7: đầu S(60) · nội dung cuộn · chân cố định, nút chính bên phải, Esc đóng) }
+  TTranscriptDlg = class(TForm)
+  private
+    procedure KeyDn(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FootResize(Sender: TObject);
+    procedure BodyResize(Sender: TObject);
+    procedure BtnClick(Sender: TObject);
+    procedure ClearClick(Sender: TObject);
+    procedure GapsClick(Sender: TObject);
+    procedure FlowToggle(Sender: TObject);
+    procedure FlowPlay(Sender: TObject);
+  public
+    Hd: TTmkHeader;
+    TopPnl: TPanel;
+    Body: TScrollBox;
+    Flow: TWordFlow;
+    Foot: TPanel;
+    OkBtn, CancelBtn, ClearBtn: TTmkButton;
+    ChkGaps: TCheckBox;
+    LblHelp, LblSum: TLabel;
+    Src: string;
+    InT, OutT, Speed: Double;
+    constructor CreateDlg(AOwner: TComponent);
+    function Removes: TTimeRanges;
+    procedure Refresh;
+  end;
+
+{ dời mọi đoạn thêm D giây }
+function ShiftRanges(const R: TTimeRanges; D: Double): TTimeRanges;
+var
+  i: Integer;
+begin
+  Result := Copy(R);
+  for i := 0 to High(Result) do
+  begin
+    Result[i].A := Result[i].A + D;
+    Result[i].B := Result[i].B + D;
+  end;
+end;
+
+{ chiều cao chữ T xuống dòng trong bề rộng W (đo bằng Canvas – nhãn chưa hiện thì AutoSize chưa tính được) }
+function WrapHVid(F: TFont; const T: string; W: Integer): Integer;
+var
+  b: TBitmap;
+  words: TStringArray;
+  ln, cand: string;
+  i, lines: Integer;
+begin
+  b := TBitmap.Create;
+  try
+    b.Canvas.Font.Assign(F);
+    words := T.Split([' ']);
+    lines := 1;
+    ln := '';
+    for i := 0 to High(words) do
+    begin
+      if ln = '' then
+        cand := words[i]
+      else
+        cand := ln + ' ' + words[i];
+      if (ln <> '') and (b.Canvas.TextWidth(cand) > W) then
+      begin
+        Inc(lines);
+        ln := words[i];
+      end
+      else
+        ln := cand;
+    end;
+    Result := lines * b.Canvas.TextHeight('Ág') + S(2);   {noi18n}
+  finally
+    b.Free;
+  end;
+end;
+
+const
+  TR_PAD = 0.05;       // chừa thêm mỗi bên từ bị bỏ (hơi đầu / cuối từ)
+  TR_BREATH = 0.15;    // khoảng lặng bị bỏ: chừa lại mỗi bên cho tự nhiên
+  TR_MERGE = 0.15;     // hai đoạn bỏ cách nhau dưới mức này thì nối
+  TR_GAP = 1.0;        // khoảng lặng dài từ mức này mới hiện thành một thẻ
+
+constructor TWordFlow.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  Color := clWhite;
+  FHot := -1;
+  FAnchor := -1;
+  PlayIdx := -1;
+  DoubleBuffered := True;
+end;
+
+function TWordFlow.ItemCaption(I: Integer): string;
+begin
+  if Items[I].Gap then
+    Result := Format(_('lặng %s giây'), [FormatFloat('0.0', Items[I].B - Items[I].A)])
+  else
+    Result := Items[I].Text;
+end;
+
+function TWordFlow.Layout(W: Integer): Integer;
+var
+  i, x, y, tw: Integer;
+  b: TBitmap;
+begin
+  b := TBitmap.Create;
+  try
+    b.Canvas.Font.Assign(Font);
+    FChipH := b.Canvas.TextHeight('Ág') + S(8);   {noi18n}
+    FTimeW := b.Canvas.TextWidth('00:00') + S(14);   {noi18n}
+    FGapX := S(4);
+    FGapY := S(6);
+    SetLength(FRects, Length(Items));
+    FLineFirst := nil;
+    x := MaxInt;
+    y := S(8) - FChipH - FGapY;
+    for i := 0 to High(Items) do
+    begin
+      tw := b.Canvas.TextWidth(ItemCaption(i)) + S(12);
+      if (x > FTimeW) and (x + tw > W - S(8)) then
+      begin
+        x := FTimeW;
+        Inc(y, FChipH + FGapY);
+        SetLength(FLineFirst, Length(FLineFirst) + 1);
+        FLineFirst[High(FLineFirst)] := i;
+      end;
+      FRects[i] := Rect(x, y, x + tw, y + FChipH);
+      Inc(x, tw + FGapX);
+    end;
+    Result := Max(S(40), y + FChipH + S(12));
+  finally
+    b.Free;
+  end;
+end;
+
+procedure TWordFlow.Paint;
+var
+  cv: TCanvas;
+  i, ty: Integer;
+  r: TRect;
+  t: Double;
+begin
+  cv := Canvas;
+  cv.Brush.Color := clWhite;
+  cv.FillRect(ClientRect);
+  cv.Font.Assign(Font);
+  for i := 0 to High(FLineFirst) do
+  begin
+    r := FRects[FLineFirst[i]];
+    t := Items[FLineFirst[i]].A;
+    cv.Font.Color := ClrMuted;
+    cv.Brush.Style := bsClear;
+    cv.TextOut(S(4), r.Top + (FChipH - cv.TextHeight('0')) div 2, Format('%d:%.2d', [Trunc(t) div 60, Trunc(t) mod 60]));   {noi18n}
+  end;
+  for i := 0 to High(Items) do
+  begin
+    r := FRects[i];
+    if (r.Bottom < 0) or (r.Top > Height) then
+      Continue;
+    cv.Brush.Style := bsSolid;
+    if Items[i].Cut then
+    begin
+      cv.Brush.Color := HexToColor('#FEE2E2');   {noi18n}
+      cv.Pen.Color := HexToColor('#FCA5A5');   {noi18n}
+    end
+    else if Items[i].Gap then
+    begin
+      cv.Brush.Color := clWhite;
+      cv.Pen.Color := ClrLine;
+    end
+    else
+    begin
+      cv.Brush.Color := ClrSoft;
+      cv.Pen.Color := ClrSoft;
+    end;
+    if i = FHot then
+      cv.Pen.Color := ClrPrimary;
+    cv.RoundRect(r.Left, r.Top, r.Right, r.Bottom, S(8), S(8));
+    cv.Brush.Style := bsClear;
+    if Items[i].Cut then
+      cv.Font.Color := ClrDanger
+    else if Items[i].Gap then
+      cv.Font.Color := ClrMuted
+    else
+      cv.Font.Color := ClrText;
+    ty := r.Top + (FChipH - cv.TextHeight('Ág')) div 2;   {noi18n}
+    cv.TextOut(r.Left + S(6), ty, ItemCaption(i));
+    if Items[i].Cut then
+    begin
+      // gạch ngang tự vẽ (fsStrikeOut không chắc có trên mọi nền tảng)
+      cv.Pen.Color := ClrDanger;
+      cv.Pen.Width := Max(1, S(1));
+      cv.Line(r.Left + S(4), (r.Top + r.Bottom) div 2, r.Right - S(4), (r.Top + r.Bottom) div 2);
+      cv.Pen.Width := 1;
+    end;
+  end;
+end;
+
+function TWordFlow.HitAt(X, Y: Integer; Nearest: Boolean): Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to High(FRects) do
+    if PtInRect(FRects[i], Point(X, Y)) then
+      Exit(i);
+  if not Nearest or (Length(FRects) = 0) then
+    Exit;
+  // kéo ra ngoài thẻ: mục cuối cùng đứng trước điểm chuột theo thứ tự đọc
+  if Y < FRects[0].Top then
+    Exit(0);
+  Result := 0;
+  for i := 0 to High(FRects) do
+    if (FRects[i].Top - FGapY <= Y) and ((Y >= FRects[i].Bottom + FGapY) or (FRects[i].Left <= X)) then
+      Result := i;
+end;
+
+procedure TWordFlow.ApplyRange(J: Integer);
+var
+  k: Integer;
+begin
+  if (FAnchor < 0) or (J < 0) then
+    Exit;
+  FLast := J;
+  for k := 0 to High(Items) do
+    if k <= High(FSnapCut) then
+      Items[k].Cut := FSnapCut[k];
+  for k := Min(FAnchor, J) to Max(FAnchor, J) do
+    Items[k].Cut := FVal;
+  Invalidate;
+  if Assigned(OnToggle) then
+    OnToggle(Self);
+end;
+
+procedure TWordFlow.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  i, k: Integer;
+begin
+  inherited MouseDown(Button, Shift, X, Y);
+  if Button <> mbLeft then
+    Exit;
+  i := HitAt(X, Y, False);
+  if i < 0 then
+    Exit;
+  SetLength(FSnapCut, Length(Items));
+  for k := 0 to High(Items) do
+    FSnapCut[k] := Items[k].Cut;
+  FAnchor := i;
+  PlayIdx := i;
+  FVal := not Items[i].Cut;
+  FDragging := True;
+  ApplyRange(i);
+end;
+
+procedure TWordFlow.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  i: Integer;
+begin
+  inherited MouseMove(Shift, X, Y);
+  if FDragging and (ssLeft in Shift) then
+  begin
+    i := HitAt(X, Y, True);
+    if (i >= 0) and (i <> FLast) then
+      ApplyRange(i);
+  end;
+  i := HitAt(X, Y, False);
+  if i <> FHot then
+  begin
+    FHot := i;
+    Invalidate;
+  end;
+  if i >= 0 then
+    Cursor := crHandPoint
+  else
+    Cursor := crDefault;
+end;
+
+procedure TWordFlow.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  inherited MouseUp(Button, Shift, X, Y);
+  FDragging := False;
+end;
+
+procedure TWordFlow.MouseLeave;
+begin
+  inherited MouseLeave;
+  if FHot >= 0 then
+  begin
+    FHot := -1;
+    Invalidate;
+  end;
+end;
+
+procedure TWordFlow.DblClick;
+begin
+  inherited DblClick;
+  // lần bấm thứ hai đã đổi lại trạng thái như cũ – chỉ nghe thử
+  if (PlayIdx >= 0) and Assigned(OnPlay) then
+    OnPlay(Self);
+end;
+
+{ TTranscriptDlg }
+
+constructor TTranscriptDlg.CreateDlg(AOwner: TComponent);
+var
+  ln: TPanel;
+  cw: Integer;
+begin
+  inherited CreateNew(AOwner, 1);
+  Caption := _('Sửa bằng bản chữ') + ' – ' + AppName;
+  BorderStyle := bsSizeable;
+  BorderIcons := [biSystemMenu];
+  Position := poOwnerFormCenter;
+  Font.Name := UIFontBody;
+  Font.Size := FS(10);
+  Color := clWhite;
+  ClientWidth := Min(S(720), Screen.WorkAreaWidth - S(40));
+  cw := ClientWidth - 2 * S(24);
+  Hd := TTmkHeader.Create(Self);
+  Hd.Parent := Self;
+  Hd.Align := alTop;
+  Hd.Height := S(60);
+  Hd.SubTitle := _('Sửa bằng bản chữ');
+  Foot := TPanel.Create(Self);
+  Foot.Parent := Self;
+  Foot.Align := alBottom;
+  Foot.SetBounds(0, 0, ClientWidth, S(60));
+  Foot.BevelOuter := bvNone;
+  Foot.Color := ClrSoft;
+  Foot.ParentColor := False;
+  ln := TPanel.Create(Self);
+  ln.Parent := Foot;
+  ln.Align := alTop;
+  ln.Height := 1;
+  ln.BevelOuter := bvNone;
+  ln.Color := ClrLine;
+  ln.ParentColor := False;
+  OkBtn := TTmkButton.Create(Self);
+  OkBtn.Parent := Foot;
+  OkBtn.Kind := bkPrimary;
+  OkBtn.Upper := True;
+  OkBtn.Icon := 'scissors';
+  OkBtn.Caption := _('Cắt');
+  OkBtn.Height := S(36);
+  OkBtn.FitWidth;
+  OkBtn.Width := Max(OkBtn.Width, S(110));
+  OkBtn.Tag := mrOk;
+  OkBtn.OnClick := @BtnClick;
+  CancelBtn := TTmkButton.Create(Self);
+  CancelBtn.Parent := Foot;
+  CancelBtn.Kind := bkLight;
+  CancelBtn.Caption := _('Huỷ');
+  CancelBtn.Height := S(36);
+  CancelBtn.FitWidth;
+  CancelBtn.Tag := mrCancel;
+  CancelBtn.OnClick := @BtnClick;
+  ClearBtn := TTmkButton.Create(Self);
+  ClearBtn.Parent := Foot;
+  ClearBtn.Kind := bkLight;
+  ClearBtn.Icon := 'eraser';
+  ClearBtn.Caption := _('Bỏ chọn hết');
+  ClearBtn.Height := S(36);
+  ClearBtn.FitWidth;
+  ClearBtn.OnClick := @ClearClick;
+  ClearBtn.SetBounds(S(24), S(12), ClearBtn.Width, S(36));
+  LblSum := TLabel.Create(Self);
+  LblSum.Parent := Foot;
+  LblSum.AutoSize := False;
+  LblSum.ShowAccelChar := False;
+  LblSum.Layout := tlCenter;
+  LblSum.Font.Color := ClrText;
+  LblSum.Font.Style := [fsBold];
+  Foot.OnResize := @FootResize;
+  FootResize(nil);
+  // phần trên: hướng dẫn + ô tích (không cuộn)
+  TopPnl := TPanel.Create(Self);
+  TopPnl.Parent := Self;
+  TopPnl.Top := Hd.Top + Hd.Height + 1;   // dưới thanh đầu (alTop xếp theo Top)
+  TopPnl.Align := alTop;
+  TopPnl.BevelOuter := bvNone;
+  TopPnl.Color := clWhite;
+  TopPnl.ParentColor := False;
+  LblHelp := TLabel.Create(Self);
+  LblHelp.Parent := TopPnl;
+  LblHelp.AutoSize := False;
+  LblHelp.WordWrap := True;
+  LblHelp.ShowAccelChar := False;
+  LblHelp.Font.Color := ClrMuted;
+  LblHelp.Caption := _('Bấm vào từ để đánh dấu bỏ (bấm lần nữa để giữ lại), kéo chuột để đánh dấu cả đoạn, bấm đúp để nghe thử.');
+  LblHelp.SetBounds(S(24), S(12), cw, WrapHVid(LblHelp.Font, LblHelp.Caption, cw));
+  ChkGaps := TCheckBox.Create(Self);
+  ChkGaps.Parent := TopPnl;
+  ChkGaps.Caption := _('Đánh dấu cả khoảng lặng dài hơn 1 giây');
+  ChkGaps.SetBounds(S(24), LblHelp.Top + LblHelp.Height + S(6), cw, S(26));
+  ChkGaps.OnChange := @GapsClick;
+  TopPnl.Height := ChkGaps.Top + ChkGaps.Height + S(8);
+  ln := TPanel.Create(Self);
+  ln.Parent := TopPnl;
+  ln.Align := alBottom;
+  ln.Height := 1;
+  ln.BevelOuter := bvNone;
+  ln.Color := ClrLine;
+  ln.ParentColor := False;
+  Body := TScrollBox.Create(Self);
+  Body.Parent := Self;
+  Body.Align := alClient;
+  Body.BorderStyle := bsNone;
+  Body.Color := clWhite;
+  Body.HorzScrollBar.Visible := False;
+  Body.VertScrollBar.Tracking := True;
+  Body.VertScrollBar.Increment := S(24);
+  Flow := TWordFlow.Create(Self);
+  Flow.Parent := Body;
+  Flow.Font.Assign(Font);
+  Flow.OnToggle := @FlowToggle;
+  Flow.OnPlay := @FlowPlay;
+  Body.OnResize := @BodyResize;
+  KeyPreview := True;
+  OnKeyDown := @KeyDn;
+end;
+
+procedure TTranscriptDlg.KeyDn(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if (Key = VK_ESCAPE) and (Shift = []) then
+  begin
+    Key := 0;
+    ModalResult := mrCancel;
+  end;
+end;
+
+procedure TTranscriptDlg.FootResize(Sender: TObject);
+var
+  x: Integer;
+begin
+  OkBtn.SetBounds(Foot.ClientWidth - OkBtn.Width - S(24), S(12), OkBtn.Width, S(36));
+  CancelBtn.SetBounds(OkBtn.Left - S(10) - CancelBtn.Width, S(12), CancelBtn.Width, S(36));
+  x := ClearBtn.Left + ClearBtn.Width + S(14);
+  LblSum.SetBounds(x, S(12), Max(S(40), CancelBtn.Left - S(10) - x), S(36));
+end;
+
+procedure TTranscriptDlg.BodyResize(Sender: TObject);
+var
+  w: Integer;
+begin
+  // chừa sẵn chỗ thanh cuộn – không để bề rộng đổi qua lại khi thanh cuộn hiện / ẩn
+  w := Max(S(200), Body.Width - S(18));
+  if Flow.Width <> w then
+  begin
+    Flow.SetBounds(0, 0, w, Flow.Layout(w));
+    Flow.Invalidate;
+  end;
+end;
+
+procedure TTranscriptDlg.BtnClick(Sender: TObject);
+begin
+  ModalResult := TControl(Sender).Tag;
+end;
+
+procedure TTranscriptDlg.ClearClick(Sender: TObject);
+var
+  i: Integer;
+begin
+  for i := 0 to High(Flow.Items) do
+    Flow.Items[i].Cut := False;
+  ChkGaps.OnChange := nil;
+  ChkGaps.Checked := False;
+  ChkGaps.OnChange := @GapsClick;
+  Flow.Invalidate;
+  Refresh;
+end;
+
+procedure TTranscriptDlg.GapsClick(Sender: TObject);
+var
+  i: Integer;
+begin
+  for i := 0 to High(Flow.Items) do
+    if Flow.Items[i].Gap then
+      Flow.Items[i].Cut := ChkGaps.Checked;
+  Flow.Invalidate;
+  Refresh;
+end;
+
+procedure TTranscriptDlg.FlowToggle(Sender: TObject);
+begin
+  Refresh;
+end;
+
+procedure TTranscriptDlg.FlowPlay(Sender: TObject);
+var
+  i: Integer;
+  err: string;
+begin
+  i := Flow.PlayIdx;
+  if (i < 0) or (i > High(Flow.Items)) then
+    Exit;
+  StopPlay;
+  if not PlayFile(Src, Max(0, InT + Flow.Items[i].A - 0.15), Flow.Items[i].B - Flow.Items[i].A + 0.3, True, err) then
+    LblSum.Caption := err;
+end;
+
+{ các đoạn bỏ, thời gian trong file }
+function TTranscriptDlg.Removes: TTimeRanges;
+begin
+  Result := ShiftRanges(CutItemsRemoves(Flow.Items, OutT - InT, TR_PAD, TR_BREATH, TR_MERGE), InT);
+end;
+
+procedure TTranscriptDlg.Refresh;
+var
+  parts: TTimeRanges;
+  n: Integer;
+  kept: Double;
+begin
+  parts := KeepParts(InT, OutT, Removes, 0.1);
+  n := CountCuts(InT, OutT, parts, kept);
+  if Length(parts) = 0 then
+  begin
+    LblSum.Font.Color := ClrDanger;
+    LblSum.Caption := _('Không thể bỏ cả clip.');
+    OkBtn.Enabled := False;
+  end
+  else if n = 0 then
+  begin
+    LblSum.Font.Color := ClrMuted;
+    LblSum.Caption := _('Chưa đánh dấu từ nào.');
+    OkBtn.Enabled := False;
+  end
+  else
+  begin
+    LblSum.Font.Color := ClrText;
+    LblSum.Caption := Format(_('Sẽ bỏ %d đoạn, ngắn đi %s giây'), [n, FormatFloat('0.0', (OutT - InT - kept) / Max(0.01, Speed))]);
+    OkBtn.Enabled := True;
+  end;
+end;
+
+{ hộp thoại: True + Items đã đánh dấu khi bấm Cắt }
+function AskTranscript(const Src: string; InT, OutT, Speed: Double; var Items: TCutItems; var Gaps: Boolean): Boolean;
+var
+  f: TTranscriptDlg;
+  i, h: Integer;
+begin
+  Result := False;
+  f := TTranscriptDlg.CreateDlg(nil);
+  try
+    f.Src := Src;
+    f.InT := InT;
+    f.OutT := OutT;
+    f.Speed := Speed;
+    f.Flow.Items := Copy(Items);
+    f.ChkGaps.OnChange := nil;
+    f.ChkGaps.Checked := Gaps;
+    f.ChkGaps.OnChange := @f.GapsClick;
+    if Gaps then
+      for i := 0 to High(f.Flow.Items) do
+        if f.Flow.Items[i].Gap then
+          f.Flow.Items[i].Cut := True;
+    h := f.Flow.Layout(f.ClientWidth - S(18));
+    f.ClientHeight := Min(S(60) + f.TopPnl.Height + h + S(60), Screen.WorkAreaHeight * 85 div 100 - S(40));
+    f.Constraints.MinWidth := Min(S(480), f.Width);
+    f.Constraints.MinHeight := Min(S(360), f.Height);
+    f.BodyResize(nil);
+    f.Refresh;
+    if f.ShowModal = mrOk then
+    begin
+      Items := Copy(f.Flow.Items);
+      Gaps := f.ChkGaps.Checked;
+      Result := True;
+    end;
+  finally
+    StopPlay;
+    f.Free;
+  end;
+end;
+
+procedure TVidView.TrClick;
+begin
+  if ToolClip(True) < 0 then
+    Exit;
+  NeedFF(@TrAfterFF);
+end;
+
+procedure TVidView.TrAfterFF(Sender: TObject);
+begin
+  NeedWhisper(@TrStart);
+end;
+
+procedure TVidView.TrStart(Sender: TObject);
+var
+  i: Integer;
+begin
+  i := ToolClip(True);
+  if i < 0 then
+    Exit;
+  FTrSrc := FProj.Clips[i].Src;
+  FTrIn := FProj.Clips[i].InT;
+  FTrOut := FProj.Clips[i].OutT;
+  FTrItems := nil;
+  RunWork(@TrWork, _('Đang nhận dạng giọng nói để lấy bản chữ'), @TrDone);
+end;
+
+procedure TVidView.TrWork;
+var
+  ws: TAsrWords;
+  it: TCutItems;
+  i: Integer;
+  len: Double;
+begin
+  len := FTrOut - FTrIn;
+  if not WhisperWords(FTrSrc, FTrIn, len, ws) then
+    Exit;
+  it := nil;
+  SetLength(it, Length(ws));
+  for i := 0 to High(ws) do
+  begin
+    it[i] := Default(TCutItem);
+    it[i].Text := ws[i].Text;
+    it[i].A := EnsureRange(ws[i].T0, 0, len);
+    it[i].B := EnsureRange(Max(ws[i].T1, ws[i].T0), it[i].A, len);
+  end;
+  FTrItems := AddGapItems(it, len, TR_GAP);
+end;
+
+procedure TVidView.TrDone(Ok: Boolean; const Err: string);
+var
+  idx, n, moved: Integer;
+  parts: TTimeRanges;
+  kept, cut, sp: Double;
+  words: Boolean;
+  i: Integer;
+begin
+  if not Ok then
+  begin
+    Fail(Err);
+    Exit;
+  end;
+  words := False;
+  for i := 0 to High(FTrItems) do
+    if not FTrItems[i].Gap then
+      words := True;
+  if not words then
+  begin
+    Info(_('whisper không nghe ra lời nói nào trong clip.'));
+    Exit;
+  end;
+  idx := FindToolClip(FTrSrc, FTrIn, FTrOut);
+  if idx < 0 then
+  begin
+    Info(_('Clip đã đổi trong lúc nhận dạng giọng nói – chọn clip rồi làm lại.'));
+    Exit;
+  end;
+  sp := FProj.Clips[idx].Speed;
+  if not AskTranscript(FTrSrc, FTrIn, FTrOut, sp, FTrItems, FTrGaps) then
+    Exit;
+  // hộp thoại là modal nhưng vẫn tìm lại cho chắc
+  idx := FindToolClip(FTrSrc, FTrIn, FTrOut);
+  if idx < 0 then
+    Exit;
+  // CutItemsRemoves tính từ điểm vào của clip → đổi sang thời gian trong file
+  parts := KeepParts(FTrIn, FTrOut, ShiftRanges(CutItemsRemoves(FTrItems, FTrOut - FTrIn, TR_PAD, TR_BREATH, TR_MERGE),
+    FTrIn), 0.1);
+  if Length(parts) = 0 then
+    Exit;
+  n := CountCuts(FTrIn, FTrOut, parts, kept);
+  if n = 0 then
+    Exit;
+  cut := (FTrOut - FTrIn - kept) / Max(0.01, sp);
+  moved := CutClip(idx, parts);
+  Info(Format(_('Đã bỏ %d đoạn, ngắn đi %s giây. Hoàn tác: Ctrl+Z.'), [n, FormatFloat('0.0', cut)]) +
+    IfThen(moved > 0, LineEnding + _('Chữ, phụ đề, lớp phủ phía sau đã dời theo.'), ''));
 end;
 
 { ───── ảnh tổng hợp khung hình / ảnh bìa ───── }
