@@ -1236,6 +1236,7 @@ begin
     ClrMuted, S(18));
   L(_('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC) · soundfont GeneralUser GS (S. Christian Collins).'), False,
     ClrMuted, S(18));
+  L(_('Mô hình làm sạch giọng nói RNNoise © Mozilla, Jean-Marc Valin, Xiph.Org Foundation (BSD-3-Clause).'), False, ClrMuted, S(18));
   Inc(y, S(6));
   ClientHeight := Min(FHd.Height + y + FFoot.Height, Screen.WorkAreaHeight * 85 div 100 - S(40));
 end;

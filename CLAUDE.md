@@ -50,6 +50,8 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_media` | `Probe` (ffprobe), `FFRun`, `GrabFrame`, `AudioPeaks` (PCM 8 kHz), `FilterPath` (đường dẫn trong bộ lọc), `TempName` / `CleanTemp` (`DataDir/tmp`), `PlayFile` / `StopPlay` (ffplay), `TFFTask` (ffmpeg trong luồng nền, tiến độ từ `-progress`) | không |
 | `tmk_vnenc` | đoán & đổi bảng mã lời tiếng Việt: UTF-8, TCVN3, VNI, Windows-1258 (ghép dấu rời), cả VNI / 1258 đã bị đổi sang Unicode như Windows-1252 | không |
 | `tmk_kfn` | đọc KaraFun `.kfn` (gói + Song.ini, mốc từng âm tiết) – **chỉ phần không mã hóa** | không |
+| `tmk_privacy` | xoá dữ liệu riêng tư: JPEG / PNG bỏ EXIF / XMP / IPTC / chữ ngay trên byte (giữ hướng xoay, không nén lại), video / audio `-map_metadata -1 -c copy`; `--quick clean`, `--privacy-scan/-clean`, MCP `privacy_clean` | không |
+| `tmk_audsplit` | tAud: đọc JSON loudnorm (chuẩn hóa 2 lượt theo nền tảng), silencedetect → điểm tách, đọc / ghi CUE, mẫu tên bài – kiểm thử `scripts/test_audsplit.pas` | không |
 | `tmk_recent` | danh sách Mở gần đây (`DataDir/recent.txt`) – `RecentAdd` ở chỗ mở / lưu file của từng chế độ | không |
 | `tmk_karcore` | lõi karaoke: dòng / chữ có thời gian, đọc LRC (cả nâng cao) / ASS `\k` / SRT / txt, `KarFillTimes`, ghi ASS karaoke 2 dòng `\kf` + LRC nâng cao, `KarAlign` (so khớp lời với từ whisper, Needleman–Wunsch, có / không dấu) | không |
 | `tmk_vidcore` | lõi tVid: `TVidProject` (clip, chữ, phụ đề, nhạc nền, khung, nền mờ), tách / xóa / đổi chỗ, `.tmkv` (JSON), `ImportEdl` (CMX 3600), `SaveTextsAss`, `ExportArgs` (filter_complex: trim + tốc độ + khung → concat → ass → amix) | không |
