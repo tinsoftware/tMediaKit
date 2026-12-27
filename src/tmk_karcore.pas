@@ -88,6 +88,14 @@ function AsrFromWhisperJson(const FN: string): TAsrWords;
 function KarAlign(var L: TKarLines; const R: TAsrWords): Integer;
 { chữ thường, bỏ dấu câu; Fold = bỏ cả dấu thanh / dấu mũ tiếng Việt }
 function NormWord(const S: string; Fold: Boolean): string;
+{ khoá so câu lặp: chữ đã chuẩn hóa (VnNormalize), viết thường (cả chữ hoa có dấu), bỏ dấu câu, cách nhau một khoảng trắng }
+function KarLineKey(const Ln: TKarLine): string;
+{ câu có mốc đầu nhưng mốc từng chữ còn thiếu hoặc chỉ là chia đều theo độ dài chữ (KarFillTimes) }
+function KarLineRough(const Ln: TKarLine): Boolean;
+{ Chép mốc điệp khúc: câu lặp lại (cùng KarLineKey, cùng số chữ) có mốc đầu câu nhưng mốc chữ thô → chép nhịp từng chữ của lần
+  hát trước gần nhất đã canh đủ (khoảng cách so với đầu câu; co giãn theo độ dài câu nếu biết mốc cuối, không thì giữ độ dài, không
+  lấn sang câu sau). Câu lặp chưa có mốc nào nằm giữa hai câu đã canh → đặt vào khoảng trống đó. Trả về số câu đã chép. }
+function KarCopyRepeats(var L: TKarLines): Integer;
 
 implementation
 
@@ -131,6 +139,158 @@ begin
       r := r + c;
   end;
   Result := UTF8Encode(r);
+end;
+
+function KarLineKey(const Ln: TKarLine): string;
+var
+  ff: UnicodeString;
+  u: UnicodeString;
+  j, i, p, half: Integer;
+  w: string;
+begin
+  Result := '';
+  ff := UTF8Decode(FOLD_FROM);
+  half := Length(ff) div 2;   // nửa đầu chữ thường, nửa sau chữ hoa cùng thứ tự
+  for j := 0 to High(Ln.Words) do
+  begin
+    u := UTF8Decode(VnNormalize(Ln.Words[j].Text));   // dựng sẵn (NFC) + dấu kiểu mới: "hoà" lần trước = "hòa" lần sau
+    for i := 1 to Length(u) do
+    begin
+      p := Pos(u[i], ff);
+      if p > half then
+        u[i] := ff[p - half];
+    end;
+    w := NormWord(UTF8Encode(u), False);
+    if w <> '' then
+    begin
+      if Result <> '' then
+        Result := Result + ' ';
+      Result := Result + w;
+    end;
+  end;
+end;
+
+function KarLineRough(const Ln: TKarLine): Boolean;
+const
+  TOL = 0.01;
+var
+  j, n, total, acc: Integer;
+  a, b: Double;
+begin
+  n := Length(Ln.Words);
+  if (n < 2) or (Ln.Words[0].T0 < 0) then
+    Exit(False);
+  for j := 0 to n - 1 do
+    if (Ln.Words[j].T0 < 0) or (Ln.Words[j].T1 <= Ln.Words[j].T0) then
+      Exit(True);
+  // đủ mốc: thô nếu đúng kiểu chia đều theo độ dài chữ (liền nhau, tỉ lệ số ký tự) của KarFillTimes
+  a := Ln.Words[0].T0;
+  b := Ln.Words[n - 1].T1;
+  total := 0;
+  for j := 0 to n - 1 do
+    Inc(total, Max(1, Length(Ln.Words[j].Text)));
+  acc := 0;
+  for j := 0 to n - 1 do
+  begin
+    if Abs(Ln.Words[j].T0 - (a + (b - a) * acc / total)) > TOL then
+      Exit(False);
+    Inc(acc, Max(1, Length(Ln.Words[j].Text)));
+    if Abs(Ln.Words[j].T1 - (a + (b - a) * acc / total)) > TOL then
+      Exit(False);
+  end;
+  Result := True;
+end;
+
+function KarCopyRepeats(var L: TKarLines): Integer;
+var
+  i, j, k, src, n: Integer;
+  key: string;
+  s0, sd, t0, td, nxt, prevEnd, gap: Double;
+  untimed: Boolean;
+
+  function FullyTimed(const Ln: TKarLine): Boolean;
+  var
+    m: Integer;
+  begin
+    if Length(Ln.Words) < 2 then
+      Exit(False);
+    for m := 0 to High(Ln.Words) do
+      if (Ln.Words[m].T0 < 0) or (Ln.Words[m].T1 <= Ln.Words[m].T0) then
+        Exit(False);
+    Result := not KarLineRough(Ln);
+  end;
+
+  function AllUntimed(const Ln: TKarLine): Boolean;
+  var
+    m: Integer;
+  begin
+    for m := 0 to High(Ln.Words) do
+      if (Ln.Words[m].T0 >= 0) or (Ln.Words[m].T1 >= 0) then
+        Exit(False);
+    Result := Length(Ln.Words) >= 2;
+  end;
+
+begin
+  Result := 0;
+  for i := 1 to High(L) do
+  begin
+    untimed := AllUntimed(L[i]);
+    if not (untimed or KarLineRough(L[i])) then
+      Continue;
+    key := KarLineKey(L[i]);
+    if key = '' then
+      Continue;
+    n := Length(L[i].Words);
+    src := -1;
+    for k := i - 1 downto 0 do
+      if (Length(L[k].Words) = n) and FullyTimed(L[k]) and (KarLineKey(L[k]) = key) then
+      begin
+        src := k;
+        Break;
+      end;
+    if src < 0 then
+      Continue;
+    s0 := L[src].Words[0].T0;
+    sd := L[src].Words[n - 1].T1 - s0;
+    if sd <= 0 then
+      Continue;
+    // mốc câu sau (giới hạn không lấn sang)
+    nxt := -1;
+    for k := i + 1 to High(L) do
+      if KarLineStart(L[k]) >= 0 then
+      begin
+        nxt := KarLineStart(L[k]);
+        Break;
+      end;
+    if untimed then
+    begin
+      // câu chưa canh nằm giữa hai câu đã canh: đặt vào khoảng trống, co lại nếu khoảng trống ngắn hơn lần hát trước
+      prevEnd := KarLineEnd(L[i - 1]);
+      if (prevEnd < 0) or (nxt <= prevEnd) then
+        Continue;
+      gap := nxt - prevEnd;
+      if gap < 0.3 * sd then
+        Continue;
+      td := Min(sd, gap - Min(0.2, gap * 0.1));
+      t0 := prevEnd + (gap - td) / 2;
+    end
+    else
+    begin
+      t0 := L[i].Words[0].T0;
+      // mốc cuối gõ riêng (chữ giữa còn trống) thì co giãn theo; đã chia đều thì mốc cuối chỉ là ước lượng – giữ độ dài
+      td := sd;
+      if (L[i].Words[n - 1].T1 > t0) and (L[i].Words[1].T0 < 0) then
+        td := L[i].Words[n - 1].T1 - t0
+      else if (nxt > t0) and (t0 + td > nxt - 0.05) then
+        td := Max(0.2 * sd, nxt - 0.05 - t0);
+    end;
+    for j := 0 to n - 1 do
+    begin
+      L[i].Words[j].T0 := t0 + (L[src].Words[j].T0 - s0) * td / sd;
+      L[i].Words[j].T1 := t0 + (L[src].Words[j].T1 - s0) * td / sd;
+    end;
+    Inc(Result);
+  end;
 end;
 
 { ───────── mô hình ───────── }

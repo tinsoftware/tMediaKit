@@ -19,7 +19,9 @@ function RunCli: Integer;
 procedure CliErr(const Msg: string);
 { các lệnh xử lý – mã thoát 0 = được; MCP gọi lại (stdout đã đổi sang stderr) }
 function KarProject(const Lyr, Audio, Dst: string): Integer;
-function KarRender(const Src, Dst: string): Integer;
+function KarRender(const Src, Dst: string; TwoTracks: Boolean = False): Integer;
+{ chuẩn hóa lời tiếng Việt (VnNormalize) của một file chữ (txt / lrc / ass / srt…) → file mới UTF-8 }
+function KarNormalize(const Src, Dst: string): Integer;
 function KarConvert(const Src, Dst: string): Integer;
 function VidImport(const Src, Dst: string): Integer;
 function VidRender(const Src, Dst: string): Integer;
@@ -38,7 +40,7 @@ var
 implementation
 
 uses
-  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license, tmk_privacy;
+  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license, tmk_privacy, tmk_vnenc;
 
 procedure CliErr(const Msg: string);
 begin
@@ -72,7 +74,7 @@ begin
   Result := 0;
 end;
 
-function KarRender(const Src, Dst: string): Integer;
+function KarRender(const Src, Dst: string; TwoTracks: Boolean): Integer;
 var
   p: TKarProject;
   err, ass, e, cdg, aud, tmpDir: string;
@@ -119,6 +121,8 @@ begin
     CliErr(_('Chưa có ffmpeg.'));
     Exit(1);
   end;
+  if TwoTracks then
+    p.TwoTracks := True;
   e := LowerCase(ExtractFileExt(Dst));
   if (e = '.mp3') or (e = '.m4a') or (e = '.wav') or (e = '.flac') then
   begin
@@ -140,6 +144,42 @@ begin
       end;
     finally
       DeleteFile(ass);
+    end;
+  end;
+  WriteLn(Dst);
+  Result := 0;
+end;
+
+function KarNormalize(const Src, Dst: string): Integer;
+var
+  fs: TFileStream;
+  b: RawByteString;
+  t: string;
+begin
+  try
+    fs := TFileStream.Create(Src, fmOpenRead or fmShareDenyNone);
+    try
+      SetLength(b, fs.Size);
+      if fs.Size > 0 then
+        fs.ReadBuffer(b[1], fs.Size);
+    finally
+      fs.Free;
+    end;
+    if Copy(b, 1, 3) = #$EF#$BB#$BF then
+      Delete(b, 1, 3);
+    t := VnNormalize(VnDecode(b));
+    fs := TFileStream.Create(Dst, fmCreate);
+    try
+      if t <> '' then
+        fs.WriteBuffer(t[1], Length(t));
+    finally
+      fs.Free;
+    end;
+  except
+    on E: Exception do
+    begin
+      CliErr(E.Message);
+      Exit(1);
     end;
   end;
   WriteLn(Dst);
@@ -302,9 +342,14 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
+<<<<<<< HEAD
   Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
     (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu') or
     (a = '--privacy-scan') or (a = '--privacy-clean');
+=======
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--kar-normalize') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
+    (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu');
+>>>>>>> worktree-agent-a47e8d94cd3f0ee30
 end;
 
 procedure Usage;
@@ -315,15 +360,19 @@ begin
   WriteLn('  tMediaKit-cli --version');   {noi18n}
   WriteLn('  tMediaKit-cli --help');      {noi18n}
   WriteLn('  tMediaKit-cli --detect <file> [file…]');   {noi18n}
+  WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
   WriteLn('  tMediaKit-cli --privacy-scan <file>');   {noi18n}
   WriteLn('  tMediaKit-cli --privacy-clean <file> [out]');   {noi18n}
-  WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
+  WriteLn('      ', _('tìm / xoá vị trí GPS, ngày giờ, đời máy, tác giả trong ảnh, video, audio – ghi bản sạch, không nén lại'));
   WriteLn('  tMediaKit-cli --kar-convert <lời.lrc|ass|ssa|srt|txt|ksc|kar|mid> <kết quả.ass|lrc>');   {noi18n}
   WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
   WriteLn('  tMediaKit-cli --kar-project <lời> <nhạc> <project.tmkk>');   {noi18n}
   WriteLn('      ', _('tạo project karaoke từ file lời (có thời gian) và file nhạc'));
-  WriteLn('  tMediaKit-cli --kar-render <project.tmkk|bài.cdg|bài.zip> <kết quả.mp4|mp3|m4a|wav>');   {noi18n}
+  WriteLn('  tMediaKit-cli --kar-render <project.tmkk|bài.cdg|bài.zip> <kết quả.mp4|mp3|m4a|wav> [--two-tracks]');   {noi18n}
   WriteLn('      ', _('dựng video karaoke (MP4) hoặc xuất beat (âm thanh) bằng ffmpeg'));
+  WriteLn('      ', _('--two-tracks: MP4 hai rãnh tiếng – Beat (mặc định) và Có lời, chọn rãnh trong trình phát'));
+  WriteLn('  tMediaKit-cli --kar-normalize <lời vào> <lời ra>');   {noi18n}
+  WriteLn('      ', _('chuẩn hóa lời tiếng Việt: dựng sẵn chữ có dấu, dấu thanh kiểu mới (hòa, khỏe, thủy), gộp khoảng trắng'));
   WriteLn('  tMediaKit-cli --vid-import <project.xml|fcpxml|otio|edl|draft_content.json> <kết quả.tmkv>');   {noi18n}
   WriteLn('      ', _('nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut thành project tVid'));
   WriteLn('  tMediaKit-cli --vid-render <project> <kết quả.mp4|gif|mp3>');   {noi18n}
@@ -487,6 +536,16 @@ begin
       Exit(Arg(i + 1));
 end;
 
+function OptFlag(const Flag: string): Boolean;
+var
+  i: Integer;
+begin
+  Result := False;
+  for i := 2 to ArgCount do
+    if Arg(i) = Flag then
+      Exit(True);
+end;
+
 function RunCli: Integer;
 var
   i: Integer;
@@ -606,7 +665,16 @@ begin
     if a = '--kar-project' then
       Result := KarProject(Arg(2), Arg(3), Arg(4))
     else
-      Result := KarRender(Arg(2), Arg(3));
+      Result := KarRender(Arg(2), Arg(3), OptFlag('--two-tracks'));
+  end
+  else if a = '--kar-normalize' then
+  begin
+    if ArgCount < 3 then
+    begin
+      CliErr(_('Cần 2 tham số: file lời nguồn và file kết quả.'));
+      Exit(2);
+    end;
+    Result := KarNormalize(Arg(2), Arg(3));
   end
   else if (a = '--vid-import') or (a = '--vid-render') then
   begin

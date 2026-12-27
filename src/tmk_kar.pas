@@ -26,12 +26,13 @@ type
     ChkCount, ChkWordTap: TCheckBox;
     EdTitle, EdArtist: TEdit;
     LblArtist: TLabel;
-    BtnBg: TTmkButton;
-    FStyleMenu: TTmkPopup;
+    BtnBg, BtnLyrTools: TTmkButton;
+    FStyleMenu, FLyrMenu: TTmkPopup;
     FP: TKarProject;           // project (FP.Lines là lời đang làm)
     FProjFile: string;
     FMemoSync: string;
     FUndo: array of TKarLines;   // hoàn tác: ảnh chụp lời + mốc trước Tự canh lời / canh Space / dời giờ / sửa chữ (tối đa 30)
+    FRedo: array of TKarLines;   // làm lại: các bước vừa hoàn tác – xoá khi có thay đổi mới (PushUndo)
     FPeaks: TPeaks;
     FPeaksTmp: TPeaks;
     FPlayTimer: TTimer;
@@ -97,8 +98,14 @@ type
     procedure TapClick(Sender: TObject);
     procedure TapStop;
     procedure TapHit;
+    function SnapLines: TKarLines;
     procedure PushUndo;
     procedure UndoClick(Sender: TObject);
+    procedure RedoClick(Sender: TObject);
+    procedure LyrToolsClick(Sender: TObject);
+    procedure LyrToolItem(Sender: TObject);
+    procedure CopyRepeatsClick;
+    procedure NormalizeClick;
     procedure ShiftLines(Delta: Double);
     procedure EarlierClick(Sender: TObject);
     procedure LaterClick(Sender: TObject);
@@ -131,7 +138,7 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_recent, tmk_proform;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_recent, tmk_proform, tmk_vnenc;
 
 const
   TAP_LATENCY = 0.15;   // giây – bù độ trễ khởi động ffplay + phản xạ khi gõ phím
@@ -149,6 +156,7 @@ begin
   FBatch := TStringList.Create;
   AddBtn(_('Mở nhạc'), 'folder-open', bkPrimary, @OpenAudioClick);
   AddBtn(_('Mở lời'), 'file-text', bkLight, @OpenLyricsClick);
+  BtnLyrTools := AddBtn(_('Công cụ lời'), 'text-cursor-input', bkLight, @LyrToolsClick);
   AddBtn(_('Mở project'), 'folder-input', bkLight, @OpenProjClick, True);
   AddBtn(_('Lưu project (Ctrl+S)'), 'save', bkLight, @SaveProjClick, True);
   AddGap;
@@ -157,6 +165,7 @@ begin
   AddBtn(_('Sớm hơn 0,1 s'), 'chevron-left', bkLight, @EarlierClick, True);
   AddBtn(_('Muộn hơn 0,1 s'), 'chevron-right', bkLight, @LaterClick, True);
   AddBtn(_('Hoàn tác (Ctrl+Z)'), 'rotate-ccw', bkLight, @UndoClick, True);
+  AddBtn(_('Làm lại (Ctrl+Y)'), 'rotate-cw', bkLight, @RedoClick, True);
   AddGap;
   AddBtn(_('Xem thử'), 'play', bkLight, @PreviewClick);
   AddBtn(_('Xuất MP4'), 'download', bkOk, @ExportClick);
@@ -930,6 +939,7 @@ begin
   FP := p;
   FProjFile := fn;
   FUndo := nil;      // project khác – lịch sử hoàn tác cũ không còn ý nghĩa
+  FRedo := nil;
   RecentAdd(mdKar, fn);
   WriteOpts;
   SetMemoFromLines;
@@ -1198,17 +1208,27 @@ begin
   ListClick(nil);
 end;
 
-procedure TKarView.PushUndo;
+{ ảnh chụp lời + mốc (chép sâu – mảng chữ không dùng chung với bản đang sửa) }
+function TKarView.SnapLines: TKarLines;
 var
-  i, n: Integer;
-  c: TKarLines;
+  i: Integer;
 begin
-  SetLength(c, Length(FP.Lines));
+  Result := nil;
+  SetLength(Result, Length(FP.Lines));
   for i := 0 to High(FP.Lines) do
   begin
-    c[i] := FP.Lines[i];
-    c[i].Words := Copy(FP.Lines[i].Words);   // chép sâu – mảng chữ không dùng chung với bản đang sửa
+    Result[i] := FP.Lines[i];
+    Result[i].Words := Copy(FP.Lines[i].Words);
   end;
+end;
+
+procedure TKarView.PushUndo;
+var
+  n: Integer;
+  c: TKarLines;
+begin
+  c := SnapLines;
+  FRedo := nil;      // thay đổi mới – các bước đã hoàn tác không làm lại được nữa
   n := Length(FUndo);
   if n >= 30 then
   begin
@@ -1231,6 +1251,9 @@ begin
     SetStatus(_('Không còn gì để hoàn tác.'));
     Exit;
   end;
+  SyncFromMemo;   // chữ vừa gõ trong ô lời vào bản làm lại
+  SetLength(FRedo, Length(FRedo) + 1);
+  FRedo[High(FRedo)] := SnapLines;
   FP.Lines := FUndo[n - 1];
   // ô lời dựng lại từ chính bản lưu (không lưu chữ trong ô riêng – chữ chưa đồng bộ sẽ lệch với các câu)
   SetMemoFromLines;
@@ -1240,6 +1263,120 @@ begin
   RefreshList;
   ListClick(nil);
   SetStatus(Format(_('Đã hoàn tác (còn %d bước).'), [n - 1]));
+end;
+
+procedure TKarView.RedoClick(Sender: TObject);
+var
+  n, k: Integer;
+begin
+  if FTapping or Busy then
+    Exit;
+  n := Length(FRedo);
+  if n = 0 then
+  begin
+    SetStatus(_('Không còn gì để làm lại.'));
+    Exit;
+  end;
+  SyncFromMemo;
+  // bản hiện tại vào hoàn tác (không qua PushUndo – PushUndo xoá danh sách làm lại)
+  k := Length(FUndo);
+  if k >= 30 then
+  begin
+    Delete(FUndo, 0, 1);
+    k := Length(FUndo);
+  end;
+  SetLength(FUndo, k + 1);
+  FUndo[k] := SnapLines;
+  FP.Lines := FRedo[n - 1];
+  SetLength(FRedo, n - 1);
+  SetMemoFromLines;
+  FDirty := True;
+  RefreshList;
+  ListClick(nil);
+  SetStatus(Format(_('Đã làm lại (còn %d bước).'), [n - 1]));
+end;
+
+{ menu Công cụ lời: Chép mốc điệp khúc, Chuẩn hóa lời tiếng Việt }
+procedure TKarView.LyrToolsClick(Sender: TObject);
+var
+  mi: TMenuItem;
+  p: TPoint;
+
+  procedure Add(const Cap: string; ATag: Integer);
+  begin
+    mi := TMenuItem.Create(FLyrMenu);
+    mi.Caption := Cap;
+    mi.Tag := ATag;
+    mi.OnClick := @LyrToolItem;
+    FLyrMenu.Items.Add(mi);
+  end;
+
+begin
+  if FLyrMenu = nil then
+  begin
+    FLyrMenu := TTmkPopup.Create(Self);
+    Add(_('Chép mốc điệp khúc'), 1);
+    Add(_('Chuẩn hóa lời tiếng Việt'), 2);
+    FLyrMenu.SetIcons(['copy', 'languages']);
+  end;
+  p := BtnLyrTools.ClientToScreen(Point(0, BtnLyrTools.Height + S(2)));
+  FLyrMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TKarView.LyrToolItem(Sender: TObject);
+begin
+  if FTapping or Busy then
+    Exit;
+  case TMenuItem(Sender).Tag of
+    1: CopyRepeatsClick;
+    2: NormalizeClick;
+  end;
+end;
+
+{ câu điệp khúc lặp lại: chép nhịp từng chữ của lần hát trước đã canh đủ sang câu chỉ có mốc đầu câu (gõ Space theo câu / LRC) }
+procedure TKarView.CopyRepeatsClick;
+var
+  L: TKarLines;
+  n: Integer;
+begin
+  SyncFromMemo;
+  if Length(FP.Lines) = 0 then
+    Exit;
+  L := SnapLines;
+  n := KarCopyRepeats(L);
+  if n = 0 then
+  begin
+    SetStatus(_('Không có câu lặp nào cần chép mốc (cần một lần hát đã canh từng chữ và câu lặp có mốc đầu câu).'));
+    Exit;
+  end;
+  PushUndo;
+  FP.Lines := L;
+  KarFillTimes(FP.Lines, FP.Duration);
+  FDirty := True;
+  RefreshList;
+  ListClick(nil);
+  SetStatus(Format(_('Đã chép mốc điệp khúc cho %d câu (Ctrl+Z để hoàn tác).'), [n]));
+end;
+
+{ dựng sẵn chữ có dấu (NFC), dấu thanh kiểu mới, gộp khoảng trắng – số chữ mỗi câu không đổi nên giữ mốc (SyncFromMemo) }
+procedure TKarView.NormalizeClick;
+var
+  t: string;
+begin
+  t := VnNormalize(Memo.Text);
+  if t = Memo.Text then
+  begin
+    SetStatus(_('Lời đã chuẩn, không có gì để sửa.'));
+    Exit;
+  end;
+  SyncFromMemo;
+  PushUndo;
+  Memo.Text := t;   // MemoChange → FDirty
+  SyncFromMemo;
+  FDirty := True;
+  RefreshList;
+  ListClick(nil);
+  SetStatus(_('Đã chuẩn hóa lời tiếng Việt (Ctrl+Z để hoàn tác).'));
 end;
 
 { dời mốc: chọn câu thứ 2 trở đi → chỉ dời từ câu đó tới cuối (lệch sau một đoạn); không chọn / câu đầu → cả bài }
@@ -1320,6 +1457,10 @@ begin
   Add('-', '', 0, False);
   Add(_('Ảnh / video nền…'), 'image', 300, FP.Bg <> '');
   Add(_('Nền màu tối (bỏ ảnh nền)'), 'square', 301, FP.Bg = '');
+  Add('-', '', 0, False);
+  // MP4 hai rãnh tiếng: giữ nguyên giọng ca thì hai rãnh giống hệt – tắt mục
+  Add(_('Hai rãnh tiếng (Beat + Có lời)'), 'layers', 400, FP.TwoTracks and KarTwoTracksUseful(FP));
+  mi.Enabled := KarTwoTracksUseful(FP);
   FStyleMenu.SetIcons(icons);
   p := BtnBg.ClientToScreen(Point(0, BtnBg.Height + S(2)));
   FStyleMenu.PopUp(p.X, p.Y);
@@ -1339,6 +1480,16 @@ begin
         Exit;
       end;
     301: FP.Bg := '';
+    400:
+      begin
+        FP.TwoTracks := not FP.TwoTracks;
+        FDirty := True;
+        if FP.TwoTracks then
+          SetStatus(_('Xuất MP4 sẽ có hai rãnh tiếng: Beat (mặc định) và Có lời – chọn rãnh trong trình phát (VLC, TV…).'))
+        else
+          SetStatus(_('Xuất MP4 một rãnh tiếng (Beat).'));
+        Exit;
+      end;
   end;
   FDirty := True;
   SetStatus(_('Đã đổi kiểu chữ / nền – bấm Xem thử để xem.'));
@@ -1672,6 +1823,12 @@ begin
   if (Key = VK_Z) and (Shift = [ssCtrl]) and not Memo.Focused then
   begin
     UndoClick(nil);
+    Exit(True);
+  end;
+  // Ctrl+Y (hoặc Ctrl+Shift+Z): làm lại
+  if (((Key = VK_Y) and (Shift = [ssCtrl])) or ((Key = VK_Z) and (Shift = [ssCtrl, ssShift]))) and not Memo.Focused then
+  begin
+    RedoClick(nil);
     Exit(True);
   end;
   Result := inherited HandleKey(Key, Shift);

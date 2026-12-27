@@ -20,6 +20,10 @@ function VnDecode(const S: RawByteString): string;
 function VnDecodeAs(const S: RawByteString; E: TVnEnc): string;
 { ghép chữ gốc + dấu thanh rời (U+0300 / 0301 / 0303 / 0309 / 0323) thành chữ dựng sẵn – chuỗi UTF-8 }
 function VnCompose(const S: string): string;
+{ chuẩn hóa lời tiếng Việt (UTF-8): dựng sẵn mọi chữ tổ hợp (NFC – kể cả dấu mũ / trăng / móc rời, dấu theo thứ tự bất kỳ),
+  dấu thanh kiểu mới cho oa / oe / uy cuối âm tiết (hoà → hòa, khoẻ → khỏe, thuỷ → thủy; quý, hoàng, khuyến giữ nguyên),
+  bỏ ký tự vô hình, gộp khoảng trắng, cắt khoảng trắng đầu / cuối dòng. Giữ nguyên số dòng. }
+function VnNormalize(const S: string): string;
 
 implementation
 
@@ -320,6 +324,222 @@ begin
       r := r + u[i];
   end;
   Result := UTF8Encode(r);
+end;
+
+const
+  { chữ gốc + dấu mũ (U+0302) / trăng (U+0306) / móc (U+031B) → chữ có dấu phụ }
+  VN_SHAPE: array[0..11] of array[0..2] of Word = (
+    ($0061, $0302, $00E2), ($0061, $0306, $0103), ($0065, $0302, $00EA), ($006F, $0302, $00F4), ($006F, $031B, $01A1),
+    ($0075, $031B, $01B0), ($0041, $0302, $00C2), ($0041, $0306, $0102), ($0045, $0302, $00CA), ($004F, $0302, $00D4),
+    ($004F, $031B, $01A0), ($0055, $031B, $01AF));
+
+{ chữ dựng sẵn → chữ gốc (giữ dấu mũ / trăng / móc) + dấu thanh (0 = không có) }
+procedure SplitTone(C: Word; out Base, Tone: Word);
+var
+  k: Integer;
+begin
+  Base := C;
+  Tone := 0;
+  for k := 0 to High(VN_COMPOSE) do
+    if VN_COMPOSE[k][2] = C then
+    begin
+      Base := VN_COMPOSE[k][0];
+      Tone := VN_COMPOSE[k][1];
+      Exit;
+    end;
+end;
+
+function JoinTone(Base, Tone: Word): Word;
+var
+  k: Integer;
+begin
+  Result := Base;
+  if Tone = 0 then
+    Exit;
+  for k := 0 to High(VN_COMPOSE) do
+    if (VN_COMPOSE[k][0] = Base) and (VN_COMPOSE[k][1] = Tone) then
+      Exit(VN_COMPOSE[k][2]);
+  Result := 0;
+end;
+
+function ShapeOf(Base, Mark: Word): Word;
+var
+  k: Integer;
+begin
+  for k := 0 to High(VN_SHAPE) do
+    if (VN_SHAPE[k][0] = Base) and (VN_SHAPE[k][1] = Mark) then
+      Exit(VN_SHAPE[k][2]);
+  Result := 0;
+end;
+
+{ NFC cho chữ Việt: dấu rời (thanh hoặc mũ / trăng / móc, thứ tự bất kỳ) ghép vào chữ đứng trước nếu có chữ dựng sẵn }
+function NfcVn(const U: UnicodeString): UnicodeString;
+var
+  i, n: Integer;
+  m, base, tone, c: Word;
+begin
+  Result := '';
+  n := 0;
+  SetLength(Result, Length(U));
+  for i := 1 to Length(U) do
+  begin
+    m := Ord(U[i]);
+    if (n > 0) and (IsToneMark(m) or (m = $0302) or (m = $0306) or (m = $031B)) then
+    begin
+      SplitTone(Ord(Result[n]), base, tone);
+      c := 0;
+      if IsToneMark(m) then
+      begin
+        if tone = 0 then
+          c := JoinTone(base, m);
+      end
+      else
+      begin
+        base := ShapeOf(base, m);
+        if base <> 0 then
+          c := JoinTone(base, tone);
+      end;
+      if c <> 0 then
+      begin
+        Result[n] := WideChar(c);
+        Continue;
+      end;
+    end;
+    Inc(n);
+    Result[n] := U[i];
+  end;
+  SetLength(Result, n);
+end;
+
+function IsVnLetter(C: Word): Boolean;
+begin
+  Result := ((C >= Ord('a')) and (C <= Ord('z'))) or ((C >= Ord('A')) and (C <= Ord('Z'))) or
+    ((C >= $00C0) and (C <= $024F) and (C <> $00D7) and (C <> $00F7)) or ((C >= $1E00) and (C <= $1EFF));
+end;
+
+{ chữ gốc (bỏ dấu thanh, giữ dấu phụ) viết thường – chỉ cho a e o u y q (đủ để nhận oa / oe / uy / qu) }
+function LowBase(C: Word): Word;
+var
+  base, tone: Word;
+begin
+  SplitTone(C, base, tone);
+  if (base >= Ord('A')) and (base <= Ord('Z')) then
+    base := base + 32;
+  Result := base;
+end;
+
+function IsVowelBase(B: Word): Boolean;
+begin
+  case B of
+    $61, $65, $69, $6F, $75, $79, $E2, $EA, $F4, $103, $1A1, $1B0, $C2, $CA, $D4, $102, $1A0, $1AF: Result := True;
+  else
+    Result := False;
+  end;
+end;
+
+{ dấu thanh kiểu mới: âm tiết kết thúc bằng oa / oe / uy (không có phụ âm cuối, không phải qu-y) – dấu ở nguyên âm đầu }
+procedure NewStyleTones(var U: UnicodeString);
+var
+  i, j, a, b: Integer;
+  b1, b2, base1, tone1, base2, tone2, c1, c2: Word;
+begin
+  i := 1;
+  while i <= Length(U) do
+  begin
+    if not IsVnLetter(Ord(U[i])) then
+    begin
+      Inc(i);
+      Continue;
+    end;
+    j := i;
+    while (j + 1 <= Length(U)) and IsVnLetter(Ord(U[j + 1])) do
+      Inc(j);
+    // âm tiết U[i..j]: hai chữ cuối là cụm nguyên âm, chữ trước đó (nếu có) không phải nguyên âm
+    a := j - 1;
+    b := j;
+    if a >= i then
+    begin
+      b1 := LowBase(Ord(U[a]));
+      b2 := LowBase(Ord(U[b]));
+      if (((b1 = Ord('o')) and ((b2 = Ord('a')) or (b2 = Ord('e')))) or ((b1 = Ord('u')) and (b2 = Ord('y')))) and
+        ((a = i) or not IsVowelBase(LowBase(Ord(U[a - 1])))) and
+        not ((b1 = Ord('u')) and (a > i) and (LowBase(Ord(U[a - 1])) = Ord('q'))) then
+      begin
+        SplitTone(Ord(U[a]), base1, tone1);
+        SplitTone(Ord(U[b]), base2, tone2);
+        if (tone1 = 0) and (tone2 <> 0) then
+        begin
+          c1 := JoinTone(base1, tone2);
+          c2 := base2;
+          if c1 <> 0 then
+          begin
+            U[a] := WideChar(c1);
+            U[b] := WideChar(c2);
+          end;
+        end;
+      end;
+    end;
+    i := j + 1;
+  end;
+end;
+
+function VnNormalize(const S: string): string;
+var
+  u, ln, r: UnicodeString;
+  i, p: Integer;
+  c: WideChar;
+  sp: Boolean;
+  lines: array of UnicodeString;
+begin
+  u := NfcVn(UTF8Decode(S));
+  NewStyleTones(u);
+  // tách dòng (CRLF / LF / CR), giữ số dòng
+  lines := nil;
+  ln := '';
+  i := 1;
+  while i <= Length(u) do
+  begin
+    c := u[i];
+    if (c = #13) or (c = #10) then
+    begin
+      SetLength(lines, Length(lines) + 1);
+      lines[High(lines)] := ln;
+      ln := '';
+      if (c = #13) and (i < Length(u)) and (u[i + 1] = #10) then
+        Inc(i);
+    end
+    else
+      ln := ln + c;
+    Inc(i);
+  end;
+  SetLength(lines, Length(lines) + 1);
+  lines[High(lines)] := ln;
+  Result := '';
+  for p := 0 to High(lines) do
+  begin
+    r := '';
+    sp := False;
+    for i := 1 to Length(lines[p]) do
+    begin
+      c := lines[p][i];
+      case Ord(c) of
+        $200B, $200C, $200D, $FEFF, $00AD: Continue;              // ký tự vô hình
+        9, $00A0, $2000..$200A, $202F, $3000: c := ' ';           // tab, khoảng trắng không ngắt…
+      end;
+      if c = ' ' then
+      begin
+        sp := r <> '';
+        Continue;
+      end;
+      if sp then
+        r := r + ' ';
+      sp := False;
+      r := r + c;
+    end;
+    if p > 0 then
+      Result := Result + LineEnding;
+    Result := Result + UTF8Encode(r);
+  end;
 end;
 
 function VnDecode(const S: RawByteString): string;
