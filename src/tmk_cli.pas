@@ -358,7 +358,7 @@ begin
   WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
   WriteLn('  tMediaKit-cli --privacy-scan <file>');   {noi18n}
   WriteLn('  tMediaKit-cli --privacy-clean <file> [out]');   {noi18n}
-  WriteLn('      ', _('tìm / xoá vị trí GPS, ngày giờ, đời máy, tác giả trong ảnh, video, audio – ghi bản sạch, không nén lại'));
+  WriteLn('      ', _('tìm / xóa vị trí GPS, ngày giờ, đời máy, tác giả trong ảnh, video, audio – ghi bản sạch, không nén lại'));
   WriteLn('  tMediaKit-cli --kar-convert <lời.lrc|ass|ssa|srt|txt|ksc|kar|mid> <kết quả.ass|lrc>');   {noi18n}
   WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
   WriteLn('  tMediaKit-cli --kar-project <lời> <nhạc> <project.tmkk>');   {noi18n}

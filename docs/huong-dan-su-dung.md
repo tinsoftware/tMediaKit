@@ -87,7 +87,7 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 3. **Space** phát / dừng (phát đoạn chọn, hoặc từ con trỏ).
 4. Áp lệnh:
    - Cho đoạn chọn: **Cắt bỏ** (Delete), **Giữ đoạn chọn**, **Im lặng**, **Fade vào / ra**, **Âm lượng…** (±dB).
-   - Cho cả file: **Chuẩn hóa âm lượng** (-16 LUFS – chuẩn YouTube / podcast), **Giảm ồn**, **Tốc độ…** (giữ tông),
+   - Cho cả file: **Chuẩn hóa âm lượng** (chọn nơi đăng – xem dưới), **Giảm ồn**, **Làm sạch giọng nói (AI)**, **Tốc độ…** (giữ tông),
      **Đổi tông…** (± nửa cung, giữ tốc độ), **Đảo ngược**.
    - **Hiệu ứng khác** (có đoạn chọn thì chỉ áp cho đoạn đó, không thì cả file): **Tăng bass**, **Tăng treble**, **Vang**,
      **Phòng hát** (reverb nhẹ), **Nén dải động** (giọng đều hơn), **Lọc giọng nói** (bỏ ù, bỏ rít), **Bỏ giọng ca** (bản stereo);
@@ -96,6 +96,11 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 5. **Ctrl+Z** hoàn tác (tối đa 30 bước), **Ctrl+Y** làm lại. **Lưu thành…** (Ctrl+S) MP3, M4A, FLAC, WAV, OGG, OPUS.
 
 **Hàng loạt…** chuyển cả thư mục sang một định dạng, có thể kèm chuẩn hóa âm lượng.
+
+- **Chuẩn hóa âm lượng theo nơi đăng:** bấm Chuẩn hóa âm lượng rồi chọn YouTube / Spotify / TikTok (−14 LUFS), Apple Music / Podcast (−16 LUFS) hoặc Phát thanh / truyền hình EBU R128 (−23 LUFS); đỉnh tối đa −1 dBTP. tAud đo hai lượt rồi chỉnh tuyến tính (không nén méo); dòng trạng thái báo trước / sau, VD "Trước: −19,2 LUFS · đỉnh −0,3 dBTP → Sau: −14,0 LUFS". Có đoạn chọn thì chỉ chuẩn hóa đoạn đó; app nhớ mức đã chọn. Hàng loạt (Pro): chọn định dạng và mức chuẩn hóa trong một hộp thoại.
+- **Tách bài… › Tách theo khoảng lặng…:** đặt ngưỡng im lặng (−60…−30 dB, mặc định −40), khoảng lặng tối thiểu (0,5–5 giây), bài ngắn nhất → TÌM ĐIỂM TÁCH. Điểm tách hiện thành vạch cam đánh số trên dạng sóng; bỏ tích một bài để gộp vào bài trước. Chọn định dạng, thư mục lưu (mặc định "<tên file> – các bài"), mẫu tên `{nn} - {name}` → XUẤT; kèm file .cue.
+- **Tách bài… › Tách theo file .cue…:** mở .cue của album (một file audio lớn) – đọc TRACK, INDEX 01, TITLE, PERFORMER, tách thẳng từ file gốc và gắn tên bài, ca sĩ, album.
+- **Làm sạch giọng nói (AI):** bỏ ồn nền (quạt, máy lạnh, ồn phòng) mà giữ giọng nói (RNNoise); lần đầu tải mô hình 0,3 MB (mã nguồn mở BSD). Dành cho giọng nói, không dùng cho nhạc.
 
 ## 5. tKar – Làm karaoke
 
@@ -140,6 +145,13 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 6. **Lưu lời** ra ASS (mở tiếp được bằng Aegisub), LRC nâng cao, hoặc lời thường.
 7. **Lưu project (Ctrl+S)** ra file `.tmkk` để làm tiếp sau. **Xuất hàng loạt…** dựng video cho mọi project `.tmkk` trong một
    thư mục (video nằm cạnh từng file project).
+
+**Công cụ lời & xuất:**
+
+- **Hai rãnh tiếng:** Kiểu chữ & nền › Hai rãnh tiếng (Beat + Có lời) – MP4 xuất ra có rãnh 1 Beat (mặc định), rãnh 2 bài gốc có lời, cùng tông và tốc độ; chọn rãnh tiếng trên VLC, TV, đầu karaoke để hát theo hoặc nghe mẫu. Tắt khi Giọng ca là Giữ nguyên. Dòng lệnh: `--kar-render bài.tmkk bài.mp4 --two-tracks`.
+- **Chép mốc điệp khúc** (Công cụ lời): canh từng chữ kỹ một lần cho điệp khúc, các lần lặp chỉ cần gõ Space đầu câu (hoặc mốc dòng từ LRC) – app chép nhịp từng chữ sang câu lặp, không lấn câu sau; câu lặp chưa có mốc nằm giữa hai câu đã canh được đặt vào khoảng trống. Ctrl+Z để hoàn tác.
+- **Chuẩn hóa lời tiếng Việt** (Công cụ lời): sửa lời dán từ web / PDF bị tách dấu, đặt dấu thanh kiểu mới (hoà → hòa, khoẻ → khỏe, thuỷ → thủy; quý, hoàng giữ nguyên), bỏ ký tự vô hình, khoảng trắng thừa; mốc giữ nguyên. Dòng lệnh `--kar-normalize vào.txt ra.txt`.
+- **Làm lại** (Ctrl+Y / Ctrl+Shift+Z) cạnh Hoàn tác.
 
 ## 6. tVid – Dựng video
 
@@ -186,6 +198,13 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
     Đặt file video gốc cạnh file project nếu đường dẫn khác máy. Hiệu ứng màu, keyframe, mặt nạ không chuyển sang.
     CapCut bản mới mã hóa file project – khi đó xuất XML rồi nhập.
 
+- **Phụ đề song ngữ:** Phụ đề tự động › "Song ngữ (thêm dòng tiếng Anh)": whisper.cpp nhận dạng lời gốc rồi dịch sang tiếng Anh ngay trên máy (không gửi lên mạng) – dòng gốc ở trên, dòng tiếng Anh nhỏ hơn ở dưới, lâu gấp đôi. Mô hình turbo không dịch được – app dùng small / base hoặc hỏi tải. Lời đã là tiếng Anh thì chỉ một dòng. Bấm đúp phụ đề để sửa cả hai dòng; Công cụ video › Lưu phụ đề .srt ghi cả hai dòng.
+- **Công cụ video** (nút cờ lê hoặc chuột phải vào clip):
+  - **Chống rung clip:** làm bản chống rung của đoạn clip đang dùng (thêm 1 giây mỗi bên) bằng vidstab 2 bước (không có thì deshake), lưu ở thư mục dữ liệu › stab; Dừng để huỷ; **Bỏ chống rung** (hoặc Ctrl+Z) để về file gốc.
+  - **Bỏ khoảng lặng, tiếng đệm…:** ngưỡng (−35 dB), khoảng lặng dài từ (0,6 giây), chừa mỗi bên (0,15 giây); tích "Bỏ cả tiếng đệm" để whisper.cpp tìm và cắt "ờ, à, ừm, uh, um…" (sửa được danh sách). Clip tách thành các đoạn giữ lại; Ctrl+Z hoàn tác cả lần bỏ. Chữ / phụ đề phía sau không tự dời.
+  - **Ảnh tổng hợp khung hình…:** 3×3 / 4×4 / 5×5 khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải – PNG cạnh video. Cũng có ở menu chuột phải Explorer (Chuyển nhanh › Ảnh tổng hợp khung hình) và `--contact-sheet <video> [ảnh.png] [--grid 4x4]`.
+  - **Gợi ý ảnh bìa (3 ảnh):** mỗi phần ba video một khung hình rõ, nhiều chi tiết nhất, lưu cạnh video.
+
 ## 7. Menu chuột phải, trợ lý AI & bản Pro
 
 ### Menu chuột phải Explorer (Windows)
@@ -199,6 +218,8 @@ mục (Windows 11: trong *Hiện thêm tuỳ chọn*). Ghi vào HKCU – không 
 | Dựng video (tVid) · Làm karaoke (tKar) · Sửa audio (tAud) · Xem & sửa ảnh (tPix) | mở file thẳng vào chế độ đó |
 | Chuyển nhanh ▸ | sang MP3, WAV, MP4 (H.264), GIF (10 giây đầu), JPG, PNG – cửa sổ nhỏ có tiến độ, file mới nằm cạnh file gốc (không ghi đè: thêm " (1)") |
 | Thông tin media… | dung lượng, thời lượng, độ phân giải, có âm thanh không |
+| Chuyển nhanh › Ảnh tổng hợp khung hình (video) | lưới 4×4 khung hình có mốc thời gian – PNG cạnh video |
+| Xóa dữ liệu riêng tư (GPS, EXIF) | ghi bản sạch cạnh file gốc, bỏ vị trí GPS, ngày giờ, đời máy, tác giả; ảnh JPEG / PNG không nén lại (điểm ảnh giữ nguyên, giữ hướng xoay), video / audio chép nguyên luồng; báo những gì đã xóa |
 
 Tắt từng lệnh bằng ô tích bên dưới. **Một cửa sổ:** tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được
 chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid).
@@ -213,7 +234,7 @@ và **Gỡ**; phía dưới có cách tự sửa tay từng bước và câu h�
 - Hỏi bằng lời và nêu rõ đường dẫn: *"Làm video karaoke từ D:\Karaoke\bai.mp3 và lời bai.lrc"*, *"Cắt giây 30–60 của song.mp3
   thành MP3 mới"*, *"Đổi ảnh IMG_0001.HEIC sang JPG rộng tối đa 1920 px"*, *"Nhập project Premiere phim.xml rồi xuất MP4"*.
 - Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project
-  karaoke, dựng video karaoke / xuất beat, nhập & dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg.
+  karaoke, dựng video karaoke / xuất beat, nhập & dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg, xóa dữ liệu riêng tư (GPS, EXIF) của ảnh / video.
 - **An toàn:** chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm `--mcp-roots "D:\Media"` vào
   args (hoặc `tMediaKit-cli --mcp-install all --mcp-roots "D:\Media"`) để giới hạn thư mục được đọc / ghi – cả file media
   nằm trong project cũng phải ở trong giới hạn, liên kết tượng trưng trỏ ra ngoài bị chặn. Giới hạn được giữ khi bấm Thêm / sửa
@@ -251,6 +272,11 @@ tMediaKit-cli --mcp-install <tên|all> [--mcp-roots …] # thêm tmediakit vào 
 tMediaKit-cli --mcp-uninstall <tên|all>              # gỡ khỏi cấu hình trợ lý AI
 tMediaKit-cli --mcp-config                           # in đoạn cấu hình mcpServers
 tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột phải Explorer (Windows)
+tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> --two-tracks   # MP4 hai rãnh tiếng (Beat + Có lời)
+tMediaKit-cli --kar-normalize <vào.txt> <ra.txt>    # chuẩn hóa lời tiếng Việt
+tMediaKit-cli --contact-sheet <video> [ảnh.png] [--grid 4x4]   # ảnh tổng hợp khung hình
+tMediaKit-cli --privacy-scan <file>                 # tìm vị trí GPS, ngày giờ, đời máy… trong file
+tMediaKit-cli --privacy-clean <file> [kết quả]      # ghi bản sạch (mặc định "<tên> (sạch).<đuôi>")
 ```
 
 ## 9. Câu hỏi thường gặp

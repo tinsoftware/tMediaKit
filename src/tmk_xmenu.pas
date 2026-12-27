@@ -113,7 +113,7 @@ begin
     S2(Subs, '7sheet', _('Ảnh tổng hợp khung hình (video)'), '--quick sheet "%P"', False, True);
   end;
   A('07info', _('Thông tin media…'), '--media-info "%P"', [xsFile]);
-  A('08clean', _('Xoá dữ liệu riêng tư (GPS, EXIF)'), '--quick clean "%P"', [xsFile]);
+  A('08clean', _('Xóa dữ liệu riêng tư (GPS, EXIF)'), '--quick clean "%P"', [xsFile]);
 end;
 
 { tên khoá trong registry: số thứ tự hiện + mã (Explorer xếp mục con theo tên khoá) – VD 04open }

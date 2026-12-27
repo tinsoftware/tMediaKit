@@ -312,7 +312,7 @@ begin
       else
         ln := cand;
     end;
-    Result := lines * b.Canvas.TextHeight('Ág') + S(2);
+    Result := lines * b.Canvas.TextHeight('Ág') + S(2);   {noi18n}
   finally
     b.Free;
   end;

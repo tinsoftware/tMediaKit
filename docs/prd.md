@@ -59,21 +59,19 @@ dùng phổ thông; mở được project của phần mềm quen thuộc để 
   - Di chuyển… chép thư mục trên luồng giao diện; chuyển nhanh nhiều file mở nhiều cửa sổ cùng lúc (gom một hàng đợi).
 - **Rà soát 26/12/2026 – còn lại (chưa làm):**
   - Công cụ tải về (ffmpeg, whisper.cpp, FluidSynth, mô hình) mới chỉ dựa vào HTTPS – ghim phiên bản + SHA-256 như bản cập nhật app.
-  - Hộp xác nhận còn dùng Có / Không – đổi sang nút chính ghi đúng hành động (LƯU ĐÈ, BỎ THAY ĐỔI…) qua một hàm chung (tGKIT mục 7).
-  - Hộp Có bản mới: thanh đầu `TTmkHeader`, nút phụ bên trái, kẻ chân; F1 trong Cài đặt / Giới thiệu; biến `TMK_DLG` để chụp hộp thoại.
+  - Biến `TMK_DLG` để chụp hộp thoại trong CI.
   - Thư mục dữ liệu chưa theo tGKIT mục 11 (`%APPDATA%\tinsoftware\tMediaKit`) – cần chuyển dữ liệu một lần.
-  - tKar chưa có Làm lại (Ctrl+Y) như tAud / tVid; menu chuột phải chưa có ngoại lệ Shift / "app đang bận" (skill tkit-link 7c).
-- **Đề xuất mới (26/12/2026):** ★ = nên làm trước
-  - ★ Karaoke MP4 **hai rãnh tiếng** (Beat / Có lời) – đổi bằng nút chọn tiếng trên TV, VLC, đầu karaoke.
-  - ★ **Phụ đề song ngữ** offline (gốc + tiếng Anh, whisper `--translate`), hai kiểu chữ ASS.
-  - ★ **Xoá dữ liệu riêng tư** (GPS / EXIF / metadata) cho ảnh, video – không nén lại, có hàng loạt + menu chuột phải + MCP.
-  - Chuẩn hóa âm lượng **theo nền tảng** (YouTube / Spotify −14, podcast −16, phát thanh −23 LUFS), đo 2 lượt, báo LUFS trước / sau.
-  - Tách băng / CD thu một file thành **từng bài** (dò khoảng lặng, kéo điểm cắt, đặt tên, xuất + `.cue`; đọc `.cue`).
-  - Làm sạch giọng bằng **RNNoise** (`arnndn`) – kiểm giấy phép mô hình trước.
-  - **Chống rung** video điện thoại (`vidstab`, thiếu thì `deshake`).
-  - **Ảnh tổng hợp khung hình** + gợi ý 3 ảnh bìa từ video.
-  - **Sửa video bằng bản chữ** + tự bỏ khoảng lặng / tiếng đệm "ờ, à, ừm".
-  - tKar **chép mốc điệp khúc** đã canh sang các lần lặp; chuẩn hoá lời tiếng Việt (NFC, vị trí dấu, tự ngắt dòng).
+  - Menu chuột phải chưa có ngoại lệ Shift / "app đang bận" (skill tkit-link 7c).
+- **Đã làm 27/12/2026 (từ đề xuất 26/12):** karaoke MP4 hai rãnh tiếng (Beat / Có lời, `--two-tracks`, MCP `two_tracks`);
+  phụ đề song ngữ offline (whisper `-tr`, ASS `Sub2`, SRT hai dòng); xóa dữ liệu riêng tư (`tmk_privacy` – JPEG / PNG trên byte,
+  video / audio `-c copy`; Chuyển nhanh, menu chuột phải `08clean`, `--privacy-scan/-clean`, MCP `privacy_clean`); chuẩn hóa âm lượng
+  theo nền tảng 2 lượt (−14 / −16 / −23 LUFS, −1 dBTP); tách bài theo khoảng lặng / file .cue (`tmk_audsplit`); làm sạch giọng nói
+  RNNoise (mô hình Xiph BSD-3, ghim commit + SHA-256); chống rung clip (vidstab 2 bước / deshake); ảnh tổng hợp khung hình + gợi ý
+  ảnh bìa (`--contact-sheet`, `--quick sheet`); bỏ khoảng lặng / tiếng đệm (silencedetect + whisper từng từ); tKar chép mốc điệp khúc,
+  chuẩn hóa lời tiếng Việt (`VnNormalize`, `--kar-normalize`), Làm lại (Ctrl+Y). Hộp xác nhận dùng nút ghi đúng hành động
+  (`AskAction`); hộp Có bản mới theo tGKIT; F1 trong Cài đặt / Giới thiệu.
+- **Còn lại sau đợt này:** sửa video bằng bản chữ (xóa chữ là cắt – mới có bỏ tiếng đệm tự động); chữ / phụ đề chưa tự dời theo khi
+  bỏ khoảng lặng; clip đã chống rung chỉ kéo dài được trong biên ±1 giây; ghim SHA-256 cho ffmpeg / whisper.cpp / FluidSynth.
 - **Tính năng gợi ý:** chèn chữ / logo vào ảnh (tPix), kéo khung để cắt ảnh, giữ phím xem ảnh gốc; xuất karaoke dọc 9:16;
   tVid: kéo ngang timeline, hít vào đầu đọc / mép clip, ảnh thu nhỏ trên hàng clip, đóng băng khung hình, mờ đầu / cuối video,
   xuất một đoạn; MCP `image_edit`; menu chuột phải chỉ hiện với file media (`AppliesTo`).

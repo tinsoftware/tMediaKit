@@ -125,12 +125,18 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Space</strong> phát / dừng (phát đoạn chọn, hoặc từ con trỏ).</li>
 <li>Áp lệnh:<ul>
 <li>Cho đoạn chọn: <strong>Cắt bỏ</strong> (Delete), <strong>Giữ đoạn chọn</strong>, <strong>Im lặng</strong>, <strong>Fade vào / ra</strong>, <strong>Âm lượng…</strong> (±dB).</li>
-<li>Cho cả file: <strong>Chuẩn hóa âm lượng</strong> (-16 LUFS – chuẩn YouTube / podcast), <strong>Giảm ồn</strong>, <strong>Tốc độ…</strong> (giữ tông), <strong>Đổi tông…</strong> (± nửa cung, giữ tốc độ), <strong>Đảo ngược</strong>.</li>
+<li>Cho cả file: <strong>Chuẩn hóa âm lượng</strong> (chọn nơi đăng – xem dưới), <strong>Giảm ồn</strong>, <strong>Làm sạch giọng nói (AI)</strong>, <strong>Tốc độ…</strong> (giữ tông), <strong>Đổi tông…</strong> (± nửa cung, giữ tốc độ), <strong>Đảo ngược</strong>.</li>
 <li><strong>Hiệu ứng khác</strong> (có đoạn chọn thì chỉ áp cho đoạn đó, không thì cả file): <strong>Tăng bass</strong>, <strong>Tăng treble</strong>, <strong>Vang</strong>, <strong>Phòng hát</strong> (reverb nhẹ), <strong>Nén dải động</strong> (giọng đều hơn), <strong>Lọc giọng nói</strong> (bỏ ù, bỏ rít), <strong>Bỏ giọng ca</strong> (bản stereo); <strong>Cắt khoảng lặng đầu và cuối</strong>; <strong>Chèn im lặng</strong>, <strong>Trộn thêm file</strong> tại vị trí con trỏ (bấm lên dạng sóng để đặt); <strong>Nối thêm file vào cuối</strong>.</li>
 </ul></li>
 <li><strong>Ctrl+Z</strong> hoàn tác (tối đa 30 bước), <strong>Ctrl+Y</strong> làm lại. <strong>Lưu thành…</strong> (Ctrl+S) MP3, M4A, FLAC, WAV, OGG, OPUS.</li>
 </ol>
 <p><strong>Hàng loạt…</strong> chuyển cả thư mục sang một định dạng, có thể kèm chuẩn hóa âm lượng.</p>
+<ul>
+<li><strong>Chuẩn hóa âm lượng theo nơi đăng:</strong> bấm Chuẩn hóa âm lượng rồi chọn YouTube / Spotify / TikTok (−14 LUFS), Apple Music / Podcast (−16 LUFS) hoặc Phát thanh / truyền hình EBU R128 (−23 LUFS); đỉnh tối đa −1 dBTP. tAud đo hai lượt rồi chỉnh tuyến tính (không nén méo); dòng trạng thái báo trước / sau, VD "Trước: −19,2 LUFS · đỉnh −0,3 dBTP → Sau: −14,0 LUFS". Có đoạn chọn thì chỉ chuẩn hóa đoạn đó; app nhớ mức đã chọn. Hàng loạt (Pro): chọn định dạng và mức chuẩn hóa trong một hộp thoại.</li>
+<li><strong>Tách bài… › Tách theo khoảng lặng…:</strong> đặt ngưỡng im lặng (−60…−30 dB, mặc định −40), khoảng lặng tối thiểu (0,5–5 giây), bài ngắn nhất → TÌM ĐIỂM TÁCH. Điểm tách hiện thành vạch cam đánh số trên dạng sóng; bỏ tích một bài để gộp vào bài trước. Chọn định dạng, thư mục lưu (mặc định "&lt;tên file&gt; – các bài"), mẫu tên <code>{nn} - {name}</code> → XUẤT; kèm file .cue.</li>
+<li><strong>Tách bài… › Tách theo file .cue…:</strong> mở .cue của album (một file audio lớn) – đọc TRACK, INDEX 01, TITLE, PERFORMER, tách thẳng từ file gốc và gắn tên bài, ca sĩ, album.</li>
+<li><strong>Làm sạch giọng nói (AI):</strong> bỏ ồn nền (quạt, máy lạnh, ồn phòng) mà giữ giọng nói (RNNoise); lần đầu tải mô hình 0,3 MB (mã nguồn mở BSD). Dành cho giọng nói, không dùng cho nhạc.</li>
+</ul>
 <h2 id="5-tkar--làm-karaoke">5. tKar – Làm karaoke</h2>
 <ol>
 <li><strong>Mở nhạc</strong> (MP3, FLAC, M4A… hoặc video).</li>
@@ -165,6 +171,13 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Lưu lời</strong> ra ASS (mở tiếp được bằng Aegisub), LRC nâng cao, hoặc lời thường.</li>
 <li><strong>Lưu project (Ctrl+S)</strong> ra file <code>.tmkk</code> để làm tiếp sau. <strong>Xuất hàng loạt…</strong> dựng video cho mọi project <code>.tmkk</code> trong một thư mục (video nằm cạnh từng file project).</li>
 </ol>
+<p><strong>Công cụ lời &amp; xuất:</strong></p>
+<ul>
+<li><strong>Hai rãnh tiếng:</strong> Kiểu chữ &amp; nền › Hai rãnh tiếng (Beat + Có lời) – MP4 xuất ra có rãnh 1 Beat (mặc định), rãnh 2 bài gốc có lời, cùng tông và tốc độ; chọn rãnh tiếng trên VLC, TV, đầu karaoke để hát theo hoặc nghe mẫu. Tắt khi Giọng ca là Giữ nguyên. Dòng lệnh: <code>--kar-render bài.tmkk bài.mp4 --two-tracks</code>.</li>
+<li><strong>Chép mốc điệp khúc</strong> (Công cụ lời): canh từng chữ kỹ một lần cho điệp khúc, các lần lặp chỉ cần gõ Space đầu câu (hoặc mốc dòng từ LRC) – app chép nhịp từng chữ sang câu lặp, không lấn câu sau; câu lặp chưa có mốc nằm giữa hai câu đã canh được đặt vào khoảng trống. Ctrl+Z để hoàn tác.</li>
+<li><strong>Chuẩn hóa lời tiếng Việt</strong> (Công cụ lời): sửa lời dán từ web / PDF bị tách dấu, đặt dấu thanh kiểu mới (hoà → hòa, khoẻ → khỏe, thuỷ → thủy; quý, hoàng giữ nguyên), bỏ ký tự vô hình, khoảng trắng thừa; mốc giữ nguyên. Dòng lệnh <code>--kar-normalize vào.txt ra.txt</code>.</li>
+<li><strong>Làm lại</strong> (Ctrl+Y / Ctrl+Shift+Z) cạnh Hoàn tác.</li>
+</ul>
 <h2 id="6-tvid--dựng-video">6. tVid – Dựng video</h2>
 <ol>
 <li><strong>Thêm clip</strong> (chọn nhiều file) hoặc kéo thả video / ảnh vào cửa sổ. Ảnh hiện 4 giây.</li>
@@ -200,6 +213,15 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </tbody></table></div>
 <p>File <code>.prproj</code> của Premiere là định dạng riêng, đổi theo phiên bản – trong Premiere chọn sequence › <strong>File › Export › Final Cut Pro XML…</strong> rồi nhập file <code>.xml</code>. File <code>.veg</code> của Vegas Pro là định dạng nhị phân không công bố – trong Vegas chọn <strong>File › Export › Final Cut Pro 7 / DaVinci Resolve (\*.xml)</strong> rồi nhập file <code>.xml</code>.</p>
 <p>Đặt file video gốc cạnh file project nếu đường dẫn khác máy. Hiệu ứng màu, keyframe, mặt nạ không chuyển sang. CapCut bản mới mã hóa file project – khi đó xuất XML rồi nhập.</p>
+<ul>
+<li><strong>Phụ đề song ngữ:</strong> Phụ đề tự động › "Song ngữ (thêm dòng tiếng Anh)": whisper.cpp nhận dạng lời gốc rồi dịch sang tiếng Anh ngay trên máy (không gửi lên mạng) – dòng gốc ở trên, dòng tiếng Anh nhỏ hơn ở dưới, lâu gấp đôi. Mô hình turbo không dịch được – app dùng small / base hoặc hỏi tải. Lời đã là tiếng Anh thì chỉ một dòng. Bấm đúp phụ đề để sửa cả hai dòng; Công cụ video › Lưu phụ đề .srt ghi cả hai dòng.</li>
+<li><strong>Công cụ video</strong> (nút cờ lê hoặc chuột phải vào clip):<ul>
+<li><strong>Chống rung clip:</strong> làm bản chống rung của đoạn clip đang dùng (thêm 1 giây mỗi bên) bằng vidstab 2 bước (không có thì deshake), lưu ở thư mục dữ liệu › stab; Dừng để huỷ; <strong>Bỏ chống rung</strong> (hoặc Ctrl+Z) để về file gốc.</li>
+<li><strong>Bỏ khoảng lặng, tiếng đệm…:</strong> ngưỡng (−35 dB), khoảng lặng dài từ (0,6 giây), chừa mỗi bên (0,15 giây); tích "Bỏ cả tiếng đệm" để whisper.cpp tìm và cắt "ờ, à, ừm, uh, um…" (sửa được danh sách). Clip tách thành các đoạn giữ lại; Ctrl+Z hoàn tác cả lần bỏ. Chữ / phụ đề phía sau không tự dời.</li>
+<li><strong>Ảnh tổng hợp khung hình…:</strong> 3×3 / 4×4 / 5×5 khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải – PNG cạnh video. Cũng có ở menu chuột phải Explorer (Chuyển nhanh › Ảnh tổng hợp khung hình) và <code>--contact-sheet &lt;video&gt; [ảnh.png] [--grid 4x4]</code>.</li>
+<li><strong>Gợi ý ảnh bìa (3 ảnh):</strong> mỗi phần ba video một khung hình rõ, nhiều chi tiết nhất, lưu cạnh video.</li>
+</ul></li>
+</ul>
 <h2 id="7-menu-chuột-phải-trợ-lý-ai--bản-pro">7. Menu chuột phải, trợ lý AI &amp; bản Pro</h2>
 <h3 id="menu-chuột-phải-explorer-windows">Menu chuột phải Explorer (Windows)</h3>
 <p><strong>Cài đặt › Menu chuột phải › Bật menu chuột phải tMediaKit</strong> thêm menu <strong>t M e d i a K i t ▸</strong> vào menu chuột phải của file và thư mục (Windows 11: trong <em>Hiện thêm tuỳ chọn</em>). Ghi vào HKCU – không cần quyền quản trị, tắt là gỡ sạch.</p>
@@ -208,13 +230,15 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td>Dựng video (tVid) · Làm karaoke (tKar) · Sửa audio (tAud) · Xem &amp; sửa ảnh (tPix)</td><td>mở file thẳng vào chế độ đó</td></tr>
 <tr><td>Chuyển nhanh ▸</td><td>sang MP3, WAV, MP4 (H.264), GIF (10 giây đầu), JPG, PNG – cửa sổ nhỏ có tiến độ, file mới nằm cạnh file gốc (không ghi đè: thêm " (1)")</td></tr>
 <tr><td>Thông tin media…</td><td>dung lượng, thời lượng, độ phân giải, có âm thanh không</td></tr>
+<tr><td>Chuyển nhanh › Ảnh tổng hợp khung hình (video)</td><td>lưới 4×4 khung hình có mốc thời gian – PNG cạnh video</td></tr>
+<tr><td>Xóa dữ liệu riêng tư (GPS, EXIF)</td><td>ghi bản sạch cạnh file gốc, bỏ vị trí GPS, ngày giờ, đời máy, tác giả; ảnh JPEG / PNG không nén lại (điểm ảnh giữ nguyên, giữ hướng xoay), video / audio chép nguyên luồng; báo những gì đã xóa</td></tr>
 </tbody></table></div>
 <p>Tắt từng lệnh bằng ô tích bên dưới. <strong>Một cửa sổ:</strong> tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid).</p>
 <h3 id="trợ-lý-ai-mcp">Trợ lý AI (MCP)</h3>
 <p>Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời. <strong>Cài đặt › Trợ lý AI (MCP) › Thêm vào mọi trợ lý AI có trên máy</strong>: tMediaKit tự ghi đúng tệp cấu hình (Claude Desktop cả bản Microsoft Store, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), sao lưu tệp cũ, tự sửa tệp lỗi. Xong thì <strong>thoát hẳn</strong> trợ lý AI rồi mở lại. Mỗi dòng có <strong>Thêm / sửa</strong> và <strong>Gỡ</strong>; phía dưới có cách tự sửa tay từng bước và câu hỏi mẫu.</p>
 <ul>
 <li>Hỏi bằng lời và nêu rõ đường dẫn: <em>"Làm video karaoke từ D:\Karaoke\bai.mp3 và lời bai.lrc"</em>, <em>"Cắt giây 30–60 của song.mp3 thành MP3 mới"</em>, <em>"Đổi ảnh IMG_0001.HEIC sang JPG rộng tối đa 1920 px"</em>, <em>"Nhập project Premiere phim.xml rồi xuất MP4"</em>.</li>
-<li>Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project karaoke, dựng video karaoke / xuất beat, nhập &amp; dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg.</li>
+<li>Công cụ: thông tin media, nhận chế độ, liệt kê file media trong thư mục, đọc lời karaoke, đổi lời sang ASS / LRC, tạo project karaoke, dựng video karaoke / xuất beat, nhập &amp; dựng project tVid, chuyển / cắt media, tình trạng công cụ, tải ffmpeg, xóa dữ liệu riêng tư (GPS, EXIF) của ảnh / video.</li>
 <li><strong>An toàn:</strong> chỉ tạo file mới – không ghi đè file có sẵn (trừ khi bạn đồng ý), không xoá gì. Thêm <code>--mcp-roots &quot;D:\Media&quot;</code> vào args (hoặc <code>tMediaKit-cli --mcp-install all --mcp-roots &quot;D:\Media&quot;</code>) để giới hạn thư mục được đọc / ghi – cả file media nằm trong project cũng phải ở trong giới hạn, liên kết tượng trưng trỏ ra ngoài bị chặn. Giới hạn được giữ khi bấm Thêm / sửa trong Cài đặt hoặc Di chuyển… thư mục cài. Mỗi lần gọi ghi vào <code>mcp-log.csv</code> (nút <strong>Mở nhật ký MCP</strong>). Tên file, thời lượng, lời bài hát trả cho trợ lý AI được gửi tới nhà cung cấp AI đó; video, nhạc, ảnh không được gửi đi.</li>
 </ul>
 <h3 id="bản-pro">Bản Pro</h3>
@@ -242,7 +266,12 @@ tMediaKit-cli --mcp-clients                          # trợ lý AI trên máy +
 tMediaKit-cli --mcp-install &lt;tên|all&gt; [--mcp-roots …] # thêm tmediakit vào cấu hình trợ lý AI
 tMediaKit-cli --mcp-uninstall &lt;tên|all&gt;              # gỡ khỏi cấu hình trợ lý AI
 tMediaKit-cli --mcp-config                           # in đoạn cấu hình mcpServers
-tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột phải Explorer (Windows)</code></pre>
+tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột phải Explorer (Windows)
+tMediaKit-cli --kar-render &lt;bài.tmkk&gt; &lt;kết quả.mp4&gt; --two-tracks   # MP4 hai rãnh tiếng (Beat + Có lời)
+tMediaKit-cli --kar-normalize &lt;vào.txt&gt; &lt;ra.txt&gt;    # chuẩn hóa lời tiếng Việt
+tMediaKit-cli --contact-sheet &lt;video&gt; [ảnh.png] [--grid 4x4]   # ảnh tổng hợp khung hình
+tMediaKit-cli --privacy-scan &lt;file&gt;                 # tìm vị trí GPS, ngày giờ, đời máy… trong file
+tMediaKit-cli --privacy-clean &lt;file&gt; [kết quả]      # ghi bản sạch (mặc định &quot;&lt;tên&gt; (sạch).&lt;đuôi&gt;&quot;)</code></pre>
 <h2 id="9-câu-hỏi-thường-gặp">9. Câu hỏi thường gặp</h2>
 <ul>
 <li><strong>Khử giọng chưa sạch?</strong> Khử giọng (lọc) trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Dùng <strong>Tách giọng AI</strong> (Demucs, bản Pro) để có beat sạch hơn nhiều.</li>

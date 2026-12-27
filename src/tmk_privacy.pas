@@ -1,6 +1,6 @@
 unit tmk_privacy;
 
-{ Xoá dữ liệu riêng tư trước khi chia sẻ: vị trí GPS, ngày giờ, đời máy, tác giả… (EXIF / XMP / IPTC / thẻ metadata).
+{ Xóa dữ liệu riêng tư trước khi chia sẻ: vị trí GPS, ngày giờ, đời máy, tác giả… (EXIF / XMP / IPTC / thẻ metadata).
   - JPEG: bỏ đoạn APP1 (Exif, XMP), APP13 (IPTC), COM ngay trên byte – KHÔNG nén lại; giữ APP0 (JFIF), APP2 (ICC màu).
     Ảnh có hướng xoay EXIF ≠ 1 → ghi lại một EXIF tối thiểu chỉ có Orientation (ảnh không bị hiện nằm ngang).
   - PNG: bỏ khối eXIf, tEXt, zTXt, iTXt, tIME – không nén lại.
@@ -173,7 +173,7 @@ begin
     if (m = $E1) and (len > 8) and (B[p + 4] = Ord('E')) and (B[p + 5] = Ord('x')) and (B[p + 6] = Ord('i')) and (B[p + 7] = Ord('f')) then
     begin
       ExifInfo(B, p + 4, len - 2, gps, dt, cam, Orient);
-      if gps then Found := Found + _('Vị trí GPS (toạ độ nơi chụp)') + LineEnding;
+      if gps then Found := Found + _('Vị trí GPS (tọa độ nơi chụp)') + LineEnding;
       if dt then Found := Found + _('Ngày giờ chụp') + LineEnding;
       if cam then Found := Found + _('Hãng, đời máy chụp') + LineEnding;
       if not (gps or dt or cam) then Found := Found + _('Thông tin EXIF') + LineEnding;
@@ -334,7 +334,7 @@ begin
         Continue;
       k := Copy(l, 5, Pos('=', l) - 5);
       if (Pos('location', k) > 0) or (Pos('gps', k) > 0) or (Pos('xyz', k) > 0) then
-        Result := Result + _('Vị trí GPS (toạ độ nơi quay)') + LineEnding
+        Result := Result + _('Vị trí GPS (tọa độ nơi quay)') + LineEnding
       else if (k = 'creation_time') or (k = 'date') or (Pos('creationdate', k) > 0) then
         Result := Result + _('Ngày giờ quay / tạo') + LineEnding
       else if (Pos('make', k) > 0) or (Pos('model', k) > 0) or (Pos('software', k) > 0) then

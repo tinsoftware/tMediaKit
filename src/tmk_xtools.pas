@@ -40,7 +40,7 @@ type
     FTask: TFFTask;
     FDl: TDlThread;
     FFmt, FSrc, FDst, FHdr: string;
-    FFound: string;          // Xoá dữ liệu riêng tư: những gì tìm thấy
+    FFound: string;          // Xóa dữ liệu riêng tư: những gì tìm thấy
     FTotal: Double;
     FInfo: Boolean;
     procedure Tick(Sender: TObject);
@@ -177,7 +177,7 @@ begin
   else
   begin
     if FFmt = 'clean' then
-      FTitle.Caption := _('Xoá dữ liệu riêng tư')
+      FTitle.Caption := _('Xóa dữ liệu riêng tư')
     else if FFmt = 'sheet' then
       FTitle.Caption := _('Ảnh tổng hợp khung hình')
     else
@@ -219,7 +219,7 @@ begin
   inherited Destroy;
 end;
 
-{ Xoá dữ liệu riêng tư: báo những gì tìm thấy rồi ghi bản sạch cạnh file gốc (không nén lại, không ghi đè) }
+{ Xóa dữ liệu riêng tư: báo những gì tìm thấy rồi ghi bản sạch cạnh file gốc (không nén lại, không ghi đè) }
 procedure TQuickForm.StartClean;
 var
   e, err: string;
@@ -246,7 +246,7 @@ begin
     end;
     Exit;
   end;
-  FStatus.Caption := _('Đang xoá dữ liệu riêng tư…') + LineEnding + ExtractFileName(FDst);
+  FStatus.Caption := _('Đang xóa dữ liệu riêng tư…') + LineEnding + ExtractFileName(FDst);
   FTask := TFFTask.Create(FFmpegExe, PrivacyFFArgs(FSrc, FDst), Probe(FSrc).Duration);
   FTimer.Enabled := True;
 end;
@@ -256,7 +256,7 @@ begin
   if FFound = '' then
     Result := _('Không thấy vị trí, ngày giờ hay đời máy trong file. Đã ghi bản sạch:') + ' ' + ExtractFileName(FDst)
   else
-    Result := _('Đã xoá:') + ' ' + StringReplace(Trim(FFound), LineEnding, ', ', [rfReplaceAll]) + LineEnding +
+    Result := _('Đã xóa:') + ' ' + StringReplace(Trim(FFound), LineEnding, ', ', [rfReplaceAll]) + LineEnding +
       ExtractFileName(FDst);
 end;
 
