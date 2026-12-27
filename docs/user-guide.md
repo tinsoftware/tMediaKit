@@ -14,7 +14,8 @@ tMediaKit puts four tools in one window: **tVid** video editing, **tKar** karaok
   (`sudo apt install libgtk2.0-0 ffmpeg`), run `./tMediaKit`.
 - **First use:** the app asks to download **ffmpeg** (about 130 MB, once). Speech recognition features (karaoke auto-sync,
   auto subtitles) also ask to download **whisper.cpp** and a recognition model (about 470 MB, once).
-- **Portable:** create an empty `portable.txt` next to `tMediaKit.exe` → data is kept in the `data\` folder beside it.
+- **Data folder:** Data (settings, downloaded tools, models) is stored in a `data` folder next to `tMediaKit.exe` when that folder is writable (portable – move the folder and your data moves with it); when installed in Program Files or another read-only folder it goes to `%APPDATA%\tinsoftware\tMediaKit` (Linux: `~/.config/tinsoftware/tMediaKit`). Computers that used an earlier version keep their existing folder (`%LOCALAPPDATA%\tMediaKit`), so nothing is lost. Create `portable.txt` next to the exe to always use the `data` folder beside it. To see the folder in use: About or `tMediaKit-cli --data-dir`.
+- **Safe tool downloads:** Every tool the app downloads (ffmpeg, whisper.cpp, speech-recognition models, FluidSynth, soundfont) is checked against the SHA-256 published by its source; a file that doesn't match is deleted at once and the app asks you to download again. Sources that publish no checksum (macOS ffmpeg from evermeet.cx) are still fetched over HTTPS. Each download is recorded in `tools-download.log` in the data folder. An interrupted model download resumes next time; a corrupt partial file is deleted and downloaded from scratch.
 
 ## 2. Home screen
 
@@ -181,6 +182,9 @@ the **Stop** button in the mode's status bar – the unfinished output file is d
   - **Stabilize clip:** stabilizes the part of the clip in use (plus 1 s each side) with two-pass vidstab (deshake if unavailable), saved in the data folder › stab; Stop cancels; **Remove stabilization** (or Ctrl+Z) goes back to the original.
   - **Remove silences, filler words…:** threshold (−35 dB), minimum silence (0.6 s), padding each side (0.15 s); tick "Also remove filler words" to let whisper.cpp cut "uh, um…" (editable list). The clip is split into kept parts; Ctrl+Z undoes it all. Texts / subtitles after the cuts are not moved.
   - **Contact sheet…:** 3×3 / 4×4 / 5×5 evenly spaced, timestamped frames with a header (name, duration, resolution) – PNG next to the video. Also in the Explorer menu (Quick convert › Contact sheet) and `--contact-sheet <video> [out.png] [--grid 4x4]`.
+  - **Edit by transcript…:** the app recognizes the clip's speech on your computer (whisper.cpp) and shows it as word chips. Click a word to mark it for removal (red strikethrough), click again to keep it; drag across words to mark a passage; double-click to listen. Tick **Also mark silences longer than 1 second** to remove long pauses too. The footer shows how many parts go and how much shorter the video gets → **Cut**; one Ctrl+Z undoes it.
+  - When removing silences, fillers or editing by transcript, text, subtitles, overlays and timeline audio after the cut move up to match; subtitles entirely inside a removed part are deleted. Background music stays.
+  - Stabilize: videos up to 10 minutes are stabilized whole (extend the clip freely); longer videos get the used part plus 10 s each side – dragging beyond stops at the edge (no black frames).
   - **Suggest thumbnails (3 images):** the sharpest, most detailed frame of each third, saved next to the video.
 
 ## 7. Right-click menu, AI assistants & Pro
@@ -202,7 +206,7 @@ it cleanly.
 
 Turn single commands off with the checkboxes below. **Single window:** while tMediaKit is open, files opened from the right-click menu,
 by double-click or by another tKit app go to that window (no extra window); several files selected together open at once (e.g. a video
-+ music → the same tVid project).
++ music → the same tVid project). tMediaKit runs in a single window. Files opened from the Explorer menu / Open with while the app is running are passed to the open window. If the receiving mode has a task running (export, download, speech recognition…) or unsaved changes, the app asks: **Stop & start new** · **Later (keep current work)** – the file opens by itself when the task finishes or once you've saved · **Cancel**. Adding clips to tVid doesn't ask. There is no option for a second window, because two windows can't share one data folder.
 
 ### AI assistant (MCP)
 
@@ -270,6 +274,7 @@ tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # Explorer right-c
 tMediaKit-cli --kar-render <song.tmkk> <out.mp4> --two-tracks   # MP4 with two audio tracks (backing track + vocals)
 tMediaKit-cli --kar-normalize <in.txt> <out.txt>   # normalize Vietnamese lyrics
 tMediaKit-cli --contact-sheet <video> [out.png] [--grid 4x4]   # contact sheet
+tMediaKit-cli --data-dir                           # data folder in use + kind (env / portable / standard / legacy)
 tMediaKit-cli --privacy-scan <file>                # find GPS location, date, device model… in a file
 tMediaKit-cli --privacy-clean <file> [out]         # write a clean copy (default "<name> (clean).<ext>")
 tMediaKit-cli --browser-status                     # which browsers are connected to the tKit tinsoftware extension
@@ -284,7 +289,7 @@ tMediaKit-cli --browser-uninstall [list]           # disconnect
 - **Auto-sync a few words off?** Listen again, select the line and use *Sync with Space* from there; or 0.1 s earlier / later.
 - **Export failed?** Read the error line in the dialog; usually a source file was moved or deleted. Send the line to tinsoftware
   if needed.
-- **Where is my data?** Windows: `%LOCALAPPDATA%\tMediaKit\`; Linux: `~/.config/tMediaKit/` – or next to the exe in portable
-  mode. See the exact path in About (downloaded tools in `tools\`, recognition models in `models\`).
+- **Where is my data?** The `data` folder next to the exe (if writable), otherwise `%APPDATA%\tinsoftware\tMediaKit\` (Linux
+  `~/.config/tinsoftware/tMediaKit/`); computers that used an earlier version keep `%LOCALAPPDATA%\tMediaKit\`. `tMediaKit-cli --data-dir` prints it. See the exact path in About (downloaded tools in `tools\`, recognition models in `models\`).
 
 Only use videos, music, lyrics and images you own or have permission to use.

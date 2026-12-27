@@ -64,7 +64,7 @@ tMediaKit-cli --vid-args <project.tmkv|edl> <mp4> # in lệnh ffmpeg tVid dùng 
 ## Dữ liệu & quyền riêng tư
 
 - Chạy hoàn toàn trên máy; không gửi media hay project của bạn đi đâu.
-- Windows: `%LOCALAPPDATA%\tMediaKit\` (Linux `~/.config/tMediaKit/`) – hoặc **portable**: tạo file `portable.txt` cạnh `tMediaKit.exe` → dữ liệu nằm ở thư mục
+- Thư mục `data` cạnh exe nếu ghi được, không thì `%APPDATA%\tinsoftware\tMediaKit\` (Linux `~/.config/tinsoftware/tMediaKit/`); máy dùng bản cũ giữ `%LOCALAPPDATA%\tMediaKit\` – hoặc **portable**: tạo file `portable.txt` cạnh `tMediaKit.exe` → dữ liệu nằm ở thư mục
   `data\` bên cạnh.
 - Công cụ nặng (ffmpeg, mpv, whisper.cpp…) được app tự tải về `tools/` khi cần, không đóng gói trong app.
 

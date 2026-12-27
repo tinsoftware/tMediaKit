@@ -5,7 +5,8 @@ H2	1-cài-đặt	1. Cài đặt
 LI	**Windows 10 / 11 (64-bit):** tải `tMediaKit-win64.zip` ở trang [Releases](https://github.com/tinsoftware/tMediaKit-releases/releases/latest), giải nén, chạy `tMediaKit.exe`. Không cần cài. SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
 LI	**Linux (x86_64):** tải `tMediaKit-linux-x86_64.tar.gz`, giải nén, cài `libgtk2.0-0` và `ffmpeg` (`sudo apt install libgtk2.0-0 ffmpeg`), chạy `./tMediaKit`.
 LI	**Lần đầu dùng** một chế độ cần đọc media, app hỏi tải **ffmpeg** (khoảng 130 MB, một lần). Các chức năng nhận dạng giọng nói (tự canh lời karaoke, phụ đề tự động) hỏi tải thêm **whisper.cpp** và mô hình nhận dạng (khoảng 470 MB, một lần).
-LI	**Mang theo USB:** tạo file trống `portable.txt` cạnh `tMediaKit.exe` → dữ liệu lưu ở thư mục `data\` bên cạnh.
+LI	**Thư mục dữ liệu:** Dữ liệu (cài đặt, công cụ đã tải, mô hình) lưu ở thư mục `data` cạnh `tMediaKit.exe` nếu thư mục đó ghi được (bản portable – di chuyển cả thư mục là mang theo dữ liệu); cài trong Program Files hoặc thư mục không ghi được thì lưu ở `%APPDATA%\tinsoftware\tMediaKit` (Linux: `~/.config/tinsoftware/tMediaKit`). Máy đã dùng bản cũ vẫn giữ thư mục cũ (`%LOCALAPPDATA%\tMediaKit`), không mất gì. Tạo `portable.txt` cạnh exe để luôn dùng thư mục `data` bên cạnh. Xem thư mục đang dùng: Giới thiệu hoặc `tMediaKit-cli --data-dir`.
+LI	**Tải công cụ an toàn:** Mọi công cụ app tự tải (ffmpeg, whisper.cpp, mô hình nhận dạng giọng nói, FluidSynth, soundfont) được kiểm tra mã SHA-256 do nơi phát hành công bố; tệp sai mã bị xóa ngay và app báo tải lại. Nguồn không công bố mã (ffmpeg cho macOS từ evermeet.cx) vẫn tải qua HTTPS. Mỗi lần tải ghi vào `tools-download.log` trong thư mục dữ liệu. Tải mô hình bị ngắt thì lần sau tải tiếp; phần dở bị hỏng tự xóa để tải lại từ đầu.
 H2	2-màn-hình-chính	2. Màn hình chính
 P	Bấm một trong 4 thẻ, hoặc **kéo thả file / thư mục** vào cửa sổ – app tự mở đúng chế độ:
 LI	video / project → tVid, file lời karaoke / MIDI / project `.tmkk` → tKar, nhạc → tAud, ảnh → tPix;
@@ -130,6 +131,9 @@ LI	**Công cụ video** (nút cờ lê hoặc chuột phải vào clip):
 LI2	**Chống rung clip:** làm bản chống rung của đoạn clip đang dùng (thêm 1 giây mỗi bên) bằng vidstab 2 bước (không có thì deshake), lưu ở thư mục dữ liệu › stab; Dừng để huỷ; **Bỏ chống rung** (hoặc Ctrl+Z) để về file gốc.
 LI2	**Bỏ khoảng lặng, tiếng đệm…:** ngưỡng (−35 dB), khoảng lặng dài từ (0,6 giây), chừa mỗi bên (0,15 giây); tích "Bỏ cả tiếng đệm" để whisper.cpp tìm và cắt "ờ, à, ừm, uh, um…" (sửa được danh sách). Clip tách thành các đoạn giữ lại; Ctrl+Z hoàn tác cả lần bỏ. Chữ / phụ đề phía sau không tự dời.
 LI2	**Ảnh tổng hợp khung hình…:** 3×3 / 4×4 / 5×5 khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải – PNG cạnh video. Cũng có ở menu chuột phải Explorer (Chuyển nhanh › Ảnh tổng hợp khung hình) và `--contact-sheet <video> [ảnh.png] [--grid 4x4]`.
+LI2	**Sửa bằng bản chữ…:** app nhận dạng giọng nói của clip ngay trên máy (whisper.cpp) rồi hiện lời thành từng thẻ chữ. Bấm vào từ để đánh dấu bỏ (gạch đỏ), bấm lần nữa để giữ; kéo chuột qua nhiều từ để đánh dấu cả đoạn; bấm đúp để nghe thử. Tích **Đánh dấu cả khoảng lặng dài hơn 1 giây** để bỏ luôn chỗ ngừng dài. Dòng dưới báo sẽ bỏ bao nhiêu đoạn, ngắn đi bao nhiêu giây → **Cắt**; Ctrl+Z một lần là về như cũ.
+LI2	Khi bỏ khoảng lặng, tiếng đệm hay sửa bằng bản chữ: chữ, phụ đề, lớp phủ và âm thanh đặt trên timeline phía sau tự dời lên theo; phụ đề nằm trọn trong phần bị cắt thì bị xóa. Nhạc nền giữ nguyên.
+LI2	Chống rung: video đến 10 phút được chống rung cả file (kéo dài clip thoải mái); video dài hơn chỉ làm đoạn đang dùng thêm 10 giây mỗi bên – kéo ra ngoài thì clip dừng ở mép (không có khung đen).
 LI2	**Gợi ý ảnh bìa (3 ảnh):** mỗi phần ba video một khung hình rõ, nhiều chi tiết nhất, lưu cạnh video.
 H2	7-menu-chuột-phải-trợ-lý-ai--bản-pro	7. Menu chuột phải, trợ lý AI & bản Pro
 H3	menu-chuột-phải-explorer-windows	Menu chuột phải Explorer (Windows)
@@ -142,7 +146,7 @@ TR	Thông tin media…	dung lượng, thời lượng, độ phân giải, có �
 TR	Chuyển nhanh › Ảnh tổng hợp khung hình (video)	lưới 4×4 khung hình có mốc thời gian – PNG cạnh video
 TR	Xóa dữ liệu riêng tư (GPS, EXIF)	ghi bản sạch cạnh file gốc, bỏ vị trí GPS, ngày giờ, đời máy, tác giả; ảnh JPEG / PNG không nén lại (điểm ảnh giữ nguyên, giữ hướng xoay), video / audio chép nguyên luồng; báo những gì đã xóa
 /T
-P	Tắt từng lệnh bằng ô tích bên dưới. **Một cửa sổ:** tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid).
+P	Tắt từng lệnh bằng ô tích bên dưới. **Một cửa sổ:** tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid). tMediaKit chỉ mở một cửa sổ. File mở từ menu chuột phải / Mở bằng khi app đang chạy được chuyển sang cửa sổ đang mở. Nếu chế độ nhận file đang chạy việc (xuất, tải, nhận dạng…) hoặc có thay đổi chưa lưu, app hỏi: **Dừng & làm việc mới** · **Để sau (giữ việc đang làm)** – file tự mở khi việc xong hoặc khi bạn đã lưu · **Hủy**. Thêm clip vào tVid không hỏi. Không có tùy chọn mở cửa sổ thứ hai vì hai cửa sổ không dùng chung được một thư mục dữ liệu.
 H3	trợ-lý-ai-mcp	Trợ lý AI (MCP)
 P	Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời. **Cài đặt › Trợ lý AI (MCP) › Thêm vào mọi trợ lý AI có trên máy**: tMediaKit tự ghi đúng tệp cấu hình (Claude Desktop cả bản Microsoft Store, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), sao lưu tệp cũ, tự sửa tệp lỗi. Xong thì **thoát hẳn** trợ lý AI rồi mở lại. Mỗi dòng có **Thêm / sửa** và **Gỡ**; phía dưới có cách tự sửa tay từng bước và câu hỏi mẫu.
 LI	Hỏi bằng lời và nêu rõ đường dẫn: *"Làm video karaoke từ D:\Karaoke\bai.mp3 và lời bai.lrc"*, *"Cắt giây 30–60 của song.mp3 thành MP3 mới"*, *"Đổi ảnh IMG_0001.HEIC sang JPG rộng tối đa 1920 px"*, *"Nhập project Premiere phim.xml rồi xuất MP4"*.
@@ -180,6 +184,7 @@ C	tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột p
 C	tMediaKit-cli --kar-render <bài.tmkk> <kết quả.mp4> --two-tracks   # MP4 hai rãnh tiếng (Beat + Có lời)
 C	tMediaKit-cli --kar-normalize <vào.txt> <ra.txt>    # chuẩn hóa lời tiếng Việt
 C	tMediaKit-cli --contact-sheet <video> [ảnh.png] [--grid 4x4]   # ảnh tổng hợp khung hình
+C	tMediaKit-cli --data-dir                            # thư mục dữ liệu đang dùng + kiểu (env / portable / standard / legacy)
 C	tMediaKit-cli --privacy-scan <file>                 # tìm vị trí GPS, ngày giờ, đời máy… trong file
 C	tMediaKit-cli --privacy-clean <file> [kết quả]      # ghi bản sạch (mặc định "<tên> (sạch).<đuôi>")
 C	tMediaKit-cli --browser-status                       # trình duyệt nào đã kết nối extension tKit tinsoftware
@@ -190,5 +195,5 @@ H2	9-câu-hỏi-thường-gặp	9. Câu hỏi thường gặp
 LI	**Khử giọng chưa sạch?** Khử giọng (lọc) trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Dùng **Tách giọng AI** (Demucs, bản Pro) để có beat sạch hơn nhiều.
 LI	**Tự canh lời lệch vài chữ?** Nghe lại, chọn câu lệch rồi dùng *Canh bằng phím Space* từ câu đó; hoặc Sớm hơn / Muộn hơn.
 LI	**Xuất video báo lỗi?** Đọc dòng lỗi ở hộp thoại; thường do file nguồn đã bị chuyển / xóa. Gửi dòng lỗi cho tinsoftware nếu cần.
-LI	**Dữ liệu ở đâu?** Windows: `%LOCALAPPDATA%\tMediaKit\`; Linux: `~/.config/tMediaKit/` – hoặc cạnh file exe khi dùng portable. Xem chính xác ở Giới thiệu › Dữ liệu lưu tại (công cụ tải về ở `tools\`, mô hình nhận dạng ở `models\`).
+LI	**Dữ liệu ở đâu?** Thư mục `data` cạnh exe (nếu ghi được), không thì `%APPDATA%\tinsoftware\tMediaKit\` (Linux `~/.config/tinsoftware/tMediaKit/`); máy dùng bản cũ giữ `%LOCALAPPDATA%\tMediaKit\`. Lệnh `tMediaKit-cli --data-dir` in đúng thư mục. Xem chính xác ở Giới thiệu › Dữ liệu lưu tại (công cụ tải về ở `tools\`, mô hình nhận dạng ở `models\`).
 P	Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng.

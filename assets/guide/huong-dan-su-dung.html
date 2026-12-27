@@ -70,7 +70,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Windows 10 / 11 (64-bit):</strong> tải <code>tMediaKit-win64.zip</code> ở trang <a href="https://github.com/tinsoftware/tMediaKit-releases/releases/latest" class="ext" target="_blank">Releases</a>, giải nén, chạy <code>tMediaKit.exe</code>. Không cần cài. SmartScreen có thể hỏi vì file chưa ký số: <em>More info</em> → <em>Run anyway</em>.</li>
 <li><strong>Linux (x86_64):</strong> tải <code>tMediaKit-linux-x86_64.tar.gz</code>, giải nén, cài <code>libgtk2.0-0</code> và <code>ffmpeg</code> (<code>sudo apt install libgtk2.0-0 ffmpeg</code>), chạy <code>./tMediaKit</code>.</li>
 <li><strong>Lần đầu dùng</strong> một chế độ cần đọc media, app hỏi tải <strong>ffmpeg</strong> (khoảng 130 MB, một lần). Các chức năng nhận dạng giọng nói (tự canh lời karaoke, phụ đề tự động) hỏi tải thêm <strong>whisper.cpp</strong> và mô hình nhận dạng (khoảng 470 MB, một lần).</li>
-<li><strong>Mang theo USB:</strong> tạo file trống <code>portable.txt</code> cạnh <code>tMediaKit.exe</code> → dữ liệu lưu ở thư mục <code>data\</code> bên cạnh.</li>
+<li><strong>Thư mục dữ liệu:</strong> Dữ liệu (cài đặt, công cụ đã tải, mô hình) lưu ở thư mục <code>data</code> cạnh <code>tMediaKit.exe</code> nếu thư mục đó ghi được (bản portable – di chuyển cả thư mục là mang theo dữ liệu); cài trong Program Files hoặc thư mục không ghi được thì lưu ở <code>%APPDATA%\tinsoftware\tMediaKit</code> (Linux: <code>~/.config/tinsoftware/tMediaKit</code>). Máy đã dùng bản cũ vẫn giữ thư mục cũ (<code>%LOCALAPPDATA%\tMediaKit</code>), không mất gì. Tạo <code>portable.txt</code> cạnh exe để luôn dùng thư mục <code>data</code> bên cạnh. Xem thư mục đang dùng: Giới thiệu hoặc <code>tMediaKit-cli --data-dir</code>.</li>
+<li><strong>Tải công cụ an toàn:</strong> Mọi công cụ app tự tải (ffmpeg, whisper.cpp, mô hình nhận dạng giọng nói, FluidSynth, soundfont) được kiểm tra mã SHA-256 do nơi phát hành công bố; tệp sai mã bị xóa ngay và app báo tải lại. Nguồn không công bố mã (ffmpeg cho macOS từ evermeet.cx) vẫn tải qua HTTPS. Mỗi lần tải ghi vào <code>tools-download.log</code> trong thư mục dữ liệu. Tải mô hình bị ngắt thì lần sau tải tiếp; phần dở bị hỏng tự xóa để tải lại từ đầu.</li>
 </ul>
 <h2 id="2-màn-hình-chính">2. Màn hình chính</h2>
 <p>Bấm một trong 4 thẻ, hoặc <strong>kéo thả file / thư mục</strong> vào cửa sổ – app tự mở đúng chế độ:</p>
@@ -219,6 +220,9 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Chống rung clip:</strong> làm bản chống rung của đoạn clip đang dùng (thêm 1 giây mỗi bên) bằng vidstab 2 bước (không có thì deshake), lưu ở thư mục dữ liệu › stab; Dừng để huỷ; <strong>Bỏ chống rung</strong> (hoặc Ctrl+Z) để về file gốc.</li>
 <li><strong>Bỏ khoảng lặng, tiếng đệm…:</strong> ngưỡng (−35 dB), khoảng lặng dài từ (0,6 giây), chừa mỗi bên (0,15 giây); tích "Bỏ cả tiếng đệm" để whisper.cpp tìm và cắt "ờ, à, ừm, uh, um…" (sửa được danh sách). Clip tách thành các đoạn giữ lại; Ctrl+Z hoàn tác cả lần bỏ. Chữ / phụ đề phía sau không tự dời.</li>
 <li><strong>Ảnh tổng hợp khung hình…:</strong> 3×3 / 4×4 / 5×5 khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải – PNG cạnh video. Cũng có ở menu chuột phải Explorer (Chuyển nhanh › Ảnh tổng hợp khung hình) và <code>--contact-sheet &lt;video&gt; [ảnh.png] [--grid 4x4]</code>.</li>
+<li><strong>Sửa bằng bản chữ…:</strong> app nhận dạng giọng nói của clip ngay trên máy (whisper.cpp) rồi hiện lời thành từng thẻ chữ. Bấm vào từ để đánh dấu bỏ (gạch đỏ), bấm lần nữa để giữ; kéo chuột qua nhiều từ để đánh dấu cả đoạn; bấm đúp để nghe thử. Tích <strong>Đánh dấu cả khoảng lặng dài hơn 1 giây</strong> để bỏ luôn chỗ ngừng dài. Dòng dưới báo sẽ bỏ bao nhiêu đoạn, ngắn đi bao nhiêu giây → <strong>Cắt</strong>; Ctrl+Z một lần là về như cũ.</li>
+<li>Khi bỏ khoảng lặng, tiếng đệm hay sửa bằng bản chữ: chữ, phụ đề, lớp phủ và âm thanh đặt trên timeline phía sau tự dời lên theo; phụ đề nằm trọn trong phần bị cắt thì bị xóa. Nhạc nền giữ nguyên.</li>
+<li>Chống rung: video đến 10 phút được chống rung cả file (kéo dài clip thoải mái); video dài hơn chỉ làm đoạn đang dùng thêm 10 giây mỗi bên – kéo ra ngoài thì clip dừng ở mép (không có khung đen).</li>
 <li><strong>Gợi ý ảnh bìa (3 ảnh):</strong> mỗi phần ba video một khung hình rõ, nhiều chi tiết nhất, lưu cạnh video.</li>
 </ul></li>
 </ul>
@@ -233,7 +237,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td>Chuyển nhanh › Ảnh tổng hợp khung hình (video)</td><td>lưới 4×4 khung hình có mốc thời gian – PNG cạnh video</td></tr>
 <tr><td>Xóa dữ liệu riêng tư (GPS, EXIF)</td><td>ghi bản sạch cạnh file gốc, bỏ vị trí GPS, ngày giờ, đời máy, tác giả; ảnh JPEG / PNG không nén lại (điểm ảnh giữ nguyên, giữ hướng xoay), video / audio chép nguyên luồng; báo những gì đã xóa</td></tr>
 </tbody></table></div>
-<p>Tắt từng lệnh bằng ô tích bên dưới. <strong>Một cửa sổ:</strong> tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid).</p>
+<p>Tắt từng lệnh bằng ô tích bên dưới. <strong>Một cửa sổ:</strong> tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid). tMediaKit chỉ mở một cửa sổ. File mở từ menu chuột phải / Mở bằng khi app đang chạy được chuyển sang cửa sổ đang mở. Nếu chế độ nhận file đang chạy việc (xuất, tải, nhận dạng…) hoặc có thay đổi chưa lưu, app hỏi: <strong>Dừng &amp; làm việc mới</strong> · <strong>Để sau (giữ việc đang làm)</strong> – file tự mở khi việc xong hoặc khi bạn đã lưu · <strong>Hủy</strong>. Thêm clip vào tVid không hỏi. Không có tùy chọn mở cửa sổ thứ hai vì hai cửa sổ không dùng chung được một thư mục dữ liệu.</p>
 <h3 id="trợ-lý-ai-mcp">Trợ lý AI (MCP)</h3>
 <p>Cho Claude, VS Code Copilot, Cursor… dùng tMediaKit bằng lời. <strong>Cài đặt › Trợ lý AI (MCP) › Thêm vào mọi trợ lý AI có trên máy</strong>: tMediaKit tự ghi đúng tệp cấu hình (Claude Desktop cả bản Microsoft Store, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio), sao lưu tệp cũ, tự sửa tệp lỗi. Xong thì <strong>thoát hẳn</strong> trợ lý AI rồi mở lại. Mỗi dòng có <strong>Thêm / sửa</strong> và <strong>Gỡ</strong>; phía dưới có cách tự sửa tay từng bước và câu hỏi mẫu.</p>
 <ul>
@@ -277,6 +281,7 @@ tMediaKit-cli --explorer-menu on|off [--off 06quick,07info]   # menu chuột ph�
 tMediaKit-cli --kar-render &lt;bài.tmkk&gt; &lt;kết quả.mp4&gt; --two-tracks   # MP4 hai rãnh tiếng (Beat + Có lời)
 tMediaKit-cli --kar-normalize &lt;vào.txt&gt; &lt;ra.txt&gt;    # chuẩn hóa lời tiếng Việt
 tMediaKit-cli --contact-sheet &lt;video&gt; [ảnh.png] [--grid 4x4]   # ảnh tổng hợp khung hình
+tMediaKit-cli --data-dir                            # thư mục dữ liệu đang dùng + kiểu (env / portable / standard / legacy)
 tMediaKit-cli --privacy-scan &lt;file&gt;                 # tìm vị trí GPS, ngày giờ, đời máy… trong file
 tMediaKit-cli --privacy-clean &lt;file&gt; [kết quả]      # ghi bản sạch (mặc định &quot;&lt;tên&gt; (sạch).&lt;đuôi&gt;&quot;)
 tMediaKit-cli --browser-status                       # trình duyệt nào đã kết nối extension tKit tinsoftware
@@ -287,7 +292,7 @@ tMediaKit-cli --browser-uninstall [ds]               # gỡ kết nối</code></
 <li><strong>Khử giọng chưa sạch?</strong> Khử giọng (lọc) trừ kênh giữa của bản thu stereo – giọng hát thu lệch kênh hoặc có hiệu ứng vang vẫn còn một phần. Dùng <strong>Tách giọng AI</strong> (Demucs, bản Pro) để có beat sạch hơn nhiều.</li>
 <li><strong>Tự canh lời lệch vài chữ?</strong> Nghe lại, chọn câu lệch rồi dùng <em>Canh bằng phím Space</em> từ câu đó; hoặc Sớm hơn / Muộn hơn.</li>
 <li><strong>Xuất video báo lỗi?</strong> Đọc dòng lỗi ở hộp thoại; thường do file nguồn đã bị chuyển / xóa. Gửi dòng lỗi cho tinsoftware nếu cần.</li>
-<li><strong>Dữ liệu ở đâu?</strong> Windows: <code>%LOCALAPPDATA%\tMediaKit\</code>; Linux: <code>~/.config/tMediaKit/</code> – hoặc cạnh file exe khi dùng portable. Xem chính xác ở Giới thiệu › Dữ liệu lưu tại (công cụ tải về ở <code>tools\</code>, mô hình nhận dạng ở <code>models\</code>).</li>
+<li><strong>Dữ liệu ở đâu?</strong> Thư mục <code>data</code> cạnh exe (nếu ghi được), không thì <code>%APPDATA%\tinsoftware\tMediaKit\</code> (Linux <code>~/.config/tinsoftware/tMediaKit/</code>); máy dùng bản cũ giữ <code>%LOCALAPPDATA%\tMediaKit\</code>. Lệnh <code>tMediaKit-cli --data-dir</code> in đúng thư mục. Xem chính xác ở Giới thiệu › Dữ liệu lưu tại (công cụ tải về ở <code>tools\</code>, mô hình nhận dạng ở <code>models\</code>).</li>
 </ul>
 <p>Chỉ dùng video, nhạc, lời bài hát và hình ảnh bạn sở hữu hoặc được phép sử dụng.</p>
 <footer>Phát triển bởi <b><span class="tin">tin</span><span class="sw">software</span></b> ·

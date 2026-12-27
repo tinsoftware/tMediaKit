@@ -70,8 +70,14 @@ dùng phổ thông; mở được project của phần mềm quen thuộc để 
   ảnh bìa (`--contact-sheet`, `--quick sheet`); bỏ khoảng lặng / tiếng đệm (silencedetect + whisper từng từ); tKar chép mốc điệp khúc,
   chuẩn hóa lời tiếng Việt (`VnNormalize`, `--kar-normalize`), Làm lại (Ctrl+Y). Hộp xác nhận dùng nút ghi đúng hành động
   (`AskAction`); hộp Có bản mới theo tGKIT; F1 trong Cài đặt / Giới thiệu.
-- **Còn lại sau đợt này:** sửa video bằng bản chữ (xóa chữ là cắt – mới có bỏ tiếng đệm tự động); chữ / phụ đề chưa tự dời theo khi
-  bỏ khoảng lặng; clip đã chống rung chỉ kéo dài được trong biên ±1 giây; ghim SHA-256 cho ffmpeg / whisper.cpp / FluidSynth.
+- **Đã làm tiếp 27/12/2026:** tVid sửa bằng bản chữ (thẻ chữ, cắt theo từ / khoảng lặng); chữ / phụ đề / lớp phủ / âm thanh trên
+  timeline tự dời theo khi cắt (`ShiftAfterCuts`); chống rung cả file khi video ≤ 10 phút (dài hơn ±10 giây, kéo quá thì kẹp mép);
+  tải công cụ kiểm SHA-256 (GitHub `digest`, Hugging Face `x-linked-etag`, LFS – nguồn không công bố mã thì chỉ HTTPS, ghi
+  `tools-download.log`); `TMK_DLG` chụp hộp thoại trong CI Windows; mở file khi app bận hỏi Dừng & làm việc mới / Để sau / Hủy;
+  thư mục dữ liệu theo tGKIT mục 11 (giữ thư mục bản cũ), `--data-dir`.
+- **Còn mở:** không có cửa sổ thứ hai (`--new-window` / Shift của skill tkit-link 7c) vì khoá một phiên theo thư mục dữ liệu – ngoại lệ
+  có chủ ý, cần ghi vào skill bản gốc; ffmpeg macOS (evermeet.cx) chưa có mã băm công bố; `tva_sys` (tVideoAuto) cần chép lại
+  `DataDirFor` cho đồng bộ; công cụ / mô hình (~0,7 GB) có thể chuyển sang `%LOCALAPPDATA%` thay vì Roaming.
 - **Tính năng gợi ý:** chèn chữ / logo vào ảnh (tPix), kéo khung để cắt ảnh, giữ phím xem ảnh gốc; xuất karaoke dọc 9:16;
   tVid: kéo ngang timeline, hít vào đầu đọc / mép clip, ảnh thu nhỏ trên hàng clip, đóng băng khung hình, mờ đầu / cuối video,
   xuất một đoạn; MCP `image_edit`; menu chuột phải chỉ hiện với file media (`AppliesTo`).

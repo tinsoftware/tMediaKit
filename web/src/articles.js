@@ -2485,7 +2485,7 @@ export const ARTICLES = [
       lead: 'Cắt từng chỗ ngập ngừng trong video 20 phút mất cả buổi. tVid dò khoảng lặng bằng ffmpeg và (tuỳ chọn) nghe tiếng đệm bằng whisper chạy trên máy, rồi tự tách clip thành các đoạn giữ lại.',
       s: [
         ['Cách làm', { ol: ['tVid › chọn clip có lời nói.', 'Công cụ video › Bỏ khoảng lặng, tiếng đệm….', 'Ngưỡng −35 dB, khoảng lặng dài từ 0,6 giây, chừa mỗi bên 0,15 giây (giữ hơi thở tự nhiên).', 'Tích Bỏ cả tiếng đệm để cắt "ờ, à, ừm, uh, um…" – sửa được danh sách.', 'Xem lại; không ưng thì Ctrl+Z hoàn tác cả lần cắt.'] }],
-        ['Mẹo', ['Phòng ồn: hạ ngưỡng xuống −40 / −45 dB để tiếng nền không bị coi là lời nói.', 'Chừa mỗi bên quá ít làm câu nói bị dồn – 0,1–0,2 giây là vừa.', 'Làm trước khi thêm chữ / phụ đề để không phải chỉnh lại vị trí.']],
+        ['Mẹo', ['Phòng ồn: hạ ngưỡng xuống −40 / −45 dB để tiếng nền không bị coi là lời nói.', 'Chừa mỗi bên quá ít làm câu nói bị dồn – 0,1–0,2 giây là vừa.', 'Muốn tự chọn từng chữ cần cắt: Công cụ video › Sửa bằng bản chữ… – bấm vào từ để bỏ, chữ / phụ đề phía sau tự dời theo.']],
       ],
       faq: [['Có cần mạng không?', 'Không – dò khoảng lặng bằng ffmpeg, nhận tiếng đệm bằng whisper.cpp trên máy.'], ['whisper có bắt hết tiếng đệm không?', 'Không phải lúc nào cũng hết; soát lại và cắt tay chỗ còn sót bằng Tách (S).']],
       cta: 'tVid › Công cụ video › Bỏ khoảng lặng, tiếng đệm – nhanh, chạy trên máy, hoàn tác dễ.',
@@ -2497,7 +2497,7 @@ export const ARTICLES = [
       lead: 'Cutting every hesitation in a 20-minute video takes hours. tVid detects silences with ffmpeg and (optionally) hears filler words with whisper on your computer, then splits the clip into the parts worth keeping.',
       s: [
         ['How to', { ol: ['tVid › select a clip with speech.', 'Video tools › Remove silences, filler words….', 'Threshold −35 dB, minimum silence 0.6 s, keep 0.15 s on each side (natural breathing).', 'Tick Also remove filler words to cut "uh, um…" – the list is editable.', 'Review; Ctrl+Z undoes the whole operation.'] }],
-        ['Tips', ['Noisy room: lower the threshold to −40 / −45 dB so background noise isn’t treated as speech.', 'Too little padding makes speech feel rushed – 0.1–0.2 s works well.', 'Do it before adding text / subtitles to avoid repositioning.']],
+        ['Tips', ['Noisy room: lower the threshold to −40 / −45 dB so background noise isn’t treated as speech.', 'Too little padding makes speech feel rushed – 0.1–0.2 s works well.', 'To pick the words to cut yourself: Video tools › Edit by transcript… – click words to remove them; text / subtitles after the cut move along.']],
       ],
       faq: [['Does it need the internet?', 'No – silences are detected with ffmpeg and filler words with whisper.cpp on your computer.'], ['Does whisper catch every filler word?', 'Not always; review and cut leftovers by hand with Split (S).']],
       cta: 'tVid › Video tools › Remove silences, filler words – fast, local, easy to undo.',

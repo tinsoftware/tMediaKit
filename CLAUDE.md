@@ -34,7 +34,7 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 |---|---|---|
 | `tmk_brand` | tên, phiên bản, màu, link, ghi chú pháp lý | không |
 | `tmk_modes` | 4 chế độ: tên, mô tả, biểu tượng, `ModeOfFile` (nhận chế độ theo đuôi file) | không |
-| `tmk_sys` | `TLineProcess`, `DataDir` (portable.txt / `TMK_DATA`), `ToolsDir`, `FindTool`, khóa 1 phiên – chép từ `tva_sys` | không |
+| `tmk_sys` | `TLineProcess`, `DataDir` (`DataDirFor`: `TMK_DATA` → portable.txt / `data` cạnh exe → thư mục chuẩn `%APPDATA%\tinsoftware\tMediaKit` có sẵn → thư mục bản cũ có sẵn → cạnh exe nếu ghi được → chuẩn – tGKIT mục 11; `--data-dir`, kiểm thử `scripts/test_datadir.pas`), `ToolsDir`, `FindTool`, khóa 1 phiên – chép từ `tva_sys` | không |
 | `tmk_i18n` | `_('…')`, `.po` nhúng (`tmk_lang_data.inc` sinh tự động), `TMK_LANG` – chép từ `tva_i18n` | không |
 | `tmk_assets` | đọc tài nguyên nhúng (`assets/tmk_assets.res`) | không |
 | `tmk_cli` | bản dòng lệnh: `--version`, `--help`, `--detect` | không |
