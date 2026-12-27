@@ -562,7 +562,7 @@ begin
   CheckProjectFiles(src, True);
   dst := OutPath(Args, 'dst', ['.mp4', '.mp3', '.m4a', '.wav', '.flac']);
   NeedFF;
-  RunCmd(KarRender(src, dst));
+  RunCmd(KarRender(src, dst, JBool(Args, 'two_tracks', False)));
   Result := Done(dst, '');
 end;
 
@@ -750,8 +750,10 @@ begin
     ['lyrics', 'audio', 'dst', 'overwrite'], ['lyrics', 'audio', 'dst']), False));
   Result.Add(Tool('karaoke_render', 'Render karaoke', 'Render a karaoke video (MP4, two lines with colour fill) or export the backing track (mp3/m4a/wav/flac) from a .tmkk project; ' +
     'also converts CD+G (.cdg with its .mp3) or an MP3+G .zip to MP4. Can take minutes for long songs.',
-    Schema([Prop('string', '.tmkk project, .cdg or MP3+G .zip.'), Prop('string', 'Output path (.mp4, .mp3, .m4a, .wav, .flac).'), OverP],
-    ['src', 'dst', 'overwrite'], ['src', 'dst']), False));
+    Schema([Prop('string', '.tmkk project, .cdg or MP3+G .zip.'), Prop('string', 'Output path (.mp4, .mp3, .m4a, .wav, .flac).'),
+      Prop('boolean', 'MP4 / MKV with two switchable audio tracks: 1 = backing track (default), 2 = original song with vocals. ' +
+      'Ignored when the project keeps vocals (both tracks would be identical). Optional, default false.'), OverP],
+    ['src', 'dst', 'two_tracks', 'overwrite'], ['src', 'dst']), False));
   Result.Add(Tool('video_import', 'Import video project', 'Import a Premiere / DaVinci (FCP 7 XML), Final Cut (FCPXML), OpenTimelineIO, EDL or CapCut (unencrypted draft_content.json) ' +
     'project into a tVid project (.tmkv) that tMediaKit can open and render.',
     Schema([Prop('string', 'Project file to import.'), Prop('string', 'Output .tmkv path.'), OverP], ['src', 'dst', 'overwrite'], ['src', 'dst']), False));

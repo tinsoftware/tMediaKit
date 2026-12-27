@@ -31,6 +31,7 @@ type
     Duration: Double;       // giây (nhạc gốc)
     FontSize: Integer;      // KAR_SIZES – 0 = mặc định (78 ở khung 1080p)
     SungColor: Integer;     // chỉ số KAR_COLORS – màu chữ đã hát (lời không chia vai)
+    TwoTracks: Boolean;     // MP4 / MKV hai rãnh tiếng: 1 = Beat (mặc định), 2 = Có lời (bài gốc, cùng tông / tốc độ)
   end;
 
 const
@@ -44,6 +45,10 @@ function KarLoadProject(const FN: string; out P: TKarProject; out Err: string): 
 function KarAudioFilter(const P: TKarProject): string;
 { file âm thanh nguồn của video: beat AI nếu chọn và có, không thì nhạc gốc }
 function KarAudioSource(const P: TKarProject): string;
+{ bộ lọc rãnh "Có lời": nhạc gốc chỉ đổi tông / tốc độ (không khử giọng) }
+function KarVocalFilter(const P: TKarProject): string;
+{ hai rãnh tiếng có nghĩa: có khử giọng / beat (Giữ nguyên giọng ca thì hai rãnh giống hệt nhau) }
+function KarTwoTracksUseful(const P: TKarProject): Boolean;
 { lời đã áp tốc độ + style (tên bài, ca sĩ, đếm nhịp) → file ASS }
 function KarWriteAss(const P: TKarProject; const FN: string): Boolean;
 { lệnh ffmpeg dựng video karaoke 1920 × 1080 (Small: 960 × 540, ultrafast – xem thử). FromT / Len theo thời gian video
@@ -65,7 +70,7 @@ function KarProjStyle(const P: TKarProject): TKarStyle;
 implementation
 
 uses
-  StrUtils, Math, fpjson, jsonparser, tmk_sys, tmk_media;
+  StrUtils, Math, fpjson, jsonparser, tmk_sys, tmk_media, tmk_i18n;
 
 function DotFS: TFormatSettings;
 begin
@@ -110,6 +115,7 @@ begin
     root.Add('countdown', P.Countdown);
     root.Add('fontSize', P.FontSize);
     root.Add('sungColor', P.SungColor);
+    root.Add('twoTracks', P.TwoTracks);
     root.Add('duration', P.Duration);
     lines := TJSONArray.Create;
     for i := 0 to High(P.Lines) do
@@ -188,6 +194,7 @@ begin
       P.FontSize := root.Get('fontSize', 0);
       P.SungColor := EnsureRange(root.Get('sungColor', 0), 0, High(KAR_COLORS));
       P.Duration := root.Get('duration', 0.0);
+      P.TwoTracks := root.Get('twoTracks', False);
       lines := root.Find('lines', jtArray) as TJSONArray;
       if lines <> nil then
       begin
@@ -265,6 +272,20 @@ begin
     Result := Result + ',' + Atempo(tempo);
 end;
 
+function KarVocalFilter(const P: TKarProject): string;
+var
+  q: TKarProject;
+begin
+  q := P;
+  q.Vocal := VOCAL_KEEP;
+  Result := KarAudioFilter(q);
+end;
+
+function KarTwoTracksUseful(const P: TKarProject): Boolean;
+begin
+  Result := P.Vocal <> VOCAL_KEEP;
+end;
+
 function KarOutDuration(const P: TKarProject): Double;
 begin
   if P.Tempo > 0 then
@@ -322,10 +343,14 @@ end;
 function KarRenderArgs(const P: TKarProject; const Dst, AssFile, FontDir: string; FromT, Len: Double; Small: Boolean): TStringArray;
 var
   a: TStringList;
-  e, vf: string;
+  e, de, vf, src: string;
+  two: Boolean;
 begin
   a := TStringList.Create;
   try
+    // hai rãnh tiếng: chỉ bản xuất thật ra MP4 / MKV / MOV (xem thử giữ một rãnh) và chỉ khi hai rãnh khác nhau
+    de := LowerCase(ExtractFileExt(Dst));
+    two := P.TwoTracks and not Small and KarTwoTracksUseful(P) and ((de = '.mp4') or (de = '.mkv') or (de = '.mov'));
     e := LowerCase(ExtractFileExt(P.Bg));
     if (P.Bg = '') or not FileExists(P.Bg) then
     begin
@@ -345,7 +370,17 @@ begin
     begin
       a.Add('-ss'); a.Add(N(FromT * Max(0.1, P.Tempo)));
     end;
-    a.Add('-i'); a.Add(KarAudioSource(P));
+    src := KarAudioSource(P);
+    a.Add('-i'); a.Add(src);
+    // rãnh "Có lời" lấy từ nhạc gốc: beat AI là file riêng → thêm đầu vào thứ 3 (cùng điểm tua)
+    if two and (src <> P.Audio) then
+    begin
+      if FromT > 0 then
+      begin
+        a.Add('-ss'); a.Add(N(FromT * Max(0.1, P.Tempo)));
+      end;
+      a.Add('-i'); a.Add(P.Audio);
+    end;
     vf := 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=25';
     if FromT > 0 then
       vf := vf + ',setpts=PTS+' + N(FromT) + '/TB';
@@ -358,7 +393,28 @@ begin
       vf := vf + ',scale=960:540';
     a.Add('-map'); a.Add('0:v'); a.Add('-map'); a.Add('1:a');
     a.Add('-vf'); a.Add(vf);
-    a.Add('-af'); a.Add(KarAudioFilter(P));
+    if two then
+    begin
+      // mỗi rãnh một bộ lọc riêng (-filter:a:N); rãnh 1 Beat mặc định, rãnh 2 Có lời – trình phát chọn rãnh
+      a.Add('-map');
+      if src <> P.Audio then a.Add('2:a') else a.Add('1:a');   // cùng nguồn: lấy lại rãnh 1:a lần nữa
+      a.Add('-filter:a:0'); a.Add(KarAudioFilter(P));
+      a.Add('-filter:a:1'); a.Add(KarVocalFilter(P));
+      a.Add('-metadata:s:a:0'); a.Add('title=' + _('Beat'));
+      a.Add('-metadata:s:a:1'); a.Add('title=' + _('Có lời'));
+      if de <> '.mkv' then
+      begin
+        // MP4 / MOV: trình phát đọc tên rãnh ở handler_name (title chỉ MKV giữ)
+        a.Add('-metadata:s:a:0'); a.Add('handler_name=' + _('Beat'));
+        a.Add('-metadata:s:a:1'); a.Add('handler_name=' + _('Có lời'));
+      end;
+      a.Add('-disposition:a:0'); a.Add('default');
+      a.Add('-disposition:a:1'); a.Add('0');
+    end
+    else
+    begin
+      a.Add('-af'); a.Add(KarAudioFilter(P));
+    end;
     if Len > 0 then
     begin
       a.Add('-t'); a.Add(N(Len));
