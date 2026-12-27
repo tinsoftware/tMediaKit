@@ -684,7 +684,7 @@ begin
   if not (PrivacyKind(src) in [pkJpeg, pkPng]) then
     NeedFF;
   if FileExists(dst) then
-    DeleteFile(dst);   // OutPath đã chặn khi không có overwrite
+    SysUtils.DeleteFile(dst);   // OutPath đã chặn khi không có overwrite
   if not PrivacyCleanFile(src, dst, found, err) then
     raise Bad(err);
   Result := Done(dst, '');
