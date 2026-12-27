@@ -1549,8 +1549,7 @@ begin
     ok := KarSaveLrc(fn, FP.Lines)
   else if SameText(ExtractFileExt(fn), '.txt') then
   begin
-    Memo.Lines.SaveToFile(fn);
-    ok := True;
+    ok := SaveStringsAtomic(Memo.Lines, fn);
   end
   else
   begin

@@ -49,6 +49,10 @@ threadvar
 
 { luồng hiện tại đã được yêu cầu dừng (bấm Dừng) – vòng lặp hàng loạt kiểm tra để thoát sớm }
 function CaptureCancelled: Boolean;
+{ ghi nguyên tử: ghi FN.tmp (đẩy xuống đĩa) rồi đổi tên đè FN – mất điện / ổ đầy giữa chừng không làm hỏng file cũ }
+function SaveStringsAtomic(SL: TStrings; const FN: string): Boolean;
+{ đổi tên Src thành Dst, thay luôn Dst nếu có (một bước – không có lúc nào mất cả hai file) }
+function ReplaceFile(const Src, Dst: string): Boolean;
 
 { số kiểu ffmpeg / JSON (dấu chấm thập phân) – không theo ngôn ngữ máy (Windows tiếng Việt dùng dấu phẩy) }
 function DotFmt: TFormatSettings;
@@ -348,6 +352,39 @@ begin
   finally
     p.Free;
   end;
+end;
+
+function ReplaceFile(const Src, Dst: string): Boolean;
+begin
+  {$IFDEF WINDOWS}
+  Result := MoveFileExW(PWideChar(UnicodeString(Src)), PWideChar(UnicodeString(Dst)),
+    MOVEFILE_REPLACE_EXISTING or $8 {MOVEFILE_WRITE_THROUGH – unit Windows của FPC 3.2 chưa khai});
+  {$ELSE}
+  Result := FpRename(Src, Dst) = 0;
+  {$ENDIF}
+end;
+
+function SaveStringsAtomic(SL: TStrings; const FN: string): Boolean;
+var
+  tmp: string;
+  fs: TFileStream;
+begin
+  Result := False;
+  tmp := FN + '.tmp';
+  try
+    fs := TFileStream.Create(tmp, fmCreate);
+    try
+      SL.SaveToStream(fs);
+      FileFlush(fs.Handle);
+    finally
+      fs.Free;
+    end;
+    Result := ReplaceFile(tmp, FN);
+  except
+    Result := False;
+  end;
+  if not Result then
+    SysUtils.DeleteFile(tmp);
 end;
 
 function DotFmt: TFormatSettings;

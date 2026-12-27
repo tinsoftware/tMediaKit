@@ -69,14 +69,22 @@ end;
 
 procedure WriteS(const Key, V: string);
 var
-  ini: TIniFile;
+  ini: TMemIniFile;
+  sl: TStringList;
 begin
   try
     ForceDirectories(DataDir);
-    ini := TIniFile.Create(IniName);
+    ini := TMemIniFile.Create(IniName);
+    sl := TStringList.Create;
     try
+      if ini.ReadString('app', Key, #1) = V then   {noi18n}
+        Exit;
       ini.WriteString('app', Key, V);   {noi18n}
+      // ghi nguyên tử (.tmp rồi đổi tên) – TIniFile ghi đè thẳng, mất điện giữa chừng là mất hết cài đặt
+      ini.GetStrings(sl);
+      SaveStringsAtomic(sl, IniName);
     finally
+      sl.Free;
       ini.Free;
     end;
   except
