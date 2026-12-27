@@ -8,7 +8,9 @@
   - Khung xem trước: khung hình tại đầu đọc (ffmpeg, có màu / xoay của clip) + lớp phủ + chữ / phụ đề vẽ đè gần đúng;
     "Xem thử" dựng 8 giây thật rồi phát.
   - Mở / lưu project .tmkv, nhập project Premiere / DaVinci (XML), Final Cut (FCPXML), OTIO, EDL, CapCut (tmk_vidimport);
-    phụ đề tự động (whisper.cpp); xuất MP4 (GPU NVENC nếu chọn), GIF, MP3. }
+    phụ đề tự động (whisper.cpp, song ngữ: thêm dòng tiếng Anh bằng chế độ dịch của whisper); xuất MP4 (GPU NVENC nếu chọn), GIF, MP3.
+  - Công cụ video (nút cờ lê / chuột phải clip): chống rung (vidstab 2 bước, không có thì deshake), bỏ khoảng lặng / tiếng đệm
+    (silencedetect + whisper từng từ → tách clip, một bước hoàn tác), ảnh tổng hợp khung hình, gợi ý ảnh bìa, lưu phụ đề SRT. }
 unit tmk_vid;
 
 {$mode objfpc}{$H+}
@@ -16,8 +18,8 @@ unit tmk_vid;
 interface
 
 uses
-  Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_vidcore;
+  Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType, Types, Menus,
+  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_vidcore, tmk_menu;
 
 type
   PVidProject = ^TVidProject;
@@ -40,7 +42,7 @@ type
     FDragX: Integer;
     FOrigA, FOrigB, FOrigC: Double;
     FMoved: Boolean;
-    FOnChange, FOnEdit, FOnEdited: TNotifyEvent;
+    FOnChange, FOnEdit, FOnEdited, FOnContext: TNotifyEvent;
     function XOf(T: Double): Integer;
     function TOf(X: Integer): Double;
     procedure Fit;
@@ -71,6 +73,8 @@ type
     property OnEdit: TNotifyEvent read FOnEdit write FOnEdit;
     { đã kéo xong (cắt clip / dời / đổi độ dài) }
     property OnEdited: TNotifyEvent read FOnEdited write FOnEdited;
+    { chuột phải vào clip (đã chọn clip đó) – menu Công cụ video }
+    property OnContext: TNotifyEvent read FOnContext write FOnContext;
   end;
 
   { TVidView }
@@ -102,6 +106,22 @@ type
     FOut, FPreview, FImportFile: string;
     FGpuUsed: Boolean;
     FFmt: TExportFmt;
+    // phụ đề song ngữ
+    FSubsBi: Boolean;
+    FSubsModel: Integer;
+    FSubsNote: string;
+    // công cụ video
+    FToolsBtn: TTmkButton;
+    FToolsMenu: TTmkPopup;
+    FStabSrc, FStabOut, FStabTrf: string;
+    FStabFrom, FStabLen: Double;
+    FSilSrc, FSilWords, FSilNote: string;
+    FSilIn, FSilOut, FSilDb, FSilMin, FSilPad: Double;
+    FSilFill: Boolean;
+    FSilRemoves: TTimeRanges;
+    FSheetSrc, FSheetOut, FSheetHdr: string;
+    FSheetGrid: Integer;
+    FCoverSrc, FCoverFiles: string;
     procedure BuildOpts;
     procedure ClearHist;
     procedure Snap;
@@ -154,6 +174,32 @@ type
     function MakeArgs(const Dst: string; Small, Gpu: Boolean; Fmt: TExportFmt; FromT, Len: Double): TStringArray;
     function NeedClips: Boolean;
     function OverPic(const FN: string): TPicture;
+    procedure SubsModelDone(Ok: Boolean; const Err: string);
+    procedure WorkDlSmall;
+    { công cụ video }
+    function ToolClip(NeedAudio: Boolean): Integer;
+    procedure ToolsClick(Sender: TObject);
+    procedure TlContext(Sender: TObject);
+    procedure ShowTools(X, Y: Integer);
+    procedure ToolItem(Sender: TObject);
+    procedure StabClick;
+    procedure StabStart(Sender: TObject);
+    procedure StabDetectDone(Ok: Boolean; const Err: string);
+    procedure StabDone(Ok: Boolean; const Err: string);
+    procedure UnstabClick;
+    procedure SilClick;
+    procedure SilAfterFF(Sender: TObject);
+    procedure SilStart(Sender: TObject);
+    procedure SilWork;
+    procedure SilDone(Ok: Boolean; const Err: string);
+    procedure SheetClick;
+    procedure SheetStart(Sender: TObject);
+    procedure SheetDone(Ok: Boolean; const Err: string);
+    procedure CoverClick;
+    procedure CoverStart(Sender: TObject);
+    procedure CoverWork;
+    procedure CoverDone(Ok: Boolean; const Err: string);
+    procedure SaveSrtClick;
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -166,7 +212,7 @@ type
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport, tmk_recent, tmk_proform;
+  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_assets, tmk_vidimport, tmk_recent, tmk_proform, tmk_karcore;
 
 const
   SPEEDS: array[0..6] of Double = (0.25, 0.5, 0.75, 1, 1.25, 1.5, 2);
@@ -453,7 +499,10 @@ begin
     ItemSpan(thClip, i, a, b);
     x0 := XOf(a);
     x1 := XOf(b);
-    lbl := ExtractFileName(FProj^.Clips[i].Src);
+    if FProj^.Clips[i].OrigSrc <> '' then
+      lbl := ExtractFileName(FProj^.Clips[i].OrigSrc) + ' · ' + _('chống rung')
+    else
+      lbl := ExtractFileName(FProj^.Clips[i].Src);
     if FProj^.Clips[i].Speed <> 1 then
       lbl := lbl + ' ×' + FNum(FProj^.Clips[i].Speed);
     if FProj^.Clips[i].IsImage then
@@ -519,6 +568,19 @@ var
   k: TTlHit;
 begin
   inherited MouseDown(Button, Shift, X, Y);
+  if (FProj <> nil) and (Button = mbRight) and (RowAt(Y) = thClip) then
+  begin
+    // chuột phải vào clip: chọn clip rồi mở menu Công cụ video
+    i := ClipAt(FProj^, TOf(X), st);
+    if i >= 0 then
+    begin
+      FDrag := tdNone;
+      Select(thClip, i);
+      if Assigned(FOnContext) then
+        FOnContext(Self);
+    end;
+    Exit;
+  end;
   if (FProj = nil) or (Button <> mbLeft) then
     Exit;
   t := TOf(X);
@@ -747,6 +809,7 @@ begin
   AddBtn(_('Đưa clip sang phải'), 'arrow-right', bkLight, @RightClick, True);
   AddBtn(_('Nhân đôi clip (Ctrl+D)'), 'copy', bkLight, @DupClick, True);
   AddBtn(_('Lưu khung hình tại đầu đọc thành ảnh'), 'image-plus', bkLight, @FrameShotClick, True);
+  FToolsBtn := AddBtn(_('Công cụ video (chống rung, bỏ khoảng lặng, ảnh tổng hợp…)'), 'wrench', bkLight, @ToolsClick, True);
   AddGap;
   AddBtn(_('Chữ'), 'text-cursor-input', bkLight, @TextClick);
   AddBtn(_('Lớp phủ'), 'layers', bkLight, @OverlayClick);
@@ -767,6 +830,12 @@ begin
   Tl.OnChange := @TlChange;
   Tl.OnEdit := @TlEdit;
   Tl.OnEdited := @TlEdited;
+  Tl.OnContext := @TlContext;
+  FSilDb := -35;
+  FSilMin := 0.6;
+  FSilPad := 0.15;
+  FSilWords := 'ờ, ơ, à, ừ, ừm, ừ m, hmm, ậm, uh, um, erm';   {noi18n}
+  FSheetGrid := 4;
 
   Prev := TPaintBox.Create(Self);
   Prev.Parent := Work;
@@ -1346,7 +1415,10 @@ begin
   ts.Clipping := False;
   for i := 0 to High(FProj.Subs) do
     if (t >= FProj.Subs[i].T0) and (t < FProj.Subs[i].T1) then
-      DrawTxt(FProj.Subs[i].Text, tpBottom, 52, True, False, clWhite);
+      if FProj.Subs[i].Text2 <> '' then
+        DrawTxt(FProj.Subs[i].Text + LineEnding + FProj.Subs[i].Text2, tpBottom, 52, True, False, clWhite)
+      else
+        DrawTxt(FProj.Subs[i].Text, tpBottom, 52, True, False, clWhite);
   for i := 0 to High(FProj.Texts) do
     if (t >= FProj.Texts[i].T0) and (t < FProj.Texts[i].T1) then
       DrawTxt(FProj.Texts[i].Text, FProj.Texts[i].Pos, FProj.Texts[i].Size, False, FProj.Texts[i].Box,
@@ -1727,7 +1799,16 @@ begin
         Tl.Select(thNone, -1);
       end
       else
+      begin
         FProj.Subs[i].Text := Trim(txt);
+        // phụ đề song ngữ: sửa luôn dòng thứ hai (để trống = bỏ dòng thứ hai)
+        if FProj.Subs[i].Text2 <> '' then
+        begin
+          txt := FProj.Subs[i].Text2;
+          if AskText(_('Sửa phụ đề'), _('Dòng thứ hai – bản dịch (để trống = bỏ):'), txt) then
+            FProj.Subs[i].Text2 := Trim(txt);
+        end;
+      end;
       Changed;
     end;
   end
@@ -1817,12 +1898,21 @@ end;
 { ───────── phụ đề tự động ───────── }
 
 procedure TVidView.SubsClick(Sender: TObject);
+var
+  r: TModalResult;
 begin
   if not NeedClips then
     Exit;
   if (Length(FProj.Subs) > 0) and (MessageDlg(AppName, _('Thay phụ đề hiện có bằng phụ đề nhận dạng mới?'),
     mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
     Exit;
+  // song ngữ: chạy whisper 2 lần – lời gốc + bản dịch tiếng Anh (chế độ dịch của whisper, ngay trên máy)
+  r := QuestionDlg(AppName, _('Phụ đề tự động – chọn kiểu phụ đề:') + LineEnding + LineEnding +
+    _('Song ngữ: dòng lời gốc ở trên, dòng tiếng Anh (whisper dịch ngay trên máy) nhỏ hơn ở dưới – lâu gấp đôi.'),
+    mtConfirmation, [mrYes, _('Một ngôn ngữ'), mrAll, _('Song ngữ (thêm dòng tiếng Anh)'), mrCancel, _('Huỷ')], 0);
+  if (r <> mrYes) and (r <> mrAll) then
+    Exit;
+  FSubsBi := r = mrAll;
   NeedFF(@SubsAfterFF);
 end;
 
@@ -1831,41 +1921,128 @@ begin
   NeedWhisper(@SubsAfterWhisper);
 end;
 
-procedure TVidView.SubsAfterWhisper(Sender: TObject);
+procedure TVidView.WorkDlSmall;
+var
+  e: string;
 begin
+  if not DownloadWhisperModel(1, nil, e) then
+    raise Exception.Create(e);
+end;
+
+procedure TVidView.SubsModelDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+  begin
+    Fail(Err);
+    Exit;
+  end;
+  SubsAfterWhisper(nil);
+end;
+
+procedure TVidView.SubsAfterWhisper(Sender: TObject);
+var
+  i: Integer;
+begin
+  FSubsNote := '';
+  FSubsModel := WhisperModelAny;
+  if FSubsModel < 0 then
+    FSubsModel := 1;
+  // mô hình large-v3-turbo không được huấn luyện để dịch → song ngữ dùng mô hình thường (small / base) nếu đã có
+  if FSubsBi and (WHISPER_MODELS[FSubsModel] = 'turbo') and (GetEnvironmentVariable('TMK_WHISPER') = '') then   {noi18n}
+  begin
+    for i := High(WHISPER_FILES) downto 0 do
+      if (WHISPER_MODELS[i] <> 'turbo') and WhisperModelReady(i) then   {noi18n}
+      begin
+        FSubsModel := i;
+        Break;
+      end;
+    if WHISPER_MODELS[FSubsModel] = 'turbo' then   {noi18n}
+    begin
+      case QuestionDlg(AppName, Format(_('Mô hình %s nhận dạng tốt nhưng không dịch được sang tiếng Anh. Tải thêm mô hình %s (khoảng %d MB, một lần) để làm phụ đề song ngữ?'),
+        [WHISPER_MODELS[FSubsModel], WHISPER_MODELS[1], WHISPER_MB[1]]), mtConfirmation,
+        [mrYes, _('Tải mô hình'), mrNo, _('Chỉ làm một ngôn ngữ'), mrCancel, _('Huỷ')], 0) of
+        mrYes:
+          begin
+            RunWork(@WorkDlSmall, _('Đang tải mô hình nhận dạng giọng nói'), @SubsModelDone);
+            Exit;
+          end;
+        mrNo: FSubsBi := False;
+      else
+        Exit;
+      end;
+    end;
+  end;
   // dựng lệnh ở đây (luồng giao diện) – luồng nền không đọc FProj trong lúc người dùng có thể đang sửa timeline
   FSubsBase := TempName('');
   FSubsArgs := ExportArgsEx(FProj, FSubsBase + '.wav', '', '', False, False, efWav16k, 0, 0);
-  RunWork(@SubsWork, _('Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)'), @SubsDone);
+  if FSubsBi then
+    RunWork(@SubsWork, _('Đang nhận dạng giọng nói và dịch sang tiếng Anh để làm phụ đề song ngữ (có thể mất vài phút)'), @SubsDone)
+  else
+    RunWork(@SubsWork, _('Đang nhận dạng giọng nói để làm phụ đề (có thể mất vài phút)'), @SubsDone);
+end;
+
+{ "auto-detected language: en (p = 0.97)" trong đầu ra whisper-cli → 'en' }
+function DetectedLang(const O: string): string;
+var
+  p, e: Integer;
+begin
+  Result := '';
+  p := Pos('auto-detected language:', O);   {noi18n}
+  if p = 0 then
+    Exit;
+  p := p + Length('auto-detected language:');   {noi18n}
+  while (p <= Length(O)) and (O[p] = ' ') do
+    Inc(p);
+  e := p;
+  while (e <= Length(O)) and (O[e] in ['a'..'z', 'A'..'Z']) do
+    Inc(e);
+  Result := LowerCase(Copy(O, p, e - p));
 end;
 
 procedure TVidView.SubsWork;
 var
-  base, wav, err, o: string;
-  mi, thr: Integer;
+  base, wav, err, o, mdl: string;
+  thr: Integer;
+  en: TVidTexts;
 begin
   base := FSubsBase;
   wav := base + '.wav';
   try
     if not FFRun(FSubsArgs, err) then
       raise Exception.Create(_('Không tách được tiếng: ') + err);
-    mi := WhisperModelAny;
-    if mi < 0 then
-      mi := 1;
+    mdl := WhisperModelPath(FSubsModel);
     thr := Max(2, Min(8, TThread.ProcessorCount));
-    if RunCapture(WhisperExe, ['-m', WhisperModelPath(mi), '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '42',
+    if RunCapture(WhisperExe, ['-m', mdl, '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '42',
       '-osrt', '-of', base], o, 0) <> 0 then
       raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
     FSubsTmp := ParseSrtTexts(base + '.srt');
     if Length(FSubsTmp) = 0 then
       raise Exception.Create(_('Không nhận ra lời nói nào.'));
+    if FSubsBi then
+    begin
+      if DetectedLang(o) = 'en' then   {noi18n}
+        FSubsNote := _('Lời nói đã là tiếng Anh – không cần dòng dịch.')
+      else
+      begin
+        // lần 2: cùng tiếng, chế độ dịch (-tr) → tiếng Anh
+        if RunCapture(WhisperExe, ['-m', mdl, '-f', wav, '-l', 'auto', '-tr', '-t', IntToStr(thr), '-ml', '42',
+          '-osrt', '-of', base + '_en'], o, 0) <> 0 then
+          raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
+        en := ParseSrtTexts(base + '_en.srt');
+        if PairBilingual(FSubsTmp, en) = 0 then
+          FSubsNote := _('whisper không trả về bản dịch tiếng Anh nào.');
+      end;
+    end;
   finally
     DeleteFile(wav);
     DeleteFile(base + '.srt');
+    DeleteFile(base + '_en.srt');
   end;
 end;
 
 procedure TVidView.SubsDone(Ok: Boolean; const Err: string);
+var
+  m: string;
 begin
   if not Ok then
   begin
@@ -1874,7 +2051,10 @@ begin
   end;
   FProj.Subs := FSubsTmp;
   Changed;
-  Info(Format(_('Đã tạo %d dòng phụ đề. Bấm đúp vào phụ đề trên timeline để sửa chữ.'), [Length(FProj.Subs)]));
+  m := Format(_('Đã tạo %d dòng phụ đề. Bấm đúp vào phụ đề trên timeline để sửa chữ.'), [Length(FProj.Subs)]);
+  if FSubsNote <> '' then
+    m := m + LineEnding + FSubsNote;
+  Info(m);
 end;
 
 procedure TVidView.MusicClick(Sender: TObject);
@@ -2187,6 +2367,751 @@ begin
   finally
     Screen.Cursor := crDefault;
   end;
+end;
+
+{ ───────── công cụ video: chống rung, bỏ khoảng lặng, ảnh tổng hợp, ảnh bìa, lưu SRT ───────── }
+
+var
+  GVidStab: Integer = 0;   // ffmpeg có vidstabdetect / vidstabtransform: 0 chưa hỏi, 1 có, 2 không
+
+function HasVidStab: Boolean;
+var
+  o: string;
+begin
+  if GVidStab = 0 then
+  begin
+    GVidStab := 2;
+    if (FFmpegExe <> '') and (RunCapture(FFmpegExe, ['-hide_banner', '-filters'], o, 20000) = 0) and
+      (Pos('vidstabdetect', o) > 0) and (Pos('vidstabtransform', o) > 0) then   {noi18n}
+      GVidStab := 1;
+  end;
+  Result := GVidStab = 1;
+end;
+
+{ băm ngắn (FNV-1a) – tên file bản chống rung riêng cho từng file gốc }
+function ShortHash(const S: string): string;
+var
+  h: Cardinal;
+  i: Integer;
+begin
+  h := 2166136261;
+  for i := 1 to Length(S) do
+    h := (h xor Ord(S[i])) * 16777619;
+  Result := LowerCase(IntToHex(h, 8));
+end;
+
+type
+  { nút tự vẽ không có ModalResult – Tag của nút là kết quả }
+  TDlgClick = class
+    procedure Click(Sender: TObject);
+  end;
+
+procedure TDlgClick.Click(Sender: TObject);
+begin
+  GetParentForm(TControl(Sender)).ModalResult := TControl(Sender).Tag;
+end;
+
+{ hộp thoại Bỏ khoảng lặng – ngưỡng, khoảng lặng ngắn nhất, chừa lại, tiếng đệm }
+function AskSilence(var Db, MinS, Pad: Double; var Fill: Boolean; var Words: string): Boolean;
+var
+  f: TForm;
+  y, lw, ex, i: Integer;
+  caps: array[0..2] of string;
+  eDb, eMin, ePad, eWords: TEdit;
+  chk: TCheckBox;
+  note: TLabel;
+  bOk, bCancel: TTmkButton;
+  dc: TDlgClick;
+
+  function Row(const Cap, Val: string): TEdit;
+  var
+    l: TLabel;
+  begin
+    l := TLabel.Create(f);
+    l.Parent := f;
+    l.ShowAccelChar := False;
+    l.Caption := Cap;
+    l.Font.Color := ClrText;
+    l.SetBounds(S(20), y + S(4), lw, S(22));
+    Result := TEdit.Create(f);
+    Result.Parent := f;
+    Result.Text := Val;
+    Result.SetBounds(ex, y, S(100), S(28));
+    Inc(y, S(38));
+  end;
+
+  function Num(E: TEdit; Def, Lo, Hi: Double): Double;
+  begin
+    Result := EnsureRange(StrToFloatDef(StringReplace(Trim(E.Text), ',', '.', []), Def, DotFS), Lo, Hi);
+  end;
+
+begin
+  Result := False;
+  dc := TDlgClick.Create;
+  f := TForm.CreateNew(nil);
+  try
+    f.Caption := _('Bỏ khoảng lặng') + ' – ' + AppName;
+    f.BorderStyle := bsDialog;
+    f.Position := poOwnerFormCenter;
+    f.Color := clWhite;
+    f.Font.Name := UIFontBody;
+    f.Font.Size := FS(10);
+    caps[0] := _('Ngưỡng im lặng (dB – càng âm càng ít bị coi là lặng)');
+    caps[1] := _('Chỉ bỏ khoảng lặng dài từ (giây)');
+    caps[2] := _('Chừa lại mỗi bên (giây)');
+    // chữ dịch / cỡ chữ lớn: đo chữ để ô nhập không đè lên nhãn
+    f.HandleNeeded;
+    f.Canvas.Font.Assign(f.Font);
+    lw := 0;
+    for i := 0 to High(caps) do
+      lw := Max(lw, f.Canvas.TextWidth(caps[i]));
+    lw := lw + S(8);
+    ex := S(20) + lw + S(12);
+    f.ClientWidth := Max(S(480), ex + S(100) + S(20));
+    y := S(18);
+    eDb := Row(caps[0], FormatFloat('0', Db));
+    eMin := Row(caps[1], FormatFloat('0.0#', MinS));
+    ePad := Row(caps[2], FormatFloat('0.0#', Pad));
+    Inc(y, S(4));
+    chk := TCheckBox.Create(f);
+    chk.Parent := f;
+    chk.Caption := _('Bỏ cả tiếng đệm (ờ, à, ừm…)');
+    chk.Checked := Fill;
+    chk.SetBounds(S(20), y, f.ClientWidth - S(40), S(26));
+    Inc(y, S(30));
+    note := TLabel.Create(f);
+    note.Parent := f;
+    note.ShowAccelChar := False;
+    note.AutoSize := False;
+    note.WordWrap := True;
+    note.Font.Color := ClrMuted;
+    note.Caption := _('Nhận dạng giọng nói bằng whisper.cpp ngay trên máy. Các tiếng đệm cần bỏ, ngăn cách bằng dấu phẩy:');
+    note.SetBounds(S(20), y, f.ClientWidth - S(40), S(40));
+    Inc(y, S(44));
+    eWords := TEdit.Create(f);
+    eWords.Parent := f;
+    eWords.Text := Words;
+    eWords.SetBounds(S(20), y, f.ClientWidth - S(40), S(28));
+    Inc(y, S(46));
+    bCancel := TTmkButton.Create(f);
+    bCancel.Parent := f;
+    bCancel.Kind := bkLight;
+    bCancel.Caption := _('Huỷ');
+    bCancel.Height := S(36);
+    bCancel.FitWidth;
+    bCancel.Tag := mrCancel;
+    bCancel.OnClick := @dc.Click;
+    bCancel.SetBounds(f.ClientWidth - S(20) - bCancel.Width, y, bCancel.Width, S(36));
+    bOk := TTmkButton.Create(f);
+    bOk.Parent := f;
+    bOk.Kind := bkPrimary;
+    bOk.Caption := _('Bỏ khoảng lặng');
+    bOk.Icon := 'scissors';
+    bOk.Height := S(36);
+    bOk.FitWidth;
+    bOk.Tag := mrOk;
+    bOk.OnClick := @dc.Click;
+    bOk.SetBounds(bCancel.Left - S(10) - bOk.Width, y, bOk.Width, S(36));
+    f.ClientHeight := y + S(36) + S(18);
+    if f.ShowModal <> mrOk then
+      Exit;
+    Db := Num(eDb, -35, -90, -5);
+    MinS := Num(eMin, 0.6, 0.1, 30);
+    Pad := Num(ePad, 0.15, 0, 2);
+    Fill := chk.Checked;
+    Words := Trim(eWords.Text);
+    Result := True;
+  finally
+    f.Free;
+    dc.Free;
+  end;
+end;
+
+{ clip để chạy công cụ: clip đang chọn, không thì clip tại đầu đọc; phải là video (ảnh không chống rung / không có tiếng) }
+function TVidView.ToolClip(NeedAudio: Boolean): Integer;
+var
+  st: Double;
+begin
+  Result := -1;
+  if not NeedClips then
+    Exit;
+  if (Tl.SelKind = thClip) and (Tl.SelIdx >= 0) and (Tl.SelIdx <= High(FProj.Clips)) then
+    Result := Tl.SelIdx
+  else
+    Result := ClipAt(FProj, Min(Tl.Head, Max(0, ProjDur(FProj) - 0.05)), st);
+  if Result < 0 then
+  begin
+    Info(_('Bấm chọn một clip trên timeline trước.'));
+    Exit;
+  end;
+  if FProj.Clips[Result].IsImage then
+  begin
+    Info(_('Clip đang chọn là ảnh – công cụ này dùng cho clip video.'));
+    Exit(-1);
+  end;
+  if NeedAudio and not FProj.Clips[Result].HasAudio then
+  begin
+    Info(_('Clip đang chọn không có tiếng.'));
+    Exit(-1);
+  end;
+end;
+
+procedure TVidView.ToolsClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  p := FToolsBtn.ClientToScreen(Point(0, FToolsBtn.Height + S(2)));
+  ShowTools(p.X, p.Y);
+end;
+
+procedure TVidView.TlContext(Sender: TObject);
+begin
+  ShowTools(Mouse.CursorPos.X, Mouse.CursorPos.Y);
+end;
+
+procedure TVidView.ShowTools(X, Y: Integer);
+const
+  CAP_N = 10;
+var
+  caps: array[0..CAP_N - 1] of string;
+  i: Integer;
+  mi: TMenuItem;
+  stab: Boolean;
+begin
+  if Busy then
+    Exit;
+  if FToolsMenu = nil then
+  begin
+    caps[0] := _('Chống rung clip');
+    caps[1] := _('Bỏ chống rung (về file gốc)');
+    caps[2] := '-';
+    caps[3] := _('Bỏ khoảng lặng, tiếng đệm…');
+    caps[4] := '-';
+    caps[5] := _('Ảnh tổng hợp khung hình…');
+    caps[6] := _('Gợi ý ảnh bìa (3 ảnh)');
+    caps[7] := '-';
+    caps[8] := _('Lưu phụ đề .srt…');
+    caps[9] := _('Phụ đề tự động…');
+    FToolsMenu := TTmkPopup.Create(Self);
+    for i := 0 to CAP_N - 1 do
+    begin
+      mi := TMenuItem.Create(FToolsMenu);
+      mi.Caption := caps[i];
+      mi.Tag := i;
+      if caps[i] <> '-' then
+        mi.OnClick := @ToolItem;
+      FToolsMenu.Items.Add(mi);
+    end;
+    FToolsMenu.SetIcons(['move', 'rotate-ccw', '', 'scissors', '', 'layout-grid', 'image-plus', '', 'file-text', 'wand-sparkles']);
+  end;
+  stab := (Tl.SelKind = thClip) and (Tl.SelIdx >= 0) and (Tl.SelIdx <= High(FProj.Clips)) and
+    (FProj.Clips[Tl.SelIdx].OrigSrc <> '');
+  FToolsMenu.Items[1].Visible := stab;
+  FToolsMenu.PopUp(X, Y);
+end;
+
+procedure TVidView.ToolItem(Sender: TObject);
+begin
+  if Busy then
+    Exit;
+  case TMenuItem(Sender).Tag of
+    0: StabClick;
+    1: UnstabClick;
+    3: SilClick;
+    5: SheetClick;
+    6: CoverClick;
+    8: SaveSrtClick;
+    9: SubsClick(nil);
+  end;
+end;
+
+{ ───── chống rung ───── }
+
+procedure TVidView.StabClick;
+begin
+  if ToolClip(False) < 0 then
+    Exit;
+  NeedFF(@StabStart);
+end;
+
+procedure TVidView.StabStart(Sender: TObject);
+var
+  i: Integer;
+  c: TVidClip;
+  a, b, dur: Double;
+  dir: string;
+  m: TMediaInfo;
+begin
+  i := ToolClip(False);
+  if i < 0 then
+    Exit;
+  c := FProj.Clips[i];
+  // luôn làm từ file gốc (clip đã chống rung thì làm lại từ đầu)
+  if c.OrigSrc <> '' then
+    RevertStab(c);
+  if not FileExists(c.Src) then
+  begin
+    Fail(_('Không tìm thấy file:') + ' ' + c.Src);
+    Exit;
+  end;
+  dur := c.SrcDur;
+  if dur <= 0 then
+  begin
+    m := Probe(c.Src);
+    dur := m.Duration;
+  end;
+  // chỉ đoạn clip dùng + 1 giây mỗi bên – nhanh hơn làm cả file
+  a := Max(0, c.InT - 1);
+  b := c.OutT + 1;
+  if dur > 0 then
+    b := Min(b, dur);
+  FStabSrc := c.Src;
+  FStabFrom := a;
+  FStabLen := Max(0.5, b - a);
+  dir := DataDir + 'stab' + PathDelim;
+  ForceDirectories(dir);
+  FStabOut := dir + ChangeFileExt(ExtractFileName(c.Src), '') + Format('_stab_%s_%d_%d.mp4',   {noi18n}
+    [ShortHash(c.Src + '|' + IntToStr(FileAge(c.Src))), Round(FStabFrom * 10), Round(FStabLen * 10)]);
+  FStabTrf := '';
+  // đã làm đoạn này rồi → dùng lại
+  if FileSizeOf(FStabOut) > 1024 then
+  begin
+    StabDone(True, '');
+    Exit;
+  end;
+  if HasVidStab then
+  begin
+    FStabTrf := TempName('.trf');
+    RunFF(['-ss', FNum(FStabFrom), '-t', FNum(FStabLen), '-i', FStabSrc, '-vf',
+      'vidstabdetect=shakiness=5:accuracy=15:result=' + FilterPath(FStabTrf), '-an', '-f', 'null', '-'],   {noi18n}
+      FStabLen, _('Chống rung – bước 1/2: dò độ rung'), @StabDetectDone);
+  end
+  else
+    // ffmpeg không có vidstab → bộ lọc deshake (một bước, kém hơn)
+    RunFF(['-ss', FNum(FStabFrom), '-t', FNum(FStabLen), '-i', FStabSrc, '-vf', 'deshake,unsharp=5:5:0.8:3:3:0.4',   {noi18n}
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
+      '-movflags', '+faststart', FStabOut], FStabLen, _('Đang chống rung'), @StabDone);
+end;
+
+procedure TVidView.StabDetectDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+  begin
+    DeleteFile(FStabTrf);
+    Fail(_('Không chống rung được: ') + Err);
+    Exit;
+  end;
+  RunFF(['-ss', FNum(FStabFrom), '-t', FNum(FStabLen), '-i', FStabSrc, '-vf',
+    'vidstabtransform=input=' + FilterPath(FStabTrf) + ':smoothing=15:zoom=0:optzoom=1,unsharp=5:5:0.8:3:3:0.4',   {noi18n}
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
+    '-movflags', '+faststart', FStabOut], FStabLen, _('Chống rung – bước 2/2: làm mượt hình'), @StabDone);
+end;
+
+procedure TVidView.StabDone(Ok: Boolean; const Err: string);
+var
+  i, n: Integer;
+  m: TMediaInfo;
+  c: TVidClip;
+begin
+  if FStabTrf <> '' then
+    DeleteFile(FStabTrf);
+  FStabTrf := '';
+  if not Ok then
+  begin
+    Fail(_('Không chống rung được: ') + Err);
+    Exit;
+  end;
+  m := Probe(FStabOut);
+  if not m.Ok or (m.Duration <= 0) then
+  begin
+    DeleteFile(FStabOut);
+    Fail(_('Không chống rung được: ') + FStabOut);
+    Exit;
+  end;
+  // mọi clip của file gốc nằm trọn trong đoạn đã làm (kể cả clip tách ra trong lúc chờ) → dùng bản chống rung
+  n := 0;
+  for i := 0 to High(FProj.Clips) do
+  begin
+    c := FProj.Clips[i];
+    if c.IsImage then
+      Continue;
+    if c.OrigSrc <> '' then
+      RevertStab(c);
+    if (c.Src = FStabSrc) and (c.InT >= FStabFrom - 0.01) and (c.OutT <= FStabFrom + FStabLen + 0.01) then
+    begin
+      ApplyStab(c, FStabOut, FStabFrom, m.Duration);
+      FProj.Clips[i] := c;
+      Inc(n);
+    end;
+  end;
+  if n = 0 then
+  begin
+    Info(_('Clip đã đổi trong lúc chống rung – chọn clip rồi làm lại.'));
+    Exit;
+  end;
+  Changed;
+  SyncOpts;
+  if GVidStab = 1 then
+    Info(Format(_('Đã chống rung %d clip. Bỏ chống rung: chuột phải vào clip › Bỏ chống rung.'), [n]))
+  else
+    Info(Format(_('Đã chống rung %d clip (bộ lọc deshake – bản ffmpeg này không có vidstab).'), [n]));
+end;
+
+procedure TVidView.UnstabClick;
+begin
+  if (Tl.SelKind <> thClip) or (Tl.SelIdx < 0) or (Tl.SelIdx > High(FProj.Clips)) or
+    (FProj.Clips[Tl.SelIdx].OrigSrc = '') then
+    Exit;
+  RevertStab(FProj.Clips[Tl.SelIdx]);
+  Changed;
+  SyncOpts;
+  SetStatus(_('Đã bỏ chống rung – clip dùng lại file gốc.'));
+end;
+
+{ ───── bỏ khoảng lặng / tiếng đệm ───── }
+
+procedure TVidView.SilClick;
+var
+  i: Integer;
+begin
+  i := ToolClip(True);
+  if i < 0 then
+    Exit;
+  if not AskSilence(FSilDb, FSilMin, FSilPad, FSilFill, FSilWords) then
+    Exit;
+  NeedFF(@SilAfterFF);
+end;
+
+procedure TVidView.SilAfterFF(Sender: TObject);
+begin
+  if FSilFill then
+    NeedWhisper(@SilStart)
+  else
+    SilStart(nil);
+end;
+
+procedure TVidView.SilStart(Sender: TObject);
+var
+  i: Integer;
+begin
+  i := ToolClip(True);
+  if i < 0 then
+    Exit;
+  FSilSrc := FProj.Clips[i].Src;
+  FSilIn := FProj.Clips[i].InT;
+  FSilOut := FProj.Clips[i].OutT;
+  FSilRemoves := nil;
+  FSilNote := '';
+  if FSilFill then
+    RunWork(@SilWork, _('Đang tìm khoảng lặng và tiếng đệm (nhận dạng giọng nói)'), @SilDone)
+  else
+    RunWork(@SilWork, _('Đang tìm khoảng lặng'), @SilDone);
+end;
+
+procedure TVidView.SilWork;
+var
+  o, base, wav, err, mdl: string;
+  len: Double;
+  sil, rem: TTimeRanges;
+  ws: TAsrWords;
+  pats: TStringList;
+  toks: array of string;
+  i, j, k, n, thr: Integer;
+  ok: Boolean;
+
+  procedure AddRem(A, B: Double);
+  begin
+    if B <= A then
+      Exit;
+    SetLength(rem, Length(rem) + 1);
+    rem[High(rem)].A := A;
+    rem[High(rem)].B := B;
+  end;
+
+begin
+  len := FSilOut - FSilIn;
+  rem := nil;
+  if RunCapture(FFmpegExe, ['-hide_banner', '-nostdin', '-nostats', '-ss', FNum(FSilIn), '-t', FNum(len), '-i', FSilSrc,
+    '-vn', '-af', 'silencedetect=noise=' + FNum(FSilDb) + 'dB:d=' + FNum(FSilMin), '-f', 'null', '-'], o, 0) <> 0 then   {noi18n}
+  begin
+    if CaptureCancelled then
+      Exit;
+    raise Exception.Create(_('Không đọc được tiếng của clip: ') + RightStr(Trim(o), 300));
+  end;
+  // khoảng lặng (giây trong đoạn) → bỏ phần giữa, chừa lại FSilPad mỗi bên
+  sil := ParseSilences(o, len);
+  for i := 0 to High(sil) do
+    AddRem(FSilIn + sil[i].A + IfThen(sil[i].A <= 0.01, 0, FSilPad),
+      FSilIn + sil[i].B - IfThen(sil[i].B >= len - 0.01, 0, FSilPad));
+  // tiếng đệm: whisper từng từ (-ml 1 -sow), gợi ý (--prompt) để whisper giữ lại tiếng đệm thay vì bỏ qua
+  if FSilFill and (FSilWords <> '') and not CaptureCancelled then
+  begin
+    base := TempName('');
+    wav := base + '.wav';
+    pats := TStringList.Create;
+    try
+      if not FFRun(['-ss', FNum(FSilIn), '-t', FNum(len), '-i', FSilSrc, '-vn', '-ac', '1', '-ar', '16000',
+        '-c:a', 'pcm_s16le', wav], err) then
+        raise Exception.Create(_('Không tách được tiếng: ') + err);
+      mdl := WhisperModelPath(Max(0, WhisperModelAny));
+      thr := Max(2, Min(8, TThread.ProcessorCount));
+      if RunCapture(WhisperExe, ['-m', mdl, '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
+        '--prompt', 'Ờ, ừm, à, ừ… uh, um, hmm.', '-oj', '-of', base], o, 0) <> 0 then   {noi18n}
+      begin
+        if CaptureCancelled then
+          Exit;
+        raise Exception.Create(_('whisper.cpp lỗi: ') + RightStr(Trim(o), 300));
+      end;
+      ws := AsrFromWhisperJson(base + '.json');
+      pats.Delimiter := ',';
+      pats.StrictDelimiter := True;
+      pats.DelimitedText := FSilWords;
+      n := 0;
+      for k := 0 to pats.Count - 1 do
+      begin
+        // mẫu nhiều tiếng ("ừ m") → khớp các từ liền nhau
+        toks := SplitString(Trim(pats[k]), ' ');
+        j := 0;
+        for i := 0 to High(toks) do
+          if NormWord(toks[i], False) <> '' then
+          begin
+            toks[j] := NormWord(toks[i], False);
+            Inc(j);
+          end;
+        SetLength(toks, j);
+        if j = 0 then
+          Continue;
+        for i := 0 to Length(ws) - j do
+        begin
+          ok := True;
+          for j := 0 to High(toks) do
+            if NormWord(ws[i + j].Text, False) <> toks[j] then
+            begin
+              ok := False;
+              Break;
+            end;
+          if ok then
+          begin
+            AddRem(FSilIn + ws[i].T0 - 0.03, FSilIn + ws[i + High(toks)].T1 + 0.03);
+            Inc(n);
+          end;
+        end;
+      end;
+      if n > 0 then
+        FSilNote := Format(_('Trong đó có %d tiếng đệm.'), [n])
+      else
+        FSilNote := _('whisper không nghe ra tiếng đệm nào trong danh sách.');
+    finally
+      pats.Free;
+      DeleteFile(wav);
+      DeleteFile(base + '.json');
+    end;
+  end;
+  FSilRemoves := rem;
+end;
+
+procedure TVidView.SilDone(Ok: Boolean; const Err: string);
+var
+  i, idx, n: Integer;
+  parts: TTimeRanges;
+  kept, lastB, cut: Double;
+begin
+  if not Ok then
+  begin
+    Fail(Err);
+    Exit;
+  end;
+  // clip có thể đã bị dời chỗ trong lúc chờ → tìm lại theo file + đoạn
+  idx := -1;
+  for i := 0 to High(FProj.Clips) do
+    if (FProj.Clips[i].Src = FSilSrc) and SameValue(FProj.Clips[i].InT, FSilIn, 0.001) and
+      SameValue(FProj.Clips[i].OutT, FSilOut, 0.001) then
+    begin
+      idx := i;
+      Break;
+    end;
+  if idx < 0 then
+  begin
+    Info(_('Clip đã đổi trong lúc tìm khoảng lặng – chọn clip rồi làm lại.'));
+    Exit;
+  end;
+  parts := KeepParts(FSilIn, FSilOut, FSilRemoves, 0.1);
+  if Length(parts) = 0 then
+  begin
+    Info(_('Cả clip đều im lặng ở ngưỡng này – không bỏ gì. Thử ngưỡng âm hơn (VD −45 dB).'));
+    Exit;
+  end;
+  // số đoạn bỏ = các khe giữa phần giữ lại (kể cả đầu / cuối clip)
+  n := 0;
+  kept := 0;
+  lastB := FSilIn;
+  for i := 0 to High(parts) do
+  begin
+    if parts[i].A - lastB > 0.001 then
+      Inc(n);
+    kept := kept + parts[i].B - parts[i].A;
+    lastB := parts[i].B;
+  end;
+  if FSilOut - lastB > 0.001 then
+    Inc(n);
+  if n = 0 then
+  begin
+    Info(_('Không thấy khoảng lặng nào đủ dài trong clip.') + IfThen(FSilNote <> '', LineEnding + FSilNote, ''));
+    Exit;
+  end;
+  cut := (FSilOut - FSilIn - kept) / Max(0.01, FProj.Clips[idx].Speed);
+  ReplaceClipParts(FProj, idx, parts);
+  Tl.Select(thClip, idx);
+  Changed;   // một bước hoàn tác cho cả lần bỏ
+  TlChange(nil);
+  Info(Format(_('Đã bỏ %d đoạn, ngắn đi %s giây. Hoàn tác: Ctrl+Z.'), [n, FormatFloat('0.0', cut)]) +
+    IfThen(FSilNote <> '', LineEnding + FSilNote, ''));
+end;
+
+{ ───── ảnh tổng hợp khung hình / ảnh bìa ───── }
+
+procedure TVidView.SheetClick;
+var
+  i: Integer;
+begin
+  i := ToolClip(False);
+  if i < 0 then
+    Exit;
+  FSheetSrc := FProj.Clips[i].Src;
+  if FProj.Clips[i].OrigSrc <> '' then
+    FSheetSrc := FProj.Clips[i].OrigSrc;
+  case QuestionDlg(AppName, _('Ảnh tổng hợp khung hình của cả video:') + LineEnding + ExtractFileName(FSheetSrc) + LineEnding +
+    LineEnding + _('Chọn số khung hình (ảnh PNG lưu cạnh video):'), mtConfirmation,
+    [mrYes, '3 × 3', mrNo, '4 × 4', 'IsDefault', mrRetry, '5 × 5', mrCancel, _('Huỷ')], 0) of   {noi18n}
+    mrYes: FSheetGrid := 3;
+    mrNo: FSheetGrid := 4;
+    mrRetry: FSheetGrid := 5;
+  else
+    Exit;
+  end;
+  NeedFF(@SheetStart);
+end;
+
+procedure TVidView.SheetStart(Sender: TObject);
+var
+  a: TStringArray;
+  e: string;
+begin
+  FSheetOut := FreeName(FSheetSrc, '_sheet', '.png');   {noi18n}
+  if not PrepContactSheet(FSheetSrc, FSheetOut, FSheetGrid, FSheetGrid, a, FSheetHdr, e) then
+  begin
+    Fail(e);
+    Exit;
+  end;
+  RunFF(a, 1, _('Đang làm ảnh tổng hợp khung hình'), @SheetDone);
+end;
+
+procedure TVidView.SheetDone(Ok: Boolean; const Err: string);
+begin
+  if FSheetHdr <> '' then
+    DeleteFile(FSheetHdr);
+  FSheetHdr := '';
+  if not Ok or not FileExists(FSheetOut) then
+  begin
+    Fail(_('Không làm được ảnh tổng hợp: ') + Err);
+    Exit;
+  end;
+  if MessageDlg(AppName, _('Đã lưu: ') + FSheetOut + LineEnding + _('Mở ảnh?'), mtInformation, [mbYes, mbNo], 0) = mrYes then
+    OpenInShell(FSheetOut);
+end;
+
+procedure TVidView.CoverClick;
+var
+  i: Integer;
+begin
+  i := ToolClip(False);
+  if i < 0 then
+    Exit;
+  FCoverSrc := FProj.Clips[i].Src;
+  if FProj.Clips[i].OrigSrc <> '' then
+    FCoverSrc := FProj.Clips[i].OrigSrc;
+  NeedFF(@CoverStart);
+end;
+
+procedure TVidView.CoverStart(Sender: TObject);
+begin
+  FCoverFiles := '';
+  RunWork(@CoverWork, _('Đang chọn khung hình đẹp nhất cho ảnh bìa'), @CoverDone);
+end;
+
+procedure TVidView.CoverWork;
+var
+  m: TMediaInfo;
+  k: Integer;
+  third: Double;
+  dst, err: string;
+begin
+  m := Probe(FCoverSrc);
+  if not m.Ok or not m.HasVideo or (m.Duration <= 0) then
+    raise Exception.Create(_('Không đọc được hình của video này.'));
+  third := m.Duration / 3;
+  // mỗi phần ba video một ảnh: bộ lọc thumbnail chọn khung tiêu biểu nhất (ít nhoè, nhiều chi tiết)
+  for k := 0 to 2 do
+  begin
+    if CaptureCancelled then
+      Exit;
+    dst := FreeName(FCoverSrc, '_cover' + IntToStr(k + 1), '.png');   {noi18n}
+    if not FFRun(CoverArgs(FCoverSrc, dst, third * k, third), err) or (FileSizeOf(dst) <= 0) then
+    begin
+      DeleteFile(dst);
+      if CaptureCancelled then
+        Exit;
+      raise Exception.Create(err);
+    end;
+    FCoverFiles := FCoverFiles + dst + LineEnding;
+  end;
+end;
+
+procedure TVidView.CoverDone(Ok: Boolean; const Err: string);
+var
+  sl: TStringList;
+begin
+  if not Ok then
+  begin
+    Fail(_('Không làm được ảnh bìa: ') + Err);
+    Exit;
+  end;
+  sl := TStringList.Create;
+  try
+    sl.Text := FCoverFiles;
+    if sl.Count = 0 then
+      Exit;
+    if MessageDlg(AppName, Format(_('Đã lưu %d ảnh gợi ý làm ảnh bìa cạnh video:'), [sl.Count]) + LineEnding +
+      Trim(FCoverFiles) + LineEnding + LineEnding + _('Mở thư mục chứa file?'), mtInformation, [mbYes, mbNo], 0) = mrYes then
+      OpenInShell(ExtractFilePath(sl[0]));
+  finally
+    sl.Free;
+  end;
+end;
+
+procedure TVidView.SaveSrtClick;
+var
+  fn, def: string;
+begin
+  if Length(FProj.Subs) = 0 then
+  begin
+    Info(_('Chưa có phụ đề – dùng Phụ đề tự động hoặc kéo thả file SRT vào.'));
+    Exit;
+  end;
+  if FProjFile <> '' then
+    def := ChangeFileExt(FProjFile, '.srt')
+  else if Length(FProj.Clips) > 0 then
+    def := ChangeFileExt(FProj.Clips[0].Src, '.srt')
+  else
+    def := 'subtitles.srt';   {noi18n}
+  if not AskSave(def, _('Phụ đề SRT') + '|*.srt', fn) then
+    Exit;
+  if ExtractFileExt(fn) = '' then
+    fn := fn + '.srt';
+  if SaveSubsSrt(fn, FProj.Subs) then
+    SetStatus(_('Đã lưu phụ đề: ') + fn)
+  else
+    Fail(_('Không ghi được: ') + fn);
 end;
 
 end.

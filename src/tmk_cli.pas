@@ -38,7 +38,7 @@ var
 implementation
 
 uses
-  Classes, StrUtils, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
+  Classes, StrUtils, Math, tmk_brand, tmk_sys, tmk_i18n, tmk_modes, tmk_karcore, tmk_vidcore, tmk_vidimport, tmk_karproj, tmk_media, tmk_tools, tkit_link, tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_xmenu, tmk_license;
 
 procedure CliErr(const Msg: string);
 begin
@@ -302,7 +302,7 @@ begin
   if ArgCount < 1 then
     Exit;
   a := Arg(1);
-  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--capabilities') or (a = '--find-app') or
+  Result := (a = '--version') or (a = '--help') or (a = '-h') or (a = '--detect') or (a = '--kar-convert') or (a = '--vid-args') or (a = '--kar-project') or (a = '--kar-render') or (a = '--vid-import') or (a = '--vid-render') or (a = '--contact-sheet') or (a = '--capabilities') or (a = '--find-app') or
     (a = '--mcp') or (a = '--mcp-config') or (a = '--mcp-clients') or (a = '--mcp-install') or (a = '--mcp-uninstall') or (a = '--explorer-menu');
 end;
 
@@ -327,6 +327,8 @@ begin
   WriteLn('      ', _('dựng project tVid (hoặc project nhập được) thành video MP4, GIF hoặc âm thanh MP3'));
   WriteLn('  tMediaKit-cli --vid-args <project.tmkv|edl> <kết quả.mp4>');   {noi18n}
   WriteLn('      ', _('in lệnh ffmpeg mà tVid dùng để xuất project (kiểm tra, chạy trên máy chủ)'));
+  WriteLn('  tMediaKit-cli --contact-sheet <video> [ảnh.png] [--grid 3x3|4x4|5x5]');   {noi18n}
+  WriteLn('      ', _('ảnh tổng hợp khung hình: lưới khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải'));
   WriteLn('  tMediaKit-cli --capabilities');   {noi18n}
   WriteLn('      ', _('khả năng tMediaKit nhận khi app tKit khác gọi (JSON một dòng)'));
   WriteLn('  tMediaKit-cli --find-app <tfa|tnk|tva|tck|tdk|tcc|tmk>');   {noi18n}
@@ -473,6 +475,49 @@ begin
   Result := 0;
 end;
 
+function ContactSheet(const Src, Dst, Grid: string): Integer;
+var
+  a: TStringArray;
+  hdr, err, outF: string;
+  c, r: Integer;
+begin
+  if not FileExists(Src) then
+  begin
+    CliErr(_('Không tìm thấy file:') + ' ' + Src);
+    Exit(1);
+  end;
+  if FFmpegExe = '' then
+  begin
+    CliErr(_('Chưa có ffmpeg.'));
+    Exit(1);
+  end;
+  // "4x4" / "4×4" / "4"
+  c := StrToIntDef(Copy(Grid, 1, 1), 4);
+  r := StrToIntDef(Copy(Grid, Length(Grid), 1), c);
+  c := EnsureRange(c, 2, 6);
+  r := EnsureRange(r, 2, 6);
+  outF := Dst;
+  if outF = '' then
+    outF := FreeName(Src, '_sheet', '.png');   {noi18n}
+  if not PrepContactSheet(Src, outF, c, r, a, hdr, err) then
+  begin
+    CliErr(err);
+    Exit(1);
+  end;
+  try
+    if not FFRun(a, err) then
+    begin
+      CliErr(err);
+      Exit(1);
+    end;
+  finally
+    if hdr <> '' then
+      DeleteFile(hdr);
+  end;
+  WriteLn(outF);
+  Result := 0;
+end;
+
 { giá trị sau một cờ (VD --mcp-roots <ds>) – '' nếu không có }
 function OptValue(const Flag: string): string;
 var
@@ -616,6 +661,18 @@ begin
       Result := VidImport(Arg(2), Arg(3))
     else
       Result := VidRender(Arg(2), Arg(3));
+  end
+  else if a = '--contact-sheet' then
+  begin
+    if ArgCount < 2 then
+    begin
+      CliErr(_('Thiếu đường dẫn video sau --contact-sheet.'));
+      Exit(2);
+    end;
+    if (ArgCount >= 3) and (Arg(3) <> '--grid') then
+      Result := ContactSheet(Arg(2), Arg(3), OptValue('--grid'))
+    else
+      Result := ContactSheet(Arg(2), '', OptValue('--grid'));
   end
   else if a = '--vid-args' then
   begin

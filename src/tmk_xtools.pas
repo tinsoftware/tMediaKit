@@ -1,6 +1,7 @@
 { tMediaKit – lệnh nhanh từ menu chuột phải Explorer (skill tkit-link mục 7c): chạy RIÊNG trong một cửa sổ nhỏ rồi thoát,
   không mở cửa sổ chính, không giữ khoá một phiên.
     tMediaKit --quick mp3|wav|mp4|gif|jpg|png "<file>"   chuyển nhanh → file mới cạnh file gốc (không ghi đè: thêm " (1)"…)
+    tMediaKit --quick sheet "<video>"                    ảnh tổng hợp khung hình 4×4 (PNG cạnh video)
     tMediaKit --media-info "<file>"                      thông tin media (thời lượng, độ phân giải, âm thanh…)
   Chưa có ffmpeg → hỏi rồi tải từ bản phát hành chính thức (như khi mở app). }
 unit tmk_xtools;
@@ -38,7 +39,7 @@ type
     FTimer: TTimer;
     FTask: TFFTask;
     FDl: TDlThread;
-    FFmt, FSrc, FDst: string;
+    FFmt, FSrc, FDst, FHdr: string;
     FTotal: Double;
     FInfo: Boolean;
     procedure Tick(Sender: TObject);
@@ -172,7 +173,10 @@ begin
     ShowInfo
   else
   begin
-    FTitle.Caption := Format(_('Chuyển sang %s'), [UpperCase(FFmt)]);
+    if FFmt = 'sheet' then
+      FTitle.Caption := _('Ảnh tổng hợp khung hình')
+    else
+      FTitle.Caption := Format(_('Chuyển sang %s'), [UpperCase(FFmt)]);
     if FFmpegExe = '' then
     begin
       if MessageDlg(AppName, _('tMediaKit cần ffmpeg (miễn phí) để xử lý video, âm thanh. Tải về ngay (khoảng 80 MB)?'),
@@ -203,13 +207,15 @@ begin
     FDl.WaitFor;
     FreeAndNil(FDl);
   end;
+  if FHdr <> '' then
+    DeleteFile(FHdr);
   inherited Destroy;
 end;
 
 procedure TQuickForm.StartConvert;
 var
   m: TMediaInfo;
-  a: array of string;
+  a: TStringArray;
   ext: string;
 
   procedure Add(const V: string);
@@ -219,6 +225,21 @@ var
   end;
 
 begin
+  if FFmt = 'sheet' then
+  begin
+    // ảnh tổng hợp khung hình 4×4 – một lệnh ffmpeg, tiến độ chỉ có đầu / cuối
+    FDst := UniqueOut(FSrc, '_sheet.png');   {noi18n}
+    if not PrepContactSheet(FSrc, FDst, 4, 4, a, FHdr, ext) then
+    begin
+      DeleteFile(FDst);
+      Finish(False, ext);
+      Exit;
+    end;
+    FStatus.Caption := _('Đang ghép khung hình…') + LineEnding + ExtractFileName(FDst);
+    FTask := TFFTask.Create(FFmpegExe, a, 1);
+    FTimer.Enabled := True;
+    Exit;
+  end;
   m := Probe(FSrc);
   ext := '.' + FFmt;
   FDst := UniqueOut(FSrc, ext);
