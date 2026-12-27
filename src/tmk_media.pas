@@ -52,6 +52,8 @@ type
 function Probe(const FN: string): TMediaInfo;
 { chạy ffmpeg đồng bộ (việc ngắn: ảnh, khung hình); False + Err (vài dòng cuối) nếu lỗi }
 function FFRun(const Args: array of string; out Err: string): Boolean;
+{ N dòng cuối (khác rỗng) của đầu ra công cụ – để báo lỗi }
+function TailLines(const S: string; N: Integer): string;
 { khung hình tại T giây → PNG, thu vừa MaxW × MaxH (0 = giữ nguyên); VF thêm trước khi thu (có thể '') }
 function GrabFrame(const Src: string; T: Double; const VF: string; MaxW, MaxH: Integer; const Dst: string;
   out Err: string): Boolean;
