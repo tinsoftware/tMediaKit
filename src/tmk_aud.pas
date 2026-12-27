@@ -2,7 +2,11 @@
   - Mở bất kỳ file audio / video: ffmpeg đổi thành bản làm việc WAV 44,1 kHz stereo trong DataDir/tmp.
   - Mỗi lệnh là một lần ffmpeg trên bản làm việc → bản mới; bản cũ vào ngăn Hoàn tác (Ctrl+Z, tối đa 30 bước).
   - Chọn đoạn bằng kéo chuột trên dạng sóng; Space phát / dừng (ffplay, không hiện cửa sổ); lăn chuột để phóng to.
-  - Lưu MP3 / M4A / FLAC / WAV / OGG / OPUS; chuyển định dạng hàng loạt cả thư mục. }
+  - Lưu MP3 / M4A / FLAC / WAV / OGG / OPUS; chuyển định dạng hàng loạt cả thư mục.
+  - Chuẩn hóa âm lượng theo nền tảng (YouTube / Spotify / TikTok −14, Apple / Podcast −16, EBU R128 −23 LUFS, đỉnh −1 dBTP):
+    loudnorm 2 lần (đo → áp tuyến tính), báo độ to trước / sau.
+  - Làm sạch giọng nói (AI): arnndn + mô hình RNNoise gốc của Xiph (BSD-3), tải một lần về DataDir/models.
+  - Tách bài: theo khoảng lặng (silencedetect) hoặc theo file .cue → từng file + .cue; phần thuần ở tmk_audsplit. }
 unit tmk_aud;
 
 {$mode objfpc}{$H+}
@@ -11,7 +15,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Controls, Graphics, ExtCtrls, StdCtrls, Forms, Dialogs, LCLType, Types,
-  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_menu, Menus;
+  tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_menu, Menus, tmk_field, tmk_combo, tmk_audsplit;
 
 type
   { TWaveView – dạng sóng + vùng chọn + con trỏ phát; thời gian tính bằng giây }
@@ -26,6 +30,7 @@ type
     FPlayPos: Double;       // < 0 = không phát
     FDrag: Boolean;
     FAnchor: Double;
+    FMarks: TDoubles;       // điểm tách bài (Tách thành nhiều bài) – vạch dọc đánh số
     FOnChange: TNotifyEvent;
     function XOf(T: Double): Integer;
     function TOf(X: Integer): Double;
@@ -44,6 +49,7 @@ type
     procedure Zoom(Factor, Center: Double);
     function HasSel: Boolean;
     procedure SetPlayPos(T: Double);
+    procedure SetMarkers(const M: TDoubles);
     property SelA: Double read FSelA;
     property SelB: Double read FSelB;
     property Cursor_: Double read FCurT;
@@ -75,8 +81,38 @@ type
     // hàng loạt
     FBatch: TStringList;
     FBatchOut, FBatchExt: string;
-    FBatchNorm: Boolean;
+    FBatchNorm: Integer;    // -1 = không chuẩn hóa, ngược lại chỉ số LOUD_PRESETS
     FBatchDone, FBatchFail: Integer;
+    // chuẩn hóa âm lượng theo nền tảng (2 lần đo)
+    FNormBtn: TTmkButton;
+    FNormMenu: TTmkPopup;
+    FLoudIdx: Integer;
+    FLnSel: Boolean;
+    FLnA, FLnB, FLnDur: Double;
+    FLnIn, FLnOut: TLoudStats;
+    FAfterMsg: string;      // hiện ở dòng trạng thái sau khi vẽ lại dạng sóng
+    // tách thành nhiều bài
+    FSpThresh, FSpMinTrack, FSpFmt: Integer;
+    FSpMinSil: Double;
+    FSpPattern: string;
+    FSpInput: string;       // file nguồn khi xuất (bản làm việc hoặc file audio của .cue)
+    FSpDur: Double;
+    FSpPts: TDoubles;       // điểm bắt đầu mỗi bài (phần tử 0 = đầu bài 1)
+    FSpTitles: TStringArray;
+    FSpPerf: TStringArray;
+    FSpAlbum, FSpAlbumPerf: string;
+    FSpFromCue: Boolean;
+    FSpOn: array of Boolean;   // FSpOn[i] (i ≥ 1): có tách tại FSpPts[i]
+    FSpDir, FSpExt: string;
+    FSpOutFiles: TStringList;
+    FSpErr: string;
+    FSpSrcName: string;     // file gốc (để đặt tên thư mục / file kết quả)
+    FSpA, FSpB: TDoubles;   // kế hoạch xuất: đầu / cuối mỗi bài
+    FSpTT, FSpTP: TStringArray;   // tên bài / người trình bày
+    FSpFail: Integer;
+    FSpCue: string;
+    FSplitMenu: TTmkPopup;
+    FSplitBtn: TTmkButton;
     procedure WaveChange(Sender: TObject);
     procedure Bar2Btn(const Cap, AIcon: string; Ev: TNotifyEvent);
     procedure Bar2Resize(Sender: TObject);
@@ -112,6 +148,26 @@ type
     procedure GainClick(Sender: TObject);
     procedure NormClick(Sender: TObject);
     procedure DenoiseClick(Sender: TObject);
+    procedure NormItem(Sender: TObject);
+    procedure LoudWork;
+    procedure LoudDone(Ok: Boolean; const Err: string);
+    function SelArgs(const AF: string; Sel: Boolean; A, B, Dur: Double; const Src, Dst: string): TStringArray;
+    procedure VoiceClick(Sender: TObject);
+    procedure VoiceApply;
+    procedure RnnWork;
+    procedure RnnDone(Ok: Boolean; const Err: string);
+    procedure SplitClick;
+    procedure SplitWork;
+    procedure SplitDetectDone(Ok: Boolean; const Err: string);
+    procedure SplitAskExport;
+    procedure SplitMarks(Sender: TObject);
+    procedure SplitExportWork;
+    procedure SplitExportDone(Ok: Boolean; const Err: string);
+    procedure CueClick(Sender: TObject);
+    procedure SplitBtnClick(Sender: TObject);
+    procedure SplitMenuItem(Sender: TObject);
+    procedure LoadPrefs;
+    procedure SavePrefs;
     procedure SpeedClick(Sender: TObject);
     procedure PitchClick(Sender: TObject);
     procedure ReverseClick(Sender: TObject);
@@ -138,7 +194,7 @@ function AtempoChain(F: Double): string;
 implementation
 
 uses
-  StrUtils, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_recent, tmk_proform;
+  StrUtils, IniFiles, tmk_brand, tmk_i18n, tmk_tools, tmk_sys, tmk_recent, tmk_proform, tmk_vnenc;
 
 const
   WORK_RATE = 44100;
@@ -180,6 +236,296 @@ begin
     F := F / 0.5;
   end;
   Result := Result + 'atempo=' + FNum(F);
+end;
+
+{ ───────── hộp thoại của tAud (tGKIT mục 7: đầu S(60) · nội dung cuộn · chân cố định, nút chính bên phải, Esc đóng) ───────── }
+
+type
+  TAudDlg = class(TForm)
+  private
+    procedure KeyDn(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FootResize(Sender: TObject);
+    procedure OkClick(Sender: TObject);
+    procedure AltClick(Sender: TObject);
+  public
+    Hd: TTmkHeader;
+    Body: TScrollBox;
+    Foot: TPanel;
+    OkBtn, AltBtn: TTmkButton;
+    Y, CW: Integer;         // vị trí dòng kế tiếp, bề rộng nội dung
+    constructor CreateDlg(AOwner: TComponent; const ASub, AOk: string; W: Integer);
+    function AddText(const T: string; Muted: Boolean = False): TLabel;
+    { dòng "nhãn · ô": trả về X của ô }
+    function RowLabel(const Cap: string): Integer;
+    procedure AddAlt(const Cap, AIcon: string);
+    procedure SetOk(const Cap: string);
+    procedure Finish;
+  end;
+
+  { bước 2 của Tách bài: danh sách bài (bỏ tích = gộp với bài trước), định dạng, thư mục, mẫu tên }
+  TSplitDlg = class(TAudDlg)
+  private
+    procedure ChkChange(Sender: TObject);
+    procedure DirClick(Sender: TObject);
+  public
+    Pts: TDoubles;
+    Dur: Double;
+    Titles: TStringArray;
+    Chk: array of TCheckBox;
+    Lbl1: TLabel;
+    LblSum: TLabel;
+    CbFmt: TTmkCombo;
+    EdDir, EdPat: TEdit;
+    OnToggle: TNotifyEvent;
+    function IsOn(I: Integer): Boolean;
+    function Count: Integer;
+    function RowCap(I: Integer): string;
+    procedure Refresh;
+  end;
+
+const
+  SPLIT_EXT: array[0..5] of string = ('.mp3', '.m4a', '.flac', '.wav', '.ogg', '.opus');   {noi18n}
+  SPLIT_FMT: array[0..5] of string = ('MP3', 'M4A (AAC)', 'FLAC', 'WAV', 'OGG', 'OPUS');   {noi18n}
+
+{ chiều cao chữ T xuống dòng trong bề rộng W (đo bằng Canvas – nhãn chưa hiện thì AutoSize chưa tính được) }
+function WrapH(F: TFont; const T: string; W: Integer): Integer;
+var
+  b: TBitmap;
+  words: TStringArray;
+  ln, cand: string;
+  i, lines: Integer;
+begin
+  b := TBitmap.Create;
+  try
+    b.Canvas.Font.Assign(F);
+    words := T.Split([' ']);
+    lines := 1;
+    ln := '';
+    for i := 0 to High(words) do
+    begin
+      if ln = '' then cand := words[i] else cand := ln + ' ' + words[i];
+      if (ln <> '') and (b.Canvas.TextWidth(cand) > W) then
+      begin
+        Inc(lines);
+        ln := words[i];
+      end
+      else
+        ln := cand;
+    end;
+    Result := lines * b.Canvas.TextHeight('Ág') + S(2);
+  finally
+    b.Free;
+  end;
+end;
+
+constructor TAudDlg.CreateDlg(AOwner: TComponent; const ASub, AOk: string; W: Integer);
+var
+  ln: TPanel;
+begin
+  inherited CreateNew(AOwner, 1);
+  Caption := ASub;
+  BorderStyle := bsSizeable;
+  BorderIcons := [biSystemMenu];
+  Position := poOwnerFormCenter;
+  Font.Name := UIFontBody;
+  Font.Size := FS(9);
+  Color := clWhite;
+  ClientWidth := Min(W, Screen.WorkAreaWidth - S(40));
+  CW := ClientWidth - 2 * S(24) - S(16);
+  Hd := TTmkHeader.Create(Self);
+  Hd.Parent := Self;
+  Hd.Align := alTop;
+  Hd.Height := S(60);
+  Hd.SubTitle := ASub;
+  Foot := TPanel.Create(Self);
+  Foot.Parent := Self;
+  Foot.Align := alBottom;
+  Foot.SetBounds(0, 0, ClientWidth, S(60));
+  Foot.BevelOuter := bvNone;
+  Foot.Color := ClrSoft;
+  Foot.ParentColor := False;
+  ln := TPanel.Create(Self);
+  ln.Parent := Foot;
+  ln.Align := alTop;
+  ln.Height := 1;
+  ln.BevelOuter := bvNone;
+  ln.Color := ClrLine;
+  ln.ParentColor := False;
+  OkBtn := TTmkButton.Create(Self);
+  OkBtn.Parent := Foot;
+  OkBtn.Kind := bkPrimary;
+  OkBtn.Upper := True;
+  OkBtn.Height := S(36);
+  OkBtn.OnClick := @OkClick;
+  SetOk(AOk);
+  Foot.OnResize := @FootResize;
+  Body := TScrollBox.Create(Self);
+  Body.Parent := Self;
+  Body.Align := alClient;
+  Body.BorderStyle := bsNone;
+  Body.Color := clWhite;
+  Body.HorzScrollBar.Visible := False;
+  Body.VertScrollBar.Tracking := True;
+  Body.VertScrollBar.Increment := S(24);
+  Y := S(16);
+  KeyPreview := True;
+  OnKeyDown := @KeyDn;   // Esc = đóng
+end;
+
+procedure TAudDlg.KeyDn(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if (Key = VK_ESCAPE) and (Shift = []) then
+  begin
+    Key := 0;
+    ModalResult := mrCancel;
+  end;
+end;
+
+procedure TAudDlg.FootResize(Sender: TObject);
+begin
+  OkBtn.Left := Foot.ClientWidth - OkBtn.Width - S(24);
+end;
+
+procedure TAudDlg.OkClick(Sender: TObject);
+begin
+  ModalResult := mrOk;
+end;
+
+procedure TAudDlg.AltClick(Sender: TObject);
+begin
+  ModalResult := mrRetry;
+end;
+
+procedure TAudDlg.SetOk(const Cap: string);
+begin
+  OkBtn.Caption := Cap;
+  OkBtn.FitWidth;
+  OkBtn.Width := Max(OkBtn.Width, S(110));
+  OkBtn.SetBounds(Foot.ClientWidth - OkBtn.Width - S(24), S(12), OkBtn.Width, S(36));
+end;
+
+procedure TAudDlg.AddAlt(const Cap, AIcon: string);
+begin
+  AltBtn := TTmkButton.Create(Self);
+  AltBtn.Parent := Foot;
+  AltBtn.Caption := Cap;
+  AltBtn.Icon := AIcon;
+  AltBtn.Height := S(36);
+  AltBtn.FitWidth;
+  AltBtn.SetBounds(S(24), S(12), AltBtn.Width, S(36));
+  AltBtn.OnClick := @AltClick;
+end;
+
+function TAudDlg.AddText(const T: string; Muted: Boolean): TLabel;
+begin
+  Result := TLabel.Create(Self);
+  Result.Parent := Body;
+  Result.AutoSize := False;
+  Result.WordWrap := True;
+  Result.Caption := T;
+  if Muted then
+    Result.Font.Color := ClrMuted
+  else
+    Result.Font.Color := ClrText;
+  Result.SetBounds(S(24), Y, CW, WrapH(Result.Font, T, CW));
+  Y := Y + Result.Height + S(10);
+end;
+
+function TAudDlg.RowLabel(const Cap: string): Integer;
+var
+  l: TLabel;
+begin
+  l := TLabel.Create(Self);
+  l.Parent := Body;
+  l.AutoSize := False;
+  l.Caption := Cap;
+  l.Font.Color := ClrText;
+  l.Layout := tlCenter;
+  l.SetBounds(S(24), Y, S(200), S(28));
+  Result := S(24) + S(208);
+end;
+
+procedure TAudDlg.Finish;
+begin
+  ClientHeight := Min(S(60) + Y + S(8) + S(60), Screen.WorkAreaHeight * 85 div 100 - S(40));
+end;
+
+{ TSplitDlg }
+
+function TSplitDlg.IsOn(I: Integer): Boolean;
+begin
+  Result := (I = 0) or ((I <= High(Chk)) and (Chk[I] <> nil) and Chk[I].Checked);
+end;
+
+function TSplitDlg.Count: Integer;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(Pts) do
+    if IsOn(i) then
+      Inc(Result);
+end;
+
+{ "Bài 02 · từ 3:25.4 · dài 4:10.2 · Tên" – dài tính tới điểm tách kế tiếp đang bật }
+function TSplitDlg.RowCap(I: Integer): string;
+var
+  j, n: Integer;
+  e: Double;
+begin
+  n := 0;
+  for j := 0 to I do
+    if IsOn(j) then
+      Inc(n);
+  e := Dur;
+  for j := I + 1 to High(Pts) do
+    if IsOn(j) then
+    begin
+      e := Pts[j];
+      Break;
+    end;
+  if IsOn(I) then
+    Result := Format(_('Bài %.2d · từ %s · dài %s'), [n, TimeStr(Pts[I]), TimeStr(e - Pts[I])])
+  else
+    Result := Format(_('(gộp vào bài %.2d) · từ %s'), [n, TimeStr(Pts[I])]);
+  if (I <= High(Titles)) and (Titles[I] <> '') then
+    Result := Result + ' · ' + Titles[I];
+end;
+
+procedure TSplitDlg.Refresh;
+var
+  i: Integer;
+begin
+  Lbl1.Caption := RowCap(0);
+  for i := 1 to High(Chk) do
+    Chk[i].Caption := RowCap(i);
+  SetOk(Format(_('Xuất %d bài'), [Count]));
+  FootResize(nil);
+end;
+
+procedure TSplitDlg.ChkChange(Sender: TObject);
+begin
+  Refresh;
+  if Assigned(OnToggle) then
+    OnToggle(Self);
+end;
+
+procedure TSplitDlg.DirClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  d := TSelectDirectoryDialog.Create(nil);
+  try
+    d.Title := _('Chọn thư mục lưu các bài');
+    if DirectoryExists(EdDir.Text) then
+      d.InitialDir := EdDir.Text
+    else
+      d.InitialDir := ExtractFileDir(ExcludeTrailingPathDelimiter(EdDir.Text));
+    if d.Execute then
+      EdDir.Text := d.FileName;
+  finally
+    d.Free;
+  end;
 end;
 
 { TWaveView }
@@ -240,6 +586,12 @@ end;
 procedure TWaveView.SetPlayPos(T: Double);
 begin
   FPlayPos := T;
+  Invalidate;
+end;
+
+procedure TWaveView.SetMarkers(const M: TDoubles);
+begin
+  FMarks := Copy(M);
   Invalidate;
 end;
 
@@ -332,6 +684,31 @@ begin
   end;
   c.Pen.Color := ClrLine;
   c.Line(0, mid, Width, mid);
+  // điểm tách bài: vạch dọc + số bài bắt đầu tại đó (bài 1 bắt đầu ở đầu file)
+  if Length(FMarks) > 0 then
+  begin
+    c.Font.Size := FS(7);
+    c.Font.Style := [fsBold];
+    for i := 0 to High(FMarks) do
+    begin
+      x := XOf(FMarks[i]);
+      if (x < -S(30)) or (x > Width + S(2)) then
+        Continue;
+      c.Pen.Color := ClrWarn;
+      c.Pen.Width := Max(1, S(2) div 2 + 1);
+      c.Line(x, WaveTop, x, Height);
+      c.Pen.Width := 1;
+      lbl := IntToStr(i + 2);
+      c.Brush.Color := ClrWarn;
+      c.Brush.Style := bsSolid;
+      c.FillRect(Types.Rect(x, WaveTop, x + c.TextWidth(lbl) + S(8), WaveTop + c.TextHeight(lbl) + S(2)));
+      c.Font.Color := clWhite;
+      c.Brush.Style := bsClear;
+      c.TextOut(x + S(4), WaveTop + S(1), lbl);
+      c.Brush.Style := bsSolid;
+    end;
+    c.Font.Style := [];
+  end;
   // con trỏ
   c.Pen.Color := ClrInk;
   x := XOf(FCurT);
@@ -410,6 +787,8 @@ begin
   FUndo := TStringList.Create;
   FRedo := TStringList.Create;
   FBatch := TStringList.Create;
+  FSpOutFiles := TStringList.Create;
+  LoadPrefs;
 
   AddBtn(_('Mở'), 'folder-open', bkPrimary, @OpenClick);
   AddBtn(_('Phát / dừng (Space)'), 'play', bkLight, @PlayClick, True);
@@ -424,6 +803,7 @@ begin
   AddBtn(_('Âm lượng…'), 'sliders-horizontal', bkLight, @GainClick);
   AddGap;
   AddBtn(_('Lưu thành…'), 'save', bkOk, @SaveClick);
+  FSplitBtn := AddBtn(_('Tách bài…'), 'split', bkLight, @SplitBtnClick);
   AddBtn(_('Hàng loạt…'), 'layers', bkLight, @BatchClick);
 
   // hàng lệnh thứ hai: áp cho cả file
@@ -435,7 +815,9 @@ begin
   FBar2.Color := ClrBg;
   FBar2.OnResize := @Bar2Resize;
   Bar2Btn(_('Chuẩn hóa âm lượng'), 'wand-sparkles', @NormClick);
+  FNormBtn := TTmkButton(FBar2.Controls[FBar2.ControlCount - 1]);
   Bar2Btn(_('Giảm ồn'), 'eraser', @DenoiseClick);
+  Bar2Btn(_('Làm sạch giọng nói (AI)'), 'audio-waveform', @VoiceClick);
   Bar2Btn(_('Tốc độ…'), 'zap', @SpeedClick);
   Bar2Btn(_('Đổi tông…'), 'arrow-up-down', @PitchClick);
   Bar2Btn(_('Đảo ngược'), 'refresh-cw', @ReverseClick);
@@ -470,6 +852,7 @@ begin
   FUndo.Free;
   FRedo.Free;
   FBatch.Free;
+  FSpOutFiles.Free;
   inherited Destroy;
 end;
 
@@ -624,12 +1007,19 @@ procedure TAudView.PeaksDone(Ok: Boolean; const Err: string);
 begin
   if not Ok then
   begin
+    FAfterMsg := '';
     Fail(_('Không đọc được dạng sóng: ') + Err);
     Wave.SetData(nil, FDurTmp);   // bản làm việc đã đổi: bỏ dạng sóng cũ, giữ đúng thời lượng để chọn đoạn không lệch
     Exit;
   end;
   Wave.SetData(FPeaksTmp, FDurTmp);
+  Wave.SetMarkers(nil);   // bản làm việc đổi → điểm tách cũ không còn đúng
   ShowInfo;
+  if FAfterMsg <> '' then
+  begin
+    SetStatus(FAfterMsg);
+    FAfterMsg := '';
+  end;
 end;
 
 procedure TAudView.ApplyArgs(const Args: array of string; const Msg: string);
@@ -705,12 +1095,6 @@ end;
 
 { áp bộ lọc AF cho đoạn chọn (cắt 3 phần → lọc phần giữa → nối lại); không chọn thì cả file }
 procedure TAudView.ApplySel(const AF, Msg: string);
-const
-  FMT = 'aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo';   {noi18n}
-var
-  g, cat: string;
-  n: Integer;
-  a, b: Double;
 begin
   if not Wave.HasSel then
   begin
@@ -719,30 +1103,41 @@ begin
   end;
   if Busy then
     Exit;
-  a := Wave.SelA;
-  b := Wave.SelB;
+  FNext := TempName('.wav');
+  ApplyArgs(SelArgs(AF, True, Wave.SelA, Wave.SelB, Wave.Duration, FWork, FNext), Msg + ' · ' + _('đoạn chọn'));
+end;
+
+{ tham số ffmpeg áp AF lên Src → Dst (WAV làm việc): Sel = chỉ đoạn A..B (cắt 3 phần → lọc phần giữa → nối lại).
+  Không đụng control – gọi được từ luồng nền. }
+function TAudView.SelArgs(const AF: string; Sel: Boolean; A, B, Dur: Double; const Src, Dst: string): TStringArray;
+const
+  FMT = 'aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo';   {noi18n}
+var
+  g, cat: string;
+  n: Integer;
+begin
+  if not Sel then
+    Exit(['-i', Src, '-af', AF, '-ar', IntToStr(WORK_RATE), '-c:a', 'pcm_s16le', Dst]);
   g := '';
   cat := '';
   n := 0;
-  if a > 0.005 then
+  if A > 0.005 then
   begin
-    g := g + Format('[0:a]atrim=end=%s,asetpts=PTS-STARTPTS,%s[p0];', [FNum(a), FMT]);
+    g := g + Format('[0:a]atrim=end=%s,asetpts=PTS-STARTPTS,%s[p0];', [FNum(A), FMT]);
     cat := cat + '[p0]';
     Inc(n);
   end;
-  g := g + Format('[0:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,%s[p1];', [FNum(a), FNum(b), AF, FMT]);
+  g := g + Format('[0:a]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,%s[p1];', [FNum(A), FNum(B), AF, FMT]);
   cat := cat + '[p1]';
   Inc(n);
-  if b < Wave.Duration - 0.005 then
+  if B < Dur - 0.005 then
   begin
-    g := g + Format('[0:a]atrim=start=%s,asetpts=PTS-STARTPTS,%s[p2];', [FNum(b), FMT]);
+    g := g + Format('[0:a]atrim=start=%s,asetpts=PTS-STARTPTS,%s[p2];', [FNum(B), FMT]);
     cat := cat + '[p2]';
     Inc(n);
   end;
   g := g + cat + Format('concat=n=%d:v=0:a=1[out]', [n]);
-  FNext := TempName('.wav');
-  ApplyArgs(['-i', FWork, '-filter_complex', g, '-map', '[out]', '-ar', IntToStr(WORK_RATE), '-c:a', 'pcm_s16le', FNext],
-    Msg + ' · ' + _('đoạn chọn'));
+  Result := ['-i', Src, '-filter_complex', g, '-map', '[out]', '-ar', IntToStr(WORK_RATE), '-c:a', 'pcm_s16le', Dst];
 end;
 
 { ───────── menu Hiệu ứng khác ───────── }
@@ -926,10 +1321,230 @@ begin
     Apply(Format('volume=%sdB', [FNum(db)]), _('Đổi âm lượng'));
 end;
 
-procedure TAudView.NormClick(Sender: TObject);
+{ ───────── chuẩn hóa âm lượng theo nền tảng (EBU R128, đo 2 lần) ───────── }
+
+function DecSep: Char;
 begin
-  if NeedFile then
-    Apply('loudnorm=I=-16:TP=-1.5:LRA=11', _('Đang chuẩn hóa âm lượng (-16 LUFS)'));
+  if IsVi then Result := ',' else Result := '.';
+end;
+
+{ tên mức chuẩn để hiện: "YouTube · −14,0 LUFS" }
+function LoudPresetName(I: Integer): string;
+var
+  v: string;
+begin
+  if I = 4 then
+    Result := _('Phát thanh / truyền hình (EBU R128)')
+  else
+    Result := LOUD_PRESETS[I].Name;
+  v := LufsStr(LOUD_PRESETS[I].I, DecSep);
+  if Copy(v, Length(v) - 1, 2) = DecSep + '0' then
+    SetLength(v, Length(v) - 2);   // −14,0 → −14
+  Result := Result + ' · ' + v + ' LUFS';
+end;
+
+function AudIni: TIniFile;
+begin
+  ForceDirectories(DataDir);
+  Result := TIniFile.Create(DataDir + 'aud.ini');   {noi18n}
+end;
+
+procedure TAudView.LoadPrefs;
+var
+  ini: TIniFile;
+begin
+  FLoudIdx := 0;
+  FSpThresh := -40;
+  FSpMinSil := 2;
+  FSpMinTrack := 30;
+  FSpFmt := 0;
+  FSpPattern := '{nn} - {name}';   {noi18n}
+  FBatchNorm := -1;
+  try
+    ini := AudIni;
+    try
+      FLoudIdx := EnsureRange(ini.ReadInteger('loudnorm', 'preset', 0), 0, LOUD_PRESET_COUNT - 1);
+      FSpThresh := EnsureRange(ini.ReadInteger('split', 'threshold', -40), -60, -30);
+      FSpMinSil := EnsureRange(StrToFloatDef(ini.ReadString('split', 'min_silence', '2'), 2, DotFmt), 0.5, 5);
+      FSpMinTrack := EnsureRange(ini.ReadInteger('split', 'min_track', 30), 5, 900);
+      FSpFmt := EnsureRange(ini.ReadInteger('split', 'format', 0), 0, 5);
+      FSpPattern := ini.ReadString('split', 'pattern', FSpPattern);
+      FBatchNorm := EnsureRange(ini.ReadInteger('batch', 'loudnorm', -1), -1, LOUD_PRESET_COUNT - 1);
+    finally
+      ini.Free;
+    end;
+  except
+    // không đọc được cấu hình → giữ mặc định
+  end;
+end;
+
+procedure TAudView.SavePrefs;
+var
+  ini: TIniFile;
+begin
+  try
+    ini := AudIni;
+    try
+      ini.WriteInteger('loudnorm', 'preset', FLoudIdx);
+      ini.WriteInteger('split', 'threshold', FSpThresh);
+      ini.WriteString('split', 'min_silence', FNum(FSpMinSil));
+      ini.WriteInteger('split', 'min_track', FSpMinTrack);
+      ini.WriteInteger('split', 'format', FSpFmt);
+      ini.WriteString('split', 'pattern', FSpPattern);
+      ini.WriteInteger('batch', 'loudnorm', FBatchNorm);
+    finally
+      ini.Free;
+    end;
+  except
+    // thư mục dữ liệu chỉ đọc – bỏ qua
+  end;
+end;
+
+procedure TAudView.NormClick(Sender: TObject);
+var
+  i: Integer;
+  mi: TMenuItem;
+  p: TPoint;
+begin
+  if not NeedFile then
+    Exit;
+  if FNormMenu = nil then
+  begin
+    FNormMenu := TTmkPopup.Create(Self);
+    for i := 0 to LOUD_PRESET_COUNT - 1 do
+    begin
+      mi := TMenuItem.Create(FNormMenu);
+      mi.Caption := LoudPresetName(i);
+      mi.Tag := i;
+      mi.OnClick := @NormItem;
+      FNormMenu.Items.Add(mi);
+    end;
+  end;
+  for i := 0 to FNormMenu.Items.Count - 1 do
+    FNormMenu.Items[i].Checked := i = FLoudIdx;
+  p := FNormBtn.ClientToScreen(Point(0, FNormBtn.Height + S(2)));
+  FNormMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TAudView.NormItem(Sender: TObject);
+begin
+  if Busy or not NeedFile then
+    Exit;
+  FLoudIdx := EnsureRange(TMenuItem(Sender).Tag, 0, LOUD_PRESET_COUNT - 1);
+  SavePrefs;
+  StopPlay;
+  FLnSel := Wave.HasSel;
+  FLnA := Wave.SelA;
+  FLnB := Wave.SelB;
+  FLnDur := Wave.Duration;
+  FNext := TempName('.wav');
+  RunWork(@LoudWork, Format(_('Đang chuẩn hóa âm lượng (%s) – đo rồi áp'), [LoudPresetName(FLoudIdx)]) + ' · ' +
+    IfThen(FLnSel, _('đoạn chọn'), _('cả file')), @LoudDone);
+end;
+
+{ -y -hide_banner -nostdin -nostats + A (chạy ffmpeg bằng RunCapture, đọc được stderr) }
+function WithHead(const A: TStringArray): TStringArray;
+var
+  i: Integer;
+begin
+  Result := nil;
+  SetLength(Result, Length(A) + 4);
+  Result[0] := '-y';
+  Result[1] := '-hide_banner';
+  Result[2] := '-nostdin';
+  Result[3] := '-nostats';
+  for i := 0 to High(A) do
+    Result[i + 4] := A[i];
+end;
+
+{ luồng nền: lần 1 đo (print_format=json), lần 2 áp với số đo → chuẩn hóa tuyến tính, không méo }
+procedure TAudView.LoudWork;
+var
+  o: string;
+  pre: TLoudPreset;
+  a: TStringArray;
+  rc: Integer;
+begin
+  pre := LOUD_PRESETS[FLoudIdx];
+  if FLnSel then
+    rc := RunCapture(FFmpegExe, ['-hide_banner', '-nostdin', '-nostats', '-ss', FNum(FLnA), '-t', FNum(FLnB - FLnA),
+      '-i', FWork, '-af', LoudMeasureAF(pre), '-f', 'null', '-'], o, 0)
+  else
+    rc := RunCapture(FFmpegExe, ['-hide_banner', '-nostdin', '-nostats', '-i', FWork, '-af', LoudMeasureAF(pre),
+      '-f', 'null', '-'], o, 0);
+  if CaptureCancelled then
+    raise Exception.Create(_('đã dừng'));
+  if rc <> 0 then
+    raise Exception.Create(TailLines(o, 4));
+  if not ParseLoudJson(o, FLnIn) then
+    raise Exception.Create(_('Không đo được độ to – đoạn im lặng hoặc quá ngắn (cần ít nhất 0,5 giây có tiếng).'));
+  a := SelArgs(LoudApplyAF(pre, FLnIn, WORK_RATE), FLnSel, FLnA, FLnB, FLnDur, FWork, FNext);
+  rc := RunCapture(FFmpegExe, WithHead(a), o, 0);
+  if CaptureCancelled then
+    raise Exception.Create(_('đã dừng'));
+  if (rc <> 0) or (FileSizeOf(FNext) <= 44) then
+    raise Exception.Create(TailLines(o, 4));
+  if not ParseLoudJson(o, FLnOut) then
+    FLnOut.OutI := 99;   // không đọc được số sau – vẫn nhận kết quả
+end;
+
+procedure TAudView.LoudDone(Ok: Boolean; const Err: string);
+var
+  t: string;
+begin
+  if not Ok then
+  begin
+    DeleteFile(FNext);
+    Fail(_('Không chuẩn hóa được: ') + Err);
+    Exit;
+  end;
+  t := Format(_('%s · Trước: %s LUFS · đỉnh %s dBTP → Sau: %s LUFS'),
+    [LoudPresetName(FLoudIdx), LufsStr(FLnIn.InI, DecSep), LufsStr(FLnIn.InTP, DecSep),
+     IfThen(FLnOut.OutI < 0, LufsStr(FLnOut.OutI, DecSep), '?')]);
+  if FLnOut.OutTP < 99 then
+    t := t + Format(_(' · đỉnh %s dBTP'), [LufsStr(FLnOut.OutTP, DecSep)]);
+  if (FLnOut.OutI < 0) and not FLnOut.Linear then
+    t := t + ' · ' + _('đã nén đỉnh để không vượt mức');
+  ApplyDone(True, '');
+  FAfterMsg := t;
+end;
+
+{ ───────── làm sạch giọng nói (RNNoise – arnndn) ───────── }
+
+procedure TAudView.VoiceClick(Sender: TObject);
+begin
+  if not NeedFile or Busy then
+    Exit;
+  if RnnoiseModelReady then
+    VoiceApply
+  else
+    RunWork(@RnnWork, _('Đang tải mô hình làm sạch giọng nói (0,3 MB)…'), @RnnDone);
+end;
+
+procedure TAudView.RnnWork;
+var
+  e: string;
+begin
+  if not DownloadRnnoiseModel(nil, e) then
+    raise Exception.Create(e);
+end;
+
+procedure TAudView.RnnDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+  begin
+    Fail(Err);
+    Exit;
+  end;
+  VoiceApply;
+end;
+
+procedure TAudView.VoiceApply;
+begin
+  if FWork = '' then
+    Exit;
+  // RNNoise (mạng nơ-ron hồi quy, mô hình gốc của Xiph) – bỏ tiếng ồn nền, quạt, máy lạnh… giữ giọng nói
+  ApplySel('arnndn=m=' + FilterPath(RnnoiseModelPath), _('Làm sạch giọng nói (AI)'));
 end;
 
 procedure TAudView.DenoiseClick(Sender: TObject);
@@ -1087,6 +1702,9 @@ end;
 procedure TAudView.BatchClick(Sender: TObject);
 var
   dlg: TSelectDirectoryDialog;
+  dlg2: TAudDlg;
+  cbF, cbN: TTmkCombo;
+  x, i: Integer;
   d, fmt: string;
   sr: TSearchRec;
   m: TMode;
@@ -1107,16 +1725,37 @@ begin
   finally
     dlg.Free;
   end;
-  fmt := 'mp3';
-  if not AskText(_('Chuyển định dạng hàng loạt'), _('Định dạng kết quả (mp3, m4a, flac, wav, ogg, opus):'), fmt) then
-    Exit;
-  fmt := LowerCase(Trim(fmt));
-  if Pos(' ' + fmt + ' ', ' mp3 m4a flac wav ogg opus ') = 0 then
-  begin
-    Fail(_('Định dạng chưa hỗ trợ: ') + fmt);
-    Exit;
+  dlg2 := TAudDlg.CreateDlg(Self, _('Chuyển định dạng hàng loạt'), _('Bắt đầu'), S(560));
+  try
+    dlg2.AddText(Format(_('Chuyển mọi file audio trong %s sang định dạng mới (kết quả ở thư mục con tMediaKit).'), [d]));
+    x := dlg2.RowLabel(_('Định dạng'));
+    cbF := TTmkCombo.Create(dlg2);
+    cbF.Parent := dlg2.Body;
+    for i := 0 to High(SPLIT_FMT) do
+      cbF.Items.Add(SPLIT_FMT[i]);
+    cbF.ItemIndex := FSpFmt;
+    cbF.SetBounds(x, dlg2.Y, S(170), S(28));
+    dlg2.Y := dlg2.Y + S(38);
+    x := dlg2.RowLabel(_('Chuẩn hóa âm lượng'));
+    cbN := TTmkCombo.Create(dlg2);
+    cbN.Parent := dlg2.Body;
+    cbN.Items.Add(_('Không chuẩn hóa'));
+    for i := 0 to LOUD_PRESET_COUNT - 1 do
+      cbN.Items.Add(LoudPresetName(i));
+    cbN.ItemIndex := EnsureRange(FBatchNorm + 1, 0, LOUD_PRESET_COUNT);
+    cbN.SetBounds(x, dlg2.Y, S(24) + dlg2.CW - x, S(28));
+    dlg2.Y := dlg2.Y + S(44);
+    dlg2.AddText(_('Chuẩn hóa đo độ to từng file rồi chỉnh về đúng mức của nền tảng (EBU R128, đỉnh −1 dBTP) – chậm gấp đôi.'), True);
+    dlg2.Finish;
+    if dlg2.ShowModal <> mrOk then
+      Exit;
+    fmt := Copy(SPLIT_EXT[EnsureRange(cbF.ItemIndex, 0, High(SPLIT_EXT))], 2, 9);
+    FBatchNorm := cbN.ItemIndex - 1;
+    FSpFmt := EnsureRange(cbF.ItemIndex, 0, High(SPLIT_EXT));
+  finally
+    dlg2.Free;
   end;
-  FBatchNorm := MessageDlg(AppName, _('Chuẩn hóa âm lượng (-16 LUFS) cho mọi file?'), mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+  SavePrefs;
   FBatch.Clear;
   if FindFirst(d + '*', faAnyFile, sr) = 0 then
   try
@@ -1139,12 +1778,26 @@ begin
   RunWork(@BatchWork, Format(_('Đang chuyển %d file → %s'), [FBatch.Count, FBatchOut]), @BatchDone);
 end;
 
+{ tần số lấy mẫu của luồng tiếng đầu tiên (loudnorm xuất 192 kHz – trả về đúng tần số gốc); lỗi → 44100 }
+function SampleRateOf(const FN: string): Integer;
+var
+  o: string;
+begin
+  Result := 44100;
+  if RunCapture(FFprobeExe, ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=sample_rate',
+    '-of', 'csv=p=0', FN], o, 30000) = 0 then
+    Result := StrToIntDef(Trim(o), 44100);
+  if (Result < 8000) or (Result > 192000) then
+    Result := 44100;
+end;
+
 procedure TAudView.BatchWork;
 var
   i, j, n: Integer;
   args: array of string;
   enc: TStringArray;
-  err: string;
+  err, o: string;
+  st: TLoudStats;
 begin
   ForceDirectories(FBatchOut);
   enc := AudEncArgs(FBatchExt);
@@ -1154,12 +1807,19 @@ begin
       Break;   // đã bấm Dừng
     args := ['-i', FBatch[i], '-vn'];
     n := 3;
-    if FBatchNorm then
+    if FBatchNorm >= 0 then
     begin
-      SetLength(args, n + 2);
-      args[n] := '-af';
-      args[n + 1] := 'loudnorm=I=-16:TP=-1.5:LRA=11';
-      n := n + 2;
+      // lần 1: đo; im lặng / không đo được → giữ nguyên âm lượng file đó
+      if (RunCapture(FFmpegExe, ['-hide_banner', '-nostdin', '-nostats', '-i', FBatch[i], '-vn', '-af',
+        LoudMeasureAF(LOUD_PRESETS[FBatchNorm]), '-f', 'null', '-'], o, 0) = 0) and ParseLoudJson(o, st) then
+      begin
+        SetLength(args, n + 2);
+        args[n] := '-af';
+        args[n + 1] := LoudApplyAF(LOUD_PRESETS[FBatchNorm], st, SampleRateOf(FBatch[i]));
+        n := n + 2;
+      end;
+      if CaptureCancelled then
+        Break;
     end;
     SetLength(args, n + Length(enc) + 1);
     for j := 0 to High(enc) do
@@ -1168,7 +1828,14 @@ begin
     if FFRun(args, err) then
       Inc(FBatchDone)
     else
+    begin
+      if CaptureCancelled then
+      begin
+        DeleteFile(args[High(args)]);   // bị Dừng giữa file → không để file cụt
+        Break;
+      end;
       Inc(FBatchFail);
+    end;
   end;
 end;
 
@@ -1178,6 +1845,548 @@ begin
     Fail(Err)
   else
     Info(Format(_('Xong: %d file, lỗi %d. Kết quả ở %s'), [FBatchDone, FBatchFail, FBatchOut]));
+end;
+
+{ ───────── tách thành nhiều bài (khoảng lặng / file .cue) ───────── }
+
+procedure TAudView.SplitBtnClick(Sender: TObject);
+var
+  mi: TMenuItem;
+  p: TPoint;
+begin
+  if FSplitMenu = nil then
+  begin
+    FSplitMenu := TTmkPopup.Create(Self);
+    mi := TMenuItem.Create(FSplitMenu);
+    mi.Caption := _('Tách theo khoảng lặng…');
+    mi.Tag := 0;
+    mi.OnClick := @SplitMenuItem;
+    FSplitMenu.Items.Add(mi);
+    mi := TMenuItem.Create(FSplitMenu);
+    mi.Caption := _('Tách theo file .cue…');
+    mi.Tag := 1;
+    mi.OnClick := @SplitMenuItem;
+    FSplitMenu.Items.Add(mi);
+    FSplitMenu.SetIcons(['split', 'file-text']);
+  end;
+  p := FSplitBtn.ClientToScreen(Point(0, FSplitBtn.Height + S(2)));
+  FSplitMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TAudView.SplitMenuItem(Sender: TObject);
+begin
+  if TMenuItem(Sender).Tag = 0 then
+    SplitClick
+  else
+    CueClick(nil);
+end;
+
+procedure TAudView.SplitClick;
+var
+  dlg: TAudDlg;
+  spTh, spTr: TTmkSpin;
+  edSil: TEdit;
+  x: Integer;
+  fs: TFormatSettings;
+begin
+  if not NeedFile or Busy then
+    Exit;
+  dlg := TAudDlg.CreateDlg(Self, _('Tách thành nhiều bài'), _('Tìm điểm tách'), S(560));
+  try
+    dlg.AddText(_('Tìm các khoảng lặng giữa các bài để tách một bản ghi dài (buổi diễn, băng cassette, đĩa than…) thành từng bài. Điểm tách hiện trên dạng sóng để bạn xem và bỏ bớt trước khi xuất.'));
+    x := dlg.RowLabel(_('Ngưỡng im lặng (dB)'));
+    spTh := TTmkSpin.Create(dlg);
+    spTh.Parent := dlg.Body;
+    spTh.MinValue := -60;
+    spTh.MaxValue := -30;
+    spTh.Value := FSpThresh;
+    spTh.SetBounds(x, dlg.Y, S(120), S(28));
+    dlg.Y := dlg.Y + S(38);
+    x := dlg.RowLabel(_('Khoảng lặng tối thiểu (giây)'));
+    edSil := TEdit.Create(dlg);
+    edSil.Parent := dlg.Body;
+    fs := DotFmt;
+    fs.DecimalSeparator := DecSep;
+    edSil.Text := FormatFloat('0.0', FSpMinSil, fs);
+    edSil.SetBounds(x, dlg.Y, S(120), S(28));
+    dlg.Y := dlg.Y + S(38);
+    x := dlg.RowLabel(_('Bài ngắn nhất (giây)'));
+    spTr := TTmkSpin.Create(dlg);
+    spTr.Parent := dlg.Body;
+    spTr.MinValue := 5;
+    spTr.MaxValue := 900;
+    spTr.Increment := 5;
+    spTr.Value := FSpMinTrack;
+    spTr.SetBounds(x, dlg.Y, S(120), S(28));
+    dlg.Y := dlg.Y + S(44);
+    dlg.AddText(_('Ngưỡng −60 … −30 dB (mặc định −40): bản thu có tiếng ồn nền thì tăng lên (VD −35). Khoảng lặng 0,5 … 5 giây (mặc định 2). Bài ngắn hơn mức "bài ngắn nhất" được gộp vào bài sau.'), True);
+    dlg.Finish;
+    if dlg.ShowModal <> mrOk then
+      Exit;
+    FSpThresh := spTh.Value;
+    FSpMinSil := EnsureRange(StrToFloatDef(StringReplace(Trim(edSil.Text), ',', '.', []), FSpMinSil, DotFmt), 0.5, 5);
+    FSpMinTrack := spTr.Value;
+  finally
+    dlg.Free;
+  end;
+  SavePrefs;
+  StopPlay;
+  FSpFromCue := False;
+  FSpInput := FWork;
+  FSpSrcName := FSrc;
+  FSpDur := Wave.Duration;
+  FSpTitles := nil;
+  FSpPerf := nil;
+  FSpAlbum := '';
+  FSpAlbumPerf := '';
+  RunWork(@SplitWork, _('Đang tìm khoảng lặng'), @SplitDetectDone);
+end;
+
+{ luồng nền: silencedetect trên bản làm việc → điểm tách }
+procedure TAudView.SplitWork;
+var
+  o: string;
+  rc, i: Integer;
+  pts: TDoubles;
+begin
+  rc := RunCapture(FFmpegExe, ['-hide_banner', '-nostdin', '-nostats', '-i', FSpInput, '-af',
+    Format('silencedetect=noise=%ddB:d=%s', [FSpThresh, FNum(FSpMinSil)]), '-f', 'null', '-'], o, 0);   {noi18n}
+  if CaptureCancelled then
+    raise Exception.Create(_('đã dừng'));
+  if rc <> 0 then
+    raise Exception.Create(TailLines(o, 4));
+  pts := SplitPoints(ParseSilences(o, FSpDur), FSpDur, FSpMinTrack);
+  FSpPts := nil;
+  SetLength(FSpPts, Length(pts) + 1);
+  FSpPts[0] := 0;
+  for i := 0 to High(pts) do
+    FSpPts[i + 1] := pts[i];
+end;
+
+procedure TAudView.SplitDetectDone(Ok: Boolean; const Err: string);
+begin
+  if not Ok then
+  begin
+    Fail(_('Không tìm được khoảng lặng: ') + Err);
+    Exit;
+  end;
+  if Length(FSpPts) < 2 then
+  begin
+    Info(_('Không tìm thấy khoảng lặng nào đủ dài để tách. Thử tăng ngưỡng (VD −35 dB) hoặc giảm khoảng lặng tối thiểu.'));
+    SplitClick;
+    Exit;
+  end;
+  SplitAskExport;
+end;
+
+procedure TAudView.SplitMarks(Sender: TObject);
+var
+  d: TSplitDlg;
+  m: TDoubles;
+  i, n: Integer;
+begin
+  // file .cue của file khác với file đang mở → vạch trên dạng sóng không đúng chỗ, không vẽ
+  if FSpFromCue and not SameFileName(ExpandFileName(FSpSrcName), FSrc) then
+    Exit;
+  d := TSplitDlg(Sender);
+  m := nil;
+  n := 0;
+  for i := 1 to High(d.Pts) do
+    if d.IsOn(i) then
+    begin
+      SetLength(m, n + 1);
+      m[n] := d.Pts[i];
+      Inc(n);
+    end;
+  Wave.SetMarkers(m);
+end;
+
+procedure TAudView.SplitAskExport;
+var
+  dlg: TSplitDlg;
+  i, j, k, x, r, nOn, nExist: Integer;
+  b: TTmkButton;
+  base, title, nm: string;
+  used: TStringList;
+begin
+  base := ChangeFileExt(ExtractFileName(FSpSrcName), '');
+  dlg := TSplitDlg.CreateDlg(Self, IfThen(FSpFromCue, _('Tách theo file .cue'), _('Tách thành nhiều bài')), _('Xuất'), S(600));
+  try
+    dlg.Pts := FSpPts;
+    dlg.Dur := FSpDur;
+    dlg.Titles := FSpTitles;
+    if FSpFromCue then
+      dlg.AddText(Format(_('File .cue có %d bài · nguồn: %s. Bỏ tích một bài để gộp nó vào bài trước.'),
+        [Length(FSpPts), ExtractFileName(FSpInput)]))
+    else
+      dlg.AddText(Format(_('Tìm thấy %d điểm tách (vạch cam đánh số trên dạng sóng). Bỏ tích một bài để gộp nó vào bài trước.'),
+        [High(FSpPts)]));
+    x := dlg.RowLabel(_('Định dạng'));
+    dlg.CbFmt := TTmkCombo.Create(dlg);
+    dlg.CbFmt.Parent := dlg.Body;
+    for i := 0 to High(SPLIT_FMT) do
+      dlg.CbFmt.Items.Add(SPLIT_FMT[i]);
+    dlg.CbFmt.ItemIndex := FSpFmt;
+    dlg.CbFmt.SetBounds(x, dlg.Y, S(170), S(28));
+    dlg.Y := dlg.Y + S(38);
+    x := dlg.RowLabel(_('Thư mục lưu'));
+    b := TTmkButton.Create(dlg);
+    b.Parent := dlg.Body;
+    b.Caption := _('Chọn…');
+    b.Icon := 'folder-open';
+    b.FitWidth;
+    b.OnClick := @dlg.DirClick;
+    b.SetBounds(S(24) + dlg.CW - b.Width, dlg.Y + (S(28) - b.Height) div 2, b.Width, b.Height);
+    dlg.EdDir := TEdit.Create(dlg);
+    dlg.EdDir.Parent := dlg.Body;
+    dlg.EdDir.Text := ExtractFilePath(FSpSrcName) + base + ' – ' + _('các bài');
+    dlg.EdDir.SetBounds(x, dlg.Y, b.Left - S(8) - x, S(28));
+    dlg.Y := dlg.Y + S(38);
+    x := dlg.RowLabel(_('Tên file'));
+    dlg.EdPat := TEdit.Create(dlg);
+    dlg.EdPat.Parent := dlg.Body;
+    dlg.EdPat.Text := FSpPattern;
+    dlg.EdPat.SetBounds(x, dlg.Y, S(24) + dlg.CW - x, S(28));
+    dlg.Y := dlg.Y + S(34);
+    dlg.AddText(_('{nn} = số bài (01, 02…) · {n} = số bài (1, 2…) · {name} = tên bài trong file .cue, không có thì tên file gốc'), True);
+    dlg.Y := dlg.Y + S(4);
+    dlg.Lbl1 := TLabel.Create(dlg);
+    dlg.Lbl1.Parent := dlg.Body;
+    dlg.Lbl1.AutoSize := False;
+    dlg.Lbl1.Layout := tlCenter;
+    dlg.Lbl1.Font.Color := ClrText;
+    dlg.Lbl1.SetBounds(S(24) + S(26), dlg.Y, dlg.CW - S(26), S(24));
+    dlg.Y := dlg.Y + S(28);
+    SetLength(dlg.Chk, Length(FSpPts));
+    dlg.Chk[0] := nil;
+    for i := 1 to High(FSpPts) do
+    begin
+      dlg.Chk[i] := TCheckBox.Create(dlg);
+      dlg.Chk[i].Parent := dlg.Body;
+      dlg.Chk[i].Checked := True;
+      dlg.Chk[i].SetBounds(S(24), dlg.Y, dlg.CW, S(24));
+      dlg.Chk[i].OnChange := @dlg.ChkChange;
+      dlg.Y := dlg.Y + S(28);
+    end;
+    dlg.OnToggle := @SplitMarks;
+    if not FSpFromCue then
+      dlg.AddAlt(_('Dò lại…'), 'refresh-cw');
+    dlg.Refresh;
+    dlg.Finish;
+    SplitMarks(dlg);
+    r := dlg.ShowModal;
+    if r = mrRetry then
+    begin
+      Wave.SetMarkers(nil);
+      SplitClick;
+      Exit;
+    end;
+    if r <> mrOk then
+    begin
+      Wave.SetMarkers(nil);
+      Exit;
+    end;
+    FSpFmt := EnsureRange(dlg.CbFmt.ItemIndex, 0, High(SPLIT_EXT));
+    FSpPattern := Trim(dlg.EdPat.Text);
+    FSpDir := Trim(dlg.EdDir.Text);
+    SetLength(FSpOn, Length(FSpPts));
+    for i := 0 to High(FSpPts) do
+      FSpOn[i] := dlg.IsOn(i);
+  finally
+    dlg.Free;
+  end;
+  SavePrefs;
+  if FSpDir = '' then
+  begin
+    Fail(_('Chưa chọn thư mục lưu.'));
+    Exit;
+  end;
+  FSpDir := IncludeTrailingPathDelimiter(ExpandFileName(FSpDir));
+  FSpExt := SPLIT_EXT[FSpFmt];
+  // kế hoạch xuất: mỗi điểm bật → một bài tới điểm bật kế tiếp
+  FSpOutFiles.Clear;
+  FSpA := nil;
+  FSpB := nil;
+  FSpTT := nil;
+  FSpTP := nil;
+  nOn := 0;
+  for i := 0 to High(FSpPts) do
+    if FSpOn[i] then
+      Inc(nOn);
+  SetLength(FSpA, nOn);
+  SetLength(FSpB, nOn);
+  SetLength(FSpTT, nOn);
+  SetLength(FSpTP, nOn);
+  used := TStringList.Create;
+  try
+    used.CaseSensitive := False;
+    k := 0;
+    nExist := 0;
+    for i := 0 to High(FSpPts) do
+    begin
+      if not FSpOn[i] then
+        Continue;
+      FSpA[k] := FSpPts[i];
+      FSpB[k] := FSpDur;
+      for j := i + 1 to High(FSpPts) do
+        if FSpOn[j] then
+        begin
+          FSpB[k] := FSpPts[j];
+          Break;
+        end;
+      title := '';
+      if i <= High(FSpTitles) then
+        title := FSpTitles[i];
+      FSpTT[k] := title;
+      if i <= High(FSpPerf) then
+        FSpTP[k] := FSpPerf[i];
+      if title = '' then
+        title := base;
+      nm := SafeFileName(TrackName(FSpPattern, k + 1, title));
+      if (nm = '') or (used.IndexOf(nm) >= 0) then
+        nm := nm + Format(' (%d)', [k + 1]);
+      used.Add(nm);
+      nm := FSpDir + nm + FSpExt;
+      if FileExists(nm) then
+        Inc(nExist);
+      FSpOutFiles.Add(nm);
+      Inc(k);
+    end;
+  finally
+    used.Free;
+  end;
+  if (nExist > 0) and (MessageDlg(AppName, Format(_('Thư mục đã có %d file trùng tên. Ghi đè?'), [nExist]),
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+    Exit;
+  FSpFail := 0;
+  FSpErr := '';
+  FSpCue := FSpDir + SafeFileName(IfThen(FSpAlbum <> '', FSpAlbum, base)) + '.cue';   {noi18n}
+  RunWork(@SplitExportWork, Format(_('Đang xuất %d bài → %s'), [FSpOutFiles.Count, FSpDir]), @SplitExportDone);
+end;
+
+{ luồng nền: mỗi bài một lần ffmpeg (mã hóa lại từ nguồn, gắn tên / số bài) + file .cue }
+procedure TAudView.SplitExportWork;
+var
+  i, j, n: Integer;
+  enc: TStringArray;
+  args: array of string;
+  err, cue: string;
+  files, titles: array of string;
+  fsm: TFileStream;
+  bom: string;
+
+  procedure Add(const V: string);
+  begin
+    SetLength(args, n + 1);
+    args[n] := V;
+    Inc(n);
+  end;
+
+begin
+  if not ForceDirectories(FSpDir) then
+    raise Exception.Create(_('Không tạo được thư mục: ') + FSpDir);
+  enc := AudEncArgs(FSpExt);
+  SetLength(files, FSpOutFiles.Count);
+  SetLength(titles, FSpOutFiles.Count);
+  for i := 0 to FSpOutFiles.Count - 1 do
+  begin
+    if CaptureCancelled then
+      raise Exception.Create(_('đã dừng'));
+    args := nil;
+    n := 0;
+    Add('-ss');
+    Add(FNum(FSpA[i]));
+    Add('-t');
+    Add(FNum(Max(0.01, FSpB[i] - FSpA[i])));
+    Add('-i');
+    Add(FSpInput);
+    Add('-vn');
+    Add('-map_metadata');
+    Add('-1');
+    titles[i] := FSpTT[i];
+    if titles[i] = '' then
+      titles[i] := ChangeFileExt(ExtractFileName(FSpOutFiles[i]), '');
+    Add('-metadata');
+    Add('title=' + titles[i]);
+    Add('-metadata');
+    Add(Format('track=%d/%d', [i + 1, FSpOutFiles.Count]));
+    if FSpAlbum <> '' then
+    begin
+      Add('-metadata');
+      Add('album=' + FSpAlbum);
+    end;
+    if FSpTP[i] <> '' then
+    begin
+      Add('-metadata');
+      Add('artist=' + FSpTP[i]);
+    end;
+    for j := 0 to High(enc) do
+      Add(enc[j]);
+    Add(FSpOutFiles[i]);
+    files[i] := FSpOutFiles[i];
+    if not FFRun(args, err) then
+    begin
+      DeleteFile(FSpOutFiles[i]);   // bị Dừng giữa chừng / lỗi → không để file cụt
+      if CaptureCancelled then
+        raise Exception.Create(_('đã dừng'));
+      Inc(FSpFail);
+      FSpErr := err;
+    end;
+  end;
+  // CUE: mỗi bài một FILE (INDEX 01 00:00:00) – đi kèm các file đã tách, không phụ thuộc file gốc
+  cue := BuildCue(FSpAlbum, FSpAlbumPerf, files, titles);
+  bom := #$EF#$BB#$BF;
+  fsm := TFileStream.Create(FSpCue, fmCreate);
+  try
+    fsm.WriteBuffer(bom[1], Length(bom));
+    if cue <> '' then
+      fsm.WriteBuffer(cue[1], Length(cue));
+  finally
+    fsm.Free;
+  end;
+end;
+
+procedure TAudView.SplitExportDone(Ok: Boolean; const Err: string);
+var
+  n: Integer;
+begin
+  if not Ok then
+  begin
+    Fail(_('Không xuất được: ') + Err);
+    Exit;
+  end;
+  n := FSpOutFiles.Count - FSpFail;
+  if FSpFail > 0 then
+    Fail(Format(_('Đã xuất %d / %d bài, lỗi %d: %s'), [n, FSpOutFiles.Count, FSpFail, FSpErr]))
+  else
+  begin
+    SetStatus(Format(_('Đã xuất %d bài + file .cue vào %s'), [n, FSpDir]));
+    if MessageDlg(AppName, Format(_('Đã xuất %d bài + file .cue vào %s'), [n, FSpDir]) + LineEnding + LineEnding +
+      _('Mở thư mục?'), mtInformation, [mbYes, mbNo], 0) = mrYes then
+      OpenInShell(FSpDir);
+  end;
+end;
+
+{ Tách theo file .cue: đọc TRACK / INDEX 01 / TITLE / PERFORMER, tìm file audio đi kèm, tách thẳng từ file gốc }
+procedure TAudView.CueClick(Sender: TObject);
+const
+  EXTS: array[0..8] of string = ('.flac', '.wav', '.ape', '.wv', '.mp3', '.m4a', '.ogg', '.opus', '.aiff');   {noi18n}
+var
+  fn, audio, err, raw: string;
+  sheet: TCueSheet;
+  sl: TStringList;
+  fsm: TFileStream;
+  minf: TMediaInfo;
+  i, n: Integer;
+begin
+  if Busy then
+    Exit;
+  if not FFmpegReady then
+  begin
+    NeedFF(@CueClick);
+    Exit;
+  end;
+  if not AskOpen(_('File CUE') + '|*.cue|' + _('Mọi file') + '|*.*', fn) then
+    Exit;
+  raw := '';
+  try
+    fsm := TFileStream.Create(fn, fmOpenRead or fmShareDenyNone);
+    try
+      if fsm.Size > 4 * 1024 * 1024 then
+        raise Exception.Create(_('File quá lớn'));
+      SetLength(raw, fsm.Size);
+      if raw <> '' then
+        fsm.ReadBuffer(raw[1], Length(raw));
+    finally
+      fsm.Free;
+    end;
+  except
+    on E: Exception do
+    begin
+      Fail(_('Không đọc được file: ') + E.Message);
+      Exit;
+    end;
+  end;
+  // CUE cũ thường ghi bằng bảng mã Windows / TCVN3 / VNI – đoán & đổi sang UTF-8
+  if not ParseCue(VnDecode(raw), sheet, err) then
+  begin
+    CueFree(sheet);
+    Fail(_('File .cue không đúng định dạng: ') + err);
+    Exit;
+  end;
+  try
+    if sheet.Files.Count > 1 then
+    begin
+      Fail(_('File .cue này gồm nhiều file audio (mỗi bài một file) – các bài đã được tách sẵn.'));
+      Exit;
+    end;
+    audio := '';
+    if sheet.Files.Count = 1 then
+      audio := ExtractFilePath(fn) + ExtractFileName(StringReplace(sheet.Files[0], '\', PathDelim, [rfReplaceAll]));
+    if (audio = '') or not FileExists(audio) then
+    begin
+      // tên trong FILE hay bị sai đuôi (đã đổi WAV → FLAC) hoặc khác tên – thử cùng tên với .cue
+      sl := TStringList.Create;
+      try
+        if audio <> '' then
+          for i := 0 to High(EXTS) do
+            sl.Add(ChangeFileExt(audio, EXTS[i]));
+        for i := 0 to High(EXTS) do
+          sl.Add(ChangeFileExt(fn, EXTS[i]));
+        audio := '';
+        for i := 0 to sl.Count - 1 do
+          if FileExists(sl[i]) then
+          begin
+            audio := sl[i];
+            Break;
+          end;
+      finally
+        sl.Free;
+      end;
+    end;
+    if audio = '' then
+    begin
+      Info(_('Không thấy file audio mà file .cue nhắc tới – chọn file audio.'));
+      if not AskOpen(_('Audio') + '|*.flac;*.wav;*.ape;*.wv;*.mp3;*.m4a;*.ogg;*.opus;*.aif;*.aiff|' + _('Mọi file') + '|*.*', audio) then
+        Exit;
+    end;
+    minf := Probe(audio);
+    if not minf.HasAudio or (minf.Duration <= 0) then
+    begin
+      Fail(_('File không có âm thanh: ') + ExtractFileName(audio));
+      Exit;
+    end;
+    FSpPts := nil;
+    FSpTitles := nil;
+    FSpPerf := nil;
+    n := 0;
+    for i := 0 to High(sheet.Tracks) do
+    begin
+      if sheet.Tracks[i].Start >= minf.Duration - 0.5 then
+        Break;   // mốc vượt độ dài file – CUE của bản khác
+      SetLength(FSpPts, n + 1);
+      SetLength(FSpTitles, n + 1);
+      SetLength(FSpPerf, n + 1);
+      FSpPts[n] := sheet.Tracks[i].Start;
+      FSpTitles[n] := sheet.Tracks[i].Title;
+      FSpPerf[n] := sheet.Tracks[i].Performer;
+      Inc(n);
+    end;
+    if n = 0 then
+    begin
+      Fail(_('Mốc thời gian trong file .cue vượt quá độ dài file audio.'));
+      Exit;
+    end;
+    FSpAlbum := sheet.Title;
+    FSpAlbumPerf := sheet.Performer;
+  finally
+    CueFree(sheet);
+  end;
+  FSpFromCue := True;
+  FSpInput := audio;
+  FSpSrcName := audio;
+  FSpDur := minf.Duration;
+  SplitAskExport;
 end;
 
 function TAudView.HandleKey(Key: Word; Shift: TShiftState): Boolean;

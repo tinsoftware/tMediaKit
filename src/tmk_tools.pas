@@ -20,6 +20,12 @@ const
   WHISPER_FILES: array[0..2] of string = ('ggml-base.bin', 'ggml-small.bin', 'ggml-large-v3-turbo-q5_0.bin');
   WHISPER_MB: array[0..2] of Integer = (142, 466, 547);
   WHISPER_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/';
+  { mô hình RNNoise gốc của Xiph (rnnoise v0.1.1, BSD-3-Clause – © Mozilla, Jean-Marc Valin, Xiph.Org) ở định dạng .rnnn của
+    bộ lọc arnndn; bản chuyển đổi trong kho richardpl/arnndn-models, ghim theo commit + SHA-256 (đã so: trùng từng trọng số
+    với src/rnn_data.c của xiph/rnnoise v0.1.1). Không dùng các mô hình "rnnoise-models" khác – không có giấy phép rõ ràng. }
+  RNNOISE_FILE = 'rnnoise-xiph-std.rnnn';   {noi18n}
+  RNNOISE_URL = 'https://raw.githubusercontent.com/richardpl/arnndn-models/0fda24c46d78f0207d820bb970fbe85c1971b39c/std.rnnn';   {noi18n}
+  RNNOISE_SHA256 = '6b8943dc4a9b6b24425873992a44f29c0577503276456af46a8854774faeb294';   {noi18n}
 
 function FFmpegExe: string;
 function FFprobeExe: string;
@@ -35,6 +41,11 @@ function WhisperModelReady(I: Integer): Boolean;
 { mô hình nhỏ nhất đã có (0..2), -1 nếu chưa có }
 function WhisperModelAny: Integer;
 function DownloadWhisperModel(I: Integer; Log: TToolLog; out Err: string): Boolean;
+
+{ mô hình làm sạch giọng nói (arnndn) trong DataDir/models – tải một lần, kiểm SHA-256 }
+function RnnoiseModelPath: string;
+function RnnoiseModelReady: Boolean;
+function DownloadRnnoiseModel(Log: TToolLog; out Err: string): Boolean;
 
 { công cụ tách giọng ngoài (demucs / audio-separator) trên máy – '' nếu không có }
 function SeparatorExe: string;
@@ -52,7 +63,7 @@ function RenderMidi(const Mid, Wav: string; out Err: string): Boolean;
 implementation
 
 uses
-  StrUtils, zipper, tmk_sys, tmk_i18n;
+  StrUtils, zipper, tmk_sys, tmk_i18n, tkit_sha256;
 
 function ToolPath(const Base: string): string;
 var
@@ -316,6 +327,48 @@ begin
   end;
   if not Result then
     Err := _('Không tải được mô hình: ') + Trim(o);
+end;
+
+function RnnoiseModelPath: string;
+begin
+  Result := ModelDir + RNNOISE_FILE;
+end;
+
+function RnnoiseModelReady: Boolean;
+begin
+  Result := FileSizeOf(RnnoiseModelPath) > 100 * 1024;
+end;
+
+function DownloadRnnoiseModel(Log: TToolLog; out Err: string): Boolean;
+var
+  part, o: string;
+begin
+  Err := '';
+  if RnnoiseModelReady then
+    Exit(True);
+  ForceDirectories(ModelDir);
+  part := RnnoiseModelPath + '.part';
+  DeleteFile(part);
+  if Assigned(Log) then
+    Log(_('Đang tải mô hình làm sạch giọng nói (0,3 MB)…'));
+  Result := (RunCapture(CurlExe, ['-L', '--fail', '--retry', '3', '-sS', '-o', part, RNNOISE_URL], o, 0) = 0) and
+    (FileSizeOf(part) > 100 * 1024);
+  if not Result then
+  begin
+    DeleteFile(part);
+    Err := _('Không tải được mô hình: ') + Trim(o);
+    Exit;
+  end;
+  if LowerCase(Sha256File(part)) <> RNNOISE_SHA256 then
+  begin
+    DeleteFile(part);
+    Err := _('Mô hình tải về không đúng (sai SHA-256) – đã xoá.');
+    Exit(False);
+  end;
+  DeleteFile(RnnoiseModelPath);
+  Result := RenameFile(part, RnnoiseModelPath);
+  if not Result then
+    Err := _('Không ghi được file: ') + RnnoiseModelPath;
 end;
 
 function SeparatorExe: string;
