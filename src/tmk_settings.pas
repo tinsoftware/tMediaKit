@@ -42,7 +42,7 @@ implementation
 uses
   IniFiles, Math, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Dialogs, LCLIntf, LCLType, Clipbrd,
   tkit_link, tmk_brand, tmk_ui, tmk_sys, tmk_i18n, tmk_tools, tmk_media, tmk_update, tmk_license, tmk_proform,
-  tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_cli, tmk_xmenu;
+  tmk_kitlink, tmk_mcp, tmk_mcpclients, tmk_cli, tmk_xmenu, tmk_guideform;
 
 { ───────── settings.ini ───────── }
 
@@ -251,6 +251,11 @@ begin
   begin
     Key := 0;
     Close;
+  end
+  else if (Key = VK_F1) and (Shift = []) then
+  begin
+    Key := 0;
+    ShowGuide(gkUser, '2');   // tGKIT mục 8: F1 trong hộp thoại → hướng dẫn dạng hộp thoại (mục Màn hình chính / Cài đặt)
   end;
 end;
 

@@ -153,6 +153,14 @@ begin
     foot.Height := S(60);
     foot.BevelOuter := bvNone;
     foot.Color := ClrSoft;
+    with TShape.Create(f) do   // kẻ 1px Line trên chân (tGKIT mục 6)
+    begin
+      Parent := foot;
+      Align := alTop;
+      Height := 1;
+      Pen.Color := ClrLine;
+      Brush.Color := ClrLine;
+    end;
 
     m := TMemo.Create(f);
     m.Parent := f;
@@ -171,8 +179,12 @@ begin
     else
       b := Btn(_('MỞ TRANG TẢI'), 'external-link', bkPrimary, @f.BtnUpdate);
     b.Upper := True;
-    Btn(_('Để sau'), '', bkLight, @f.BtnLater);
-    Btn(_('Bỏ qua bản này'), '', bkGhost, @f.BtnSkip);
+    // tGKIT: nút chính bên phải, nút phụ bên trái
+    b := Btn(_('Để sau'), '', bkLight, @f.BtnLater);
+    b.Left := S(16);
+    x := b.Left + b.Width + S(8);
+    b := Btn(_('Bỏ qua bản này'), '', bkGhost, @f.BtnSkip);
+    b.Left := x;
 
     f.ShowModal;
     Result := f.FChoice;
