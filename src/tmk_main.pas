@@ -1216,11 +1216,16 @@ begin
     // Không có "Mở cửa sổ mới": mỗi thư mục dữ liệu chỉ một phiên (khoá running.lock) → "Để sau" giữ việc đang làm
     if InboxTarget(a, v, replace) then
     begin
-      if v.JobRunning then
+      if v.JobRunning and replace and v.Dirty then
+        // đang chạy việc VÀ có thay đổi chưa lưu: nói rõ cả hai – bấm nút đầu là mất cả thay đổi
+        msg := Format(_('%s đang có việc chạy và có thay đổi chưa lưu. Dừng việc đó và bỏ thay đổi để mở file mới?'),
+          [MODE_NAMES[v.Mode]])
+      else if v.JobRunning then
         msg := Format(_('%s đang có việc chạy. Dừng việc đó để mở file mới?'), [MODE_NAMES[v.Mode]])
       else
         msg := Format(_('%s có thay đổi chưa lưu. Bỏ thay đổi để mở file mới?'), [MODE_NAMES[v.Mode]]);
-      case AskAction3(msg, IfThen(v.JobRunning, _('Dừng & làm việc mới'), _('Bỏ thay đổi & mở file mới')),
+      case AskAction3(msg, IfThen(v.JobRunning, IfThen(replace and v.Dirty, _('Dừng, bỏ thay đổi & mở file mới'),
+        _('Dừng & làm việc mới')), _('Bỏ thay đổi & mở file mới')),
         _('Để sau (giữ việc đang làm)')) of
         1:
           begin

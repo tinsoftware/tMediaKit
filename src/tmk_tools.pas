@@ -429,24 +429,6 @@ begin
   Result := VerifyFile(Dest, What, Url, Sha, '', Log, Err);
 end;
 
-procedure RemoveDir(const Dir: string);
-var
-  o: string;
-  c: PBoolean;
-begin
-  c := CaptureCancel;
-  CaptureCancel := nil;   // dọn dẹp vẫn chạy cả khi vừa bấm Dừng
-  try
-    {$IFDEF WINDOWS}
-    RunCapture('cmd', ['/c', 'rmdir', '/s', '/q', Dir], o, 30000);
-    {$ELSE}
-    RunCapture('rm', ['-rf', Dir], o, 30000);
-    {$ENDIF}
-  finally
-    CaptureCancel := c;
-  end;
-end;
-
 { giải nén Zip rồi chuyển các file tên Wanted (ở thư mục con bất kỳ) vào Dest; trả về số file lấy được }
 function UnzipPick(const Zip, Dest: string; const Wanted: array of string): Integer;
 var
@@ -470,9 +452,7 @@ var
           for w in Wanted do
             if SameText(s.Name, w) then
             begin
-              if FileExists(Dest + w) then
-                DeleteFile(Dest + w);
-              if RenameFile(Dir + s.Name, Dest + w) then
+              if ReplaceFile(Dir + s.Name, Dest + w) then
                 Inc(found);
             end;
       until FindNext(s) <> 0;
@@ -483,13 +463,15 @@ var
 
 begin
   found := 0;
-  tmp := Dest + 'unzip' + PathDelim;
+  // thư mục tạm riêng từng tiến trình (hai cửa sổ lệnh nhanh cùng tải không giẫm lên nhau); chỉ lấy file, bỏ thư mục con
+  tmp := Dest + Format('unzip-%x', [GetProcessID]) + PathDelim;   {noi18n}
+  DelTree(tmp);
   ForceDirectories(tmp);
   try
-    if SafeUnzip(Zip, tmp, False, err) then
+    if SafeUnzip(Zip, tmp, True, err) then
       Scan(tmp);
   finally
-    RemoveDir(tmp);   // zip hỏng cũng dọn thư mục tạm + file zip
+    DelTree(tmp);   // zip hỏng cũng dọn thư mục tạm + file zip
     DeleteFile(Zip);
   end;
   Result := found;
@@ -509,18 +491,96 @@ begin
   {$ENDIF}
 end;
 
+{ khoá tải ffmpeg: nhiều cửa sổ lệnh nhanh (chọn nhiều file trong Explorer) cùng thiếu ffmpeg → chỉ một cửa sổ tải,
+  các cửa sổ khác chờ rồi dùng luôn. Tiến trình giữ khoá đã thoát (bị tắt ngang) hoặc khoá cũ hơn 30 phút thì bỏ. False = cửa sổ khác vừa tải xong
+  (FFmpegReady) hoặc bấm Dừng }
+function AcquireFFLock(const Lock: string; Log: TToolLog): Boolean;
+var
+  told: Boolean;
+  age: LongInt;
+  pid: Integer;
+  sl: TStringList;
+begin
+  Result := False;
+  told := False;
+  repeat
+    if FFmpegReady or CaptureCancelled then
+      Exit;
+    if CreateExclusive(Lock) then
+    begin
+      sl := TStringList.Create;
+      try
+        sl.Text := IntToStr(GetProcessID);
+        try
+          sl.SaveToFile(Lock);
+        except
+        end;
+      finally
+        sl.Free;
+      end;
+      Exit(True);
+    end;
+    // tiến trình giữ khoá đã thoát (bị tắt ngang) hoặc khoá quá cũ → bỏ khoá
+    pid := 0;
+    sl := TStringList.Create;
+    try
+      try
+        sl.LoadFromFile(Lock);
+        pid := StrToIntDef(Trim(sl.Text), 0);
+      except
+      end;
+    finally
+      sl.Free;
+    end;
+    age := FileAge(Lock);
+    if ((pid > 0) and not ProcessAlive(pid)) or ((age <> -1) and (Now - FileDateToDateTime(age) > 30 / (24 * 60))) then
+    begin
+      DeleteFile(Lock);
+      Continue;
+    end;
+    if (not told) and Assigned(Log) then
+    begin
+      Log(_('Cửa sổ tMediaKit khác đang tải ffmpeg – chờ tải xong…'));
+      told := True;
+    end;
+    Sleep(1000);
+  until False;
+end;
+
+function InstallFFmpegLocked(const D: string; Log: TToolLog; out Err: string): Boolean; forward;
+
 function InstallFFmpeg(Log: TToolLog; out Err: string): Boolean;
 var
-  d: string;
+  lock: string;
+begin
+  Err := '';
+  if FFmpegReady then
+    Exit(True);
+  ForceDirectories(ToolsDir);
+  lock := ToolsDir + 'ffmpeg.lock';
+  if not AcquireFFLock(lock, Log) then
+  begin
+    Result := FFmpegReady;
+    if not Result then
+      Err := _('đã dừng');
+    Exit;
+  end;
+  try
+    Result := FFmpegReady or InstallFFmpegLocked(ToolsDir, Log, Err);
+  finally
+    DeleteFile(lock);
+  end;
+end;
+
+function InstallFFmpegLocked(const D: string; Log: TToolLog; out Err: string): Boolean;
+var
+  z: string;
   {$IFDEF WINDOWS}
   a: TToolAsset;
   {$ENDIF}
 begin
   Err := '';
-  if FFmpegReady then
-    Exit(True);
-  d := ToolsDir;
-  ForceDirectories(d);
+  z := Format('-%x.zip', [GetProcessID]);   {noi18n}
   {$IF defined(WINDOWS)}
   // tệp + SHA-256 qua API GitHub (thẻ "latest" của FFmpeg-Builds); API lỗi (giới hạn lượt…) → tải thẳng, chỉ HTTPS
   if not GhAsset(FFMPEG_WIN_REPO, 'latest', 'master-latest-win64', '-gpl.zip', a) then
@@ -528,27 +588,27 @@ begin
     a.Url := FFMPEG_WIN_URL;
     a.Sha256 := '';
   end;
-  Result := FetchChecked(a.Url, d + 'ffmpeg.zip', 'ffmpeg', a.Sha256, Log, Err);
+  Result := FetchChecked(a.Url, D + 'ffmpeg' + z, 'ffmpeg', a.Sha256, Log, Err);
   if Result then
   begin
     if Assigned(Log) then
       Log(_('Đang giải nén ffmpeg…'));
-    UnzipPick(d + 'ffmpeg.zip', d, ['ffmpeg.exe', 'ffprobe.exe', 'ffplay.exe']);
-    Result := FileExists(d + 'ffmpeg.exe') and FileExists(d + 'ffprobe.exe');
+    UnzipPick(D + 'ffmpeg' + z, D, ['ffmpeg.exe', 'ffprobe.exe', 'ffplay.exe']);
+    Result := FileExists(D + 'ffmpeg.exe') and FileExists(D + 'ffprobe.exe');
     if not Result then
       Err := _('Không tìm thấy đủ file trong gói tải về.');
   end;
   {$ELSEIF defined(DARWIN)}
   // evermeet.cx chỉ công bố chữ ký GPG (.sig), không có SHA-256 → chỉ HTTPS (ghi vào tools-download.log)
-  Result := FetchChecked('https://evermeet.cx/ffmpeg/getrelease/zip', d + 'ffmpeg.zip', 'ffmpeg', '', Log, Err) and
-    (UnzipPick(d + 'ffmpeg.zip', d, ['ffmpeg']) = 1);
-  if Result and FetchChecked('https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip', d + 'ffprobe.zip', 'ffprobe', '', Log, Err) then
-    UnzipPick(d + 'ffprobe.zip', d, ['ffprobe']);
-  if FetchChecked('https://evermeet.cx/ffmpeg/getrelease/ffplay/zip', d + 'ffplay.zip', 'ffplay', '', Log, Err) then
-    UnzipPick(d + 'ffplay.zip', d, ['ffplay']);
-  MakeExec(d + 'ffmpeg');
-  MakeExec(d + 'ffprobe');
-  MakeExec(d + 'ffplay');
+  Result := FetchChecked('https://evermeet.cx/ffmpeg/getrelease/zip', D + 'ffmpeg' + z, 'ffmpeg', '', Log, Err) and
+    (UnzipPick(D + 'ffmpeg' + z, D, ['ffmpeg']) = 1);
+  if Result and FetchChecked('https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip', D + 'ffprobe' + z, 'ffprobe', '', Log, Err) then
+    UnzipPick(D + 'ffprobe' + z, D, ['ffprobe']);
+  if FetchChecked('https://evermeet.cx/ffmpeg/getrelease/ffplay/zip', D + 'ffplay' + z, 'ffplay', '', Log, Err) then
+    UnzipPick(D + 'ffplay' + z, D, ['ffplay']);
+  MakeExec(D + 'ffmpeg');
+  MakeExec(D + 'ffprobe');
+  MakeExec(D + 'ffplay');
   Result := FFmpegReady;
   if not Result and (Err = '') then
     Err := _('Không tìm thấy đủ file trong gói tải về.');
@@ -602,7 +662,7 @@ begin
     if not FileExists(dir + 'whisper-cli.exe') then
       RunCapture('cmd', ['/c', 'for /r "' + dir + '" %f in (*.exe *.dll) do move /y "%f" "' + dir + '" >nul'], o, 60000);   {noi18n}
     if CaptureCancelled then
-      RemoveDir(dir);   // Dừng giữa lúc giải nén: exe có mà thiếu DLL → xoá hết để lần sau tải lại
+      DelTree(dir);   // Dừng giữa lúc giải nén: exe có mà thiếu DLL → xoá hết để lần sau tải lại
     Result := FileExists(dir + 'whisper-cli.exe');
     if not Result then
       Err := _('Không tải được whisper.cpp – thử lại sau.') + ' ' + Trim(o);
@@ -831,7 +891,7 @@ begin
     if not FileExists(dir + 'fluidsynth.exe') then
       RunCapture('cmd', ['/c', 'for /r "' + dir + '" %f in (*.exe *.dll) do move /y "%f" "' + dir + '" >nul'], o, 60000);   {noi18n}
     if CaptureCancelled then
-      RemoveDir(dir);
+      DelTree(dir);
     if not FileExists(dir + 'fluidsynth.exe') then
     begin
       Err := _('Gói FluidSynth tải về không có fluidsynth.exe.');

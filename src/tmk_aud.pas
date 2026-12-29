@@ -111,6 +111,7 @@ type
     FSpTT, FSpTP: TStringArray;   // tên bài / người trình bày
     FSpFail: Integer;
     FSpCue: string;
+    FSpCueSrc: string;      // file .cue đã mở (tách theo .cue) – không bao giờ ghi đè
     FSplitMenu: TTmkPopup;
     FSplitBtn: TTmkButton;
     procedure WaveChange(Sender: TObject);
@@ -160,6 +161,7 @@ type
     procedure SplitWork;
     procedure SplitDetectDone(Ok: Boolean; const Err: string);
     procedure SplitAskExport;
+    function IsSplitSource(const FN: string): Boolean;
     procedure SplitMarks(Sender: TObject);
     procedure SplitExportWork;
     procedure SplitExportDone(Ok: Boolean; const Err: string);
@@ -1946,6 +1948,7 @@ begin
   SavePrefs;
   StopPlay;
   FSpFromCue := False;
+  FSpCueSrc := '';
   FSpInput := FWork;
   FSpSrcName := FSrc;
   FSpDur := Wave.Duration;
@@ -2013,6 +2016,18 @@ begin
       Inc(n);
     end;
   Wave.SetMarkers(m);
+end;
+
+{ FN là file nguồn của lần tách (file audio đang đọc, file gốc, bản làm việc, file .cue đã mở) – so cả liên kết / hard link }
+function TAudView.IsSplitSource(const FN: string): Boolean;
+
+  function Same(const B: string): Boolean;
+  begin
+    Result := (B <> '') and (SameFileName(ExpandFileName(FN), ExpandFileName(B)) or SameFileIdentity(FN, B));
+  end;
+
+begin
+  Result := Same(FSpInput) or Same(FSpSrcName) or Same(FSrc) or Same(FWork) or Same(FSpCueSrc);
 end;
 
 procedure TAudView.SplitAskExport;
@@ -2161,7 +2176,13 @@ begin
         nm := nm + Format(' (%d)', [k + 1]);
       used.Add(nm);
       nm := FSpDir + nm + FSpExt;
-      if FileExists(nm) then
+      // file kết quả trùng chính file audio gốc (cùng thư mục, mẫu tên ra đúng tên gốc) → ffmpeg sẽ ghi đè file đang đọc
+      if IsSplitSource(nm) then
+      begin
+        Fail(Format(_('File kết quả trùng file gốc: %s – đổi thư mục lưu hoặc mẫu tên.'), [ExtractFileName(nm)]));
+        Exit;
+      end;
+      if PathTaken(nm) then
         Inc(nExist);
       FSpOutFiles.Add(nm);
       Inc(k);
@@ -2169,11 +2190,21 @@ begin
   finally
     used.Free;
   end;
+  // file .cue kết quả: không bao giờ ghi đè file .cue đang tách (cùng tên trong cùng thư mục) → đổi tên "… (2).cue"
+  nm := FSpDir + SafeFileName(IfThen(FSpAlbum <> '', FSpAlbum, base));
+  FSpCue := nm + '.cue';   {noi18n}
+  k := 2;
+  while IsSplitSource(FSpCue) and (k < 1000) do
+  begin
+    FSpCue := nm + Format(' (%d).cue', [k]);   {noi18n}
+    Inc(k);
+  end;
+  if PathTaken(FSpCue) then
+    Inc(nExist);
   if (nExist > 0) and (not AskAction(Format(_('Thư mục đã có %d file trùng tên. Ghi đè?'), [nExist]), _('Ghi đè'))) then
     Exit;
   FSpFail := 0;
   FSpErr := '';
-  FSpCue := FSpDir + SafeFileName(IfThen(FSpAlbum <> '', FSpAlbum, base)) + '.cue';   {noi18n}
   RunWork(@SplitExportWork, Format(_('Đang xuất %d bài → %s'), [FSpOutFiles.Count, FSpDir]), @SplitExportDone);
 end;
 
@@ -2396,6 +2427,7 @@ begin
     CueFree(sheet);
   end;
   FSpFromCue := True;
+  FSpCueSrc := fn;
   FSpInput := audio;
   FSpSrcName := audio;
   FSpDur := minf.Duration;

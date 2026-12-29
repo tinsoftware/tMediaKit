@@ -182,8 +182,8 @@ begin
       FTitle.Caption := _('Ảnh tổng hợp khung hình')
     else
       FTitle.Caption := Format(_('Chuyển sang %s'), [UpperCase(FFmt)]);
-    if (FFmt = 'clean') and (PrivacyKind(FSrc) in [pkJpeg, pkPng]) then
-      StartConvert                 // JPEG / PNG xoá thẳng trên byte – không cần ffmpeg
+    if (FFmt = 'clean') and PrivacyIsDirect(FSrc) then
+      StartConvert                 // JPEG / PNG / WebP xoá thẳng trên byte – không cần ffmpeg
     else if FFmpegExe = '' then
     begin
       if MessageDlg(AppName, _('tMediaKit cần ffmpeg (miễn phí) để xử lý video, âm thanh. Tải về ngay (khoảng 80 MB)?'),
@@ -232,7 +232,7 @@ begin
   FFound := PrivacyScan(FSrc);
   e := ExtractFileExt(PrivacyDefaultOut(FSrc));
   FDst := UniqueOut(FSrc, ' (' + _('sạch') + ')' + e);
-  if PrivacyKind(FSrc) in [pkJpeg, pkPng] then
+  if PrivacyIsDirect(FSrc) then
   begin
     if PrivacyCleanDirect(FSrc, FDst, err) then
     begin

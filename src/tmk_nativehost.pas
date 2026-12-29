@@ -176,6 +176,27 @@ begin
   Result := s;
 end;
 
+{ đường dẫn tuyệt đối trên ổ đĩa của chính máy này: Windows "X:\…"; Unix "/…". Từ chối đường dẫn mạng (\\máy\…, //máy/…,
+  file://máy/…), đường dẫn thiết bị (\\?\…, \\.\…), luồng NTFS phụ ("a.mp3:x"), đường dẫn tương đối và chữ bắt đầu bằng "-"
+  (bị hiểu là tham số dòng lệnh). Trang web chọn được đường dẫn → không cho trỏ app tới máy chủ lạ (lộ thông tin đăng nhập
+  Windows khi chạm tới \\máy\…) – kiểm tra TRƯỚC mọi thao tác đọc đĩa (FileExists) }
+function LocalAbsPath(const P: string): Boolean;
+begin
+  Result := False;
+  if (P = '') or (P[1] = '-') or (Pos(#0, P) > 0) then
+    Exit;
+  {$IFDEF WINDOWS}
+  if (Length(P) < 3) or not (P[1] in ['A'..'Z', 'a'..'z']) or (P[2] <> ':') or not (P[3] in ['\', '/']) then
+    Exit;
+  if Pos(':', Copy(P, 3, MaxInt)) > 0 then
+    Exit;
+  {$ELSE}
+  if (P[1] <> '/') or (Copy(P, 1, 2) = '//') then
+    Exit;
+  {$ENDIF}
+  Result := True;
+end;
+
 { mở bản giao diện tMediaKit với tham số (đã KitQuote) }
 function LaunchGui(const Args: array of string; out ErrCode, ErrMsg: string): Boolean;
 var
@@ -221,7 +242,14 @@ begin
     if Trim(v) = '' then
       ErrMsg := _('Chưa có đường dẫn tệp media.')
     else
-      ErrMsg := Format(_('"%s" không phải đường dẫn tệp trên máy (C:\…, \\máy\chia sẻ\… hoặc file:///…).'), [Trim(v)]);
+      ErrMsg := Format(_('"%s" không phải đường dẫn tệp trên máy này (C:\…, /home/… hoặc file:///…).'), [Trim(v)]);
+    Exit;
+  end;
+  if not LocalAbsPath(path) then
+  begin
+    ErrCode := 'bad_params';
+    ErrMsg := Format(_('Chỉ mở được tệp trên ổ đĩa của máy này (C:\…, /home/… hoặc file:///…) – không mở đường dẫn mạng, đường dẫn thiết bị hay đường dẫn tương đối: %s'),
+      [path]);
     Exit;
   end;
   mk := LowerCase(Trim(P.Get('mode', '')));
