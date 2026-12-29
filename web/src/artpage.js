@@ -1,15 +1,19 @@
 // tMediaKit web – trang Blog (/blog, /en/blog), chuyên mục (/blog/cat/<chủ đề>, /en/blog/cat/<topic>) và từng bài
 // (/blog/<slug>, /en/blog/<slug>) – đường dẫn chung tinsoftware (TS-SKILL mục 5), cùng kiểu tFolderAudit. Nội dung ở articles.js; khung (head, thanh đầu, chân trang) là layout() của page.js.
 import { ic } from './icons.js';
-import { T, SITE, TOOLS, esc, layout, pathOf, deskBox, DOWNLOAD_URL } from './page.js';
+import { T, SITE, TOOLS, ORG, APP, APP_ID, esc, layout, pathOf, deskBox, DOWNLOAD_URL } from './page.js';
 import { TOPICS, ARTICLES, ART_UI, ART_DATE, articleById, artPath, topicPath, topicById, topicBySlug, articleBySlug } from './articles.js';
 
-const ORG = { '@type': 'Organization', '@id': 'https://tinsoftware.net/#org', name: 'tinsoftware', url: 'https://tinsoftware.net', logo: { '@type': 'ImageObject', url: SITE + '/icon-192.png' } };
 const graph = (g) => ({ '@context': 'https://schema.org', '@graph': g });
 const fmtDate = (d, L) => { const [y, m, dd] = d.split('-'); return L === 'en' ? `${y}-${m}-${dd}` : `${dd}/${m}/${y}`; };
 const toolName = (slug, L) => { const t = TOOLS.find((x) => x.slug === slug); return t ? t[L].name : ''; };
 
-/** một khối nội dung: chuỗi = đoạn · mảng = danh sách · { ol } = các bước · { tip } = ghi chú */
+/** ngày sửa mới nhất của một nhóm bài (lastmod sitemap của trang Blog / chuyên mục / trang chủ) */
+export const artMod = (a) => a.upd || a.date || ART_DATE;
+export const newest = (list = ARTICLES) => list.reduce((m, a) => (artMod(a) > m ? artMod(a) : m), ART_DATE);
+
+/** một khối nội dung: chuỗi = đoạn · mảng = danh sách · { ol } = các bước · { tip } = ghi chú ·
+ *  { table: [[tiêu đề cột…], [ô…]…] } = bảng (cuộn ngang trên điện thoại) · { def: [thuật ngữ, giải thích] } (hoặc nhiều cặp) = định nghĩa */
 function block(b) {
   if (typeof b === 'string') return `<p>${esc(b)}</p>`;
   if (Array.isArray(b)) {
@@ -19,8 +23,26 @@ function block(b) {
   }
   if (b.ol) return `<ol class="steps">${b.ol.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
   if (b.tip) return `<p class="tip">${ic('info')}<span>${esc(b.tip)}</span></p>`;
+  if (b.table) {
+    const [head, ...rows] = b.table;
+    return `<div class="tbl"><table><thead><tr>${head.map((x) => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => (i ? `<td>${esc(x)}</td>` : `<th scope="row">${esc(x)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  if (b.def) return `<dl class="def">${(Array.isArray(b.def[0]) ? b.def : [b.def]).map(([d, x]) => `<dt>${esc(d)}</dt><dd>${esc(x)}</dd>`).join('')}</dl>`;
   return '';
 }
+/** chữ thuần của một khối (đếm từ, llms-full.txt) */
+export function blockText(b) {
+  if (typeof b === 'string') return b;
+  if (Array.isArray(b)) return b.map(blockText).join(' ');
+  if (b.ol) return b.ol.join(' ');
+  if (b.tip) return b.tip;
+  if (b.table) return b.table.map((r) => r.join(' ')).join(' ');
+  if (b.def) return (Array.isArray(b.def[0]) ? b.def : [b.def]).flat().join(' ');
+  return '';
+}
+/** số từ của một bài (một ngôn ngữ) – JSON-LD wordCount */
+export const wordCount = (c) => [c.title, c.lead, c.answer || '', ...(c.takeaways || []), ...c.s.flatMap(([h, ...bl]) => [h, ...bl.map(blockText)]),
+  ...c.faq.flat()].join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const sectionHtml = ([h, ...blocks], i) => `<section class="asec" id="m${i + 1}"><h2>${esc(h)}</h2>${blocks.map(block).join('')}</section>`;
 const card = (a, L) => `<a class="card acard" href="${artPath(L, a)}"><h3>${ic(a.icon)}<span>${esc(a[L].name)}</span></h3><p>${esc(a[L].desc)}</p></a>`;
 const topicName = (id, L) => (topicById(id) || TOPICS[0])[L][0];
@@ -37,7 +59,10 @@ export function articlesBox(lang, tool = '') {
       .map((a) => `<li><a href="${artPath(L, a)}">${esc(a[L].name)}</a></li>`).join('')}</ul></div>`;
     return `<section class="box"><h2>${ic('book-open')}${esc(u.homeH)}</h2><div class="gcols">${TOPICS.map(col).join('')}</div>${all}</section>`;
   }
+  // bài làm được bằng chính công cụ này; ít hơn 4 thì thêm bài mới nhất cùng chuyên mục (liên kết nội bộ)
   const list = ARTICLES.filter((a) => a.tool === tool);
+  const tp = (TOOLS.find((x) => x.slug === tool) || {}).topic;
+  if (list.length < 4 && tp) list.push(...ARTICLES.filter((a) => a.topic === tp && !list.includes(a)).sort((x, y) => artMod(y).localeCompare(artMod(x))).slice(0, 6 - list.length));
   if (!list.length) return '';
   return `<section class="box"><h2>${ic('book-open')}${esc(u.homeH)}</h2><div class="grid">${list.map((a) => card(a, L)).join('')}</div>${all}</section>`;
 }
@@ -91,11 +116,12 @@ export function renderArticle(lang, a) {
   const date = a.date || ART_DATE, upd = a.upd || date;
   const tp = topicById(a.topic);
   const ld = graph([
-    ORG,
-    { '@type': 'TechArticle', '@id': canon + '#article', headline: c.title, name: c.name, description: c.desc, inLanguage: L, url: canon, image: SITE + '/og.png',
-      datePublished: date, dateModified: upd, author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] }, mainEntityOfPage: canon,
-      articleSection: topicName(a.topic, L),
-      about: { '@type': 'SoftwareApplication', name: 'tMediaKit', url: SITE + pathOf(L, ''), applicationCategory: 'MultimediaApplication', operatingSystem: 'Windows, Web', downloadUrl: DOWNLOAD_URL } },
+    ORG, APP,
+    { '@type': ['BlogPosting', 'TechArticle'], '@id': canon + '#article', headline: c.title, name: c.name, description: c.desc, ...(c.answer ? { abstract: c.answer } : {}),
+      inLanguage: L, url: canon, image: { '@type': 'ImageObject', url: SITE + '/og.png', width: 1200, height: 630 },
+      datePublished: date, dateModified: upd, author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] }, mainEntityOfPage: { '@type': 'WebPage', '@id': canon },
+      articleSection: topicName(a.topic, L), wordCount: wordCount(c), isAccessibleForFree: true, about: { '@id': APP_ID },
+      ...(a.tool ? { mentions: { '@id': SITE + pathOf(L, a.tool) + '#webapp' } } : {}) },
     { '@type': 'FAQPage', '@id': canon + '#faq', mainEntity: c.faq.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x } })) },
     { '@type': 'HowTo', '@id': canon + '#howto', name: c.title, step: c.s.flatMap(([, ...bl]) => bl.filter((b) => b && b.ol)).flatMap((b) => b.ol).map((x, i) => ({ '@type': 'HowToStep', position: i + 1, text: x })) },
     bcLd(L, [[u.hub, SITE + artPath(L)], [tp[L][0], SITE + topicPath(L, tp)], [c.name, canon]]),
@@ -104,8 +130,9 @@ export function renderArticle(lang, a) {
   const more = ARTICLES.filter((x) => x.topic === a.topic && x !== a && !rel.includes(x));
   const btns = `${a.tool ? `<a class="btn pri" href="${pathOf(L, a.tool)}">${ic('wand-sparkles')}<span>${esc(u.tryWeb)}: ${esc(toolName(a.tool, L))}</span></a>` : ''}<a class="btn${a.tool ? '' : ' pri'}" href="${DOWNLOAD_URL}" rel="noopener">${ic('download')}<span>${esc(u.desk)}</span></a>`;
   const main = `${crumbs(L, [[u.hub, artPath(L)], [tp[L][0], topicPath(L, tp)]])}
-<article><h1>${esc(c.title)}</h1><p class="lead">${esc(c.lead)}</p>
-<p class="ameta">${ic('calendar')}<span>${esc(u.upd)} <time datetime="${upd}">${fmtDate(upd, L)}</time></span><span class="tag ${a.tool ? 'web' : 'pc'}">${esc(a.tool ? u.web : u.pc)}</span></p><!--z:top-->
+<article><h1>${esc(c.title)}</h1>${c.answer ? `<p class="answer"><b>${esc(u.answer)}</b> ${esc(c.answer)}</p>` : ''}<p class="lead">${esc(c.lead)}</p>
+<p class="ameta">${ic('calendar')}<span>tinsoftware · ${esc(u.upd)} <time datetime="${upd}">${fmtDate(upd, L)}</time></span><span class="tag ${a.tool ? 'web' : 'pc'}">${esc(a.tool ? u.web : u.pc)}</span></p>
+${c.takeaways && c.takeaways.length ? `<aside class="box tldr"><h2>${ic('list-checks')}${esc(u.key)}</h2><ul>${c.takeaways.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></aside>` : ''}<!--z:top-->
 <nav class="box toc"><b>${esc(u.toc)}</b><ol>${c.s.map(([h], i) => `<li><a href="#m${i + 1}">${esc(h)}</a></li>`).join('')}<li><a href="#hoi-dap">${esc(u.faq)}</a></li></ol></nav>
 ${c.s.map(sectionHtml).join('')}
 <aside class="box cta"><h2>${ic('laptop')}${esc(u.doH)}</h2><p>${esc(c.cta)}</p><p class="note">${esc(a.tool ? u.webOk : u.deskOnly)}</p><div class="row">${btns}</div></aside><!--z:mid-->
@@ -113,7 +140,8 @@ ${c.s.map(sectionHtml).join('')}
 ${rel.length ? `<section class="arel"><h2>${esc(u.related)}</h2><div class="grid">${rel.map((x) => card(x, L)).join('')}</div></section>` : ''}
 ${more.length ? `<section class="arel"><h2>${esc(u.more)}</h2><ul>${more.map((x) => `<li><a href="${artPath(L, x)}">${esc(x[L].name)}</a></li>`).join('')}</ul></section>` : ''}
 <p><a class="btn" href="${artPath(L)}">${ic('book-open')}<span>${esc(u.all)}</span></a></p><!--z:foot-->`;
-  return layout({ lang: L, title: c.title.length <= 58 ? `${c.title} | tMediaKit` : c.title, desc: c.desc, canon, ogType: 'article',
+  const meta = `<meta property="article:published_time" content="${date}"><meta property="article:modified_time" content="${upd}"><meta property="article:section" content="${esc(tp[L][0])}"><meta property="article:author" content="tinsoftware">`;
+  return layout({ lang: L, title: c.title.length <= 58 ? `${c.title} | tMediaKit` : c.title, desc: c.desc, canon, ogType: 'article', meta,
     alt: { vi: SITE + artPath('vi', a), en: SITE + artPath('en', a) }, other: artPath(L === 'en' ? 'vi' : 'en', a), ld, main });
 }
 
@@ -137,9 +165,9 @@ export function resolveBlog(p) {
   return o ? { redirect: artPath(L, o) } : { notFound: true };
 }
 
-/** các đường dẫn blog cho sitemap: [vi, en] */
+/** các đường dẫn blog cho sitemap: [vi, en, lastmod] */
 export function blogUrls() {
-  // phần tử thứ 3 = ngày cập nhật bài (lastmod trong sitemap – máy tìm kiếm biết bài nào mới / vừa sửa)
-  return [[artPath('vi'), artPath('en')], ...TOPICS.map((tp) => [topicPath('vi', tp), topicPath('en', tp)]),
-    ...ARTICLES.map((a) => [artPath('vi', a), artPath('en', a), a.upd || a.date || ART_DATE])];
+  // phần tử thứ 3 = ngày cập nhật (lastmod – máy tìm kiếm biết trang nào mới / vừa sửa): bài = upd / date; Blog, chuyên mục = bài mới nhất trong đó
+  return [[artPath('vi'), artPath('en'), newest()], ...TOPICS.map((tp) => [topicPath('vi', tp), topicPath('en', tp), newest(ARTICLES.filter((a) => a.topic === tp.id))]),
+    ...ARTICLES.map((a) => [artPath('vi', a), artPath('en', a), artMod(a)])];
 }

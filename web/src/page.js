@@ -7,15 +7,28 @@ export const SITE = 'https://tmediakit.tinsoftware.net';
 export const INTRO_URL = 'https://tinsoftware.net/app/tmediakit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tmediakit';
 export const DOWNLOAD_URL = 'https://github.com/tinsoftware/tMediaKit-releases/releases/latest';
+/** ngày sửa nội dung trang công cụ gần nhất (lastmod trong sitemap) – sửa TOOLS / public/js thì đổi */
+export const TOOLS_UPD = '2026-12-29';
 
-/** công cụ: slug (giống nhau ở /vi và /en), biểu tượng, file JS, nội dung từng ngôn ngữ */
+/** Một thực thể Organization cho mọi trang (cùng @id với tinsoftware.net); publisher / author tham chiếu bằng @id.
+ *  sameAs: chỉ các trang thật đã có trong mã (GitHub tinsoftware) – không thêm mạng xã hội khi chưa có. */
+export const ORG = { '@type': 'Organization', '@id': 'https://tinsoftware.net/#org', name: 'tinsoftware', url: 'https://tinsoftware.net',
+  logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png', width: 512, height: 512 }, sameAs: ['https://github.com/tinsoftware'] };
+/** tMediaKit bản máy tính – @id giữ đúng như trang sản phẩm bên repo tinsoftware.net (tmkLd) để là một thực thể; url không www (AppPageUrl) */
+export const APP_ID = 'https://www.tinsoftware.net/app/tmediakit#app';
+export const APP = { '@type': 'SoftwareApplication', '@id': APP_ID, name: 'tMediaKit', url: INTRO_URL, sameAs: [SITE],
+  publisher: { '@id': ORG['@id'] }, operatingSystem: 'Windows 10, Windows 11, Linux', applicationCategory: 'MultimediaApplication',
+  downloadUrl: DOWNLOAD_URL, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } };
+
+/** công cụ: slug (tiếng Việt: /<slug>) · slugEn (/en/<slugEn> – /en/<slug> cũ → 301), topic (chuyên mục blog – bài liên quan),
+ *  biểu tượng, file JS, nội dung từng ngôn ngữ (title ≤ 65, desc ≤ 160 ký tự – test kiểm tra) */
 export const TOOLS = [
   {
-    slug: 'lam-karaoke', icon: 'mic-vocal', js: 'kar',
+    slug: 'lam-karaoke', slugEn: 'karaoke-maker', topic: 'karaoke', icon: 'mic-vocal', js: 'kar',
     vi: {
       name: 'Làm karaoke',
-      title: 'Làm karaoke online – canh lời theo nhạc, xuất ASS / LRC miễn phí | tMediaKit',
-      desc: 'Làm file karaoke ngay trên trình duyệt: mở nhạc, dán lời, gõ Space theo từng câu để canh lời, xem chữ chạy đổi màu và tải file ASS (Aegisub) hoặc LRC. Miễn phí, không tải nhạc lên máy chủ.',
+      title: 'Làm karaoke online: canh lời theo nhạc, xuất ASS, LRC | tMediaKit',
+      desc: 'Làm file karaoke trên trình duyệt: mở nhạc, dán lời, gõ Space theo từng câu, xem chữ chạy đổi màu, tải ASS hoặc LRC. Miễn phí, không tải nhạc lên.',
       h1: 'Làm karaoke online, canh lời theo nhạc',
       lead: 'Mở bài hát, dán lời (mỗi câu một dòng), bấm Bắt đầu canh rồi gõ Space đúng lúc bắt đầu hát từng câu. Xem chữ chạy đổi màu ngay, rồi tải ASS hoặc LRC.',
       steps: ['Bấm Chọn nhạc (MP3, M4A, FLAC, WAV hoặc video).', 'Dán lời vào ô bên trái – mỗi câu một dòng; hoặc Mở lời có sẵn (.lrc, .ass, .srt, .txt).', 'Bấm Bắt đầu canh, nghe nhạc và gõ Space khi bắt đầu hát mỗi câu. Esc để dừng.', 'Nghe lại phần xem trước; lệch đều thì bấm −0,1 s / +0,1 s.', 'Tải ASS (mở bằng Aegisub, ghép video) hoặc LRC nâng cao.'],
@@ -29,8 +42,8 @@ export const TOOLS = [
     },
     en: {
       name: 'Karaoke maker',
-      title: 'Online karaoke maker – sync lyrics to music, export ASS / LRC free | tMediaKit',
-      desc: 'Make karaoke files in your browser: open a song, paste lyrics, tap Space on each line to sync, preview the color-fill and download an ASS (Aegisub) or LRC file. Free, nothing is uploaded.',
+      title: 'Online karaoke maker: sync lyrics, export ASS / LRC | tMediaKit',
+      desc: 'Make karaoke files in your browser: open a song, paste lyrics, tap Space on each line, preview the color fill, download ASS or LRC. Free, no upload.',
       h1: 'Online karaoke maker: sync lyrics to music',
       lead: 'Open a song, paste the lyrics (one line each), press Start syncing and tap Space as each line starts. Watch the color-fill preview, then download ASS or LRC.',
       steps: ['Click Choose music (MP3, M4A, FLAC, WAV or a video).', 'Paste lyrics on the left – one sung line per line; or Open existing lyrics (.lrc, .ass, .srt, .txt).', 'Click Start syncing, listen and press Space as each line starts. Esc stops.', 'Check the preview; if everything is early or late, use −0.1 s / +0.1 s.', 'Download ASS (Aegisub, video) or enhanced LRC.'],
@@ -44,7 +57,7 @@ export const TOOLS = [
     },
   },
   {
-    slug: 'lrc-sang-ass', icon: 'replace', js: 'conv',
+    slug: 'lrc-sang-ass', slugEn: 'lrc-to-ass', topic: 'karaoke', icon: 'replace', js: 'conv',
     vi: {
       name: 'Đổi LRC sang ASS',
       title: 'Đổi LRC sang ASS karaoke, ASS sang LRC online | tMediaKit',
@@ -75,11 +88,11 @@ export const TOOLS = [
     },
   },
   {
-    slug: 'cat-nhac', icon: 'scissors', js: 'cut',
+    slug: 'cat-nhac', slugEn: 'audio-cutter', topic: 'audio', icon: 'scissors', js: 'cut',
     vi: {
       name: 'Cắt nhạc',
-      title: 'Cắt nhạc online, cắt MP3 làm nhạc chuông, fade – miễn phí | tMediaKit',
-      desc: 'Cắt nhạc MP3, M4A, WAV, FLAC ngay trên trình duyệt: kéo chọn đoạn trên dạng sóng, nghe thử, thêm fade vào / ra, tăng âm lượng và tải về. Không tải file lên máy chủ.',
+      title: 'Cắt nhạc online, cắt MP3 làm nhạc chuông, fade | tMediaKit',
+      desc: 'Cắt MP3, M4A, WAV, FLAC trên trình duyệt: kéo chọn đoạn trên dạng sóng, nghe thử, thêm fade, tăng âm lượng rồi tải về. Không tải file lên.',
       h1: 'Cắt nhạc online, cắt MP3 làm nhạc chuông',
       lead: 'Mở file nhạc, kéo chuột trên dạng sóng để chọn đoạn, nghe thử, thêm fade rồi tải đoạn đã cắt (WAV).',
       steps: ['Bấm Chọn file nhạc (MP3, M4A, WAV, FLAC, OGG hoặc video).', 'Kéo chuột trên dạng sóng để chọn đoạn; ô Bắt đầu / Kết thúc để chỉnh chính xác.', 'Nghe thử đoạn chọn, chọn số giây fade vào / ra.', 'Bấm Tải đoạn đã cắt.'],
@@ -92,7 +105,7 @@ export const TOOLS = [
     },
     en: {
       name: 'Audio cutter',
-      title: 'Cut audio online, trim MP3 for ringtones, fade – free | tMediaKit',
+      title: 'Cut audio online: trim MP3 for ringtones, add fades | tMediaKit',
       desc: 'Trim MP3, M4A, WAV and FLAC in your browser: drag on the waveform, preview, add fade in / out, boost volume and download. Nothing is uploaded.',
       h1: 'Cut audio online, trim MP3 for ringtones',
       lead: 'Open an audio file, drag on the waveform to select, preview, add fades and download the cut (WAV).',
@@ -106,11 +119,11 @@ export const TOOLS = [
     },
   },
   {
-    slug: 'doi-dinh-dang-anh', icon: 'image', js: 'img',
+    slug: 'doi-dinh-dang-anh', slugEn: 'image-converter', topic: 'anh', icon: 'image', js: 'img',
     vi: {
       name: 'Đổi định dạng ảnh',
-      title: 'Đổi định dạng ảnh JPG, PNG, WebP, đổi kích thước, xoay ảnh online | tMediaKit',
-      desc: 'Chuyển ảnh sang JPG, PNG, WebP, thu nhỏ kích thước, nén dung lượng, xoay ảnh – nhiều ảnh một lúc, ngay trên trình duyệt, không tải ảnh lên máy chủ.',
+      title: 'Đổi định dạng ảnh JPG, PNG, WebP, thu nhỏ, xoay | tMediaKit',
+      desc: 'Chuyển ảnh sang JPG, PNG, WebP, thu nhỏ, nén dung lượng, xoay ảnh – nhiều ảnh một lúc, ngay trên trình duyệt, không tải ảnh lên máy chủ.',
       h1: 'Đổi định dạng & kích thước ảnh online',
       lead: 'Chọn một hoặc nhiều ảnh, chọn định dạng (JPG, PNG, WebP), chất lượng, cạnh dài tối đa và hướng xoay – tải về từng ảnh hoặc tất cả.',
       steps: ['Bấm Chọn ảnh (chọn được nhiều ảnh).', 'Chọn định dạng, chất lượng, kích thước và xoay.', 'Bấm Xử lý, xem dung lượng trước / sau rồi tải về.'],
@@ -123,7 +136,7 @@ export const TOOLS = [
     },
     en: {
       name: 'Image converter',
-      title: 'Convert images to JPG, PNG, WebP, resize and rotate online | tMediaKit',
+      title: 'Convert images to JPG, PNG, WebP, resize, rotate | tMediaKit',
       desc: 'Convert images to JPG, PNG or WebP, resize, compress and rotate – many at once, in your browser, without uploading.',
       h1: 'Convert & resize images online',
       lead: 'Pick one or more images, choose a format (JPG, PNG, WebP), quality, maximum long edge and rotation – download each image or all of them.',
@@ -142,14 +155,15 @@ export const SLUGS = TOOLS.map((x) => x.slug);
 export const T = {
   vi: {
     lang: 'vi', sub: 'Video · Karaoke · Audio · Ảnh',
-    title: 'tMediaKit – Công cụ làm karaoke, cắt nhạc, đổi ảnh online & phần mềm dựng video | tinsoftware',
-    desc: 'Làm karaoke, đổi LRC sang ASS, cắt nhạc, đổi định dạng ảnh ngay trên trình duyệt – miễn phí, không tải file lên. Tải tMediaKit cho Windows: dựng video, karaoke tự canh lời, sửa audio, xem & sửa ảnh.',
+    title: 'tMediaKit – Làm karaoke, cắt nhạc, đổi ảnh online, dựng video',
+    desc: 'Làm karaoke, đổi LRC sang ASS, cắt nhạc, đổi ảnh trên trình duyệt – miễn phí, không tải file lên. Bản Windows: dựng video, karaoke, audio, ảnh.',
     h1: 'Công cụ video, karaoke, audio, ảnh', lead: 'Các công cụ chạy ngay trên trình duyệt, miễn phí, file của bạn không rời khỏi máy. Cần làm nhiều hơn? Tải tMediaKit bản máy tính.',
     toolsH: 'Công cụ online', open: 'Mở công cụ', howH: 'Cách dùng', faqH: 'Câu hỏi thường gặp',
     deskH: 'tMediaKit bản máy tính (Windows)', deskBtn: 'Tải tMediaKit miễn phí', deskNote: 'Windows 10/11 64-bit, chạy luôn không cần cài.', about: 'Giới thiệu tMediaKit',
     desk: ['tVid – dựng video: cắt ghép, chữ, phụ đề tự động, nhạc nền, khung TikTok 9:16, nhập EDL từ Premiere / DaVinci / Vegas.', 'tKar – karaoke: tách giọng, tự canh lời từng chữ, đổi tông, xuất MP4 karaoke.', 'tAud – audio: sửa trên dạng sóng, chuẩn hóa âm lượng, giảm ồn, đổi tốc độ / tông, chuyển hàng loạt.', 'tPix – ảnh: xem tức thì, cắt, xoay, chỉnh màu, HEIC / RAW, xử lý hàng loạt.'],
     rights: 'Chỉ dùng nhạc, lời, hình ảnh bạn sở hữu hoặc được phép sử dụng.', local: 'Xử lý ngay trên trình duyệt – không tải file lên máy chủ.',
     theme: 'Giao diện sáng / tối', langBtn: 'English', blog: 'Blog – hướng dẫn', privacy: 'Quyền riêng tư', terms: 'Điều khoản', home: 'Tất cả công cụ',
+    ogAlt: 'tMediaKit – công cụ video, karaoke, audio, ảnh của tinsoftware', nfH: 'Không tìm thấy trang', nfLead: 'Đường dẫn này không có hoặc đã đổi. Mở một công cụ bên dưới hoặc xem Blog – hướng dẫn.',
     faq: [
       ['tMediaKit web có miễn phí không?', 'Có. Các công cụ trên trang này miễn phí, không cần tài khoản.'],
       ['File của tôi có bị tải lên máy chủ không?', 'Không. Nhạc, lời, ảnh được xử lý ngay trên trình duyệt của bạn.'],
@@ -158,14 +172,15 @@ export const T = {
   },
   en: {
     lang: 'en', sub: 'Video · Karaoke · Audio · Images',
-    title: 'tMediaKit – Online karaoke maker, audio cutter, image converter & desktop video editor | tinsoftware',
-    desc: 'Make karaoke, convert LRC to ASS, cut audio and convert images in your browser – free, nothing uploaded. Get tMediaKit for Windows: video editing, auto-synced karaoke, audio and image editing.',
+    title: 'tMediaKit – Online karaoke maker, audio cutter & video editor',
+    desc: 'Make karaoke, convert LRC to ASS, cut audio, convert images in your browser – free, no upload. Windows app: video editing, karaoke, audio, images.',
     h1: 'Video, karaoke, audio & image tools', lead: 'These tools run in your browser, free, and your files never leave your computer. Need more? Get tMediaKit for desktop.',
     toolsH: 'Online tools', open: 'Open tool', howH: 'How to use', faqH: 'FAQ',
     deskH: 'tMediaKit for desktop (Windows)', deskBtn: 'Download tMediaKit free', deskNote: 'Windows 10/11 64-bit, portable – no installer.', about: 'About tMediaKit',
     desk: ['tVid – video: cut, text, auto subtitles, music, 9:16 TikTok frames, EDL import from Premiere / DaVinci / Vegas.', 'tKar – karaoke: vocal removal, word-by-word auto-sync, key change, karaoke MP4 export.', 'tAud – audio: waveform editing, loudness normalization, noise reduction, speed / pitch, batch conversion.', 'tPix – images: instant viewer, crop, rotate, color, HEIC / RAW, batch processing.'],
     rights: 'Only use music, lyrics and images you own or have permission to use.', local: 'Runs in your browser – nothing is uploaded.',
     theme: 'Light / dark', langBtn: 'Tiếng Việt', blog: 'Blog – guides', privacy: 'Privacy', terms: 'Terms', home: 'All tools',
+    ogAlt: 'tMediaKit – video, karaoke, audio and image tools by tinsoftware', nfH: 'Page not found', nfLead: 'This link does not exist or has moved. Open one of the tools below or browse the guides.',
     faq: [
       ['Is tMediaKit web free?', 'Yes. The tools on this site are free and need no account.'],
       ['Are my files uploaded?', 'No. Music, lyrics and images are processed in your browser.'],
@@ -201,7 +216,12 @@ export const UI = {
 };
 
 export const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-export const pathOf = (lang, slug) => (lang === 'en' ? '/en' : '') + (slug ? '/' + slug : '') || '/';
+const EN_SLUG = Object.fromEntries(TOOLS.map((x) => [x.slug, x.slugEn]));
+/** slug công cụ theo ngôn ngữ: vi = slug, en = slugEn (tham số luôn là slug tiếng Việt – khoá của công cụ, a.tool của bài viết) */
+export const toolSlug = (lang, slug) => (lang === 'en' ? EN_SLUG[slug] || slug : slug);
+/** công cụ theo slug trên đường dẫn của ngôn ngữ đó (/<slug> · /en/<slugEn>) */
+export const toolByPath = (lang, x) => TOOLS.find((t) => (lang === 'en' ? t.slugEn : t.slug) === x) || null;
+export const pathOf = (lang, slug) => (lang === 'en' ? '/en' : '') + (slug ? '/' + toolSlug(lang, slug) : '') || '/';
 export const abs = (lang, slug) => SITE + pathOf(lang, slug);
 export const ldj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
@@ -235,6 +255,10 @@ footer{max-width:1040px;margin:0 auto;padding:20px 18px 40px;color:var(--muted);
 article h1{max-width:820px}.ameta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:14px}.tag{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid var(--line)}.tag.web{color:var(--ok);border-color:var(--ok)}.tag.pc{color:var(--c);border-color:var(--c)}
 .toc ol{margin:6px 0 0;padding-left:22px}.toc li{margin:3px 0}.asec{max-width:820px;margin:22px 0}.asec h2{font-size:22px;margin:0 0 8px}.asec ul{padding-left:22px}.asec li{margin:4px 0}
 .tip{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--c) 8%,transparent);border-left:3px solid var(--c);padding:10px 12px;border-radius:8px}.cta{border-color:var(--c)}.arel ul{padding-left:22px}
+.answer{max-width:820px;margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));font-size:17px}.answer b{color:var(--ok)}
+.tldr{max-width:820px}.tldr ul{margin:0;padding-left:22px}.tldr li{margin:4px 0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}.tbl table{border-collapse:collapse;width:100%;min-width:480px;font-size:15px}.tbl th,.tbl td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.tbl thead th{background:color-mix(in srgb,var(--c) 8%,var(--card));font-weight:700}.tbl tbody th{font-weight:600}.tbl tr:last-child>*{border-bottom:0}
+.def{margin:10px 0;padding:10px 14px;border-left:3px solid var(--brand);background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:8px}.def dt{font-weight:700}.def dd{margin:2px 0 8px;color:var(--muted)}.def dd:last-child{margin-bottom:0}
 .gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 22px}.gtopic h3{display:flex;gap:8px;align-items:center;font-size:17px;margin:6px 0}.gtopic h3 a{color:var(--ink);text-decoration:none}.gtopic ul{margin:0 0 8px;padding-left:20px}.gtopic li{margin:3px 0;font-size:15px}`;
 
 /** khung công cụ: các ô có id cố định – public/js/<tool>.js gắn xử lý */
@@ -288,25 +312,24 @@ export function renderPage(lang, slug = '', extra = '') {
   const other = pathOf(t.lang === 'en' ? 'vi' : 'en', slug);
   const title = tt ? tt.title : t.title;
   const desc = tt ? tt.desc : t.desc;
-  const faq = tt ? [...tt.faq, ...t.faq.slice(1)] : t.faq;
-  const ld = [
-    {
-      '@context': 'https://schema.org', '@type': 'WebApplication', name: tt ? `tMediaKit – ${tt.name}` : 'tMediaKit Web', url: canon, description: desc,
-      applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', inLanguage: t.lang, isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: 'tinsoftware', url: 'https://tinsoftware.net' },
-    },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  // Hỏi đáp chung chỉ ở trang chủ; trang công cụ chỉ Hỏi đáp riêng của công cụ (không lặp nội dung giữa các trang)
+  const faq = tt ? tt.faq : t.faq;
+  const g = [
+    ORG,
+    { '@type': 'WebApplication', '@id': canon + '#webapp', name: tt ? `tMediaKit – ${tt.name}` : 'tMediaKit Web', url: canon, description: desc,
+      applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', inLanguage: t.lang, isAccessibleForFree: true, browserRequirements: 'Requires JavaScript',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': ORG['@id'] }, isRelatedTo: { '@id': APP_ID } },
+    { '@type': 'FAQPage', '@id': canon + '#faq', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
   if (tt) {
-    ld.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: tt.h1, step: tt.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
-    ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    g.push({ '@type': 'HowTo', '@id': canon + '#howto', name: tt.h1, step: tt.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
+    g.push({ '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'tMediaKit', item: abs(t.lang, '') }, { '@type': 'ListItem', position: 2, name: tt.name, item: canon }] });
   } else {
     // cùng @id với trang sản phẩm trên tinsoftware.net (tmkLd bên repo tinsoftware.net) → một thực thể
-    ld.push({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': 'https://www.tinsoftware.net/app/tmediakit#app', name: 'tMediaKit', url: 'https://www.tinsoftware.net/app/tmediakit', sameAs: [SITE],
-      publisher: { '@type': 'Organization', name: 'tinsoftware', url: 'https://www.tinsoftware.net' }, operatingSystem: 'Windows 10, Windows 11, Linux',
-      applicationCategory: 'MultimediaApplication', downloadUrl: DOWNLOAD_URL, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
+    g.push(APP, { '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'tMediaKit', inLanguage: ['vi', 'en'], publisher: { '@id': ORG['@id'] }, about: { '@id': APP_ID } });
   }
+  const ld = { '@context': 'https://schema.org', '@graph': g };
   const cards = TOOLS.map((x) => `<a class="card" href="${pathOf(t.lang, x.slug)}"${x.slug === slug ? ' aria-current="page"' : ''}><h3>${ic(x.icon)}${esc(x[t.lang].name)}</h3><p>${esc(x[t.lang].lead)}</p></a>`).join('');
   const u = UI[t.lang];
   const body = tt
@@ -334,20 +357,25 @@ export function deskBox(t, cta = '') {
 }
 
 /** khung chung mọi trang HTML: head (SEO, hreflang, OG, JSON-LD), thanh đầu, chân trang, nút sáng / tối.
- *  alt = { vi, en } URL tuyệt đối từng ngôn ngữ (x-default = vi) · other = đường dẫn bản ngôn ngữ kia · ld = mảng JSON-LD */
-export function layout({ lang, title, desc, canon, alt, other, ld, main, ogType = 'website', tail = '' }) {
+ *  alt = { vi, en } URL tuyệt đối từng ngôn ngữ (x-default = vi) · other = đường dẫn bản ngôn ngữ kia · ld = JSON-LD (@graph)
+ *  canon = null (trang 404): không canonical / hreflang / og:url · robots: thẻ robots · meta: thẻ thêm trong head (bài viết: article:*) */
+export function layout({ lang, title, desc, canon, alt, other, ld, main, ogType = 'website', tail = '', robots = 'index,follow,max-image-preview:large', meta = '' }) {
   const t = T[lang] || T.vi;
   const intro = t.lang === 'en' ? INTRO_URL_EN : INTRO_URL;
   const home = pathOf(t.lang, '');
+  // phông: chỉ tải trước phần chữ Việt ở trang tiếng Việt; eco.css nạp không chặn hiển thị (font-display: swap)
+  const pre = (f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`;
+  const fonts = pre('exo2-lat') + (t.lang === 'vi' ? pre('exo2-vi') : '') +
+    '<link rel="preload" href="/fonts/eco.css" as="style" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="/fonts/eco.css"></noscript>';
+  const links = canon ? `<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${alt.vi}"><link rel="alternate" hreflang="en" href="${alt.en}"><link rel="alternate" hreflang="x-default" href="${alt.vi}">\n` : '';
   return `<!doctype html>
 <html lang="${t.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${alt.vi}"><link rel="alternate" hreflang="en" href="${alt.en}"><link rel="alternate" hreflang="x-default" href="${alt.vi}">
-<meta property="og:type" content="${ogType}"><meta property="og:site_name" content="tMediaKit"><meta property="og:locale" content="${t.lang === 'en' ? 'en_US' : 'vi_VN'}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${robots}">
+${links}<meta property="og:type" content="${ogType}"><meta property="og:site_name" content="tMediaKit"><meta property="og:locale" content="${t.lang === 'en' ? 'en_US' : 'vi_VN'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${canon ? `<meta property="og:url" content="${canon}">` : ''}<meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(t.ogAlt)}">${meta}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css">
-<script type="application/ld+json">${ldj(ld)}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">${fonts}
+${ld ? `<script type="application/ld+json">${ldj(ld)}</script>` : ''}
 <script>try{var m=localStorage.getItem('tmk-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=m}catch(e){}</script>
 <style>${CSS}</style></head><body>
 <header><a class="brand" href="${home}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>MediaKit</i><small>${esc(t.sub)}</small></span></a>
@@ -362,14 +390,24 @@ ${tail}
 /** đường dẫn blog (như tFolderAudit): /blog · /blog/<slug> · /en/blog · /en/blog/<slug> */
 export const blogPath = (lang, slug = '') => (lang === 'en' ? '/en/blog' : '/blog') + (slug ? '/' + slug : '');
 
-/** extra = [[đường dẫn vi, đường dẫn en]] thêm vào (blog – artpage.blogUrls) */
-export function sitemap(extra = []) {
+/** trang 404 có khung của site (noindex) – dẫn về công cụ và blog */
+export function renderNotFound(lang) {
+  const t = T[lang] || T.vi;
+  const cards = TOOLS.map((x) => `<a class="card" href="${pathOf(t.lang, x.slug)}"><h3>${ic(x.icon)}${esc(x[t.lang].name)}</h3><p>${esc(x[t.lang].lead)}</p></a>`).join('');
+  const main = `<h1>${esc(t.nfH)}</h1><p class="lead">${esc(t.nfLead)}</p>
+<div class="row"><a class="btn pri" href="${pathOf(t.lang, '')}">${ic('layout-grid')}<span>${esc(t.home)}</span></a><a class="btn" href="${blogPath(t.lang)}">${ic('book-open')}<span>${esc(t.blog)}</span></a></div>
+<section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section>`;
+  return layout({ lang: t.lang, title: `${t.nfH} | tMediaKit`, desc: t.nfLead, canon: null, other: pathOf(t.lang === 'en' ? 'vi' : 'en', ''), ld: null, main, robots: 'noindex,follow' });
+}
+
+/** extra = [[đường dẫn vi, đường dẫn en, lastmod?]] thêm vào (blog – artpage.blogUrls) · homeMod = lastmod trang chủ (bài mới nhất / công cụ) */
+export function sitemap(extra = [], homeMod = TOOLS_UPD) {
   const pair = (vi, en, pri, mod) => {
     const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE + vi}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE + en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE + vi}"/>`;
     const lm = mod ? `<lastmod>${mod}</lastmod>` : '';
     return [vi, en].map((x) => `<url><loc>${SITE + x}</loc>${lm}${alt}<changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join('');
   };
-  const xs = ['', ...SLUGS].map((s) => pair(pathOf('vi', s), pathOf('en', s), s ? '0.8' : '1.0'))
+  const xs = ['', ...SLUGS].map((s) => pair(pathOf('vi', s), pathOf('en', s), s ? '0.8' : '1.0', s ? TOOLS_UPD : (homeMod > TOOLS_UPD ? homeMod : TOOLS_UPD)))
     .concat(extra.map(([vi, en, mod]) => pair(vi, en, '0.7', mod)));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${xs.join('')}</urlset>\n`;
 }

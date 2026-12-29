@@ -81,7 +81,10 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
   tinsoftware.net. `src/basic.js`: quản trị từ tVietCalendar › Quản trị › tMediaKit (`/api/site?id=tmk`) – chép từ tVideoAuto.
 - Công cụ: `public/js/kar.js` (làm karaoke), `conv.js` (LRC ↔ ASS), `cut.js` (cắt nhạc → WAV), `img.js` (ảnh). **`kar-core.js` là bản JS
   của `tmk_karcore.pas` – sửa định dạng ASS / LRC thì sửa cả hai** (kiểm thử so với kết quả `--kar-convert` của CLI).
-- Thêm công cụ: một mục `TOOLS` + `toolBox()` + chữ trong `UI` + `public/js/<tên>.js` + slug vào `run_worker_first` trong
+- SEO / AIO: `/llms.txt`, `/llms-full.txt`, `/llms-full.vi.txt` sinh từ TOOLS / TOPICS / ARTICLES (`src/llms.js`); robots.txt mời rõ các bot AI
+  (`AI_BOTS` trong `basic.js`); một Organization `ORG` + `APP` (@id) trong `page.js`; mỗi bài có `answer` (25–70 từ, hiện dưới H1, JSON-LD
+  `abstract`) và `takeaways` (3–4 ý), khối `{ table }` / `{ def }`; công cụ tiếng Anh ở `/en/<slugEn>`; đường dẫn lạ → 404 có khung (noindex).
+- Thêm công cụ: một mục `TOOLS` + `toolBox()` + chữ trong `UI` + `slugEn` + `topic` + `public/js/<tên>.js` + slug vào `run_worker_first` trong
   `wrangler.jsonc` + kiểm thử. Ảnh `og.png`, `icon-192.png`, `favicon.svg` do job CI `assets` sinh từ logo (`scripts/gen_web_assets.py`).
 - Chạy thử: `node web/scripts/serve.mjs` (Worker + file tĩnh, cổng 8787). Kiểm thử: `cd web && node --test test/*.test.js` (CI job `web`).
 
