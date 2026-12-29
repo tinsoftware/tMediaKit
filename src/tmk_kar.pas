@@ -14,6 +14,12 @@ uses
   Menus, tmk_ui, tmk_modes, tmk_view, tmk_media, tmk_menu, tmk_karcore, tmk_karproj, tmk_karline;
 
 type
+  { một bước hoàn tác: lời + mốc, kèm chữ trong ô lời lúc đó (giữ dòng trống, cách viết) }
+  TKarSnap = record
+    Lines: TKarLines;
+    Memo: string;
+  end;
+
   { TKarView }
 
   TKarView = class(TModeView)
@@ -31,8 +37,8 @@ type
     FP: TKarProject;           // project (FP.Lines là lời đang làm)
     FProjFile: string;
     FMemoSync: string;
-    FUndo: array of TKarLines;   // hoàn tác: ảnh chụp lời + mốc trước Tự canh lời / canh Space / dời giờ / sửa chữ (tối đa 30)
-    FRedo: array of TKarLines;   // làm lại: các bước vừa hoàn tác – xoá khi có thay đổi mới (PushUndo)
+    FUndo: array of TKarSnap;   // hoàn tác: ảnh chụp lời + mốc trước Tự canh lời / canh Space / dời giờ / sửa chữ (tối đa 30)
+    FRedo: array of TKarSnap;   // làm lại: các bước vừa hoàn tác – xoá khi có thay đổi mới (PushUndo, sửa chữ trong ô lời)
     FPeaks: TPeaks;
     FPeaksTmp: TPeaks;
     FPlayTimer: TTimer;
@@ -99,6 +105,8 @@ type
     procedure TapStop;
     procedure TapHit;
     function SnapLines: TKarLines;
+    function Snap: TKarSnap;
+    procedure RestoreSnap(const U: TKarSnap);
     procedure PushUndo;
     procedure UndoClick(Sender: TObject);
     procedure RedoClick(Sender: TObject);
@@ -512,6 +520,9 @@ begin
       end;
       used[i] := True;
     end;
+  // sửa chữ thật (không chỉ dòng trống / khoảng trắng) → các bước đã hoàn tác không làm lại được nữa
+  if KarToText(nl) <> KarToText(FP.Lines) then
+    FRedo := nil;
   FP.Lines := nl;
   FMemoSync := Memo.Text;
 end;
@@ -1220,12 +1231,33 @@ begin
   end;
 end;
 
+function TKarView.Snap: TKarSnap;
+begin
+  Result.Lines := SnapLines;
+  Result.Memo := Memo.Text;
+end;
+
+{ trả lại một bước: ô lời lấy đúng chữ đã lưu nếu chữ đó dựng ra đúng các câu đã lưu (giữ dòng trống), không thì dựng lại từ câu }
+procedure TKarView.RestoreSnap(const U: TKarSnap);
+begin
+  FP.Lines := U.Lines;
+  if (U.Memo <> '') and (KarToText(KarFromText(U.Memo)) = KarToText(U.Lines)) then
+  begin
+    Memo.OnChange := nil;
+    Memo.Text := U.Memo;
+    Memo.OnChange := @MemoChange;
+    FMemoSync := Memo.Text;
+  end
+  else
+    SetMemoFromLines;
+end;
+
 procedure TKarView.PushUndo;
 var
   n: Integer;
-  c: TKarLines;
+  c: TKarSnap;
 begin
-  c := SnapLines;
+  c := Snap;
   FRedo := nil;      // thay đổi mới – các bước đã hoàn tác không làm lại được nữa
   n := Length(FUndo);
   if n >= 30 then
@@ -1251,11 +1283,8 @@ begin
   end;
   SyncFromMemo;   // chữ vừa gõ trong ô lời vào bản làm lại
   SetLength(FRedo, Length(FRedo) + 1);
-  FRedo[High(FRedo)] := SnapLines;
-  FP.Lines := FUndo[n - 1];
-  // ô lời dựng lại từ chính bản lưu (không lưu chữ trong ô riêng – chữ chưa đồng bộ sẽ lệch với các câu)
-  SetMemoFromLines;
-  FMemoSync := Memo.Text;
+  FRedo[High(FRedo)] := Snap;
+  RestoreSnap(FUndo[n - 1]);
   SetLength(FUndo, n - 1);
   FDirty := True;
   RefreshList;
@@ -1269,13 +1298,13 @@ var
 begin
   if FTapping or Busy then
     Exit;
+  SyncFromMemo;   // trước khi đếm: sửa chữ sau khi hoàn tác thì không còn gì để làm lại
   n := Length(FRedo);
   if n = 0 then
   begin
     SetStatus(_('Không còn gì để làm lại.'));
     Exit;
   end;
-  SyncFromMemo;
   // bản hiện tại vào hoàn tác (không qua PushUndo – PushUndo xoá danh sách làm lại)
   k := Length(FUndo);
   if k >= 30 then
@@ -1284,10 +1313,9 @@ begin
     k := Length(FUndo);
   end;
   SetLength(FUndo, k + 1);
-  FUndo[k] := SnapLines;
-  FP.Lines := FRedo[n - 1];
+  FUndo[k] := Snap;
+  RestoreSnap(FRedo[n - 1]);
   SetLength(FRedo, n - 1);
-  SetMemoFromLines;
   FDirty := True;
   RefreshList;
   ListClick(nil);
@@ -1356,21 +1384,34 @@ begin
   SetStatus(Format(_('Đã chép mốc điệp khúc cho %d câu (Ctrl+Z để hoàn tác).'), [n]));
 end;
 
-{ dựng sẵn chữ có dấu (NFC), dấu thanh kiểu mới, gộp khoảng trắng – số chữ mỗi câu không đổi nên giữ mốc (SyncFromMemo) }
+{ dựng sẵn chữ có dấu (NFC), dấu thanh kiểu mới, gộp khoảng trắng – chuẩn hóa từng chữ trên các câu nên giữ mốc
+  (KarNormalizeLines: chữ có khoảng trắng đặc biệt bên trong tách ra và chia mốc, không mất mốc cả câu) }
 procedure TKarView.NormalizeClick;
 var
   t: string;
+  nl: TKarLines;
 begin
+  SyncFromMemo;
+  nl := SnapLines;
+  KarNormalizeLines(nl);
   t := VnNormalize(Memo.Text);
-  if t = Memo.Text then
+  if (t = Memo.Text) and (KarToText(nl) = KarToText(FP.Lines)) then
   begin
     SetStatus(_('Lời đã chuẩn, không có gì để sửa.'));
     Exit;
   end;
-  SyncFromMemo;
   PushUndo;
-  Memo.Text := t;   // MemoChange → FDirty
-  SyncFromMemo;
+  FP.Lines := nl;
+  // ô lời: chữ đã chuẩn hóa (giữ dòng trống) nếu dựng ra đúng các câu, không thì dựng lại từ câu
+  if KarToText(KarFromText(t)) = KarToText(nl) then
+  begin
+    Memo.OnChange := nil;
+    Memo.Text := t;
+    Memo.OnChange := @MemoChange;
+    FMemoSync := Memo.Text;
+  end
+  else
+    SetMemoFromLines;
   FDirty := True;
   RefreshList;
   ListClick(nil);

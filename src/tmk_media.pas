@@ -14,8 +14,9 @@ type
   TMediaInfo = record
     Ok: Boolean;
     Duration: Double;       // giây
-    Width, Height: Integer;
+    Width, Height: Integer; // kích thước hiển thị (đã đổi chiều theo Rotation như ffmpeg tự xoay khi giải mã)
     Fps: Double;
+    Rotation: Integer;      // góc xoay của video (ma trận hiển thị / thẻ rotate của điện thoại): 0 / 90 / 180 / 270
     HasVideo, HasAudio: Boolean;
   end;
 
@@ -241,14 +242,21 @@ function Probe(const FN: string): TMediaInfo;
 var
   o, k, v, l, kind: string;
   sl: TStringList;
-  i, p: Integer;
+  i, p, rot, nv: Integer;
 begin
   Result := Default(TMediaInfo);
   if (FFprobeExe = '') or not FileExists(FN) then
     Exit;
+  // video quay dọc trên điện thoại: hình lưu ngang + góc xoay (side data "rotation" / thẻ cũ "rotate");
+  // ffprobe đời cũ không biết mục side data → chạy lại không có
   if RunCapture(FFprobeExe, ['-v', 'error', '-show_entries',
-    'format=duration:stream=codec_type,width,height,avg_frame_rate', '-of', 'default=nw=1', FN], o, 30000) <> 0 then
-    Exit;
+    'format=duration:stream=codec_type,width,height,avg_frame_rate:stream_tags=rotate:stream_side_data=rotation',
+    '-of', 'default=nw=1', FN], o, 30000) <> 0 then
+    if RunCapture(FFprobeExe, ['-v', 'error', '-show_entries',
+      'format=duration:stream=codec_type,width,height,avg_frame_rate:stream_tags=rotate', '-of', 'default=nw=1', FN],
+      o, 30000) <> 0 then
+      Exit;
+  nv := 0;
   sl := TStringList.Create;
   try
     sl.Text := o;
@@ -265,7 +273,10 @@ begin
       begin
         kind := v;
         if v = 'video' then
-          Result.HasVideo := True
+        begin
+          Result.HasVideo := True;
+          Inc(nv);
+        end
         else if v = 'audio' then
           Result.HasAudio := True;
       end
@@ -275,11 +286,26 @@ begin
         Result.Height := StrToIntDef(v, 0)
       else if (k = 'avg_frame_rate') and (kind = 'video') and (Result.Fps = 0) then
         Result.Fps := ParseRate(v)
+      else if ((k = 'rotation') or (k = 'TAG:rotate')) and (kind = 'video') and (nv = 1) then
+      begin
+        // chỉ luồng hình đầu tiên (cùng luồng với Width / Height)
+        rot := Round(StrToFloatDef(v, 0, DotFmt)) mod 360;
+        if rot < 0 then
+          Inc(rot, 360);
+        Result.Rotation := rot;
+      end
       else if k = 'duration' then
         Result.Duration := StrToFloatDef(v, 0, DotFmt);
     end;
   finally
     sl.Free;
+  end;
+  // ±90°: ffmpeg tự xoay khi giải mã → khung thấy được là dọc
+  if (Result.Rotation = 90) or (Result.Rotation = 270) then
+  begin
+    p := Result.Width;
+    Result.Width := Result.Height;
+    Result.Height := p;
   end;
   // ảnh tĩnh: ffprobe coi là "video" 1 khung, không có thời lượng
   Result.Ok := Result.HasVideo or Result.HasAudio;

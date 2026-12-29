@@ -192,12 +192,17 @@ function CutsOnTimeline(const P: TVidProject; Idx: Integer; const Parts: TTimeRa
 { thời điểm T của timeline cũ trên timeline mới sau khi bỏ Cuts (đã nối, sắp xếp); T rơi vào đoạn bỏ → đầu đoạn đó }
 function MapAfterCuts(T: Double; const Cuts: TTimeRanges): Double;
 { dời chữ, phụ đề, lớp phủ, âm thanh đặt trên timeline theo các đoạn đã bỏ (thời gian timeline cũ): mục phía sau lùi lên,
-  mục chồng lên đoạn bỏ thì ngắn lại, chữ / phụ đề / lớp phủ nằm trọn trong đoạn bỏ thì xoá; âm thanh không bị cắt giữa
-  (chỉ dời, bắt đầu trong đoạn bỏ thì bỏ phần đầu cho khớp hình), nhạc nền giữ nguyên. Trả về số mục đã dời / sửa / xoá }
+  mục chồng lên đoạn bỏ thì ngắn lại, mục nằm trọn trong đoạn bỏ thì xoá; âm thanh chồng qua đoạn bỏ được tách thành nhiều
+  mục (bỏ phần trong đoạn bỏ cho khớp hình), nhạc nền giữ nguyên. Trả về số mục đã dời / sửa / xoá.
+  Chỉ đúng khi không có chuyển cảnh đổi độ dài – cắt clip thì dùng ReplaceClipPartsShift }
 function ShiftAfterCuts(var P: TVidProject; const Cuts: TTimeRanges): Integer;
+{ thay clip Idx bằng Parts (ReplaceClipParts) rồi dời chữ / phụ đề / lớp phủ / âm thanh theo timeline mới – tính đúng cả khi
+  chuyển cảnh vào / ra clip ngắn lại (đoạn đầu / cuối ngắn hơn chuyển cảnh): ánh xạ từ ClipStart trước và sau khi thay.
+  Âm thanh chồng qua đoạn bỏ bị tách thành nhiều mục (bỏ phần nằm trong đoạn bỏ). Trả về số mục đã dời / sửa / xoá }
+function ReplaceClipPartsShift(var P: TVidProject; Idx: Integer; const Parts: TTimeRanges): Integer;
 
 { ───── chống rung ───── }
-{ khoảng làm bản chống rung quanh đoạn InT..OutT của file dài Dur: file ≤ 10 phút → cả file (kéo dài clip thoải mái),
+{ khoảng làm bản chống rung quanh đoạn InT..OutT của file dài Dur: file ≤ 3 phút → cả file (kéo dài clip thoải mái),
   dài hơn → thêm 10 giây mỗi bên; Dur ≤ 0 (chưa biết) → thêm 10 giây mỗi bên }
 procedure StabRange(InT, OutT, Dur: Double; out A, B: Double);
 { đổi clip sang bản chống rung Stab (đoạn StabFrom.. của file gốc); Dur = thời lượng bản chống rung }
@@ -955,18 +960,42 @@ begin
     Result := ExportArgsEx(P, Dst, AssFile, FontDir, Small, Gpu, efMp4, FromT, Len);
 end;
 
+{ hai clip liền nhau cùng file, cùng thiết lập, không chuyển cảnh, đoạn sau nằm sau đoạn trước (khe ≤ 30 giây) → giải mã chung
+  một đầu vào (sau khi cắt khoảng lặng / tiếng đệm một clip thành hàng trăm đoạn: mỗi đoạn một đầu vào làm ffmpeg ngốn hàng GB RAM) }
+function SameRun(const P: TVidProject; Idx: Integer): Boolean;
+var
+  a, b: TVidClip;
+begin
+  Result := False;
+  if (Idx <= 0) or (Idx > High(P.Clips)) then
+    Exit;
+  a := P.Clips[Idx - 1];
+  b := P.Clips[Idx];
+  Result := not a.IsImage and not b.IsImage and (a.Src = b.Src) and (TransEff(P, Idx) = 0) and
+    (Abs(a.Speed - b.Speed) < 1e-6) and (Abs(a.Vol - b.Vol) < 1e-6) and (a.HasAudio = b.HasAudio) and
+    (a.Rotate = b.Rotate) and (a.FlipH = b.FlipH) and (Abs(a.Bright - b.Bright) < 1e-6) and
+    (Abs(a.Contrast - b.Contrast) < 1e-6) and (Abs(a.Sat - b.Sat) < 1e-6) and
+    (b.InT >= a.OutT - 0.001) and (b.InT - a.OutT <= 30);
+end;
+
 function ExportArgsEx(const P: TVidProject; const Dst, AssFile, FontDir: string; Small, Gpu: Boolean; Fmt: TExportFmt;
   FromT, Len: Double): TStringArray;
 const
   AFMT = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
+type
+  TRun = record
+    First, Last, Inp: Integer;
+    Base: Double;          // giây trong file ứng với 0 của đầu vào (-ss)
+  end;
 var
   a: TStringList;
-  fc, v, au, accV, accA, cvf, lbl: string;
-  i, w, h, mi, fps, k, ow: Integer;
+  fc, v, au, accV, accA, cvf, lbl, segs: string;
+  i, j, w, h, mi, fps, k, ow, g, m, nIn: Integer;
   c: TVidClip;
   total, l, eff, d: Double;
   wantV: Boolean;
   ovIn, auIn: array of Integer;
+  runs: array of TRun;
 
   procedure Add2(const X, Y: string);
   begin
@@ -981,6 +1010,21 @@ var
     fc := fc + S;
   end;
 
+  { khung chung: xoay / màu → vừa khung (nền mờ hoặc viền đen); Tag = nhãn riêng cho nhánh nền mờ }
+  function FitChain(const C0: TVidClip; Tag: Integer): string;
+  begin
+    Result := '';
+    cvf := ClipVf(C0);
+    if cvf <> '' then
+      Result := ',' + cvf;
+    if P.BlurBg then
+      Result := Result + Format(',split[s%da][s%db];[s%da]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,boxblur=20:2[s%dbg];' +
+        '[s%db]scale=%d:%d:force_original_aspect_ratio=decrease[s%dfg];[s%dbg][s%dfg]overlay=(W-w)/2:(H-h)/2',
+        [Tag, Tag, Tag, w, h, w, h, Tag, Tag, w, h, Tag, Tag, Tag])
+    else
+      Result := Result + Format(',scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black', [w, h, w, h]);
+  end;
+
 begin
   OutSizeRes(P.Aspect, P.Res, Small, w, h);
   fps := P.Fps;
@@ -990,12 +1034,26 @@ begin
     fps := Min(fps, 30);
   total := ProjDur(P);
   wantV := Fmt in [efMp4, efGif];
+  // gom các clip liền nhau cùng nguồn thành một lượt giải mã
+  runs := nil;
+  for i := 0 to High(P.Clips) do
+    if (Length(runs) > 0) and SameRun(P, i) then
+      runs[High(runs)].Last := i
+    else
+    begin
+      SetLength(runs, Length(runs) + 1);
+      runs[High(runs)].First := i;
+      runs[High(runs)].Last := i;
+      runs[High(runs)].Base := P.Clips[i].InT;
+    end;
+  nIn := Length(runs) + Length(P.Audios) + Length(P.Overlays) + 1;
   a := TStringList.Create;
   try
-    // ── đầu vào: clip, nhạc, âm thanh, lớp phủ
-    for i := 0 to High(P.Clips) do
+    // ── đầu vào: clip (mỗi lượt một đầu vào), nhạc, âm thanh, lớp phủ
+    for g := 0 to High(runs) do
     begin
-      c := P.Clips[i];
+      runs[g].Inp := g;
+      c := P.Clips[runs[g].First];
       if c.IsImage then
       begin
         Add2('-loop', '1');
@@ -1004,14 +1062,17 @@ begin
       end
       else
       begin
+        // nhiều đầu vào: giới hạn luồng giải mã mỗi đầu vào (mỗi luồng giữ vài khung hình)
+        if nIn > 20 then
+          Add2('-threads', '2');
         // tua ngay ở đầu vào (chính xác khi mã hoá lại): clip ở phút 50 không phải giải mã 50 phút trước nó như trim=start
         if c.InT > 0 then
           Add2('-ss', N(c.InT));
-        Add2('-t', N(Max(0.04, c.OutT - c.InT)));
+        Add2('-t', N(Max(0.04, P.Clips[runs[g].Last].OutT - c.InT)));
       end;
       Add2('-i', c.Src);
     end;
-    k := Length(P.Clips);
+    k := Length(runs);
     mi := -1;
     if (P.Music <> '') and FileExists(P.Music) and (Fmt <> efWav16k) then
     begin
@@ -1044,50 +1105,91 @@ begin
       Inc(k);
     end;
 
-    // ── từng clip: hình về khung chung, tiếng về 48 kHz stereo
+    // ── từng lượt: hình về khung chung, tiếng về 48 kHz stereo; nhãn [v<clip đầu>] [a<clip đầu>]
     fc := '';
-    for i := 0 to High(P.Clips) do
+    for g := 0 to High(runs) do
     begin
+      i := runs[g].First;
       c := P.Clips[i];
-      l := ClipLen(c);
+      m := runs[g].Last - runs[g].First + 1;
+      if m = 1 then
+      begin
+        l := ClipLen(c);
+        if wantV then
+        begin
+          if c.IsImage then
+            v := Format('[%d:v]setpts=PTS-STARTPTS', [g])
+          else
+            v := Format('[%d:v]setpts=(PTS-STARTPTS)/%s', [g, N(c.Speed)]);
+          v := v + FitChain(c, i);
+          // ảnh: zoom chậm 1 → 1,15 suốt thời lượng clip (phóng 2× trước cho mịn)
+          if c.IsImage and c.Zoom then
+            v := v + Format(',scale=%d:%d,zoompan=z=''1+0.15*on/%d'':x=''iw/2-(iw/zoom/2)'':y=''ih/2-(ih/zoom/2)'':d=1:s=%dx%d:fps=%d',
+              [w * 2, h * 2, Max(1, Round(l * fps)), w, h, fps]);
+          // đúng độ dài clip: luồng hình ngắn hơn (file hết sớm, làm tròn khung) thì giữ khung cuối – chuyển cảnh / nối không lệch dần
+          v := v + Format(',fps=%d,tpad=stop_mode=clone:stop=-1,trim=duration=%s,setpts=PTS-STARTPTS,format=yuv420p,setsar=1,settb=AVTB[v%d]',
+            [fps, N(l), i]);
+          AddF(v);
+        end;
+        if c.HasAudio and not c.IsImage then
+          // tiếng hết sớm hơn hình (thường 20–100 ms) → đệm im lặng tới đúng độ dài clip
+          au := Format('[%d:a]asetpts=PTS-STARTPTS,%s,volume=%s,%s,apad,atrim=duration=%s[a%d]',
+            [g, AtempoOf(c.Speed), N(c.Vol), AFMT, N(l), i])
+        else
+          au := Format('anullsrc=r=48000:cl=stereo,atrim=duration=%s,aformat=sample_fmts=fltp:channel_layouts=stereo[a%d]', [N(l), i]);
+        AddF(au);
+        Continue;
+      end;
+      // nhiều đoạn cùng nguồn: tách luồng → cắt từng đoạn (trim theo giây trong đầu vào) → nối ngay trong bộ lọc
       if wantV then
       begin
-        if c.IsImage then
-          v := Format('[%d:v]setpts=PTS-STARTPTS', [i])
-        else
-          v := Format('[%d:v]setpts=(PTS-STARTPTS)/%s', [i, N(c.Speed)]);
-        cvf := ClipVf(c);
-        if cvf <> '' then
-          v := v + ',' + cvf;
-        if P.BlurBg then
-          v := v + Format(',split[s%da][s%db];[s%da]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,boxblur=20:2[s%dbg];' +
-            '[s%db]scale=%d:%d:force_original_aspect_ratio=decrease[s%dfg];[s%dbg][s%dfg]overlay=(W-w)/2:(H-h)/2',
-            [i, i, i, w, h, w, h, i, i, w, h, i, i, i])
-        else
-          v := v + Format(',scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black', [w, h, w, h]);
-        // ảnh: zoom chậm 1 → 1,15 suốt thời lượng clip (phóng 2× trước cho mịn)
-        if c.IsImage and c.Zoom then
-          v := v + Format(',scale=%d:%d,zoompan=z=''1+0.15*on/%d'':x=''iw/2-(iw/zoom/2)'':y=''ih/2-(ih/zoom/2)'':d=1:s=%dx%d:fps=%d',
-            [w * 2, h * 2, Max(1, Round(l * fps)), w, h, fps]);
-        // đúng độ dài clip: luồng hình ngắn hơn (file hết sớm, làm tròn khung) thì giữ khung cuối – chuyển cảnh / nối không lệch dần
-        v := v + Format(',fps=%d,tpad=stop_mode=clone:stop=-1,trim=duration=%s,setpts=PTS-STARTPTS,format=yuv420p,setsar=1,settb=AVTB[v%d]',
-          [fps, N(l), i]);
+        v := Format('[%d:v]split=%d', [g, m]);
+        for j := 0 to m - 1 do
+          v := v + Format('[r%dv%d]', [i, j]);
         AddF(v);
+        segs := '';
+        for j := 0 to m - 1 do
+        begin
+          c := P.Clips[i + j];
+          AddF(Format('[r%dv%d]trim=start=%s:end=%s,setpts=(PTS-STARTPTS)/%s,fps=%d,tpad=stop_mode=clone:stop=-1,trim=duration=%s,setpts=PTS-STARTPTS[r%dw%d]',
+            [i, j, N(c.InT - runs[g].Base), N(c.OutT - runs[g].Base), N(c.Speed), fps, N(ClipLen(c)), i, j]));
+          segs := segs + Format('[r%dw%d]', [i, j]);
+        end;
+        AddF(segs + Format('concat=n=%d:v=1:a=0', [m]) + FitChain(P.Clips[i], i) +
+          Format(',format=yuv420p,setsar=1,settb=AVTB[v%d]', [i]));
       end;
-      if c.HasAudio and not c.IsImage then
-        // tiếng hết sớm hơn hình (thường 20–100 ms) → đệm im lặng tới đúng độ dài clip
-        au := Format('[%d:a]asetpts=PTS-STARTPTS,%s,volume=%s,%s,apad,atrim=duration=%s[a%d]',
-          [i, AtempoOf(c.Speed), N(c.Vol), AFMT, N(l), i])
+      c := P.Clips[i];
+      if c.HasAudio then
+      begin
+        au := Format('[%d:a]asplit=%d', [g, m]);
+        for j := 0 to m - 1 do
+          au := au + Format('[r%da%d]', [i, j]);
+        AddF(au);
+        segs := '';
+        for j := 0 to m - 1 do
+        begin
+          c := P.Clips[i + j];
+          AddF(Format('[r%da%d]atrim=start=%s:end=%s,asetpts=PTS-STARTPTS,%s,volume=%s,%s,apad,atrim=duration=%s[r%db%d]',
+            [i, j, N(c.InT - runs[g].Base), N(c.OutT - runs[g].Base), AtempoOf(c.Speed), N(c.Vol), AFMT, N(ClipLen(c)), i, j]));
+          segs := segs + Format('[r%db%d]', [i, j]);
+        end;
+        AddF(segs + Format('concat=n=%d:v=0:a=1[a%d]', [m, i]));
+      end
       else
-        au := Format('anullsrc=r=48000:cl=stereo,atrim=duration=%s,aformat=sample_fmts=fltp:channel_layouts=stereo[a%d]', [N(l), i]);
-      AddF(au);
+      begin
+        l := 0;
+        for j := runs[g].First to runs[g].Last do
+          l := l + ClipLen(P.Clips[j]);
+        AddF(Format('anullsrc=r=48000:cl=stereo,atrim=duration=%s,aformat=sample_fmts=fltp:channel_layouts=stereo[a%d]', [N(l), i]));
+      end;
     end;
 
     // ── nối: chuyển cảnh = xfade (hình) + acrossfade (tiếng); không chuyển cảnh = concat
     accV := 'v0';
     accA := 'a0';
-    for i := 1 to High(P.Clips) do
+    for g := 1 to High(runs) do
     begin
+      i := runs[g].First;
       eff := TransEff(P, i);
       if eff > 0 then
       begin
@@ -1246,6 +1348,79 @@ begin
     StrToFloatDef(ExtractWord(3, t, [':']), 0, DotFS);
 end;
 
+{ dòng có chữ tiếng Việt có dấu (đ, ă, â, ê, ô, ơ, ư, chữ có dấu thanh – vùng U+00C0..U+1EF9) }
+function HasViMarks(const Line: string): Boolean;
+var
+  u: UnicodeString;
+  i: Integer;
+begin
+  Result := False;
+  u := UTF8Decode(Line);
+  for i := 1 to Length(u) do
+    if (Ord(u[i]) >= $C0) and (Ord(u[i]) <= $1EF9) then
+      Exit(True);
+end;
+
+function IsAsciiText(const Line: string): Boolean;
+var
+  i, letters: Integer;
+begin
+  letters := 0;
+  for i := 1 to Length(Line) do
+  begin
+    if Ord(Line[i]) >= 128 then
+      Exit(False);
+    if Line[i] in ['A'..'Z', 'a'..'z'] then
+      Inc(letters);
+  end;
+  Result := letters >= 2;
+end;
+
+{ SRT song ngữ (SaveSubsSrt ghi dòng gốc + dòng dịch): đoạn đúng 2 dòng, dòng 1 tiếng Việt có dấu, dòng 2 chỉ chữ ASCII
+  (tiếng Anh) → dòng 2 vào Text2. Thận trọng: chỉ khi cả file như vậy – ít nhất 2 đoạn (hoặc mọi đoạn nếu file chỉ 1 đoạn)
+  đúng mẫu, ≥ 80 % số đoạn 2 dòng đúng mẫu và không đoạn nào quá 2 dòng }
+procedure SplitBilingualCues(var Subs: TVidTexts);
+var
+  i, p, two, hit: Integer;
+  l1, l2: string;
+
+  function Lines2(const T: string; out A, B: string): Boolean;
+  var
+    k: Integer;
+  begin
+    k := Pos(LineEnding, T);
+    Result := (k > 0) and (Pos(LineEnding, Copy(T, k + Length(LineEnding), MaxInt)) = 0);
+    if Result then
+    begin
+      A := Trim(Copy(T, 1, k - 1));
+      B := Trim(Copy(T, k + Length(LineEnding), MaxInt));
+    end;
+  end;
+
+begin
+  two := 0;
+  hit := 0;
+  for i := 0 to High(Subs) do
+  begin
+    p := Pos(LineEnding, Subs[i].Text);
+    if p = 0 then
+      Continue;
+    if not Lines2(Subs[i].Text, l1, l2) then
+      Exit;           // đoạn 3 dòng trở lên: không phải SRT song ngữ của app
+    Inc(two);
+    if HasViMarks(l1) and IsAsciiText(l2) then
+      Inc(hit);
+  end;
+  if (hit = 0) or (hit < Min(2, Length(Subs))) or (hit * 5 < two * 4) then
+    Exit;
+  for i := 0 to High(Subs) do
+    if Lines2(Subs[i].Text, l1, l2) and HasViMarks(l1) and IsAsciiText(l2) then
+    begin
+      Subs[i].Text := l1;
+      Subs[i].Text2 := l2;
+    end;
+end;
+
 function ParseSrtTexts(const FN: string): TVidTexts;
 var
   sl: TStringList;
@@ -1285,6 +1460,7 @@ begin
   finally
     sl.Free;
   end;
+  SplitBilingualCues(Result);
 end;
 
 { ───────── phụ đề song ngữ ───────── }
@@ -1683,21 +1859,65 @@ begin
       Result := Result - (Min(T, Cuts[i].B) - Cuts[i].A);
 end;
 
-function ShiftAfterCuts(var P: TVidProject; const Cuts: TTimeRanges): Integer;
-var
-  cs: TTimeRanges;
-  n: Integer;
-
-  { đoạn bỏ chứa T (A < T < B) → B, không thì T }
-  function CutEnd(T: Double): Double;
-  var
-    i: Integer;
-  begin
-    Result := T;
-    for i := 0 to High(cs) do
-      if (cs[i].A < T) and (T < cs[i].B) then
-        Exit(cs[i].B);
+type
+  { ánh xạ timeline cũ → mới: đoạn OldA..OldB (timeline cũ) giữ lại, bắt đầu ở NewA trên timeline mới; khe giữa các đoạn = phần bỏ }
+  TMapSeg = record
+    OldA, OldB, NewA: Double;
   end;
+  TTimeMap = array of TMapSeg;
+
+const
+  MAP_END = 1e7;      // 115 ngày – đủ xa mà phép cộng / trừ vẫn chính xác tới micro giây
+
+procedure AddSeg(var M: TTimeMap; OldA, OldB, NewA: Double);
+begin
+  if OldB - OldA < 0.0005 then
+    Exit;
+  SetLength(M, Length(M) + 1);
+  M[High(M)].OldA := OldA;
+  M[High(M)].OldB := OldB;
+  M[High(M)].NewA := NewA;
+end;
+
+{ T trong đoạn giữ → vị trí mới; T trong phần bỏ → cuối phần giữ ngay trước (đầu phần giữ sau nếu không có) }
+function MapT(const M: TTimeMap; T: Double): Double;
+var
+  i: Integer;
+begin
+  Result := T;
+  for i := 0 to High(M) do
+  begin
+    if T < M[i].OldA then
+    begin
+      if i > 0 then
+        Exit(M[i - 1].NewA + M[i - 1].OldB - M[i - 1].OldA);
+      Exit(M[i].NewA);
+    end;
+    if T < M[i].OldB then
+      Exit(M[i].NewA + T - M[i].OldA);
+  end;
+  if Length(M) > 0 then
+    Result := M[High(M)].NewA + M[High(M)].OldB - M[High(M)].OldA;
+end;
+
+{ T trong phần bỏ → đầu phần giữ kế tiếp (timeline cũ), không thì T }
+function ResumeT(const M: TTimeMap; T: Double): Double;
+var
+  i: Integer;
+begin
+  Result := T;
+  for i := 0 to High(M) do
+  begin
+    if T < M[i].OldA then
+      Exit(M[i].OldA);
+    if T < M[i].OldB then
+      Exit(T);
+  end;
+end;
+
+function ShiftByMap(var P: TVidProject; const M: TTimeMap): Integer;
+var
+  n: Integer;
 
   procedure DoTexts(var Arr: TVidTexts);
   var
@@ -1706,8 +1926,8 @@ var
   begin
     for i := High(Arr) downto 0 do
     begin
-      a := MapAfterCuts(Arr[i].T0, cs);
-      b := MapAfterCuts(Arr[i].T1, cs);
+      a := MapT(M, Arr[i].T0);
+      b := MapT(M, Arr[i].T1);
       if b - a < 0.05 then
       begin
         DeleteText(Arr, i);
@@ -1723,20 +1943,19 @@ var
   end;
 
 var
-  i: Integer;
-  a, b, e: Double;
+  i, j: Integer;
+  a, b, e, x0, x1: Double;
+  au: TVidAudio;
+  pieces: TVidAudios;
+  res: TVidAudios;
 begin
-  Result := 0;
-  cs := MergeRanges(Cuts, 0);
-  if Length(cs) = 0 then
-    Exit;
   n := 0;
   DoTexts(P.Texts);
   DoTexts(P.Subs);
   for i := High(P.Overlays) downto 0 do
   begin
-    a := MapAfterCuts(P.Overlays[i].T0, cs);
-    b := MapAfterCuts(P.Overlays[i].T1, cs);
+    a := MapT(M, P.Overlays[i].T0);
+    b := MapT(M, P.Overlays[i].T1);
     if b - a < 0.05 then
     begin
       DeleteOverlay(P, i);
@@ -1746,32 +1965,128 @@ begin
     if SameValue(a, P.Overlays[i].T0, 0.0005) and SameValue(b, P.Overlays[i].T1, 0.0005) then
       Continue;
     // video phủ bắt đầu trong đoạn bỏ: bỏ luôn phần hình đó để phần sau vẫn khớp
-    e := CutEnd(P.Overlays[i].T0);
+    e := ResumeT(M, P.Overlays[i].T0);
     if not P.Overlays[i].IsImage then
       P.Overlays[i].InT := P.Overlays[i].InT + (e - P.Overlays[i].T0);
     P.Overlays[i].T0 := a;
     P.Overlays[i].T1 := b;
     Inc(n);
   end;
+  // âm thanh: giữ phần nằm trong các đoạn giữ (mỗi đoạn một mục) – phần rơi vào đoạn bỏ bị bỏ để tiếng vẫn khớp hình
+  res := nil;
   for i := 0 to High(P.Audios) do
   begin
-    a := MapAfterCuts(P.Audios[i].At, cs);
-    if SameValue(a, P.Audios[i].At, 0.0005) then
-      Continue;
-    e := CutEnd(P.Audios[i].At);
-    if (e > P.Audios[i].At) and (P.Audios[i].OutT - (P.Audios[i].InT + e - P.Audios[i].At) >= 0.2) then
-      P.Audios[i].InT := P.Audios[i].InT + (e - P.Audios[i].At);
-    P.Audios[i].At := a;
-    Inc(n);
+    au := P.Audios[i];
+    pieces := nil;
+    for j := 0 to High(M) do
+    begin
+      x0 := Max(au.At, M[j].OldA);
+      x1 := Min(au.At + AudioLen(au), M[j].OldB);
+      if x1 - x0 < 0.05 then
+        Continue;
+      SetLength(pieces, Length(pieces) + 1);
+      pieces[High(pieces)] := au;
+      pieces[High(pieces)].At := M[j].NewA + x0 - M[j].OldA;
+      pieces[High(pieces)].InT := au.InT + x0 - au.At;
+      pieces[High(pieces)].OutT := au.InT + x1 - au.At;
+    end;
+    if Length(pieces) = 0 then
+    begin
+      // nằm trọn trong đoạn bỏ (hoặc quá ngắn) → xoá
+      if AudioLen(au) >= 0.05 then
+      begin
+        Inc(n);
+        Continue;
+      end;
+      SetLength(pieces, 1);
+      pieces[0] := au;
+      pieces[0].At := MapT(M, au.At);
+    end;
+    if Length(pieces) > 1 then
+      for j := 0 to High(pieces) do
+        pieces[j].Fade := False   // fade 0,5 giây ở mỗi mối cắt giữa câu nghe rất lạ
+    else if Length(pieces) = 1 then
+      pieces[0].Fade := au.Fade;
+    if (Length(pieces) <> 1) or not SameValue(pieces[0].At, au.At, 0.0005) or not SameValue(pieces[0].InT, au.InT, 0.0005) or
+      not SameValue(pieces[0].OutT, au.OutT, 0.0005) then
+      Inc(n);
+    for j := 0 to High(pieces) do
+    begin
+      SetLength(res, Length(res) + 1);
+      res[High(res)] := pieces[j];
+    end;
   end;
+  P.Audios := res;
   Result := n;
+end;
+
+function ShiftAfterCuts(var P: TVidProject; const Cuts: TTimeRanges): Integer;
+var
+  cs: TTimeRanges;
+  m: TTimeMap;
+  i: Integer;
+  cur: Double;
+begin
+  Result := 0;
+  cs := MergeRanges(Cuts, 0);
+  if Length(cs) = 0 then
+    Exit;
+  m := nil;
+  cur := -MAP_END;
+  for i := 0 to High(cs) do
+  begin
+    if i = 0 then
+      AddSeg(m, cur, cs[i].A, cur)
+    else
+      AddSeg(m, cur, cs[i].A, MapAfterCuts(cur, cs));
+    cur := cs[i].B;
+  end;
+  AddSeg(m, cur, MAP_END, MapAfterCuts(cur, cs));
+  Result := ShiftByMap(P, m);
+end;
+
+function ReplaceClipPartsShift(var P: TVidProject; Idx: Integer; const Parts: TTimeRanges): Integer;
+var
+  c: TVidClip;
+  oS, oE, sp, nS, a, b: Double;
+  ps: TTimeRanges;
+  hasAfter: Boolean;
+  m: TTimeMap;
+  k, np: Integer;
+begin
+  Result := 0;
+  if (Idx < 0) or (Idx > High(P.Clips)) or (Length(Parts) = 0) then
+    Exit;
+  c := P.Clips[Idx];
+  sp := Max(0.01, c.Speed);
+  ps := Parts;
+  np := Length(ps);
+  oS := ClipStart(P, Idx);
+  hasAfter := Idx < High(P.Clips);
+  if hasAfter then
+    oE := ClipStart(P, Idx + 1)     // vùng chuyển cảnh ra thuộc clip sau
+  else
+    oE := oS + ClipLen(c);
+  ReplaceClipParts(P, Idx, ps);
+  m := nil;
+  AddSeg(m, -MAP_END, oS, -MAP_END);
+  for k := 0 to np - 1 do
+  begin
+    nS := ClipStart(P, Idx + k);
+    a := Max(oS + (ps[k].A - c.InT) / sp, oS);
+    b := Min(oS + (ps[k].B - c.InT) / sp, oE);
+    AddSeg(m, a, b, nS + a - (oS + (ps[k].A - c.InT) / sp));
+  end;
+  if hasAfter then
+    AddSeg(m, oE, MAP_END, ClipStart(P, Idx + np));
+  Result := ShiftByMap(P, m);
 end;
 
 { ───────── chống rung ───────── }
 
 procedure StabRange(InT, OutT, Dur: Double; out A, B: Double);
 const
-  WHOLE = 600;     // file ≤ 10 phút: làm cả file
+  WHOLE = 180;     // file ≤ 3 phút: làm cả file (dài hơn: chống rung cả file mất nhiều phút cho một clip ngắn)
   MARGIN = 10;     // file dài hơn: thêm 10 giây mỗi bên
 begin
   if (Dur > 0) and (Dur <= WHOLE) then
@@ -1850,6 +2165,9 @@ begin
     Result := Format('%d:%.2d', [s div 60, s mod 60]);
 end;
 
+const
+  KEY_GAP = 20;    // giây giữa hai khung lấy mẫu – từ mức này lấy khung khoá (khoảng khung khoá thường ≤ 10 giây)
+
 function ContactSheetArgs(const Src, Dst, FontF, HeaderF: string; Dur: Double; W, H, Cols, Rows: Integer): TStringArray;
 var
   a: TStringList;
@@ -1880,6 +2198,13 @@ begin
     begin
       // giữa từng ô thời gian – không lấy sát cuối file (có file không giải mã được khung cuối)
       t := Max(0, Dur) * (i + 0.5) / cnt;
+      // ô cách nhau ≥ 20 giây: chỉ giải mã khung khoá gần nhất trước mốc (nhanh hơn nhiều với video dài; mốc ghi là gần đúng)
+      if Max(0, Dur) / cnt >= KEY_GAP then
+      begin
+        a.Add('-skip_frame');
+        a.Add('nokey');
+        a.Add('-noaccurate_seek');
+      end;
       a.Add('-ss');
       a.Add(N(t));
       a.Add('-i');
@@ -1923,16 +2248,18 @@ const
 var
   i: Integer;
   fc: string;
+  key: Boolean;
 begin
-  // SAMPLES khung rải đều trong đoạn (mỗi khung tua nhanh tới chỗ – không giải mã cả đoạn), bộ lọc thumbnail chọn một
-  SetLength(Result, SAMPLES * 4);
+  // SAMPLES khung rải đều trong đoạn (mỗi khung tua nhanh tới chỗ – không giải mã cả đoạn), bộ lọc thumbnail chọn một;
+  // mẫu cách nhau ≥ KEY_GAP giây: chỉ giải mã khung khoá gần nhất
+  key := Max(0.5, Len) / SAMPLES >= KEY_GAP;
+  Result := nil;
   fc := '';
   for i := 0 to SAMPLES - 1 do
   begin
-    Result[i * 4] := '-ss';
-    Result[i * 4 + 1] := N(Max(0, A) + Max(0.5, Len) * (i + 0.5) / SAMPLES);
-    Result[i * 4 + 2] := '-i';
-    Result[i * 4 + 3] := Src;
+    if key then
+      Result := Concat(Result, ['-skip_frame', 'nokey', '-noaccurate_seek']);
+    Result := Concat(Result, ['-ss', N(Max(0, A) + Max(0.5, Len) * (i + 0.5) / SAMPLES), '-i', Src]);
     fc := fc + Format('[%d:v]trim=end_frame=1,setpts=PTS-STARTPTS,setsar=1[f%d];', [i, i]);
   end;
   for i := 0 to SAMPLES - 1 do
