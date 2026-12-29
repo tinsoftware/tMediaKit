@@ -64,6 +64,20 @@ function SelfExe: string;
 function SafeUnzip(const Zip, OutDir: string; Flat: Boolean; out Err: string): Boolean;
 { tạo file rỗng chỉ khi CHƯA có (nguyên tử – hai tiến trình không cùng giữ một tên); False nếu đã có / không tạo được }
 function CreateExclusive(const FN: string): Boolean;
+{ P là liên kết tượng trưng / junction (kể cả liên kết hỏng – FileExists không thấy) }
+function PathIsLink(const P: string): Boolean;
+{ có gì ở P chưa (file, thư mục hoặc liên kết – kể cả liên kết hỏng) }
+function PathTaken(const P: string): Boolean;
+{ A và B là cùng một file trên đĩa (cùng ổ + cùng số hiệu file – nhận cả liên kết, hard link, chữ hoa / thường);
+  không đọc được thì so đường dẫn đầy đủ }
+function SameFileIdentity(const A, B: string): Boolean;
+{ file tạm rỗng mới tạo (CreateExclusive) cạnh Dst, cùng đuôi: ".<tên>.tmk<pid>-<n><đuôi>" – ghi xong đổi tên đè Dst
+  (ReplaceFile). '' nếu không tạo được }
+function ReserveTempNear(const Dst: string): string;
+{ tiến trình Pid còn chạy }
+function ProcessAlive(Pid: Integer): Boolean;
+{ xoá cả cây thư mục, KHÔNG đi theo liên kết tượng trưng / junction (chỉ gỡ liên kết) – thay cho rm -rf / rmdir /s }
+procedure DelTree(const Dir: string);
 { biến môi trường dạng UTF-8 (Windows: đọc bản Unicode – đường dẫn có dấu không hỏng) }
 function EnvUtf8(const Name: string): string;
 { tham số dòng lệnh dạng UTF-8 (Windows: ParamStr là bảng mã ANSI → "Kênh thử" thành "K?nh th?") }
@@ -132,7 +146,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows, ShellApi,{$ENDIF}
   {$IFDEF UNIX}BaseUnix, Unix,{$ENDIF}
-  StrUtils, tmk_brand;
+  Math, StrUtils, tmk_brand;
 
 { Tiến trình con (yt-dlp là Python) phải in UTF-8 để tên video có dấu không bị lỗi.
   Windows: đặt biến cho chính tiến trình này (khởi động) → con tự kế thừa; KHÔNG chép môi trường qua TProcess vì
@@ -256,6 +270,33 @@ begin
   // taskkill /T dừng cả yt-dlp lẫn ffmpeg do nó gọi
   RunCapture('taskkill', ['/PID', IntToStr(Pid), '/T', '/F'], o, 10000);
 end;
+{$ELSE}
+{ diệt cả cây tiến trình (cháu, chắt… – VD demucs.cmd → python → …): dừng tạm (SIGSTOP) tiến trình cha để nó không sinh
+  thêm con, đi xuống từng con (pgrep -P) rồi mới SIGKILL – pkill -P chỉ tới con trực tiếp }
+procedure KillTree(Pid: Integer; Depth: Integer = 0);
+var
+  o, l: string;
+  sl: TStringList;
+  c: Integer;
+begin
+  if (Pid <= 1) or (Depth > 16) then
+    Exit;
+  FpKill(Pid, SIGSTOP);
+  if RunCapture('pgrep', ['-P', IntToStr(Pid)], o, 3000) = 0 then
+  begin
+    sl := TStringList.Create;
+    try
+      sl.Text := o;
+      for l in sl do
+        if TryStrToInt(Trim(l), c) and (c <> Pid) then
+          KillTree(c, Depth + 1);
+    finally
+      sl.Free;
+    end;
+  end;
+  FpKill(Pid, SIGKILL);
+  FpKill(Pid, SIGCONT);
+end;
 {$ENDIF}
 
 procedure TLineProcess.Stop(GraceMs: Integer);
@@ -283,11 +324,7 @@ begin
   end;
   if FProc.Running then
   begin
-    {$IFDEF WINDOWS}
     KillTree(FProc.ProcessID);
-    {$ELSE}
-    RunCapture('pkill', ['-KILL', '-P', IntToStr(FProc.ProcessID)], o, 3000);
-    {$ENDIF}
     FProc.Terminate(1);
   end;
   while Pump do
@@ -312,10 +349,9 @@ end;
 function RunCapture(const Exe: string; const Args: array of string; out Output: string; TimeoutMs: Integer): Integer;
 var
   p: TProcess;
-  buf: string;
-  n: Integer;
+  n, used: Integer;
   t: QWord;
-  a, kout: string;
+  a: string;
   cc: PBoolean;
 begin
   Output := '';
@@ -343,20 +379,24 @@ begin
       end;
     end;
     t := GetTickCount64;
+    used := 0;
     repeat
       n := p.Output.NumBytesAvailable;
       if n > 0 then
       begin
-        SetLength(buf, n);
-        n := p.Output.Read(buf[1], n);
+        // gom vào bộ đệm lớn dần gấp đôi – nối chuỗi từng mẩu là O(n²) với đầu ra dài (ffmpeg -progress, whisper)
+        if used + n > Length(Output) then
+          SetLength(Output, Max(used + n, 2 * Length(Output) + 4096));
+        n := p.Output.Read(Output[used + 1], n);
         if n > 0 then
-          Output := Output + Copy(buf, 1, n);
+          Inc(used, n);
       end
       else if p.Running then
         Sleep(15);
       if (TimeoutMs > 0) and p.Running and (GetTickCount64 - t > QWord(TimeoutMs)) then
       begin
         p.Terminate(124);
+        SetLength(Output, used);
         Output := Output + LineEnding + 'timeout';
         Break;
       end;
@@ -366,19 +406,17 @@ begin
         cc := CaptureCancel;
         CaptureCancel := nil;   // RunCapture lồng bên trong không bị cờ huỷ chặn
         try
-          {$IFDEF WINDOWS}
           KillTree(p.ProcessID);
-          {$ELSE}
-          RunCapture('pkill', ['-KILL', '-P', IntToStr(p.ProcessID)], kout, 3000);
-          {$ENDIF}
         finally
           CaptureCancel := cc;
         end;
         p.Terminate(130);
+        SetLength(Output, used);
         Output := Output + LineEnding + 'cancelled';
         Exit(-2);
       end;
     until (not p.Running) and (p.Output.NumBytesAvailable = 0);
+    SetLength(Output, used);
     Result := p.ExitCode;
   finally
     p.Free;
@@ -467,45 +505,310 @@ begin
 end;
 {$ENDIF}
 
+function PathIsLink(const P: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  at: DWORD;
+begin
+  at := GetFileAttributesW(PWideChar(UTF8Decode(ExcludeTrailingPathDelimiter(P))));
+  Result := (at <> $FFFFFFFF) and ((at and FILE_ATTRIBUTE_REPARSE_POINT) <> 0);   // symlink + junction
+end;
+{$ELSE}
+var
+  st: Stat;
+begin
+  Result := (fpLstat(ExcludeTrailingPathDelimiter(P), st) = 0) and fpS_ISLNK(st.st_mode);
+end;
+{$ENDIF}
+
+function PathTaken(const P: string): Boolean;
+{$IFDEF WINDOWS}
+begin
+  Result := GetFileAttributesW(PWideChar(UTF8Decode(ExcludeTrailingPathDelimiter(P)))) <> $FFFFFFFF;
+end;
+{$ELSE}
+var
+  st: Stat;
+begin
+  Result := fpLstat(ExcludeTrailingPathDelimiter(P), st) = 0;
+end;
+{$ENDIF}
+
+{$IFDEF WINDOWS}
+function FileIdOf(const P: string; out Info: BY_HANDLE_FILE_INFORMATION): Boolean;
+var
+  h: THandle;
+begin
+  Result := False;
+  h := CreateFileW(PWideChar(UTF8Decode(P)), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING,
+    FILE_FLAG_BACKUP_SEMANTICS, 0);
+  if h = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    FillChar(Info, SizeOf(Info), 0);
+    Result := GetFileInformationByHandle(h, @Info);
+  finally
+    CloseHandle(h);
+  end;
+end;
+{$ENDIF}
+
+function SameFileIdentity(const A, B: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  ia, ib: BY_HANDLE_FILE_INFORMATION;
+begin
+  if SameText(ExpandFileName(A), ExpandFileName(B)) then
+    Exit(True);
+  if FileIdOf(A, ia) and FileIdOf(B, ib) then
+    Exit((ia.dwVolumeSerialNumber = ib.dwVolumeSerialNumber) and (ia.nFileIndexHigh = ib.nFileIndexHigh) and
+      (ia.nFileIndexLow = ib.nFileIndexLow));
+  Result := False;
+end;
+{$ELSE}
+var
+  sa, sb: Stat;
+begin
+  if ExpandFileName(A) = ExpandFileName(B) then
+    Exit(True);
+  if (fpStat(A, sa) = 0) and (fpStat(B, sb) = 0) then
+    Exit((sa.st_dev = sb.st_dev) and (sa.st_ino = sb.st_ino));
+  Result := False;
+end;
+{$ENDIF}
+
+function ProcessAlive(Pid: Integer): Boolean;
+{$IFDEF WINDOWS}
+var
+  h: THandle;
+begin
+  Result := False;
+  if Pid <= 0 then
+    Exit;
+  h := OpenProcess(SYNCHRONIZE, False, DWORD(Pid));
+  if h = 0 then
+    Exit(GetLastError = ERROR_ACCESS_DENIED);   // có mà không mở được (tiến trình của người dùng khác) – coi như còn
+  try
+    Result := WaitForSingleObject(h, 0) = WAIT_TIMEOUT;
+  finally
+    CloseHandle(h);
+  end;
+end;
+{$ELSE}
+begin
+  Result := (Pid > 0) and ((FpKill(Pid, 0) = 0) or (fpGetErrno = ESysEPERM));
+end;
+{$ENDIF}
+
+var
+  GNearSeq: Integer = 0;
+
+function ReserveTempNear(const Dst: string): string;
+var
+  d, nm, ext: string;
+  i: Integer;
+begin
+  d := ExtractFilePath(ExpandFileName(Dst));
+  ext := ExtractFileExt(Dst);
+  nm := Copy(ChangeFileExt(ExtractFileName(Dst), ''), 1, 60);
+  for i := 1 to 50 do
+  begin
+    Result := d + '.' + nm + Format('.tmk%x-%d', [GetProcessID, InterLockedIncrement(GNearSeq)]) + ext;   {noi18n}
+    if CreateExclusive(Result) then
+      Exit;
+  end;
+  Result := '';
+end;
+
+procedure DelTree(const Dir: string);
+var
+  sr: TSearchRec;
+  d: string;
+begin
+  d := ExcludeTrailingPathDelimiter(Dir);
+  if d = '' then
+    Exit;
+  // chính Dir là liên kết (symlink / junction) → chỉ gỡ liên kết, không xoá nội dung thư mục đích
+  if PathIsLink(d) then
+  begin
+    if not SysUtils.DeleteFile(d) then
+      SysUtils.RemoveDir(d);
+    Exit;
+  end;
+  if not DirectoryExists(d) then
+    Exit;
+  d := IncludeTrailingPathDelimiter(d);
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
+  try
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      // thư mục thật thì vào trong; liên kết (symlink / junction – Windows: thuộc tính REPARSE_POINT = faSymLink)
+      // chỉ gỡ liên kết, không đi theo
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) and not PathIsLink(d + sr.Name) then
+        DelTree(d + sr.Name)
+      else if not SysUtils.DeleteFile(d + sr.Name) then
+        SysUtils.RemoveDir(d + sr.Name);   // junction / liên kết thư mục Windows gỡ bằng RemoveDir
+    until FindNext(sr) <> 0;
+  finally
+    SysUtils.FindClose(sr);
+  end;
+  SysUtils.RemoveDir(d);
+end;
+
+{ ───── giải nén an toàn ─────
+  TUnZipper ghi theo tên trong ĐẦU MỤC CỤC BỘ (local header, cả trường mở rộng Unicode) – có thể khác tên ở thư mục trung tâm
+  mà Examine đọc. OnCreateStream tự dựng đường dẫn ghi từ chính tên đó, kiểm tra lại: nằm trong OutDir, không đi qua liên kết. }
+type
+  TSafeUz = class
+    OutDir: string;          // đã ExpandFileName, có dấu phân cách cuối
+    Flat: Boolean;
+    CurFile: string;
+    procedure CreateStream(Sender: TObject; var AStream: TStream; AItem: TFullZipFileEntry);
+    procedure DoneStream(Sender: TObject; var AStream: TStream; AItem: TFullZipFileEntry);
+  end;
+
+function ZipNameSafe(const N: string): Boolean;
+var
+  nm: string;
+  parts: TStringArray;
+  k: Integer;
+begin
+  nm := StringReplace(N, '\', '/', [rfReplaceAll]);
+  Result := False;
+  if (nm = '') or (nm[1] = '/') or (Pos(':', nm) > 0) or (Pos(#0, nm) > 0) then
+    Exit;
+  parts := nm.Split(['/']);
+  for k := 0 to High(parts) do
+    if parts[k] = '..' then
+      Exit;
+  Result := True;
+end;
+
+function ZipEntryIsLink(E: TZipFileEntry): Boolean;
+begin
+  // Unix (OS 3): zipper đã dời 16 bit cao xuống; macOS (19) và loại khác: kiểu file ở 16 bit cao
+  Result := E.IsLink or (((E.Attributes shr 16) and $F000) = $A000) or ((E.OS = OS_UNIX) and ((E.Attributes and $F000) = $A000));
+end;
+
+procedure TSafeUz.CreateStream(Sender: TObject; var AStream: TStream; AItem: TFullZipFileEntry);
+var
+  nm, rel, full, cur: string;
+  parts: TStringArray;
+  k: Integer;
+begin
+  AStream := nil;
+  CurFile := '';
+  nm := AItem.DiskFileName;
+  if DirectorySeparator <> '/' then
+    nm := StringReplace(nm, DirectorySeparator, '/', [rfReplaceAll]);
+  if (not ZipNameSafe(nm)) or ((AItem.UTF8DiskFileName <> '') and not ZipNameSafe(AItem.UTF8DiskFileName)) then
+    raise Exception.Create('unsafe zip entry: ' + nm);   {noi18n}
+  if ZipEntryIsLink(AItem) then
+    raise Exception.Create('symlink in zip: ' + nm);   {noi18n}
+  nm := StringReplace(nm, '\', '/', [rfReplaceAll]);
+  if Flat then
+  begin
+    rel := Copy(nm, LastDelimiter('/', nm) + 1, MaxInt);
+    if rel = '' then
+    begin
+      if AItem.IsDirectory then
+        Exit;               // thư mục: giải nén phẳng thì bỏ qua
+      raise Exception.Create('unsafe zip entry: ' + nm);   {noi18n}
+    end;
+  end
+  else
+    rel := nm;
+  full := ExpandFileName(OutDir + StringReplace(rel, '/', PathDelim, [rfReplaceAll]));
+  {$IFDEF WINDOWS}
+  if not AnsiStartsText(OutDir, IncludeTrailingPathDelimiter(full)) or SameText(IncludeTrailingPathDelimiter(full), OutDir) then
+  {$ELSE}
+  if (Copy(IncludeTrailingPathDelimiter(full), 1, Length(OutDir)) <> OutDir) or (IncludeTrailingPathDelimiter(full) = OutDir) then
+  {$ENDIF}
+    raise Exception.Create('unsafe zip entry: ' + nm);   {noi18n}
+  // không đi qua liên kết có sẵn trong OutDir (thư mục con là symlink trỏ ra ngoài)
+  parts := Copy(full, Length(OutDir) + 1, MaxInt).Split([PathDelim]);
+  cur := ExcludeTrailingPathDelimiter(OutDir);
+  for k := 0 to High(parts) do
+  begin
+    if parts[k] = '' then
+      Continue;
+    cur := cur + PathDelim + parts[k];
+    if PathIsLink(cur) then
+      raise Exception.Create('zip entry goes through a link: ' + nm);   {noi18n}
+  end;
+  if AItem.IsDirectory then
+  begin
+    ForceDirectories(full);
+    Exit;
+  end;
+  ForceDirectories(ExtractFileDir(full));
+  if DirectoryExists(full) then
+    raise Exception.Create('unsafe zip entry: ' + nm);   {noi18n}
+  AStream := TFileStream.Create(full, fmCreate);
+  CurFile := full;
+end;
+
+procedure TSafeUz.DoneStream(Sender: TObject; var AStream: TStream; AItem: TFullZipFileEntry);
+{$IFDEF UNIX}
+var
+  mode: LongInt;
+{$ENDIF}
+begin
+  FreeAndNil(AStream);
+  if CurFile = '' then
+    Exit;
+  {$IFDEF UNIX}
+  // giữ quyền chạy (ffmpeg / ffprobe của gói macOS) – chỉ bit thực thi, không setuid…
+  if AItem.OS = OS_UNIX then mode := AItem.Attributes else mode := AItem.Attributes shr 16;
+  if (AItem.OS in [OS_UNIX, OS_OSX]) and ((mode and &111) <> 0) then
+    fpChmod(CurFile, &755);
+  {$ENDIF}
+  try
+    FileSetDate(CurFile, DateTimeToFileDate(AItem.DateTime));
+  except
+  end;
+  CurFile := '';
+end;
+
 function SafeUnzip(const Zip, OutDir: string; Flat: Boolean; out Err: string): Boolean;
 var
   uz: TUnZipper;
-  i, k: Integer;
+  hk: TSafeUz;
+  i: Integer;
   nm: string;
-  parts: TStringArray;
 begin
   Result := False;
   Err := '';
   uz := TUnZipper.Create;
+  hk := TSafeUz.Create;
   try
     try
       uz.FileName := Zip;
-      uz.OutputPath := OutDir;
+      hk.OutDir := IncludeTrailingPathDelimiter(ExpandFileName(OutDir));
+      hk.Flat := Flat;
+      uz.OutputPath := hk.OutDir;
       uz.Examine;
+      // kiểm tra trước theo thư mục trung tâm (zip có mục nguy hiểm → không giải nén gì); tên ở đầu mục cục bộ
+      // kiểm tra lại lúc ghi (CreateStream)
       for i := 0 to uz.Entries.Count - 1 do
       begin
         nm := StringReplace(uz.Entries[i].ArchiveFileName, '\', '/', [rfReplaceAll]);
-        if (nm = '') or (nm[1] = '/') or (Pos(':', nm) > 0) then
+        if not ZipNameSafe(nm) then
         begin
           Err := 'unsafe zip entry: ' + nm;   {noi18n}
           Exit;
         end;
-        parts := nm.Split(['/']);
-        for k := 0 to High(parts) do
-          if parts[k] = '..' then
-          begin
-            Err := 'unsafe zip entry: ' + nm;   {noi18n}
-            Exit;
-          end;
-        // liên kết tượng trưng (zip tạo trên Unix: kiểu file ở 16 bit cao của thuộc tính) → không theo
-        if ((uz.Entries[i].Attributes shr 16) and $F000) = $A000 then
+        // liên kết tượng trưng (zip tạo trên Unix) → không theo
+        if ZipEntryIsLink(uz.Entries[i]) then
         begin
           Err := 'symlink in zip: ' + nm;   {noi18n}
           Exit;
         end;
       end;
-      uz.Flat := Flat;
-      ForceDirectories(OutDir);
+      ForceDirectories(hk.OutDir);
+      uz.OnCreateStream := @hk.CreateStream;
+      uz.OnDoneStream := @hk.DoneStream;
       uz.UnZipAllFiles;
       Result := True;
     except
@@ -514,6 +817,7 @@ begin
     end;
   finally
     uz.Free;
+    hk.Free;
   end;
 end;
 

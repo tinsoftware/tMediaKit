@@ -83,8 +83,7 @@ function AudioPeaks(const Src: string; Count: Integer; out Peaks: TPeaks; out Er
 function FilterPath(const P: string): string;
 { file tạm không trùng trong DataDir/tmp (Ext gồm dấu chấm) }
 function TempName(const Ext: string): string;
-procedure DelTree(const Dir: string);
-procedure CleanTemp;
+procedure CleanTemp;   // DelTree (xoá cây thư mục, không theo liên kết) ở tmk_sys
 { phát thử bằng ffplay từ T giây (Len > 0: chỉ phát Len giây); NoVideo: chỉ tiếng. Gọi StopPlay để dừng. }
 function PlayFile(const FN: string; T, Len: Double; NoVideo: Boolean; out Err: string): Boolean;
 { như PlayFile, thêm bộ lọc âm thanh (VD atempo=0.75 – nghe chậm) và phát lặp lại đoạn đó }
@@ -125,30 +124,6 @@ begin
   ForceDirectories(d);
   // luồng nền (dạng sóng, hàng loạt) và luồng giao diện cùng gọi – tăng số thứ tự nguyên tử
   Result := d + Format('t%x-%x-%d%s', [GetProcessID, GetTickCount64 and $FFFFFF, InterLockedIncrement(GTempSeq), Ext]);
-end;
-
-{ xoá cả cây thư mục (không theo liên kết tượng trưng) }
-procedure DelTree(const Dir: string);
-var
-  sr: TSearchRec;
-  d: string;
-begin
-  d := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
-  try
-    repeat
-      if (sr.Name = '.') or (sr.Name = '..') then
-        Continue;
-      // thư mục thật thì vào trong; liên kết (symlink / junction) chỉ gỡ liên kết, không đi theo
-      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink{%H-}) = 0) then
-        DelTree(d + sr.Name)
-      else if not DeleteFile(d + sr.Name) then
-        RemoveDir(d + sr.Name);   // junction Windows gỡ bằng RemoveDir
-    until FindNext(sr) <> 0;
-  finally
-    FindClose(sr);
-  end;
-  RemoveDir(d);
 end;
 
 procedure CleanTemp;
@@ -629,7 +604,7 @@ begin
   base := ChangeFileExt(Src, '') + Suffix;
   Result := base + Ext;
   n := 1;
-  while FileExists(Result) and (n < 1000) do
+  while PathTaken(Result) and (n < 1000) do   // cả liên kết hỏng – ffmpeg -y không ghi theo liên kết ra chỗ khác
   begin
     Result := base + ' (' + IntToStr(n) + ')' + Ext;
     Inc(n);

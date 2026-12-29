@@ -674,18 +674,20 @@ begin
     raise Bad('unsupported file type for privacy_clean: ' + ExtractFileExt(src));
   if Trim(JStr(Args, 'dst')) = '' then
   begin
-    dst := PrivacyDefaultOut(src);
-    CheckRoots(dst);
+    CheckRoots(PrivacyDefaultOut(src));   // cùng thư mục với src
+    dst := '';                            // PrivacyCleanFile giữ chỗ tên mới (CreateExclusive – không theo liên kết)
   end
   else
+  begin
     dst := OutPath(Args, 'dst', [LowerCase(ExtractFileExt(PrivacyDefaultOut(src)))]);
-  if SameText(dst, src) then
-    raise Bad('dst must differ from src – the original is never modified');
-  if not (PrivacyKind(src) in [pkJpeg, pkPng]) then
+    // cùng một file (liên kết / hard link / khác hoa thường) – so số hiệu file thật, không so chuỗi
+    if SameFileIdentity(dst, src) or SameFileName(RealPath(dst), RealPath(ExpandFileName(src))) then
+      raise Bad('dst must differ from src – the original is never modified');
+  end;
+  if not PrivacyIsDirect(src) then
     NeedFF;
-  if FileExists(dst) then
-    SysUtils.DeleteFile(dst);   // OutPath đã chặn khi không có overwrite
-  if not PrivacyCleanFile(src, dst, found, err) then
+  // không xoá trước: ghi ra file tạm rồi đổi tên đè (OutPath đã chặn file có sẵn khi không có overwrite)
+  if not PrivacyCleanFile(src, dst, JBool(Args, 'overwrite', False), found, err) then
     raise Bad(err);
   Result := Done(dst, '');
   Result.Add('removed', Trim(found));
@@ -807,8 +809,10 @@ begin
       Prop('string', 'Length to keep (seconds or hh:mm:ss), optional.'), Prop('integer', 'Max output width in pixels (video / image), optional.'), OverP],
     ['src', 'dst', 'start', 'duration', 'max_width', 'overwrite'], ['src', 'dst']), False));
   Result.Add(Tool('privacy_clean', 'Remove private metadata', 'Write a copy of a photo, video or audio file without private metadata: GPS location, capture date, ' +
-    'camera / phone model, author, XMP / IPTC. JPEG / PNG are rewritten losslessly (pixels untouched, orientation kept); video / audio ' +
-    'streams are copied without re-encoding. The original is never modified. Returns what was found and removed.',
+    'camera / phone model, author, XMP / IPTC, embedded preview / motion-photo data. JPEG / PNG / WebP are rewritten losslessly (pixels ' +
+    'untouched, orientation kept, animation kept); video / audio streams are copied without re-encoding, data streams (GPS telemetry) and ' +
+    'subtitle streams are dropped. The original is never modified; an existing dst is replaced only with overwrite=true. ' +
+    'Returns what was found and removed.',
     Schema([Prop('string', 'Source file (jpg, png, webp, heic, mp4, mov, mkv, mp3, m4a…).'),
       Prop('string', 'Output path, optional – default "<name> (clean).<ext>" next to the source.'), OverP],
     ['src', 'dst', 'overwrite'], ['src']), False));

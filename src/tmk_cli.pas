@@ -358,7 +358,7 @@ begin
   WriteLn('  tMediaKit-cli --detect <file> [file…]');   {noi18n}
   WriteLn('      ', _('in chế độ hợp với từng file (tvid / tkar / taud / tpix); mã thoát 1 nếu có file không nhận ra'));
   WriteLn('  tMediaKit-cli --privacy-scan <file>');   {noi18n}
-  WriteLn('  tMediaKit-cli --privacy-clean <file> [out]');   {noi18n}
+  WriteLn('  tMediaKit-cli --privacy-clean <file> [out] [--overwrite]');   {noi18n}
   WriteLn('      ', _('tìm / xóa vị trí GPS, ngày giờ, đời máy, tác giả trong ảnh, video, audio – ghi bản sạch, không nén lại'));
   WriteLn('  tMediaKit-cli --kar-convert <lời.lrc|ass|ssa|srt|txt|ksc|kar|mid> <kết quả.ass|lrc>');   {noi18n}
   WriteLn('      ', _('đổi lời karaoke: đọc thời gian từng chữ / từng dòng, ghi ASS karaoke 2 dòng hoặc LRC nâng cao'));
@@ -790,8 +790,13 @@ begin
     end;
     if a = '--privacy-scan' then
     begin
-      f := PrivacyScan(Arg(2));
-      if f = '' then
+      f := PrivacyScan(Arg(2), err);
+      if err <> '' then
+      begin
+        CliErr(err);
+        Result := 1;
+      end
+      else if f = '' then
         WriteLn(_('Không thấy dữ liệu riêng tư đáng chú ý.'))
       else
         Write(f);
@@ -799,9 +804,10 @@ begin
     else
     begin
       dst := '';
-      if ArgCount >= 3 then
+      if (ArgCount >= 3) and (Arg(3) <> '--overwrite') then
         dst := Arg(3);
-      if PrivacyCleanFile(Arg(2), dst, f, err) then
+      // file kết quả đã có → lỗi, trừ khi --overwrite (không bao giờ ghi vào chính file gốc)
+      if PrivacyCleanFile(Arg(2), dst, OptFlag('--overwrite'), f, err) then
       begin
         if f <> '' then
           Write(f);

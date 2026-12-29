@@ -87,7 +87,7 @@ function TrackName(const Pattern: string; N: Integer; const Name: string): strin
 implementation
 
 uses
-  Math, StrUtils;
+  Math, StrUtils, tmk_i18n;
 
 function DotFS: TFormatSettings;
 begin
@@ -279,6 +279,17 @@ begin
   Result := Format('%.2d:%.2d:%.2d', [f div (75 * 60), (f div 75) mod 60, f mod 75]);
 end;
 
+function Digits(const V: string; MaxLen: Integer): Boolean;
+var
+  c: Char;
+begin
+  Result := (V <> '') and (Length(V) <= MaxLen);
+  if Result then
+    for c in V do
+      if not (c in ['0'..'9']) then
+        Exit(False);
+end;
+
 function ParseCueTime(const T: string): Double;
 var
   p: TStringArray;
@@ -287,6 +298,9 @@ begin
   Result := -1;
   p := Trim(T).Split([':']);
   if Length(p) <> 3 then
+    Exit;
+  // chỉ chữ số (TryStrToInt nhận cả "$10" hệ 16, "-1", " 1"); phút tối đa 5 chữ số, giây / khung 1–2 chữ số
+  if not (Digits(p[0], 5) and Digits(p[1], 2) and Digits(p[2], 2)) then
     Exit;
   if not (TryStrToInt(p[0], m) and TryStrToInt(p[1], sx) and TryStrToInt(p[2], fr)) then
     Exit;
@@ -346,9 +360,10 @@ begin
     sl.Text := StringReplace(Text, #13#10, #10, [rfReplaceAll]);
     for i := 0 to sl.Count - 1 do
     begin
-      ln := Trim(sl[i]);
+      // tab cũng là dấu cách (CUE do một số phần mềm ghi "INDEX<tab>01<tab>00:00:00")
+      ln := Trim(StringReplace(sl[i], #9, ' ', [rfReplaceAll]));
       if (i = 0) and (Copy(ln, 1, 3) = #$EF#$BB#$BF) then
-        ln := Copy(ln, 4, MaxInt);   // BOM UTF-8
+        ln := Trim(Copy(ln, 4, MaxInt));   // BOM UTF-8
       if ln = '' then
         Continue;
       sp := Pos(' ', ln);
@@ -388,7 +403,7 @@ begin
           t := ParseCueTime(rest2);
           if t < 0 then
           begin
-            Err := Format('line %d: bad time "%s"', [i + 1, rest2]);   {noi18n}
+            Err := Format(_('dòng %d: mốc thời gian sai "%s" (cần phút:giây:khung)'), [i + 1, rest2]);
             Exit(False);
           end;
           Sheet.Tracks[n - 1].Start := t;
@@ -400,14 +415,14 @@ begin
   end;
   if n = 0 then
   begin
-    Err := 'no TRACK';   {noi18n}
+    Err := _('không có bài nào (TRACK)');
     Exit(False);
   end;
   for i := 0 to n - 1 do
   begin
     if Sheet.Tracks[i].Start < 0 then
     begin
-      Err := Format('TRACK %d: no INDEX 01', [Sheet.Tracks[i].Num]);   {noi18n}
+      Err := Format(_('bài %d: thiếu mốc bắt đầu (INDEX 01)'), [Sheet.Tracks[i].Num]);
       Exit(False);
     end;
     if Sheet.Tracks[i].Performer = '' then
@@ -416,7 +431,7 @@ begin
     if (i > 0) and (Sheet.Tracks[i].FileName = Sheet.Tracks[i - 1].FileName) and
       (Sheet.Tracks[i].Start <= Sheet.Tracks[i - 1].Start) then
     begin
-      Err := Format('TRACK %d: INDEX 01 not increasing', [Sheet.Tracks[i].Num]);   {noi18n}
+      Err := Format(_('bài %d: mốc bắt đầu (INDEX 01) không sau bài trước'), [Sheet.Tracks[i].Num]);
       Exit(False);
     end;
   end;
