@@ -122,6 +122,7 @@ type
     FSilSrc, FSilWords, FSilNote: string;
     FSilIn, FSilOut, FSilDb, FSilMin, FSilPad: Double;
     FSilFill: Boolean;
+    FSilIdx, FTrIdx: Integer;     // chỉ số clip lúc bắt đầu công cụ (ưu tiên khi tìm lại clip)
     FSilRemoves: TTimeRanges;
     FSheetSrc, FSheetOut, FSheetHdr: string;
     FSheetGrid: Integer;
@@ -209,7 +210,7 @@ type
     procedure CoverDone(Ok: Boolean; const Err: string);
     procedure SaveSrtClick;
     function CutClip(Idx: Integer; const Parts: TTimeRanges): Integer;
-    function FindToolClip(const Src: string; InT, OutT: Double): Integer;
+    function FindToolClip(const Src: string; InT, OutT: Double; PrefIdx: Integer): Integer;
     procedure TrClick;
     procedure TrAfterFF(Sender: TObject);
     procedure TrStart(Sender: TObject);
@@ -1961,7 +1962,7 @@ begin
   // song ngữ: chạy whisper 2 lần – lời gốc + bản dịch tiếng Anh (chế độ dịch của whisper, ngay trên máy)
   r := QuestionDlg(AppName, _('Phụ đề tự động – chọn kiểu phụ đề:') + LineEnding + LineEnding +
     _('Song ngữ: dòng lời gốc ở trên, dòng tiếng Anh (whisper dịch ngay trên máy) nhỏ hơn ở dưới – lâu gấp đôi.'),
-    mtConfirmation, [mrYes, _('Một ngôn ngữ'), mrAll, _('Song ngữ (thêm dòng tiếng Anh)'), mrCancel, _('Huỷ')], 0);
+    mtConfirmation, [mrYes, _('Một ngôn ngữ'), mrAll, _('Song ngữ (thêm dòng tiếng Anh)'), mrCancel, _('Hủy')], 0);
   if (r <> mrYes) and (r <> mrAll) then
     Exit;
   FSubsBi := r = mrAll;
@@ -2012,7 +2013,7 @@ begin
     begin
       case QuestionDlg(AppName, Format(_('Mô hình %s nhận dạng tốt nhưng không dịch được sang tiếng Anh. Tải thêm mô hình %s (khoảng %d MB, một lần) để làm phụ đề song ngữ?'),
         [WHISPER_MODELS[FSubsModel], WHISPER_MODELS[1], WHISPER_MB[1]]), mtConfirmation,
-        [mrYes, _('Tải mô hình'), mrNo, _('Chỉ làm một ngôn ngữ'), mrCancel, _('Huỷ')], 0) of
+        [mrYes, _('Tải mô hình'), mrNo, _('Chỉ làm một ngôn ngữ'), mrCancel, _('Hủy')], 0) of
         mrYes:
           begin
             RunWork(@WorkDlSmall, _('Đang tải mô hình nhận dạng giọng nói'), @SubsModelDone);
@@ -2451,6 +2452,55 @@ begin
   Result := LowerCase(IntToHex(h, 8));
 end;
 
+{ giữ thư mục bộ nhớ đệm (bản chống rung, kết quả nhận dạng) dưới MaxBytes: xoá file cũ nhất trước, trừ các file trong Keep
+  (project đang mở còn dùng). Project cũ trỏ tới bản chống rung đã xoá thì khi mở tự về file gốc (LoadProject) }
+procedure PruneCache(const Dir: string; MaxBytes: Int64; const Keep: array of string);
+var
+  sr: TSearchRec;
+  names: TStringList;
+  total: Int64;
+  i, k: Integer;
+  keepIt: Boolean;
+  d: string;
+begin
+  d := IncludeTrailingPathDelimiter(Dir);
+  names := TStringList.Create;
+  try
+    total := 0;
+    if FindFirst(d + '*', faAnyFile, sr) = 0 then
+    try
+      repeat
+        if (sr.Attr and faDirectory) <> 0 then
+          Continue;
+        // khoá sắp xếp: giờ sửa (cũ trước) – dạng chuỗi số cùng độ dài
+        names.AddObject(Format('%.16d|%s', [Int64(sr.Time), sr.Name]), TObject(PtrInt(sr.Size)));
+        Inc(total, sr.Size);
+      until FindNext(sr) <> 0;
+    finally
+      FindClose(sr);
+    end;
+    if total <= MaxBytes then
+      Exit;
+    names.Sort;
+    for i := 0 to names.Count - 1 do
+    begin
+      if total <= MaxBytes then
+        Break;
+      d := IncludeTrailingPathDelimiter(Dir) + Copy(names[i], Pos('|', names[i]) + 1, MaxInt);
+      keepIt := False;
+      for k := 0 to High(Keep) do
+        if SameFileName(Keep[k], d) then
+          keepIt := True;
+      if keepIt then
+        Continue;
+      if DeleteFile(d) then
+        Dec(total, PtrInt(names.Objects[i]));
+    end;
+  finally
+    names.Free;
+  end;
+end;
+
 type
   { nút tự vẽ không có ModalResult – Tag của nút là kết quả }
   TDlgClick = class
@@ -2547,7 +2597,7 @@ begin
     bCancel := TTmkButton.Create(f);
     bCancel.Parent := f;
     bCancel.Kind := bkLight;
-    bCancel.Caption := _('Huỷ');
+    bCancel.Caption := _('Hủy');
     bCancel.Height := S(36);
     bCancel.FitWidth;
     bCancel.Tag := mrCancel;
@@ -2714,7 +2764,7 @@ begin
     m := Probe(c.Src);
     dur := m.Duration;
   end;
-  // file ≤ 10 phút: làm cả file (kéo dài clip về sau vẫn có hình chống rung); dài hơn: đoạn dùng + 10 giây mỗi bên
+  // file ≤ 3 phút: làm cả file (kéo dài clip về sau vẫn có hình chống rung); dài hơn: đoạn dùng + 10 giây mỗi bên
   StabRange(c.InT, c.OutT, dur, a, b);
   FStabSrc := c.Src;
   FStabFrom := a;
@@ -2760,6 +2810,7 @@ end;
 
 procedure TVidView.StabDone(Ok: Boolean; const Err: string);
 var
+  keep: array of string;
   i, n: Integer;
   m: TMediaInfo;
   c: TVidClip;
@@ -2802,6 +2853,11 @@ begin
   end;
   Changed;
   SyncOpts;
+  // bản chống rung cũ: giữ thư mục dưới 2 GB (trừ file project đang dùng)
+  SetLength(keep, Length(FProj.Clips));
+  for i := 0 to High(FProj.Clips) do
+    keep[i] := FProj.Clips[i].Src;
+  PruneCache(DataDir + 'stab', Int64(2048) * 1024 * 1024, keep);   {noi18n}
   if GVidStab = 1 then
     Info(Format(_('Đã chống rung %d clip. Bỏ chống rung: chuột phải vào clip › Bỏ chống rung.'), [n]))
   else
@@ -2848,6 +2904,7 @@ begin
   i := ToolClip(True);
   if i < 0 then
     Exit;
+  FSilIdx := i;
   FSilSrc := FProj.Clips[i].Src;
   FSilIn := FProj.Clips[i].InT;
   FSilOut := FProj.Clips[i].OutT;
@@ -2863,11 +2920,22 @@ end;
   InT (giây trong file). Chạy trong luồng nền; lỗi → ngoại lệ; False = người dùng đã dừng }
 function WhisperWords(const Src: string; InT, Len: Double; out Words: TAsrWords): Boolean;
 var
-  o, base, wav, err, mdl: string;
+  o, base, wav, err, mdl, cache: string;
   thr: Integer;
 begin
   Words := nil;
   Result := False;
+  mdl := WhisperModelPath(Max(0, WhisperModelAny));
+  // đã nhận dạng đúng đoạn này của đúng file (chưa sửa) bằng cùng mô hình → dùng lại (bỏ khoảng lặng / tiếng đệm rồi Sửa
+  // bằng bản chữ cùng một clip không phải chạy whisper hai lần)
+  cache := DataDir + 'asr' + PathDelim + ShortHash(Src + '|' + IntToStr(FileAge(Src)) + '|' + FNum(InT) + '|' + FNum(Len) +   {noi18n}
+    '|' + mdl) + '.json';   {noi18n}
+  if FileSizeOf(cache) > 0 then
+  begin
+    Words := AsrFromWhisperJson(cache);
+    if Length(Words) > 0 then
+      Exit(True);
+  end;
   base := TempName('');
   wav := base + '.wav';
   try
@@ -2878,7 +2946,6 @@ begin
         Exit;
       raise Exception.Create(_('Không tách được tiếng: ') + err);
     end;
-    mdl := WhisperModelPath(Max(0, WhisperModelAny));
     thr := Max(2, Min(8, TThread.ProcessorCount));
     if RunCapture(WhisperExe, ['-m', mdl, '-f', wav, '-l', 'auto', '-t', IntToStr(thr), '-ml', '1', '-sow',
       '--prompt', 'Ờ, ừm, à, ừ… uh, um, hmm.', '-oj', '-of', base], o, 0) <> 0 then   {noi18n}
@@ -2889,6 +2956,8 @@ begin
     end;
     Words := AsrFromWhisperJson(base + '.json');
     Result := not CaptureCancelled;
+    if Result and (Length(Words) > 0) and ForceDirectories(ExtractFileDir(cache)) and RenameFile(base + '.json', cache) then
+      PruneCache(ExtractFileDir(cache), 64 * 1024 * 1024, [cache]);
   finally
     DeleteFile(wav);
     DeleteFile(base + '.json');
@@ -2915,27 +2984,31 @@ begin
     Inc(Result);
 end;
 
-{ clip có thể đã bị dời chỗ trong lúc chạy công cụ → tìm lại theo file + đoạn }
-function TVidView.FindToolClip(const Src: string; InT, OutT: Double): Integer;
+{ clip có thể đã bị dời chỗ trong lúc chạy công cụ → tìm lại theo file + đoạn; PrefIdx = chỉ số lúc bắt đầu (nhân bản clip
+  thì có nhiều clip giống hệt – ưu tiên clip ở đúng chỗ cũ, không thì clip giống gần chỗ cũ nhất) }
+function TVidView.FindToolClip(const Src: string; InT, OutT: Double; PrefIdx: Integer): Integer;
+
+  function Match(I: Integer): Boolean;
+  begin
+    Result := (I >= 0) and (I <= High(FProj.Clips)) and (FProj.Clips[I].Src = Src) and
+      SameValue(FProj.Clips[I].InT, InT, 0.001) and SameValue(FProj.Clips[I].OutT, OutT, 0.001);
+  end;
+
 var
   i: Integer;
 begin
   Result := -1;
   for i := 0 to High(FProj.Clips) do
-    if (FProj.Clips[i].Src = Src) and SameValue(FProj.Clips[i].InT, InT, 0.001) and
-      SameValue(FProj.Clips[i].OutT, OutT, 0.001) then
-      Exit(i);
+    if Match(i) and ((Result < 0) or (Abs(i - PrefIdx) < Abs(Result - PrefIdx))) then
+      Result := i;
 end;
 
 { thay clip Idx bằng các phần giữ lại + dời chữ / phụ đề / lớp phủ / âm thanh phía sau theo phần đã cắt – một bước
   hoàn tác cho tất cả. Trả về số mục đã dời / sửa / xoá }
 function TVidView.CutClip(Idx: Integer; const Parts: TTimeRanges): Integer;
-var
-  cuts: TTimeRanges;
 begin
-  cuts := CutsOnTimeline(FProj, Idx, Parts);   // tính trên timeline cũ, trước khi thay clip
-  ReplaceClipParts(FProj, Idx, Parts);
-  Result := ShiftAfterCuts(FProj, cuts);
+  // ánh xạ timeline cũ → mới tính từ vị trí clip trước / sau khi thay (đúng cả khi chuyển cảnh ngắn lại)
+  Result := ReplaceClipPartsShift(FProj, Idx, Parts);
   Tl.Select(thClip, Idx);
   Changed;
   TlChange(nil);
@@ -3040,7 +3113,7 @@ begin
     Exit;
   end;
   // clip có thể đã bị dời chỗ trong lúc chờ → tìm lại theo file + đoạn
-  idx := FindToolClip(FSilSrc, FSilIn, FSilOut);
+  idx := FindToolClip(FSilSrc, FSilIn, FSilOut, FSilIdx);
   if idx < 0 then
   begin
     Info(_('Clip đã đổi trong lúc tìm khoảng lặng – chọn clip rồi làm lại.'));
@@ -3077,10 +3150,14 @@ type
     FSnapCut: array of Boolean;
     FVal, FDragging: Boolean;
     FChipH, FGapX, FGapY, FTimeW: Integer;
+    FTop, FContentH: Integer;       // cuộn tự làm: bản chữ dài (hàng nghìn từ) cao hơn giới hạn 32767 px của control
     function HitAt(X, Y: Integer; Nearest: Boolean): Integer;
     procedure ApplyRange(J: Integer);
+    procedure SbChange(Sender: TObject);
   protected
     procedure Paint; override;
+    procedure Resize; override;
+    function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
@@ -3090,10 +3167,13 @@ type
     Items: TCutItems;
     PlayIdx: Integer;
     OnToggle, OnPlay: TNotifyEvent;
+    Sb: TScrollBar;                 // thanh cuộn dọc đặt cạnh (hộp thoại tạo)
     constructor Create(AOwner: TComponent); override;
     function ItemCaption(I: Integer): string;
-    { xếp các thẻ trong bề rộng W, trả về chiều cao cần }
+    { xếp các thẻ trong bề rộng W, trả về chiều cao cần (toàn bộ nội dung) }
     function Layout(W: Integer): Integer;
+    { cuộn tới V (px nội dung), giới hạn trong phần nội dung; cập nhật thanh cuộn }
+    procedure SetTop(V: Integer);
   end;
 
   { hộp thoại Sửa bằng bản chữ (tGKIT mục 7: đầu S(60) · nội dung cuộn · chân cố định, nút chính bên phải, Esc đóng) }
@@ -3110,8 +3190,9 @@ type
   public
     Hd: TTmkHeader;
     TopPnl: TPanel;
-    Body: TScrollBox;
+    Body: TPanel;
     Flow: TWordFlow;
+    FlowSb: TScrollBar;
     Foot: TPanel;
     OkBtn, CancelBtn, ClearBtn: TTmkButton;
     ChkGaps: TCheckBox;
@@ -3224,9 +3305,55 @@ begin
       Inc(x, tw + FGapX);
     end;
     Result := Max(S(40), y + FChipH + S(12));
+    FContentH := Result;
   finally
     b.Free;
   end;
+  SetTop(FTop);
+end;
+
+procedure TWordFlow.SetTop(V: Integer);
+var
+  mx: Integer;
+begin
+  mx := Max(0, FContentH - ClientHeight);
+  V := EnsureRange(V, 0, mx);
+  if Sb <> nil then
+  begin
+    Sb.OnChange := nil;
+    Sb.Min := 0;
+    Sb.Max := Max(1, FContentH);
+    Sb.PageSize := Max(1, Min(ClientHeight, FContentH));
+    Sb.SmallChange := FChipH + FGapY;
+    Sb.LargeChange := Max(S(24), ClientHeight - S(24));
+    Sb.Position := V;
+    Sb.Enabled := mx > 0;
+    Sb.OnChange := @SbChange;
+  end;
+  if V <> FTop then
+  begin
+    FTop := V;
+    Invalidate;
+  end;
+end;
+
+procedure TWordFlow.SbChange(Sender: TObject);
+begin
+  SetTop(Sb.Position);
+end;
+
+procedure TWordFlow.Resize;
+begin
+  inherited Resize;
+  if ClientWidth > S(40) then
+    Layout(ClientWidth);
+  Invalidate;
+end;
+
+function TWordFlow.DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean;
+begin
+  SetTop(FTop - WheelDelta * (FChipH + FGapY) * 3 div 120);
+  Result := True;
 end;
 
 procedure TWordFlow.Paint;
@@ -3243,6 +3370,9 @@ begin
   for i := 0 to High(FLineFirst) do
   begin
     r := FRects[FLineFirst[i]];
+    OffsetRect(r, 0, -FTop);
+    if (r.Bottom < 0) or (r.Top > ClientHeight) then
+      Continue;
     t := Items[FLineFirst[i]].A;
     cv.Font.Color := ClrMuted;
     cv.Brush.Style := bsClear;
@@ -3251,7 +3381,8 @@ begin
   for i := 0 to High(Items) do
   begin
     r := FRects[i];
-    if (r.Bottom < 0) or (r.Top > Height) then
+    OffsetRect(r, 0, -FTop);
+    if (r.Bottom < 0) or (r.Top > ClientHeight) then
       Continue;
     cv.Brush.Style := bsSolid;
     if Items[i].Cut then
@@ -3297,6 +3428,7 @@ var
   i: Integer;
 begin
   Result := -1;
+  Inc(Y, FTop);   // toạ độ nội dung
   for i := 0 to High(FRects) do
     if PtInRect(FRects[i], Point(X, Y)) then
       Exit(i);
@@ -3355,6 +3487,11 @@ begin
   inherited MouseMove(Shift, X, Y);
   if FDragging and (ssLeft in Shift) then
   begin
+    // kéo chọn ra ngoài mép trên / dưới: tự cuộn
+    if Y < 0 then
+      SetTop(FTop - FChipH)
+    else if Y > ClientHeight then
+      SetTop(FTop + FChipH);
     i := HitAt(X, Y, True);
     if (i >= 0) and (i <> FLast) then
       ApplyRange(i);
@@ -3445,7 +3582,7 @@ begin
   CancelBtn := TTmkButton.Create(Self);
   CancelBtn.Parent := Foot;
   CancelBtn.Kind := bkLight;
-  CancelBtn.Caption := _('Huỷ');
+  CancelBtn.Caption := _('Hủy');
   CancelBtn.Height := S(36);
   CancelBtn.FitWidth;
   CancelBtn.Tag := mrCancel;
@@ -3497,19 +3634,26 @@ begin
   ln.BevelOuter := bvNone;
   ln.Color := ClrLine;
   ln.ParentColor := False;
-  Body := TScrollBox.Create(Self);
+  // nội dung cuộn: khung chữ tự vẽ cao bằng vùng nhìn + thanh cuộn riêng (không đặt khung cao bằng cả bản chữ)
+  Body := TPanel.Create(Self);
   Body.Parent := Self;
   Body.Align := alClient;
-  Body.BorderStyle := bsNone;
+  Body.BevelOuter := bvNone;
   Body.Color := clWhite;
-  Body.HorzScrollBar.Visible := False;
-  Body.VertScrollBar.Tracking := True;
-  Body.VertScrollBar.Increment := S(24);
+  Body.ParentColor := False;
+  FlowSb := TScrollBar.Create(Self);
+  FlowSb.Parent := Body;
+  FlowSb.Kind := sbVertical;
+  FlowSb.Align := alRight;
+  FlowSb.Width := S(16);
   Flow := TWordFlow.Create(Self);
   Flow.Parent := Body;
+  Flow.Align := alClient;
   Flow.Font.Assign(Font);
   Flow.OnToggle := @FlowToggle;
   Flow.OnPlay := @FlowPlay;
+  Flow.Sb := FlowSb;
+  FlowSb.OnChange := @Flow.SbChange;
   Body.OnResize := @BodyResize;
   KeyPreview := True;
   OnKeyDown := @KeyDn;
@@ -3535,16 +3679,11 @@ begin
 end;
 
 procedure TTranscriptDlg.BodyResize(Sender: TObject);
-var
-  w: Integer;
 begin
-  // chừa sẵn chỗ thanh cuộn – không để bề rộng đổi qua lại khi thanh cuộn hiện / ẩn
-  w := Max(S(200), Body.Width - S(18));
-  if Flow.Width <> w then
-  begin
-    Flow.SetBounds(0, 0, w, Flow.Layout(w));
-    Flow.Invalidate;
-  end;
+  // thanh cuộn luôn có chỗ (alRight) – bề rộng không đổi qua lại; khung chữ tự xếp lại khi đổi cỡ (TWordFlow.Resize)
+  if Flow.ClientWidth > S(40) then
+    Flow.Layout(Flow.ClientWidth);
+  Flow.Invalidate;
 end;
 
 procedure TTranscriptDlg.BtnClick(Sender: TObject);
@@ -3686,6 +3825,7 @@ begin
   i := ToolClip(True);
   if i < 0 then
     Exit;
+  FTrIdx := i;
   FTrSrc := FProj.Clips[i].Src;
   FTrIn := FProj.Clips[i].InT;
   FTrOut := FProj.Clips[i].OutT;
@@ -3737,7 +3877,7 @@ begin
     Info(_('whisper không nghe ra lời nói nào trong clip.'));
     Exit;
   end;
-  idx := FindToolClip(FTrSrc, FTrIn, FTrOut);
+  idx := FindToolClip(FTrSrc, FTrIn, FTrOut, FTrIdx);
   if idx < 0 then
   begin
     Info(_('Clip đã đổi trong lúc nhận dạng giọng nói – chọn clip rồi làm lại.'));
@@ -3747,7 +3887,7 @@ begin
   if not AskTranscript(FTrSrc, FTrIn, FTrOut, sp, FTrItems, FTrGaps) then
     Exit;
   // hộp thoại là modal nhưng vẫn tìm lại cho chắc
-  idx := FindToolClip(FTrSrc, FTrIn, FTrOut);
+  idx := FindToolClip(FTrSrc, FTrIn, FTrOut, FTrIdx);
   if idx < 0 then
     Exit;
   // CutItemsRemoves tính từ điểm vào của clip → đổi sang thời gian trong file
@@ -3778,7 +3918,7 @@ begin
     FSheetSrc := FProj.Clips[i].OrigSrc;
   case QuestionDlg(AppName, _('Ảnh tổng hợp khung hình của cả video:') + LineEnding + ExtractFileName(FSheetSrc) + LineEnding +
     LineEnding + _('Chọn số khung hình (ảnh PNG lưu cạnh video):'), mtConfirmation,
-    [mrYes, '3 × 3', mrNo, '4 × 4', 'IsDefault', mrRetry, '5 × 5', mrCancel, _('Huỷ')], 0) of   {noi18n}
+    [mrYes, '3 × 3', mrNo, '4 × 4', 'IsDefault', mrRetry, '5 × 5', mrCancel, _('Hủy')], 0) of   {noi18n}
     mrYes: FSheetGrid := 3;
     mrNo: FSheetGrid := 4;
     mrRetry: FSheetGrid := 5;

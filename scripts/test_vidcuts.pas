@@ -50,6 +50,7 @@ var
   au: TVidAudio;
   a, b: Double;
   n: Integer;
+  srt: string;
 begin
   Fails := 0;
   Passed := 0;
@@ -154,9 +155,83 @@ begin
   ReplaceClipParts(p, 1, parts);
   Check(Near(a - ProjDur(p), 2), 'proj shorter');
 
+  // ReplaceClipPartsShift: 3 clip 10 giây, chuyển cảnh mờ 1 giây vào clip 2 và 3 (bắt đầu 0 / 9 / 18); cắt clip 2 còn
+  // 0..1 và 9,5..10 → chuyển cảnh vào / ra ngắn lại (0,5 / 0,25) nên timeline không chỉ ngắn đi đúng phần bỏ
+  p := NewProject;
+  c := NewClip;
+  c.Src := 'x.mp4';
+  c.SrcDur := 10;
+  c.InT := 0;
+  c.OutT := 10;
+  AddClip(p, c);
+  c.Trans := 'fade';
+  c.TransDur := 1;
+  AddClip(p, c);
+  AddClip(p, c);
+  AddText(p.Texts, 'sau', 22, 24, tpBottom);           // 4 giây vào clip 3
+  au := Default(TVidAudio);
+  au.Src := 'voice.wav';
+  au.Vol := 1;
+  au.At := 12;                                         // nằm trọn trong phần bỏ → xoá
+  au.InT := 0;
+  au.OutT := 1;
+  AddAudio(p, au);
+  au.At := 5;                                          // 5..25: chồng qua phần bỏ → tách
+  au.OutT := 20;
+  AddAudio(p, au);
+  n := ReplaceClipPartsShift(p, 1, [R(0, 1), R(9.5, 10)]);
+  Check((Length(p.Clips) = 4) and Near(ClipStart(p, 3), 10.75) and Near(ProjDur(p), 20.75), 'fade cut clips');
+  Check(Near(p.Texts[0].T0, ClipStart(p, 3) + 4) and Near(p.Texts[0].T1, ClipStart(p, 3) + 6),
+    'fade cut text ' + FloatToStr(p.Texts[0].T0));
+  Check(Length(p.Audios) = 3, 'fade cut audio count ' + IntToStr(Length(p.Audios)));
+  if Length(p.Audios) = 3 then
+  begin
+    Check(Near(p.Audios[0].At, 5) and Near(p.Audios[0].InT, 0) and Near(p.Audios[0].OutT, 4), 'audio piece 1');
+    Check(Near(p.Audios[1].At, 9.5) and Near(p.Audios[1].InT, 4) and Near(p.Audios[1].OutT, 5), 'audio piece 2');
+    Check(Near(p.Audios[2].At, 10.75) and Near(p.Audios[2].InT, 13) and Near(p.Audios[2].OutT, 20), 'audio piece 3');
+  end;
+  Check(n = 3, 'fade cut count ' + IntToStr(n));
+  // không chuyển cảnh: kết quả như CutsOnTimeline + ShiftAfterCuts
+  p := NewProject;
+  c := NewClip;
+  c.InT := 0;
+  c.OutT := 10;
+  AddClip(p, c);
+  c.InT := 20;
+  c.OutT := 40;
+  c.Speed := 2;
+  AddClip(p, c);
+  AddText(p.Subs, 'sau', 17, 19, tpBottom);
+  AddText(p.Subs, 'trong', 12.2, 12.8, tpBottom);
+  ReplaceClipPartsShift(p, 1, KeepParts(20, 40, MergeRanges([R(24, 26), R(30, 32)], 0), 0.1));
+  Check((Length(p.Subs) = 1) and Near(p.Subs[0].T0, 15) and Near(p.Subs[0].T1, 17), 'shift no trans');
+
+  // SRT song ngữ: ghi rồi đọc lại giữ Text2; SRT 2 dòng thường (không phải song ngữ) giữ nguyên
+  p := NewProject;
+  AddText(p.Subs, 'Xin chào các bạn', 1, 2, tpBottom);
+  p.Subs[0].Text2 := 'Hello everyone';
+  AddText(p.Subs, 'Hôm nay trời đẹp', 2, 3, tpBottom);
+  p.Subs[1].Text2 := 'Nice weather today';
+  AddText(p.Subs, 'Cảm ơn', 3, 4, tpBottom);
+  srt := GetTempDir + 'tmk_test_bi.srt';
+  SaveSubsSrt(srt, p.Subs);
+  p.Subs := ParseSrtTexts(srt);
+  Check((Length(p.Subs) = 3) and (p.Subs[0].Text = 'Xin chào các bạn') and (p.Subs[0].Text2 = 'Hello everyone') and
+    (p.Subs[1].Text2 = 'Nice weather today') and (p.Subs[2].Text = 'Cảm ơn') and (p.Subs[2].Text2 = ''), 'srt bilingual');
+  p := NewProject;
+  AddText(p.Subs, 'Anh đi đâu đó' + LineEnding + 'em ở lại', 1, 2, tpBottom);
+  AddText(p.Subs, 'Câu một' + LineEnding + 'OK OK', 2, 3, tpBottom);
+  SaveSubsSrt(srt, p.Subs);
+  p.Subs := ParseSrtTexts(srt);
+  Check((Length(p.Subs) = 2) and (p.Subs[0].Text2 = '') and (p.Subs[1].Text2 = '') and (Pos('OK', p.Subs[1].Text) > 0),
+    'srt not bilingual');
+  DeleteFile(srt);
+
   // StabRange
+  StabRange(30, 40, 150, a, b);
+  Check(Near(a, 0) and Near(b, 150), 'stab whole');
   StabRange(30, 40, 300, a, b);
-  Check(Near(a, 0) and Near(b, 300), 'stab whole');
+  Check(Near(a, 20) and Near(b, 50), 'stab 5 min margin');
   StabRange(1000, 1010, 3600, a, b);
   Check(Near(a, 990) and Near(b, 1020), 'stab margin');
   StabRange(5, 15, 0, a, b);

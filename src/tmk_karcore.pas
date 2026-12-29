@@ -96,6 +96,10 @@ function KarLineRough(const Ln: TKarLine): Boolean;
   hát trước gần nhất đã canh đủ (khoảng cách so với đầu câu; co giãn theo độ dài câu nếu biết mốc cuối, không thì giữ độ dài, không
   lấn sang câu sau). Câu lặp chưa có mốc nào nằm giữa hai câu đã canh → đặt vào khoảng trống đó. Trả về số câu đã chép. }
 function KarCopyRepeats(var L: TKarLines): Integer;
+{ Chuẩn hóa lời tiếng Việt (VnNormalize) từng chữ, giữ mốc: chữ có khoảng trắng đặc biệt bên trong (NBSP, U+2000–200A…)
+  tách thành nhiều chữ – chia mốc theo độ dài chữ; chữ chỉ gồm ký tự vô hình (ZWSP…) bỏ đi, mốc cuối dồn cho chữ trước.
+  Trả về số chữ đã đổi }
+function KarNormalizeLines(var L: TKarLines): Integer;
 
 implementation
 
@@ -205,6 +209,7 @@ function KarCopyRepeats(var L: TKarLines): Integer;
 var
   i, j, k, src, n: Integer;
   key: string;
+  keys: array of string;
   s0, sd, t0, td, nxt, prevEnd, gap: Double;
   untimed: Boolean;
 
@@ -232,18 +237,22 @@ var
 
 begin
   Result := 0;
+  // khoá từng câu tính một lần (chỉ chép mốc, chữ không đổi) – bài dài không phải chuẩn hóa lại mỗi lần so
+  SetLength(keys, Length(L));
+  for i := 0 to High(L) do
+    keys[i] := KarLineKey(L[i]);
   for i := 1 to High(L) do
   begin
     untimed := AllUntimed(L[i]);
     if not (untimed or KarLineRough(L[i])) then
       Continue;
-    key := KarLineKey(L[i]);
+    key := keys[i];
     if key = '' then
       Continue;
     n := Length(L[i].Words);
     src := -1;
     for k := i - 1 downto 0 do
-      if (Length(L[k].Words) = n) and FullyTimed(L[k]) and (KarLineKey(L[k]) = key) then
+      if (Length(L[k].Words) = n) and FullyTimed(L[k]) and (keys[k] = key) then
       begin
         src := k;
         Break;
@@ -1970,6 +1979,82 @@ begin
     L[refs[i].Li].Words[refs[i].Wi].T0 := t0s[i];
     L[refs[i].Li].Words[refs[i].Wi].T1 := t1s[i];
   end;
+end;
+
+{ ───────── chuẩn hóa lời ───────── }
+
+function KarNormalizeLines(var L: TKarLines): Integer;
+var
+  i, j, k, tot, acc: Integer;
+  nw, src: TKarWords;
+  parts: TKarWords;
+  t: string;
+  nl: TKarLines;
+  w: TKarWord;
+  t0, t1: Double;
+begin
+  Result := 0;
+  nl := nil;
+  for i := 0 to High(L) do
+  begin
+    src := L[i].Words;
+    nw := nil;
+    for j := 0 to High(src) do
+    begin
+      w := src[j];
+      t := VnNormalize(w.Text);
+      if t = w.Text then
+      begin
+        SetLength(nw, Length(nw) + 1);
+        nw[High(nw)] := w;
+        Continue;
+      end;
+      Inc(Result);
+      parts := SplitWords(t);
+      if Length(parts) = 0 then
+      begin
+        // chữ vô hình: bỏ, phần thời gian của nó thuộc về chữ trước
+        if (Length(nw) > 0) and (w.T1 >= 0) and ((nw[High(nw)].T1 < 0) or (w.T1 > nw[High(nw)].T1)) then
+          nw[High(nw)].T1 := w.T1;
+        Continue;
+      end;
+      if Length(parts) = 1 then
+      begin
+        w.Text := parts[0].Text;
+        SetLength(nw, Length(nw) + 1);
+        nw[High(nw)] := w;
+        Continue;
+      end;
+      // một chữ thành nhiều chữ: chia mốc T0..T1 theo độ dài; chưa có mốc cuối thì chỉ chữ đầu giữ mốc đầu
+      tot := 0;
+      for k := 0 to High(parts) do
+        Inc(tot, Max(1, Length(UTF8Decode(parts[k].Text))));
+      acc := 0;
+      for k := 0 to High(parts) do
+      begin
+        t0 := -1;
+        t1 := -1;
+        if (w.T0 >= 0) and (w.T1 > w.T0) then
+        begin
+          t0 := w.T0 + (w.T1 - w.T0) * acc / tot;
+          Inc(acc, Max(1, Length(UTF8Decode(parts[k].Text))));
+          t1 := w.T0 + (w.T1 - w.T0) * acc / tot;
+        end
+        else if k = 0 then
+          t0 := w.T0;
+        parts[k].T0 := t0;
+        parts[k].T1 := t1;
+        SetLength(nw, Length(nw) + 1);
+        nw[High(nw)] := parts[k];
+      end;
+    end;
+    if Length(nw) = 0 then
+      Continue;     // dòng chỉ có ký tự vô hình
+    SetLength(nl, Length(nl) + 1);
+    nl[High(nl)].Words := nw;
+    nl[High(nl)].Role := L[i].Role;
+  end;
+  L := nl;
 end;
 
 end.

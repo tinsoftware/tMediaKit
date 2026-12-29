@@ -386,13 +386,14 @@ begin
       vf := vf + ',setpts=PTS-STARTPTS';
     if Small then
       vf := vf + ',scale=960:540';
-    a.Add('-map'); a.Add('0:v'); a.Add('-map'); a.Add('1:a');
+    // chỉ rãnh tiếng đầu tiên của file nhạc (file có nhiều rãnh – VD MKV beat + có lời – không sinh thêm rãnh ngoài ý muốn)
+    a.Add('-map'); a.Add('0:v'); a.Add('-map'); a.Add('1:a:0');
     a.Add('-vf'); a.Add(vf);
     if two then
     begin
       // mỗi rãnh một bộ lọc riêng (-filter:a:N); rãnh 1 Beat mặc định, rãnh 2 Có lời – trình phát chọn rãnh
       a.Add('-map');
-      if src <> P.Audio then a.Add('2:a') else a.Add('1:a');   // cùng nguồn: lấy lại rãnh 1:a lần nữa
+      if src <> P.Audio then a.Add('2:a:0') else a.Add('1:a:0');   // cùng nguồn: lấy lại rãnh 1:a:0 lần nữa
       a.Add('-filter:a:0'); a.Add(KarAudioFilter(P));
       a.Add('-filter:a:1'); a.Add(KarVocalFilter(P));
       a.Add('-metadata:s:a:0'); a.Add('title=' + _('Beat'));
