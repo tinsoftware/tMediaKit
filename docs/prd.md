@@ -78,6 +78,18 @@ dùng phổ thông; mở được project của phần mềm quen thuộc để 
 - **Còn mở:** không có cửa sổ thứ hai (`--new-window` / Shift của skill tkit-link 7c) vì khoá một phiên theo thư mục dữ liệu – ngoại lệ
   có chủ ý, cần ghi vào skill bản gốc; ffmpeg macOS (evermeet.cx) chưa có mã băm công bố; `tva_sys` (tVideoAuto) cần chép lại
   `DataDirFor` cho đồng bộ; công cụ / mô hình (~0,7 GB) có thể chuyển sang `%LOCALAPPDATA%` thay vì Roaming.
+- **Đề xuất công cụ mới (29/12/2026)** – ★ nên làm trước:
+  - ★ Web: **đo LUFS / True Peak** trên trình duyệt (EBU R128 / ITU-R BS.1770-4) – so với −14 / −16 / −23, dẫn về tAud. S–M.
+  - ★ Web + tVid: **chỉnh phụ đề** – dời ± ms, đồng bộ 2 điểm (23,976 ↔ 25 fps), SRT ↔ VTT ↔ ASS, kiểm CPS > 20, > 42 ký tự / dòng, > 2 dòng,
+    < 0,83 s / > 7 s. S.
+  - ★ Web: **đổi tông + dò tông / BPM** (tự viết WSOLA / phase vocoder, chroma Krumhansl, tự tương quan) – "bài này tone gì". M.
+  - ★ Web: **nhạc chuông iPhone .m4r** (WebCodecs AAC + mux MP4 nhỏ; không hỗ trợ thì WAV) – mở rộng cắt nhạc. M.
+  - Web: xem / xóa EXIF – GPS (bản JS của `tmk_privacy`, không nén lại). S.
+  - Web: lấy khung hình video / thumbnail 1280×720 (chọn khung nét nhất – phương sai Laplace). S.
+  - Web + tVid: lớp phủ vùng an toàn Shorts / Reels / TikTok. S.
+  - Audiogram (video sóng âm podcast): web MediaRecorder, máy tính ffmpeg `showwaves` + phụ đề whisper. M.
+  - tVid: dò chuyển cảnh (`scdet`) + tạo chương YouTube từ đoạn whisper; CLI `--scenes`, MCP `video_chapters`. M.
+  - tPix: xóa phông AI (U²-Net / IS-Net Apache-2.0 – không dùng RMBG vì phi thương mại). L.
 - **Tính năng gợi ý:** chèn chữ / logo vào ảnh (tPix), kéo khung để cắt ảnh, giữ phím xem ảnh gốc; xuất karaoke dọc 9:16;
   tVid: kéo ngang timeline, hít vào đầu đọc / mép clip, ảnh thu nhỏ trên hàng clip, đóng băng khung hình, mờ đầu / cuối video,
   xuất một đoạn; MCP `image_edit`; menu chuột phải chỉ hiện với file media (`AppliesTo`).
