@@ -102,7 +102,7 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
 
 - **Chuẩn hóa âm lượng theo nơi đăng:** bấm Chuẩn hóa âm lượng rồi chọn YouTube / Spotify / TikTok (−14 LUFS), Apple Music / Podcast (−16 LUFS) hoặc Phát thanh / truyền hình EBU R128 (−23 LUFS); đỉnh tối đa −1 dBTP. tAud đo hai lượt rồi chỉnh tuyến tính (không nén méo); dòng trạng thái báo trước / sau, VD "Trước: −19,2 LUFS · đỉnh −0,3 dBTP → Sau: −14,0 LUFS". Có đoạn chọn thì chỉ chuẩn hóa đoạn đó; app nhớ mức đã chọn. Hàng loạt (Pro): chọn định dạng và mức chuẩn hóa trong một hộp thoại.
 - **Tách bài… › Tách theo khoảng lặng…:** đặt ngưỡng im lặng (−60…−30 dB, mặc định −40), khoảng lặng tối thiểu (0,5–5 giây), bài ngắn nhất → TÌM ĐIỂM TÁCH. Điểm tách hiện thành vạch cam đánh số trên dạng sóng; bỏ tích một bài để gộp vào bài trước. Chọn định dạng, thư mục lưu (mặc định "<tên file> – các bài"), mẫu tên `{nn} - {name}` → XUẤT; kèm file .cue.
-- **Tách bài… › Tách theo file .cue…:** mở .cue của album (một file audio lớn) – đọc TRACK, INDEX 01, TITLE, PERFORMER, tách thẳng từ file gốc và gắn tên bài, ca sĩ, album.
+- **Tách bài… › Tách theo file .cue…:** mở .cue của album (một file audio lớn) – đọc TRACK, INDEX 01, TITLE, PERFORMER, tách thẳng từ file gốc và gắn tên bài, ca sĩ, album. Không ghi đè file .cue đang mở (file .cue mới thêm " (2)"), từ chối khi tên bài trùng file audio gốc.
 - **Làm sạch giọng nói (AI):** bỏ ồn nền (quạt, máy lạnh, ồn phòng) mà giữ giọng nói (RNNoise); lần đầu tải mô hình 0,3 MB (mã nguồn mở BSD). Dành cho giọng nói, không dùng cho nhạc.
 
 ## 5. tKar – Làm karaoke
@@ -208,7 +208,7 @@ Chỉnh sửa không phá ảnh gốc cho tới khi bạn bấm Lưu đè. **Đ�
   - **Ảnh tổng hợp khung hình…:** 3×3 / 4×4 / 5×5 khung hình cách đều có mốc thời gian, dòng đầu ghi tên, thời lượng, độ phân giải – PNG cạnh video. Cũng có ở menu chuột phải Explorer (Chuyển nhanh › Ảnh tổng hợp khung hình) và `--contact-sheet <video> [ảnh.png] [--grid 4x4]`.
   - **Sửa bằng bản chữ…:** app nhận dạng giọng nói của clip ngay trên máy (whisper.cpp) rồi hiện lời thành từng thẻ chữ. Bấm vào từ để đánh dấu bỏ (gạch đỏ), bấm lần nữa để giữ; kéo chuột qua nhiều từ để đánh dấu cả đoạn; bấm đúp để nghe thử. Tích **Đánh dấu cả khoảng lặng dài hơn 1 giây** để bỏ luôn chỗ ngừng dài. Dòng dưới báo sẽ bỏ bao nhiêu đoạn, ngắn đi bao nhiêu giây → **Cắt**; Ctrl+Z một lần là về như cũ.
   - Khi bỏ khoảng lặng, tiếng đệm hay sửa bằng bản chữ: chữ, phụ đề, lớp phủ và âm thanh đặt trên timeline phía sau tự dời lên theo; phụ đề nằm trọn trong phần bị cắt thì bị xóa. Nhạc nền giữ nguyên.
-  - Chống rung: video đến 10 phút được chống rung cả file (kéo dài clip thoải mái); video dài hơn chỉ làm đoạn đang dùng thêm 10 giây mỗi bên – kéo ra ngoài thì clip dừng ở mép (không có khung đen).
+  - Chống rung: video đến 3 phút được chống rung cả file (kéo dài clip thoải mái); video dài hơn chỉ làm đoạn đang dùng thêm 10 giây mỗi bên – kéo ra ngoài thì clip dừng ở mép (không có khung đen). Bản chống rung cũ tự dọn khi thư mục vượt 2 GB.
   - **Gợi ý ảnh bìa (3 ảnh):** mỗi phần ba video một khung hình rõ, nhiều chi tiết nhất, lưu cạnh video.
 
 ## 7. Menu chuột phải, trợ lý AI & bản Pro
@@ -225,7 +225,7 @@ mục (Windows 11: trong *Hiện thêm tuỳ chọn*). Ghi vào HKCU – không 
 | Chuyển nhanh ▸ | sang MP3, WAV, MP4 (H.264), GIF (10 giây đầu), JPG, PNG – cửa sổ nhỏ có tiến độ, file mới nằm cạnh file gốc (không ghi đè: thêm " (1)") |
 | Thông tin media… | dung lượng, thời lượng, độ phân giải, có âm thanh không |
 | Chuyển nhanh › Ảnh tổng hợp khung hình (video) | lưới 4×4 khung hình có mốc thời gian – PNG cạnh video |
-| Xóa dữ liệu riêng tư (GPS, EXIF) | ghi bản sạch cạnh file gốc, bỏ vị trí GPS, ngày giờ, đời máy, tác giả; ảnh JPEG / PNG không nén lại (điểm ảnh giữ nguyên, giữ hướng xoay), video / audio chép nguyên luồng; báo những gì đã xóa |
+| Xóa dữ liệu riêng tư (GPS, EXIF) | ghi bản sạch cạnh file gốc, bỏ vị trí GPS, ngày giờ, đời máy, tác giả; ảnh JPEG / PNG không nén lại (điểm ảnh giữ nguyên, giữ hướng xoay), video / audio chép nguyên luồng; báo những gì đã xóa; không bao giờ ghi đè file có sẵn; bỏ cả ảnh xem trước / ảnh chuyển động nhúng, luồng GPS của GoPro, DJI và phụ đề trong video; WebP xóa trên byte (giữ ảnh động) |
 
 Tắt từng lệnh bằng ô tích bên dưới. **Một cửa sổ:** tMediaKit đang mở thì file mở từ menu chuột phải, nhấp đúp hay app tKit khác được
 chuyển sang cửa sổ đó (không mở thêm cửa sổ); chọn nhiều file cùng lúc được mở một lần (VD video + nhạc → vào cùng project tVid).
@@ -254,9 +254,9 @@ Extension **tKit tinsoftware** (Chrome, Edge, Brave, Cốc Cốc, Firefox) dùng
 Trình duyệt – extension tKit tinsoftware › KẾT NỐI TRÌNH DUYỆT** đăng ký tMediaKit với các trình duyệt có trên máy (chỉ cho người
 dùng hiện tại, không cần quyền quản trị; **Gỡ kết nối** để bỏ). Cài extension rồi bấm **Làm mới** trong extension.
 
-- **Chuột phải** lên đường dẫn tệp đang chọn trên trang (`C:\Nhạc\bai.mp3`, `\\máy\chia sẻ\clip.mp4`), lên link `file:///…` hoặc trên
+- **Chuột phải** lên đường dẫn tệp đang chọn trên trang (`C:\Nhạc\bai.mp3`, `D:\Video\clip.mp4`), lên link `file:///…` hoặc trên
   trang đang mở một tệp `file:///…` › **Mở trong tMediaKit**: app mở tệp vào đúng chế độ (video → tVid, nhạc → tAud, lời karaoke → tKar,
-  ảnh → tPix); tMediaKit đang mở thì tệp mở trong cửa sổ đó. Tệp không có / không phải media → extension báo lỗi, không mở app.
+  ảnh → tPix); tMediaKit đang mở thì tệp mở trong cửa sổ đó. Tệp không có / không phải media → extension báo lỗi, không mở app. Chỉ mở tệp trên ổ đĩa của máy này – đường dẫn mạng (`\\máy\…`, `file://máy/…`) bị từ chối.
 - **Popup** của extension: mở thẳng **tVid · tKar · tAud · tPix**, nút **Mở tMediaKit**, dòng *Mở gần đây* (tệp mở gần nhất).
 - Extension chỉ nhờ tMediaKit **mở** tệp – không tải tệp lên, không sửa / xoá tệp, không mở cổng mạng, không đọc lịch sử duyệt web.
   Mọi chỉnh sửa, xuất làm trong cửa sổ tMediaKit như thường.
@@ -297,7 +297,7 @@ tMediaKit-cli --kar-normalize <vào.txt> <ra.txt>    # chuẩn hóa lời tiến
 tMediaKit-cli --contact-sheet <video> [ảnh.png] [--grid 4x4]   # ảnh tổng hợp khung hình
 tMediaKit-cli --data-dir                            # thư mục dữ liệu đang dùng + kiểu (env / portable / standard / legacy)
 tMediaKit-cli --privacy-scan <file>                 # tìm vị trí GPS, ngày giờ, đời máy… trong file
-tMediaKit-cli --privacy-clean <file> [kết quả]      # ghi bản sạch (mặc định "<tên> (sạch).<đuôi>")
+tMediaKit-cli --privacy-clean <file> [kết quả] [--overwrite]   # ghi bản sạch (mặc định "<tên> (sạch).<đuôi>"; không ghi đè nếu thiếu --overwrite)
 tMediaKit-cli --browser-status                       # trình duyệt nào đã kết nối extension tKit tinsoftware
 tMediaKit-cli --browser-install [chrome,edge,brave,firefox…]   # kết nối (không ghi = mọi trình duyệt có trên máy)
 tMediaKit-cli --browser-uninstall [ds]               # gỡ kết nối

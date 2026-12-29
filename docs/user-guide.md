@@ -96,7 +96,7 @@ the **Stop** button in the mode's status bar – the unfinished output file is d
 
 - **Normalize loudness by platform:** click Normalize loudness and pick YouTube / Spotify / TikTok (−14 LUFS), Apple Music / Podcast (−16 LUFS) or Broadcast / TV EBU R128 (−23 LUFS); true peak ceiling −1 dBTP. tAud measures twice and applies linear gain (no squashing); the status bar shows before / after, e.g. "Before: −19.2 LUFS · peak −0.3 dBTP → After: −14.0 LUFS". With a selection only that part is normalized; the last choice is remembered. Batch (Pro): pick the format and loudness target in one dialog.
 - **Split tracks… › Split by silence…:** set the silence threshold (−60…−30 dB, default −40), minimum silence (0.5–5 s), shortest track → FIND SPLIT POINTS. Split points show as numbered orange lines on the waveform; untick a track to merge it into the previous one. Pick format, output folder (default "<file name> – tracks"), name pattern `{nn} - {name}` → EXPORT; a .cue file is written too.
-- **Split tracks… › Split by .cue file…:** open an album .cue (one big audio file) – reads TRACK, INDEX 01, TITLE, PERFORMER, splits straight from the original and tags title, artist, album.
+- **Split tracks… › Split by .cue file…:** open an album .cue (one big audio file) – reads TRACK, INDEX 01, TITLE, PERFORMER, splits straight from the original and tags title, artist, album. Never overwrites the .cue you opened (the new .cue gets " (2)") and refuses when a track name equals the source audio.
 - **Clean up voice (AI):** removes background noise (fans, AC, room noise) while keeping speech (RNNoise); the first time a 0.3 MB model (BSD open source) is downloaded. Made for speech, not music.
 
 ## 5. tKar – make karaoke
@@ -184,7 +184,7 @@ the **Stop** button in the mode's status bar – the unfinished output file is d
   - **Contact sheet…:** 3×3 / 4×4 / 5×5 evenly spaced, timestamped frames with a header (name, duration, resolution) – PNG next to the video. Also in the Explorer menu (Quick convert › Contact sheet) and `--contact-sheet <video> [out.png] [--grid 4x4]`.
   - **Edit by transcript…:** the app recognizes the clip's speech on your computer (whisper.cpp) and shows it as word chips. Click a word to mark it for removal (red strikethrough), click again to keep it; drag across words to mark a passage; double-click to listen. Tick **Also mark silences longer than 1 second** to remove long pauses too. The footer shows how many parts go and how much shorter the video gets → **Cut**; one Ctrl+Z undoes it.
   - When removing silences, fillers or editing by transcript, text, subtitles, overlays and timeline audio after the cut move up to match; subtitles entirely inside a removed part are deleted. Background music stays.
-  - Stabilize: videos up to 10 minutes are stabilized whole (extend the clip freely); longer videos get the used part plus 10 s each side – dragging beyond stops at the edge (no black frames).
+  - Stabilize: videos up to 3 minutes are stabilized whole (extend the clip freely); longer videos get the used part plus 10 s each side – dragging beyond stops at the edge (no black frames). Old stabilized copies are cleaned up automatically above 2 GB.
   - **Suggest thumbnails (3 images):** the sharpest, most detailed frame of each third, saved next to the video.
 
 ## 7. Right-click menu, AI assistants & Pro
@@ -202,7 +202,7 @@ it cleanly.
 | Quick convert ▸ | to MP3, WAV, MP4 (H.264), GIF (first 10 seconds), JPG, PNG – small window with progress, the new file sits next to the original (never overwritten: " (1)" is added) |
 | Media info… | size, duration, resolution, audio or not |
 | Quick convert › Contact sheet (video) | a 4×4 grid of timestamped frames – PNG next to the video |
-| Remove private data (GPS, EXIF) | writes a clean copy next to the original without GPS location, date, device model, author; JPEG / PNG are not re-encoded (pixels untouched, orientation kept), video / audio streams are copied; shows what was removed |
+| Remove private data (GPS, EXIF) | writes a clean copy next to the original without GPS location, date, device model, author; JPEG / PNG are not re-encoded (pixels untouched, orientation kept), video / audio streams are copied; shows what was removed; never overwrites an existing file; also drops embedded previews / motion-photo data, GoPro / DJI GPS streams and subtitle streams in videos; WebP is cleaned byte-for-byte (animation kept) |
 
 Turn single commands off with the checkboxes below. **Single window:** while tMediaKit is open, files opened from the right-click menu,
 by double-click or by another tKit app go to that window (no extra window); several files selected together open at once (e.g. a video
@@ -233,10 +233,11 @@ The **tKit tinsoftware** extension (Chrome, Edge, Brave, Cốc Cốc, Firefox) i
 Browser – tKit tinsoftware extension › CONNECT BROWSERS** registers tMediaKit with the browsers on this computer (current user only,
 no admin rights; **Disconnect** removes it). Install the extension, then click **Refresh** in the extension.
 
-- **Right-click** a file path selected on a page (`C:\Music\song.mp3`, `\\server\share\clip.mp4`), a `file:///…` link or a page
+- **Right-click** a file path selected on a page (`C:\Music\song.mp3`, `D:\Video\clip.mp4`), a `file:///…` link or a page
   showing a `file:///…` file › **Open in tMediaKit**: the app opens the file in the right mode (video → tVid, music → tAud, karaoke
   lyrics → tKar, image → tPix); if tMediaKit is already open, the file goes to that window. Missing / non-media files → the extension
-  shows an error and the app is not opened.
+  shows an error and the app is not opened. Only files on this computer's drives open – network paths (`\\server\…`,
+  `file://server/…`) are refused.
 - Extension **popup**: open **tVid · tKar · tAud · tPix** directly, an **Open tMediaKit** button and a *Recent* line (last opened file).
 - The extension only asks tMediaKit to **open** files – it never uploads, modifies or deletes files, opens no network port and does
   not read your browsing history. Editing and exporting happen in the tMediaKit window as usual.
@@ -276,7 +277,7 @@ tMediaKit-cli --kar-normalize <in.txt> <out.txt>   # normalize Vietnamese lyrics
 tMediaKit-cli --contact-sheet <video> [out.png] [--grid 4x4]   # contact sheet
 tMediaKit-cli --data-dir                           # data folder in use + kind (env / portable / standard / legacy)
 tMediaKit-cli --privacy-scan <file>                # find GPS location, date, device model… in a file
-tMediaKit-cli --privacy-clean <file> [out]         # write a clean copy (default "<name> (clean).<ext>")
+tMediaKit-cli --privacy-clean <file> [out] [--overwrite]   # write a clean copy (default "<name> (clean).<ext>"; never overwrites without --overwrite)
 tMediaKit-cli --browser-status                     # which browsers are connected to the tKit tinsoftware extension
 tMediaKit-cli --browser-install [chrome,edge,brave,firefox…]   # connect (no list = every browser on this computer)
 tMediaKit-cli --browser-uninstall [list]           # disconnect
