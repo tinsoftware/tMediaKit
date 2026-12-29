@@ -78,7 +78,7 @@ jobs:
       - name: Commit tài nguyên mới vào main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          git add assets/tmk_assets.res assets/tmk_guide.res assets/guide assets/brand/tmk.ico assets/brand/tmk.icns tmk.ico web/public/favicon.svg web/public/icon-192.png web/public/og.png
+          git add assets/tmk_assets.res assets/tmk_guide.res assets/guide assets/brand/tmk.ico assets/brand/tmk.icns tmk.ico web/public/favicon.svg web/public/icon-192.png web/public/icon-512.png web/public/og.png
           if git diff --cached --quiet; then echo "Tài nguyên không đổi"; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -q -m 'Dựng lại tài nguyên (logo, biểu tượng)'   # GITHUB_TOKEN không kích hoạt CI – không cần [skip ci] (thẻ đặt lên commit có [skip ci] sẽ không chạy CI)

@@ -2,11 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
-import { SLUGS, SITE } from '../src/page.js';
-import { ARTICLES, TOPICS, artPath, topicPath, articleById } from '../src/articles.js';
+import { SLUGS, SITE, TOOLS, T, pathOf } from '../src/page.js';
+import { ARTICLES, TOPICS, ART_DATE, artPath, topicPath, articleById } from '../src/articles.js';
 import * as K from '../public/js/kar-core.js';
 
 const get = (path) => worker.fetch(new Request('https://tmediakit.tinsoftware.net' + path), {});
+const ldOf = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const words = (x) => x.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+const ORG_ID = 'https://tinsoftware.net/#org';
 
 test('trang chủ vi / en: canonical, hreflang, liên kết mọi công cụ, nút tải bản máy tính', async () => {
   for (const [path, lang] of [['/', 'vi'], ['/en', 'en']]) {
@@ -16,44 +19,107 @@ test('trang chủ vi / en: canonical, hreflang, liên kết mọi công cụ, n�
     assert.match(h, new RegExp(`<html lang="${lang}">`));
     assert.ok(h.includes(`<link rel="canonical" href="${SITE}${path === '/' ? '/' : path}">`));
     assert.ok(h.includes('hreflang="en"') && h.includes('hreflang="x-default"'));
-    for (const s of SLUGS) assert.ok(h.includes(`href="${lang === 'en' ? '/en' : ''}/${s}"`), s);
+    for (const s of SLUGS) assert.ok(h.includes(`href="${pathOf(lang, s)}"`), s);
     assert.ok(h.includes('tMediaKit-releases/releases/latest'));
     assert.ok(h.includes('"@type":"FAQPage"'));
+    // một Organization (@id), SoftwareApplication cùng @id với tinsoftware.net, publisher tham chiếu @id
+    const g = ldOf(h)[0]['@graph'];
+    assert.equal(g.filter((x) => x['@type'] === 'Organization').length, 1);
+    assert.ok(g.some((x) => x['@type'] === 'SoftwareApplication' && x['@id'] === 'https://www.tinsoftware.net/app/tmediakit#app' && x.publisher['@id'] === ORG_ID));
+    // tiêu đề ≤ 65, mô tả ≤ 160; phông chữ Việt chỉ tải trước ở trang tiếng Việt
+    assert.ok(T[lang].title.length <= 65 && T[lang].desc.length <= 160, lang);
+    assert.equal(h.includes('exo2-vi.woff2" as="font"'), lang === 'vi');
     assert.ok(r.headers.get('content-security-policy').includes("default-src 'self'"));
   }
 });
 
 test('trang công cụ: tiêu đề riêng, HowTo, nạp đúng file JS, chữ giao diện', async () => {
   const js = { 'lam-karaoke': 'kar', 'lrc-sang-ass': 'conv', 'cat-nhac': 'cut', 'doi-dinh-dang-anh': 'img' };
-  for (const s of SLUGS) {
-    for (const pre of ['', '/en']) {
-      const r = await get(`${pre}/${s}`);
+  for (const tl of TOOLS) {
+    const s = tl.slug;
+    assert.match(tl.slugEn, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const L of ['vi', 'en']) {
+      const path = L === 'en' ? `/en/${tl.slugEn}` : `/${s}`;
+      assert.equal(pathOf(L, s), path);
+      const r = await get(path);
       assert.equal(r.status, 200, s);
       const h = await r.text();
       assert.ok(h.includes(`<script type="module" src="/js/${js[s]}.js">`), s);
       assert.ok(h.includes('id="tmk-ui"'), s);
       assert.ok(h.includes('"@type":"HowTo"'), s);
-      assert.ok(h.includes(`<link rel="canonical" href="${SITE}${pre}/${s}">`), s);
+      assert.ok(h.includes(`<link rel="canonical" href="${SITE}${path}">`), s);
+      assert.ok(h.includes(`hreflang="en" href="${SITE}/en/${tl.slugEn}"`) && h.includes(`hreflang="vi" href="${SITE}/${s}"`), s);
+      assert.ok(tl[L].title.length <= 65, `${s} ${L} title ${tl[L].title.length}`);
+      assert.ok(tl[L].desc.length <= 160, `${s} ${L} desc ${tl[L].desc.length}`);
+      // Hỏi đáp chung của trang chủ không lặp ở trang công cụ
+      assert.ok(!h.includes(esc(T[L].faq[0][0])), s);
+      // bài liên quan: ít nhất 2 bài (theo công cụ, thiếu thì cùng chuyên mục)
+      assert.ok((h.match(/class="card acard"/g) || []).length >= 2, s);
+      for (const x of ldOf(h)) for (const n of x['@graph']) if (n.publisher) assert.equal(n.publisher['@id'], ORG_ID, s);
     }
+    // slug tiếng Việt dưới /en (cũ) → 301 về slug tiếng Anh; slug tiếng Anh ở bản Việt → 301 về slug Việt
+    const r1 = await get(`/en/${s}`);
+    assert.equal(r1.status, 301, s);
+    assert.equal(r1.headers.get('location'), `${SITE}/en/${tl.slugEn}`);
+    const r2 = await get(`/${tl.slugEn}`);
+    assert.equal(r2.status, 301, s);
+    assert.equal(r2.headers.get('location'), `${SITE}/${s}`);
   }
   const vi = await (await get('/lam-karaoke')).text();
   assert.match(vi, /<title>Làm karaoke online/);
-  const en = await (await get('/en/lam-karaoke')).text();
+  const en = await (await get('/en/karaoke-maker')).text();
   assert.match(en, /<title>Online karaoke maker/);
 });
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 test('sitemap, robots, chính sách, đường dẫn lạ', async () => {
   const sm = await (await get('/sitemap.xml')).text();
   assert.equal((sm.match(/<url>/g) || []).length, (SLUGS.length + 1 + 1 + TOPICS.length + ARTICLES.length) * 2);
   assert.ok(sm.includes(`${SITE}/blog/cat/`) && sm.includes(`${SITE}/en/blog/cat/`));
-  assert.match(await (await get('/robots.txt')).text(), /Sitemap: https:\/\/tmediakit\.tinsoftware\.net\/sitemap\.xml/);
+  assert.ok(sm.includes(`<loc>${SITE}/en/karaoke-maker</loc><lastmod>`) && sm.includes(`<loc>${SITE}/</loc><lastmod>`) && sm.includes(`<loc>${SITE}/blog</loc><lastmod>`));
+  assert.ok(!sm.includes(`${SITE}/en/lam-karaoke<`));
+  const rb = await (await get('/robots.txt')).text();
+  assert.match(rb, /Sitemap: https:\/\/tmediakit\.tinsoftware\.net\/sitemap\.xml/);
+  assert.ok(rb.includes('/llms.txt'));
+  for (const bot of ['*', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'CCBot'])
+    assert.ok(rb.includes(`User-agent: ${bot}\nAllow: /\nDisallow: /api/\n`), bot);
   const pv = await get('/privacy');
   assert.equal(pv.status, 302);
   assert.equal(pv.headers.get('location'), 'https://tinsoftware.net/app/tmediakit/privacy');
-  assert.equal((await get('/khong-co')).status, 404);
-  assert.equal((await get('/en/khong-co')).status, 301);
+  // 404 có khung (noindex, dẫn về công cụ + blog); /en/<lạ> cũng 404 thật
+  for (const [u, L] of [['/khong-co', 'vi'], ['/en/khong-co', 'en'], ['/a/b/c', 'vi'], ['/blog/khong-co-bai-nay', 'vi']]) {
+    const r = await get(u);
+    assert.equal(r.status, 404, u);
+    const h = await r.text();
+    assert.ok(h.includes(`<html lang="${L}">`) && h.includes('content="noindex,follow"') && !h.includes('rel="canonical"'), u);
+    assert.ok(h.includes(`href="${pathOf(L, 'lam-karaoke')}"`) && h.includes(`href="${L === 'en' ? '/en/blog' : '/blog'}"`), u);
+  }
+  // dấu / cuối → 301
+  for (const [u, to] of [['/lam-karaoke/', '/lam-karaoke'], ['/blog/', '/blog'], ['/en/', '/en'], ['/en/blog/cat/audio/?x=1', '/en/blog/cat/audio?x=1']]) {
+    const r = await get(u);
+    assert.equal(r.status, 301, u);
+    assert.equal(r.headers.get('location'), SITE + to, u);
+  }
+  assert.equal((await get('/')).status, 200);
   const st = await (await get('/api/v1/status')).json();
   assert.equal(st.ok, true);
+});
+
+test('llms.txt, llms-full.txt: công cụ, mọi bài, toàn văn', async () => {
+  const r = await get('/llms.txt');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /text\/plain/);
+  const x = await r.text();
+  assert.ok(x.startsWith('# tMediaKit\n\n> '));
+  for (const tl of TOOLS) assert.ok(x.includes(`(${SITE}/en/${tl.slugEn})`) && x.includes(`(${SITE}/${tl.slug})`), tl.slug);
+  for (const a of ARTICLES) assert.ok(x.includes(`(${SITE}${artPath('en', a)})`) && x.includes(`(${SITE}${artPath('vi', a)})`), a.id);
+  for (const tp of TOPICS) assert.ok(x.includes(SITE + topicPath('en', tp)), tp.id);
+  const full = await (await get('/llms-full.txt')).text();
+  const fv = await (await get('/llms-full.vi.txt')).text();
+  for (const a of ARTICLES) {
+    assert.ok(full.includes(`## ${a.en.title}`) && full.includes(a.en.faq[0][0]), a.id);
+    assert.ok(fv.includes(`## ${a.vi.title}`), a.id);
+  }
 });
 
 test('lõi karaoke JS cho kết quả giống tMediaKit-cli --kar-convert', () => {
@@ -86,6 +152,16 @@ test('blog: dữ liệu bài viết đủ trường, slug không trùng, rel đ�
       assert.ok(c.s.length >= 2 && c.faq.length >= 2, `${a.id} ${L}`);
       assert.ok(c.title.length <= 70, `${a.id} ${L} title ${c.title.length}`);
       assert.ok(c.desc.length <= 165, `${a.id} ${L} desc ${c.desc.length}`);
+      // trả lời nhanh (AIO / đoạn trích): bắt buộc, 25–70 từ; điểm chính 3–4 ý
+      assert.ok(typeof c.answer === 'string', `${a.id} ${L} answer`);
+      const n = words(c.answer);
+      assert.ok(n >= 25 && n <= 70, `${a.id} ${L} answer ${n} từ`);
+      if (c.takeaways) assert.ok(Array.isArray(c.takeaways) && c.takeaways.length >= 3 && c.takeaways.length <= 4 && c.takeaways.every((t) => typeof t === 'string' && t), `${a.id} ${L} takeaways`);
+      // bảng: mọi hàng cùng số cột; định nghĩa: [thuật ngữ, giải thích]
+      for (const [, ...bl] of c.s) for (const b of bl) {
+        if (b && b.table) { assert.ok(b.table.length >= 2, `${a.id} ${L} table`); for (const row of b.table) assert.equal(row.length, b.table[0].length, `${a.id} ${L} table cột`); }
+        if (b && b.def) assert.ok((Array.isArray(b.def[0]) ? b.def : [b.def]).every((d) => d.length === 2 && d[0] && d[1]), `${a.id} ${L} def`);
+      }
       assert.match(c.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
       assert.ok(!['chuyen-muc', 'category'].includes(c.slug));
       const key = L + ':' + c.slug;
@@ -115,8 +191,13 @@ test('blog: trang Blog, chuyên mục, bài viết (vi / en) – canonical, href
       assert.match(x, new RegExp(`<html lang="${L}">`));
       assert.ok(x.includes(`<link rel="canonical" href="${SITE}${artPath(L, a)}">`), a.id);
       assert.ok(x.includes(`hreflang="${L === 'vi' ? 'en' : 'vi'}" href="${SITE}${artPath(L === 'vi' ? 'en' : 'vi', a)}"`), a.id);
-      assert.ok(x.includes('"TechArticle"') && x.includes('"FAQPage"') && x.includes('"BreadcrumbList"'), a.id);
-      if (a.tool) assert.ok(x.includes(`href="${L === 'en' ? '/en' : ''}/${a.tool}"`), a.id);
+      assert.ok(x.includes('"TechArticle"') && x.includes('"BlogPosting"') && x.includes('"FAQPage"') && x.includes('"BreadcrumbList"'), a.id);
+      if (a.tool) assert.ok(x.includes(`href="${pathOf(L, a.tool)}"`), a.id);
+      const g = ldOf(x)[0]['@graph'], art = g.find((n) => n['@id'] === `${SITE}${artPath(L, a)}#article`);
+      assert.ok(art && art.wordCount > 100 && art.abstract === a[L].answer && art.about['@id'] === 'https://www.tinsoftware.net/app/tmediakit#app' && art.publisher['@id'] === ORG_ID, a.id);
+      assert.ok(x.includes(`<meta property="article:published_time" content="${a.date || ART_DATE}">`) && x.includes('article:modified_time') && x.includes('og:image:alt'), a.id);
+      assert.ok(x.includes('class="answer"') && x.includes('tinsoftware · '), a.id);
+      if (a[L].takeaways) assert.ok(x.includes('class="box tldr"'), a.id);
     }
   }
   // TS-SKILL mục 5: /cat/; đường dẫn cũ + slug ngôn ngữ kia → 301 về đúng trang; không có → 404

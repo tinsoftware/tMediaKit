@@ -68,12 +68,17 @@ export function cspWith(csp, b, z = null) {
   return out;
 }
 
-const ROBOTS = (site) => `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`;
+/** Trình thu thập của công cụ tìm kiếm / trợ lý AI được mời rõ ràng (nhóm riêng – một số bot chỉ đọc nhóm mang tên mình) */
+export const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
+  'Google-Extended', 'Applebot-Extended', 'Bingbot', 'CCBot'];
+/** robots.txt: nhóm * + nhóm từng bot AI – mọi nhóm cùng Allow / và Disallow /api/ + Disallow thêm của quản trị (b.robots);
+ *  noindex (quản trị) → chặn hết */
 export function robotsTxt(b, site) {
   if (b?.noindex) return 'User-agent: *\nDisallow: /\n';
-  let r = ROBOTS(site);
-  if (Array.isArray(b?.robots) && b.robots.length) r = r.replace('Disallow: /api/\n', `Disallow: /api/\n${b.robots.map((p) => `Disallow: ${String(p).replace(/\s+/g, '')}`).join('\n')}\n`);
-  return r;
+  const extra = Array.isArray(b?.robots) ? b.robots.map((p) => String(p).replace(/\s+/g, '')).filter(Boolean).map((p) => `Disallow: ${p}\n`).join('') : '';
+  const rules = `Allow: /\nDisallow: /api/\n${extra}`;
+  return `# tMediaKit – ${site}\n# LLM summary: ${site}/llms.txt · full text: ${site}/llms-full.txt (vi: ${site}/llms-full.vi.txt)\n\n` +
+    `User-agent: *\n${rules}\n` + AI_BOTS.map((u) => `User-agent: ${u}\n${rules}\n`).join('') + `Sitemap: ${site}/sitemap.xml\n`;
 }
 
 const dropPath = (p, off) => off.some((o) => p === o || p.startsWith(o.endsWith('/') ? o : o + '/') || (o.endsWith('*') && p.startsWith(o.slice(0, -1))));
