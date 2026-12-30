@@ -36,7 +36,7 @@ Nút **Trang chính** (hoặc phím Esc) để quay lại; mỗi chế độ gi�
 Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng – rê chuột lên để xem tên.
 
 **Thanh đầu:** bấm **logo / tên tMediaKit** (góc trái) để mở Giới thiệu. Bên phải: **nút phiên bản** · **Ngôn ngữ** (VI / EN) ·
-**Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** · **Cài đặt** (Ctrl+,).
+**Cỡ chữ** (Aa, 90 – 175 %) · **Hướng dẫn** (F1) · **Giới thiệu** · **Cài đặt** (Ctrl+,). Đổi ngôn ngữ / cỡ chữ **áp dụng ngay**, không cần mở lại app – project đang làm (kể cả chưa lưu, lịch sử hoàn tác) và việc đang chạy (xuất video, karaoke, audio, ảnh hàng loạt…) được giữ nguyên.
 
 **Nút phiên bản** luôn hiện, màu cho biết tình trạng cập nhật:
 
@@ -48,7 +48,7 @@ Cửa sổ hẹp hoặc chữ lớn: nút ít dùng chỉ còn biểu tượng �
 | Tối · `0.4.3` | chưa kiểm tra (chưa có mạng, tắt tự kiểm tra) | kiểm tra ngay |
 
 **Cài đặt** gồm các trang:
-- **Chung:** ngôn ngữ, cỡ chữ, ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;
+- **Chung:** ngôn ngữ, cỡ chữ (áp dụng ngay – Cài đặt mở lại ở ngôn ngữ / cỡ mới), ô giới thiệu app ở thanh trạng thái, thư mục dữ liệu, dọn file tạm;
 - **Công cụ:** tình trạng ffmpeg, whisper.cpp, FluidSynth, Demucs;
 - **Ứng dụng liên kết:** mở / cài các app tinsoftware khác (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). App khác gọi
   tMediaKit bằng `tMediaKit "<file>"` (tự vào đúng chế độ) hoặc `tMediaKit --mode tvid|tkar|taud|tpix`;

@@ -57,16 +57,39 @@ lộ trình: `docs/prd.md`. Thứ tự làm: nền tảng → tPix + tAud → tK
 | `tmk_recent` | danh sách Mở gần đây (`DataDir/recent.txt`) – `RecentAdd` ở chỗ mở / lưu file của từng chế độ | không |
 | `tmk_karcore` | lõi karaoke: dòng / chữ có thời gian, đọc LRC (cả nâng cao) / ASS `\k` / SRT / txt, `KarFillTimes`, ghi ASS karaoke 2 dòng `\kf` + LRC nâng cao, `KarAlign` (so khớp lời với từ whisper, Needleman–Wunsch, có / không dấu) | không |
 | `tmk_vidcore` | lõi tVid: `TVidProject` (clip, chữ, phụ đề, nhạc nền, khung, nền mờ), tách / xóa / đổi chỗ, `.tmkv` (JSON), `ImportEdl` (CMX 3600), `SaveTextsAss`, `ExportArgs` (filter_complex: trim + tốc độ + khung → concat → ass → amix) | không |
-| `tmk_view` | `TModeView` – khung chung mỗi chế độ: thanh nút (Trang chính đầu tiên; `FitButtonBar` – chật thì nút phụ chỉ còn biểu tượng), dòng trạng thái, một việc nền (`RunFF` / `RunWork`, hỏi theo bộ đếm giờ), `NeedFF` / `NeedWhisper` (hỏi rồi tải), hộp thoại mở / lưu | có |
+| `tmk_view` | `TModeView` – khung chung mỗi chế độ (`BuildFrame` + `BuildView` của chế độ; `Relive` dựng lại giao diện, giữ đối tượng – xem mục đổi ngôn ngữ dưới bảng): thanh nút (Trang chính đầu tiên; `FitButtonBar` – chật thì nút phụ chỉ còn biểu tượng), dòng trạng thái, một việc nền (`RunFF` / `RunWork`, hỏi theo bộ đếm giờ), `NeedFF` / `NeedWhisper` (hỏi rồi tải), hộp thoại mở / lưu | có |
 | `tmk_pix` | tPix – xem & sửa ảnh (chuỗi bộ lọc `PixVF`), hàng loạt | có |
 | `tmk_aud` | tAud – `TWaveView` + sửa trên bản làm việc WAV, hoàn tác bằng chồng file tạm, hàng loạt | có |
 | `tmk_kar` | tKar – soạn / canh lời, xem thử, xuất MP4 (`RenderArgs`) | có |
 | `tmk_vid` | tVid – `TTimeline`, khung xem trước, chữ / phụ đề / nhạc, xuất | có |
 | `tmk_main` | cửa sổ chính: thanh đầu (bấm logo = Giới thiệu; **nút phiên bản** xanh / cam / đỏ đầu dãy nút phải – Chuẩn tKit 12/2026, `RefreshVerBtn` + `UpdState` của `tmk_update`; `TModeSwitch` chuyển chế độ khi đang ở một chế độ, Ctrl+1…4; Di chuyển… chính app → `--moved-from`, `KitHandleMoved`) + 4 thẻ + `TRecentList` Mở gần đây; `OpenMode` tạo chế độ một lần rồi giữ; phím tắt chuyển cho chế độ đang mở (trừ khi đang gõ trong ô nhập) | có |
 
+| `tmk_uistate` | `TUiSnap`: chụp / khôi phục ô người dùng chọn / gõ theo **đường dẫn component** (`<lớp>#<thứ tự trong anh em cùng lớp>`): `TComboBox` (cùng số mục), ô tích, `TTrackBar`, `TTmkSpin`, `TEdit` / `TMemo` (chữ + con trỏ), `TScrollBox` (vị trí cuộn) – tạm gỡ OnChange / OnClick / OnSelect khi khôi phục; không đụng chữ đã dịch (mẫu tNetKit `tnk_uistate`) | có |
+
 Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – xem trước thời gian thực), tách giọng AI
 (demucs.cpp / ONNX), logo riêng trên video karaoke, bản macOS – xem `docs/prd.md` › Việc còn mở.
 
+- **Đổi ngôn ngữ / cỡ chữ áp dụng ngay, không mở lại app** (nút VI/EN · Aa trên thanh đầu, Cài đặt › Chung → `QueueRelive` →
+  `ReliveAsync`: `I18nInit` + `TranslateLclStrings` + `UiZoom` → `RebuildUI`). Dựng lại **trong cùng cửa sổ** (giữ vị trí / kích thước /
+  phóng to, `Application.MainForm`): `DestroyUi` huỷ mọi component của form trừ đồng hồ (`MovedTimer`, `UpdTimer`, `InboxTimer`,
+  `DlgTimer`, `ReliveTimer`, `ReliveWait`) và **4 chế độ**, gán nil trường giao diện còn trỏ vào cái đã huỷ – **chỉ quét khối `FUiFirst` …
+  `FUiLast`** → `BuildUI` (lần sau `FBuilt`: không đặt lại vị trí / `OnShow` / đồng hồ) → **mỗi chế độ đã mở `TModeView.Relive`**:
+  ĐỐI TƯỢNG chế độ không bị huỷ (project chưa lưu, lịch sử hoàn tác, bản làm việc, việc nền `FJob` – ffmpeg dựng / xuất video, karaoke,
+  audio, ảnh hàng loạt, whisper, tải công cụ – cùng tiến độ và `…Done`, ffplay xem trước, khung xem trước `FGrab`), chỉ giao diện của nó
+  dựng lại: `TUiSnap` chụp → huỷ component của chế độ trừ đồng hồ + control giữ trạng thái (`KeepOnRelive`: `FTimer`, `FRender`,
+  `FPlayTimer`, `FFrameTimer`, dạng sóng `Wave`, timeline `Tl`, trình sửa câu `LineEd` – rời cha cũ rồi `BuildView` gắn lại) → nil khối
+  trường của khung chung (`FUiFirst…FUiLast` trong `TModeView`) và của lớp con (`FUi0…FUi1`, `UiBlock`) → `BuildFrame` + `BuildView` →
+  `ReliveSync` (dữ liệu → ô) → `TUiSnap.Restore` → `ReliveDone`. Hộp thư một cửa sổ (`FInboxQueue` / `FInboxLater`), kiểm tra / tải bản
+  mới (`UpdThread`) là trường của form – chạy tiếp; bản GUI không chạy máy chủ MCP (chỉ `tMediaKit-cli --mcp`). Việc thoát app
+  (`FormCloseQuery`: hỏi lưu, dừng phát, dọn tạm) **không** chạy khi dựng lại. Đang mở hộp thoại modal (`CanRebuild`) → **hoãn** (thanh
+  trạng thái báo, `ReliveWait` tự áp dụng khi hộp đóng – không hỏi mở lại); đổi trong Cài đặt → hộp tự đóng, dựng lại rồi mở lại Cài đặt;
+  lỗi giữa chừng → báo rồi `RelaunchApp` (vẫn hỏi lưu từng chế độ). `I18nInit` dựng bảng mới rồi mới thay, giữ bảng cũ một lượt (`GOldTbl`).
+  **Quy tắc trường giao diện:** trường trỏ tới component do `BuildUI` / `BuildView` tạo khai báo **trong khối** của lớp đó (form:
+  `FUiFirst/FUiLast`; `TModeView`: `FUiFirst/FUiLast`; chế độ: `FUi0/FUi1` + `UiBlock`), chỉ kiểu lớp TComponent (hoặc mảng tĩnh của chúng) –
+  string / số / mảng động / record / `TStringList` / luồng / control giữ lại ngoài khối. **Thêm chế độ / control:** dựng trong `BuildView`
+  (không tạo đồng hồ ở đó – tạo ở constructor + `KeepOnRelive`); trạng thái chỉ ở control (khung nhìn, vùng chọn) → giữ control
+  (`KeepOnRelive`, `if X = nil then` tạo) hoặc nạp lại ở `ReliveSync` / `ReliveDone`. Gợi ý mặc định ở dòng trạng thái ghi bằng `SetIdleHint`.
+  GTK2: các hàng chồng nhau đổi `Visible` khi cửa sổ đang hiện có thể không hiện → ẩn hết rồi hiện lại sau bố cục (`TVidView.ReliveRows`).
 - Luồng nền **không gọi ngược** vào giao diện: giao diện hỏi trạng thái theo bộ đếm giờ rồi vẽ lại (như `JobMgr.Version` của tVideoAuto).
 - Không giữ khóa trong lúc chờ mạng / tiến trình con.
 
@@ -126,6 +149,12 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
 - CI (Linux) chạy thử `--detect`, `--kar-convert` (LRC nâng cao ↔ ASS `\kf`) và `--vid-args` + dựng thật video 2 clip từ EDL
   bằng ffmpeg rồi kiểm thời lượng. Lỗi biên dịch hiện thành annotation `::error::` (đọc được qua API không cần quyền quản trị).
 - Giao diện: thử ở **1400×1000** và **1280×620**, cỡ 90–175% (tGKIT mục 1).
+- **Thử đổi ngôn ngữ / cỡ chữ ngay** (`ReliveTestTick`, chỉ khi đặt biến – chỉ đổi trong bộ nhớ, không ghi cấu hình): `TMK_RELANG=en,vi,en` ·
+  `TMK_REZOOM=125,110` (lượt thứ i dùng mục thứ i của mỗi danh sách) · `TMK_RELIVE_EVERY=<ms>` (mặc định 2000) · `TMK_RELIVE_START=<ms>`
+  (lượt đầu, mặc định EVERY + 3000 – để kịp mở file / bấm Xuất trước) · `TMK_RELIVE_LOG=<tệp>` (mỗi lượt: thời gian dựng, RSS, chế độ đang
+  chạy việc, `uifields=ok` – `CheckUiFields` kiểm tra khối của form và mọi chế độ) · `TMK_RELIVE_QUIT=<ms>` (dừng việc, bỏ thay đổi, đóng
+  app sau lượt cuối). Mở bằng `TMK_LANG=vi` (+ `TMK_OPEN=tvid` để không bật hộp Có bản mới) rồi đổi sang `en`; đổi khi đang xuất video:
+  mở `tMediaKit clip.mp4`, `xdotool` bấm Xuất + Enter trước lượt đầu; lần mở sau `tMediaKit --mode taud dai.mp3` (hộp thư một cửa sổ).
 - CI: `.github/workflows/build.yml` – build Linux + Windows, chạy thử CLI, đóng gói `tMediaKit-win64.zip`.
 
 - **Ghi chú phát hành ("Có gì mới" trong app, Release, trang tinsoftware.net/app/…) chỉ ghi tính năng / sửa lỗi** (tGKIT mục 11): `scripts/release-notes.sh` chỉ lấy commit chạm `src/`, `lang/`, tệp dự án rồi qua `scripts/tkit-notes-filter.sh` (chép y nguyên từ tFolderAudit) – bỏ CI, bản dịch, tài nguyên, CLAUDE.md, tên unit / tệp, thông tin cá nhân. **Tiêu đề commit chạm mã app viết như một dòng Có gì mới** (lời người dùng); việc hạ tầng commit riêng.
