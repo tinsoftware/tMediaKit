@@ -83,18 +83,24 @@ type
 
   TVidView = class(TModeView)
   private
+    { ===== trường giao diện (BuildView tạo) – CHỈ kiểu component giữa FUi0 và FUi1 (TModeView.Relive / UiBlock) ===== }
+    FUi0: Pointer;
     Opts, PnlClip, PnlText, PnlOver, PnlAudio, PnlNone: TPanel;
     Prev: TPaintBox;
-    Tl: TTimeline;
-    FHist: TStringList;     // lịch sử project (file .tmkv tạm) – hoàn tác / làm lại
-    FHistPos: Integer;
-    FRestoring: Boolean;
     CbAspect, CbRes, CbFps, CbMusic: TComboBox;
     CbSpeed, CbVol, CbTrans, CbTransDur, CbBright, CbContrast, CbSat, CbRotate: TComboBox;
     CbTextPos, CbTextSize, CbTextColor, CbTextAnim: TComboBox;
     CbOverPos, CbOverSize: TComboBox;
     CbAudVol: TComboBox;
     ChkBlur, ChkGpu, ChkMusicFade, ChkDuck, ChkFlip, ChkZoom, ChkTextBox, ChkAudFade: TCheckBox;
+    FToolsBtn: TTmkButton;
+    FToolsMenu: TTmkPopup;
+    FUi1: Pointer;
+    // ===== giữ qua dựng lại giao diện: timeline (đầu đọc, mục đang chọn, phóng to) + đồng hồ lấy khung xem trước =====
+    Tl: TTimeline;
+    FHist: TStringList;     // lịch sử project (file .tmkv tạm) – hoàn tác / làm lại
+    FHistPos: Integer;
+    FRestoring: Boolean;
     FProj: TVidProject;
     FProjFile: string;
     FPic: TPicture;
@@ -115,8 +121,6 @@ type
     FSubsModel: Integer;
     FSubsNote: string;
     // công cụ video
-    FToolsBtn: TTmkButton;
-    FToolsMenu: TTmkPopup;
     FStabSrc, FStabOut, FStabTrf: string;
     FStabFrom, FStabLen: Double;
     FSilSrc, FSilWords, FSilNote: string;
@@ -216,6 +220,13 @@ type
     procedure TrStart(Sender: TObject);
     procedure TrWork;
     procedure TrDone(Ok: Boolean; const Err: string);
+  protected
+    procedure BuildView; override;
+    procedure UiBlock(out First, Last: PPointer); override;
+    procedure KeepOnRelive(L: TFPList); override;
+    procedure ReliveSync; override;
+    procedure ReliveDone; override;
+    procedure ReliveRows(Data: PtrInt);
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -821,7 +832,23 @@ begin
   FPending := TStringList.Create;
   FOverPics := TStringList.Create;
   FOverPics.OwnsObjects := True;
+  FSilDb := -35;
+  FSilMin := 0.6;
+  FSilPad := 0.15;
+  FSilWords := 'ờ, ơ, à, ừ, ừm, ừ m, hmm, ậm, uh, um, erm';   {noi18n}
+  FSheetGrid := 4;
+  FFrameTimer := TTimer.Create(Self);
+  FFrameTimer.Enabled := False;
+  FFrameTimer.Interval := 220;
+  FFrameTimer.OnTimer := @FrameTick;
+  BuildView;
+  SyncOpts;
+end;
 
+{ nút + tùy chọn + timeline + khung xem trước – dựng lại khi đổi ngôn ngữ / cỡ chữ (project, lịch sử hoàn tác, khung xem
+  trước đang hiện, việc xuất / dựng đang chạy giữ nguyên) }
+procedure TVidView.BuildView;
+begin
   AddBtn(_('Thêm clip'), 'plus', bkPrimary, @AddClipClick);
   AddBtn(_('Mở project'), 'folder-open', bkLight, @OpenProjClick, True);
   AddBtn(_('Lưu project (Ctrl+S)'), 'save', bkLight, @SaveProjClick, True);
@@ -848,33 +875,67 @@ begin
 
   BuildOpts;
 
-  Tl := TTimeline.Create(Self);
+  if Tl = nil then   // dựng lại: giữ timeline cũ (đầu đọc, mục đang chọn, mức phóng to)
+  begin
+    Tl := TTimeline.Create(Self);
+    Tl.Proj := @FProj;
+    Tl.OnChange := @TlChange;
+    Tl.OnEdit := @TlEdit;
+    Tl.OnEdited := @TlEdited;
+    Tl.OnContext := @TlContext;
+  end;
   Tl.Parent := Work;
   Tl.Align := alBottom;
   Tl.Height := S(200);
-  Tl.Proj := @FProj;
-  Tl.OnChange := @TlChange;
-  Tl.OnEdit := @TlEdit;
-  Tl.OnEdited := @TlEdited;
-  Tl.OnContext := @TlContext;
-  FSilDb := -35;
-  FSilMin := 0.6;
-  FSilPad := 0.15;
-  FSilWords := 'ờ, ơ, à, ừ, ừm, ừ m, hmm, ậm, uh, um, erm';   {noi18n}
-  FSheetGrid := 4;
 
   Prev := TPaintBox.Create(Self);
   Prev.Parent := Work;
   Prev.Align := alClient;
   Prev.OnPaint := @PaintPrev;
   Work.OnResize := @WorkResize;
+  SetIdleHint(_('tVid · Thêm clip hoặc kéo thả video / ảnh / nhạc. Bấm timeline đặt đầu đọc, kéo mép clip để cắt, S tách, Delete xóa, lăn chuột phóng to.'));
+end;
 
-  FFrameTimer := TTimer.Create(Self);
-  FFrameTimer.Enabled := False;
-  FFrameTimer.Interval := 220;
-  FFrameTimer.OnTimer := @FrameTick;
+procedure TVidView.UiBlock(out First, Last: PPointer);
+begin
+  First := @FUi0;
+  Last := @FUi1;
+end;
+
+procedure TVidView.KeepOnRelive(L: TFPList);
+begin
+  L.Add(FFrameTimer);
+  L.Add(Tl);
+end;
+
+{ GTK2: các hàng tùy chọn chồng nhau (chỉ một hàng hiện) tạo lại khi cửa sổ đang hiện – đổi Visible trong lúc dựng thì
+  widget có thể không hiện dù LCL ghi Visible = True → ẩn hết rồi hiện lại đúng hàng sau khi bố cục xong }
+procedure TVidView.ReliveRows(Data: PtrInt);
+begin
+  if PnlClip = nil then
+    Exit;
+  PnlNone.Visible := False;
+  PnlClip.Visible := False;
+  PnlText.Visible := False;
+  PnlOver.Visible := False;
+  PnlAudio.Visible := False;
   SyncOpts;
-  SetStatus(_('tVid · Thêm clip hoặc kéo thả video / ảnh / nhạc. Bấm timeline đặt đầu đọc, kéo mép clip để cắt, S tách, Delete xóa, lăn chuột phóng to.'));
+end;
+
+{ project + mục đang chọn trên timeline → ô tùy chọn (hiện đúng hàng tùy chọn) }
+procedure TVidView.ReliveSync;
+begin
+  SyncOpts;
+end;
+
+procedure TVidView.ReliveDone;
+begin
+  WorkResize(nil);
+  Application.QueueAsyncCall(@ReliveRows, 0);
+  Tl.Invalidate;
+  Prev.Invalidate;
+  if (Length(FProj.Clips) > 0) and not Busy then
+    SetStatus(Format(_('%d clip · dài %s · đầu đọc %s'), [Length(FProj.Clips), TimeStr(ProjDur(FProj)), TimeStr(Tl.Head)]));
 end;
 
 destructor TVidView.Destroy;

@@ -83,6 +83,10 @@ type
 
   TMainForm = class(TForm)
   private
+    { ===== TRƯỜNG GIAO DIỆN: mọi trường trỏ tới component do BuildUI tạo – CHỈ khai báo giữa FUiFirst và FUiLast, và CHỈ
+      kiểu lớp TComponent (hoặc mảng tĩnh của chúng). Không string / mảng động / số / record / luồng ở đây. DestroyUi (đổi
+      ngôn ngữ / cỡ chữ) chỉ quét khối này, gán nil ô trỏ vào component vừa huỷ; CheckUiFields (chạy thử) kiểm tra. ===== }
+    FUiFirst: Pointer;
     Header: TTmkHeader;
     Body: TPanel;
     LblAsk: TLabel;
@@ -91,11 +95,20 @@ type
     Switch: TModeSwitch;
     LblRecent, LblRecentClear: TLabel;
     Recent: TRecentList;
+    HdrBar: TPanel;
+    BtnVer, BtnCheck: TTmkButton;   // BtnVer: nút phiên bản cố định (tGKIT mục 5) – xanh mới nhất · cam có bản mới · đỏ đã cũ
+    BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTmkButton;
+    LangMenu, ZoomMenu: TTmkPopup;
+    StatusBar: TPanel;
+    LblStatus: TLabel;
+    Promo: TTmkPromo;
+    FUiLast: Pointer;
+    // ===== hết khối trường giao diện – dưới đây giữ nguyên khi dựng lại giao diện =====
+    { 4 chế độ: KHÔNG huỷ khi dựng lại – mỗi chế độ tự dựng lại giao diện của nó (TModeView.Relive), project / hoàn tác /
+      việc nền / xem trước giữ nguyên }
     Views: array[TMode] of TModeView;
     ActiveView: TModeView;
     // tự cập nhật (quy tắc chung tKit – tmk_update)
-    HdrBar: TPanel;
-    BtnVer, BtnCheck: TTmkButton;   // BtnVer: nút phiên bản cố định (tGKIT mục 5) – xanh mới nhất · cam có bản mới · đỏ đã cũ
     FVerFull, FVerShort: string;
     MovedTimer: TTimer;
     InboxTimer: TTimer;
@@ -103,16 +116,28 @@ type
     FInboxBusy: Boolean;   // hộp thư một cửa sổ (tmk_single) – mở file từ menu chuột phải khi app đang chạy
     FInboxLater: TStringArray;   // "Để sau": tham số chờ chế độ đích xong việc / hết thay đổi chưa lưu
     DlgTimer: TTimer;   // TMK_DLG – mở sẵn một hộp thoại để chụp ảnh (tGKIT mục 7)
-    BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTmkButton;
-    LangMenu, ZoomMenu: TTmkPopup;
-    StatusBar: TPanel;
-    LblStatus: TLabel;
-    Promo: TTmkPromo;
     UpdTimer: TTimer;
     UpdThread: TThread;
     UpdSilent: Boolean;
     UpdInfo: TUpdateInfo;
     UpdZip: string;
+    // đổi ngôn ngữ / cỡ chữ áp dụng ngay: dựng lại giao diện trong cùng cửa sổ (RebuildUI), việc của các chế độ chạy tiếp
+    FBuilt: Boolean;              // đã dựng giao diện lần đầu (BuildUI lần sau không đặt lại vị trí / kích thước / OnShow / đồng hồ)
+    FRebuilding, FReliveQueued, FReopenSettings: Boolean;
+    FReliveSteps: TStringList;    // chạy thử: TMK_RELANG / TMK_REZOOM – mỗi dòng "ngôn ngữ|cỡ chữ"
+    FReliveAt: QWord;
+    FReliveLog: string;
+    ReliveTimer: TTimer;          // chạy thử (chỉ khi đặt biến TMK_RELANG / TMK_REZOOM)
+    ReliveWait: TTimer;           // đang mở hộp thoại: chờ đóng rồi mới dựng lại
+    procedure ReliveWaitTick(Sender: TObject);
+    procedure QueueRelive;
+    procedure ReliveAsync(Data: PtrInt);
+    function CanRebuild: Boolean;
+    procedure RebuildUI;
+    procedure DestroyUi;
+    function CheckUiFields: string;
+    procedure ReliveTestTick(Sender: TObject);
+    procedure SettingsLangZoom(Sender: TObject);
     procedure BuildUI;
     procedure GoHome(Sender: TObject);
     procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -158,12 +183,12 @@ type
     procedure AboutClick(Sender: TObject);
     procedure SettingsClick(Sender: TObject);
     procedure RelaunchApp(Sender: TObject);
-    procedure AskRelaunch;
     procedure PromoHide(Sender: TObject);
     procedure LayoutStatus(Sender: TObject);
     procedure AppException(Sender: TObject; E: Exception);
   public
     constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
   end;
 
 var
@@ -623,6 +648,22 @@ constructor TMainForm.Create(AOwner: TComponent);
 begin
   inherited CreateNew(AOwner, 1);
   BuildUI;
+  FBuilt := True;
+  // chạy thử đổi ngôn ngữ / cỡ chữ ngay (TMK_RELANG / TMK_REZOOM) – không đặt biến thì không có đồng hồ này
+  if (GetEnvironmentVariable('TMK_RELANG') <> '') or (GetEnvironmentVariable('TMK_REZOOM') <> '') then
+  begin
+    ReliveTimer := TTimer.Create(Self);
+    ReliveTimer.Interval := 200;
+    ReliveTimer.OnTimer := @ReliveTestTick;
+    ReliveTimer.Enabled := True;
+  end;
+end;
+
+destructor TMainForm.Destroy;
+begin
+  Application.RemoveAsyncCalls(Self);
+  FReliveSteps.Free;
+  inherited Destroy;
 end;
 
 procedure TMainForm.BuildUI;
@@ -632,15 +673,18 @@ var
   mi: TMenuItem;
 begin
   Caption := AppName + ' – ' + _(AppTagline);
-  Width := Min(S(1180), Screen.WorkAreaWidth - S(40));
-  Height := Min(S(760), Screen.WorkAreaHeight - S(60));
-  Position := poScreenCenter;
+  if not FBuilt then   // dựng lại (đổi ngôn ngữ / cỡ chữ): giữ vị trí, kích thước, trạng thái cửa sổ
+  begin
+    Width := Min(S(1180), Screen.WorkAreaWidth - S(40));
+    Height := Min(S(760), Screen.WorkAreaHeight - S(60));
+    Position := poScreenCenter;
+    OnShow := @FormShowFirst;
+  end;
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
   AllowDropFiles := True;
   OnDropFiles := @FormDropFiles;
-  OnShow := @FormShowFirst;
   Application.OnException := @AppException;
   KeyPreview := True;
   OnKeyDown := @FormKey;
@@ -702,15 +746,18 @@ begin
   Header.ShowHint := True;
   SettingsMoveSelf := @MoveSelf;
   KitOnMoved := @TmkAfterMove;
-  // vừa được Di chuyển… tới đây: xoá thư mục cũ & sửa lối tắt sau khi cửa sổ đã hiện (bản cũ còn đang thoát)
-  MovedTimer := TTimer.Create(Self);
-  MovedTimer.Interval := 1500;
-  MovedTimer.OnTimer := @MovedTick;
-  MovedTimer.Enabled := True;
-  UpdTimer := TTimer.Create(Self);
-  UpdTimer.Interval := 300;
-  UpdTimer.Enabled := False;
-  UpdTimer.OnTimer := @UpdTick;
+  if not FBuilt then   // đồng hồ giữ nguyên khi dựng lại giao diện
+  begin
+    // vừa được Di chuyển… tới đây: xoá thư mục cũ & sửa lối tắt sau khi cửa sổ đã hiện (bản cũ còn đang thoát)
+    MovedTimer := TTimer.Create(Self);
+    MovedTimer.Interval := 1500;
+    MovedTimer.OnTimer := @MovedTick;
+    MovedTimer.Enabled := True;
+    UpdTimer := TTimer.Create(Self);
+    UpdTimer.Interval := 300;
+    UpdTimer.Enabled := False;
+    UpdTimer.OnTimer := @UpdTick;
+  end;
   LayoutHeader;
 
   // thanh trạng thái (tGKIT mục 9): trái = trạng thái · phải = ô giới thiệu app tinsoftware (chuột phải để ẩn)
@@ -1265,7 +1312,7 @@ begin
   if k = 'about' then
     ShowAbout(Self, @CheckClick, @HelpClick)
   else if k = 'settings' then
-    ShowSettings(Self, SP_GENERAL, @CheckClick, @RelaunchApp)
+    SettingsClick(nil)
   else if k = 'pro' then
     ShowProActivate(Self)
   else if k = 'guide' then
@@ -1474,7 +1521,7 @@ begin
   if v = CfgLang then
     Exit;
   SetCfgLang(v);
-  AskRelaunch;
+  QueueRelive;   // áp dụng ngay – dựng lại giao diện sau khi menu đóng
 end;
 
 procedure TMainForm.ZoomClick(Sender: TObject);
@@ -1495,13 +1542,329 @@ begin
   if z = CfgZoom then
     Exit;
   SetCfgZoom(z);
-  AskRelaunch;
+  QueueRelive;
 end;
 
-procedure TMainForm.AskRelaunch;
+{ ---------- đổi ngôn ngữ / cỡ chữ áp dụng ngay (dựng lại giao diện, không mở lại app) ----------
+  Giao diện dựng bằng mã một lần theo ngôn ngữ (_()) và cỡ chữ (S() / FS()) → đổi thì dựng lại TOÀN BỘ giao diện trong
+  CÙNG cửa sổ (giữ vị trí, kích thước, phóng to, Application.MainForm):
+    1. huỷ mọi component của cửa sổ trừ đồng hồ (Di chuyển…, hộp thư một cửa sổ, cập nhật, TMK_DLG) và 4 chế độ;
+    2. xoá con trỏ cũ (chỉ khối trường giao diện FUiFirst … FUiLast), BuildUI lại (FBuilt: không đặt lại vị trí / OnShow /
+       đồng hồ);
+    3. mỗi chế độ đã mở tự dựng lại giao diện của nó (TModeView.Relive) – ĐỐI TƯỢNG chế độ giữ nguyên: project chưa lưu,
+       lịch sử hoàn tác, bản làm việc, việc nền (ffmpeg dựng / xuất video, karaoke, audio, ảnh hàng loạt, whisper, tải công
+       cụ) cùng tiến độ và …Done, xem trước (ffplay), khung xem trước đang lấy;
+    4. khôi phục chế độ đang xem, nút phiên bản, tiêu đề.
+  Kiểm tra / tải bản mới (UpdThread), hộp thư một cửa sổ (FInboxQueue / FInboxLater) là trường của form – chạy tiếp.
+  Việc thoát app (FormCloseQuery: hỏi lưu, dừng phát, dọn tạm) không chạy vì form không bị huỷ. }
+
+procedure TMainForm.QueueRelive;
 begin
-  if AskAction(_('Mở lại tMediaKit ngay để áp dụng?'), _('Mở lại ngay')) then
-    RelaunchApp(Self);
+  if FReliveQueued then
+    Exit;
+  FReliveQueued := True;
+  // chạy sau khi menu / nút gọi đã xong – huỷ chính menu đang bấm trong lúc xử lý sự kiện của nó là lỗi
+  Application.QueueAsyncCall(@ReliveAsync, 0);
+end;
+
+{ hộp thoại modal đang mở (lưu file, hỏi, Cài đặt…) – không thể huỷ chủ / nút gọi nó → dùng cách cũ }
+function TMainForm.CanRebuild: Boolean;
+var
+  i: Integer;
+begin
+  Result := not FRebuilding;
+  if not Result then
+    Exit;
+  if Application.ModalLevel > 0 then
+    Exit(False);
+  for i := 0 to Screen.FormCount - 1 do
+    if (Screen.Forms[i] <> Self) and (fsModal in Screen.Forms[i].FormState) then
+      Exit(False);
+end;
+
+procedure TMainForm.ReliveAsync(Data: PtrInt);
+var
+  reopen: Boolean;
+begin
+  FReliveQueued := False;
+  reopen := FReopenSettings;
+  FReopenSettings := False;
+  if not CanRebuild then
+  begin
+    // hộp thoại đang mở: hoãn tới khi đóng rồi tự áp dụng – không hỏi mở lại (project chưa lưu / việc đang xuất giữ nguyên)
+    if ReliveWait = nil then
+    begin
+      ReliveWait := TTimer.Create(Self);
+      ReliveWait.Interval := 400;
+      ReliveWait.OnTimer := @ReliveWaitTick;
+    end;
+    ReliveWait.Enabled := True;
+    FReopenSettings := reopen;
+    if LblStatus <> nil then
+      LblStatus.Caption := AppName + ' · ' + _('Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi đóng hộp thoại.');
+    Exit;
+  end;
+  try
+    I18nInit(CfgLang);
+    TranslateLclStrings;
+    UiZoom := CfgZoom;
+    RebuildUI;
+  except
+    on E: Exception do
+    begin
+      // giao diện có thể đã hỏng giữa chừng – báo rồi mở lại app (vẫn hỏi lưu project / dừng việc của từng chế độ)
+      MessageDlg(AppName, _('Không áp dụng ngay được ngôn ngữ / cỡ chữ mới: ') + E.Message + LineEnding + LineEnding +
+        _('tMediaKit sẽ mở lại để áp dụng.'), mtWarning, [mbOK], 0);
+      RelaunchApp(Self);
+      Exit;
+    end;
+  end;
+  if reopen then
+    SettingsClick(nil);   // đổi trong Cài đặt: mở lại Cài đặt ở ngôn ngữ / cỡ chữ mới
+end;
+
+procedure TMainForm.ReliveWaitTick(Sender: TObject);
+begin
+  if not CanRebuild then
+    Exit;
+  ReliveWait.Enabled := False;
+  QueueRelive;
+end;
+
+{ huỷ mọi component của cửa sổ trừ đồng hồ và 4 chế độ; xong gán nil trường giao diện còn trỏ vào cái đã huỷ }
+procedure TMainForm.DestroyUi;
+var
+  freed, keep: TFPList;
+  i: Integer;
+  m: TMode;
+  c: TComponent;
+  p: PPointer;
+begin
+  freed := TFPList.Create;
+  keep := TFPList.Create;
+  try
+    keep.Add(MovedTimer);
+    keep.Add(UpdTimer);
+    if InboxTimer <> nil then
+      keep.Add(InboxTimer);
+    if DlgTimer <> nil then
+      keep.Add(DlgTimer);
+    if ReliveTimer <> nil then
+      keep.Add(ReliveTimer);
+    if ReliveWait <> nil then
+      keep.Add(ReliveWait);
+    for m := Low(TMode) to High(TMode) do
+      if Views[m] <> nil then
+        keep.Add(Views[m]);
+    for i := 0 to ComponentCount - 1 do
+      if keep.IndexOf(Components[i]) < 0 then
+        CollectOwned(freed, Components[i]);
+    // huỷ từ cuối – component huỷ thì tự rời danh sách của chủ (và có thể kéo theo con), nên tìm lại mỗi lượt
+    repeat
+      c := nil;
+      for i := ComponentCount - 1 downto 0 do
+        if keep.IndexOf(Components[i]) < 0 then
+        begin
+          c := Components[i];
+          Break;
+        end;
+      if c <> nil then
+        c.Free;
+    until c = nil;
+    // control còn gắn vào form mà không thuộc form (hiếm) cũng huỷ – trừ chế độ
+    for i := ControlCount - 1 downto 0 do
+      if keep.IndexOf(Controls[i]) < 0 then
+        Controls[i].Free;
+    { xoá con trỏ cũ: chỉ trong khối FUiFirst…FUiLast (chỉ trường kiểu component) – BuildUI gán lại cái nó tạo; trường số /
+      chuỗi / mảng động ngoài khối không bao giờ bị ghi đè }
+    p := PPointer(@FUiFirst);
+    Inc(p);
+    while PtrUInt(p) < PtrUInt(@FUiLast) do
+    begin
+      if (p^ <> nil) and (freed.IndexOf(p^) >= 0) then
+        p^ := nil;
+      Inc(p);
+    end;
+  finally
+    keep.Free;
+    freed.Free;
+  end;
+end;
+
+{ chạy thử (TMK_RELIVE_LOG): khối trường giao diện của form và của từng chế độ – mọi ô là nil hoặc component còn sống.
+  '' nếu ổn, không thì mô tả ô sai đầu tiên }
+function TMainForm.CheckUiFields: string;
+var
+  live: TFPList;
+  m: TMode;
+begin
+  live := TFPList.Create;
+  try
+    CollectOwned(live, Self);
+    Result := CheckUiBlock(@FUiFirst, @FUiLast, live);
+  finally
+    live.Free;
+  end;
+  if Result <> '' then
+    Exit('TMainForm ' + Result);  {noi18n}
+  for m := Low(TMode) to High(TMode) do
+    if Views[m] <> nil then
+    begin
+      Result := Views[m].CheckUi;
+      if Result <> '' then
+        Exit;
+    end;
+end;
+
+procedure TMainForm.RebuildUI;
+var
+  ws: TWindowState;
+  m: TMode;
+  av: TModeView;
+begin
+  FRebuilding := True;
+  ws := WindowState;
+  av := ActiveView;
+  DisableAutoSizing;
+  try
+    DestroyUi;
+    BuildUI;
+    // chế độ: đưa lên trên (thứ tự canh lề: thanh đầu / thanh trạng thái mới tạo sau – chế độ alClient chiếm phần còn lại)
+    for m := Low(TMode) to High(TMode) do
+      if Views[m] <> nil then
+        Views[m].Relive;
+  finally
+    EnableAutoSizing;
+  end;
+  if av <> nil then
+  begin
+    Body.Visible := False;
+    av.Visible := True;
+    av.BringToFront;
+    Caption := AppName + ' – ' + MODE_NAMES[av.Mode] + ' · ' + ModeTitle(av.Mode);
+    Switch.SetActive(av.Mode);
+    Switch.Visible := True;
+  end;
+  if UpdThread is TUpdDownloadThread then
+    Caption := AppName + ' – ' + Format(_('Đang tải bản %s…'), [UpdInfo.Version]);
+  RefreshVerBtn;
+  LayoutHeader;
+  LayoutStatus(nil);
+  if av = nil then
+    LblStatus.Caption := AppName + ' · ' + _('Đã áp dụng ngôn ngữ và cỡ chữ mới.');
+  if WindowState <> ws then
+    WindowState := ws;
+  FRebuilding := False;
+end;
+
+{ chạy thử (chỉ khi đặt biến môi trường): TMK_RELANG=en,vi,en · TMK_REZOOM=125,100 (lượt thứ i dùng mục thứ i của mỗi danh
+  sách) · TMK_RELIVE_EVERY=<ms> (mặc định 2000) · TMK_RELIVE_START=<ms> lượt đầu (mặc định EVERY + 3000) · TMK_RELIVE_LOG=<tệp> ghi mỗi lượt: thời gian dựng,
+  RSS, việc nền đang chạy, uifields · TMK_RELIVE_QUIT=<ms> đóng app sau lượt cuối (đo rò bộ nhớ bằng bản -gh).
+  Ngôn ngữ / cỡ chữ chỉ đổi trong bộ nhớ – không ghi cấu hình của người dùng }
+procedure TMainForm.ReliveTestTick(Sender: TObject);
+var
+  ln, lg, zm, rss, jobs: string;
+  p, k: Integer;
+  t0: QWord;
+  sl: TStringList;
+  f: TextFile;
+  m: TMode;
+
+  procedure LogLine(const L: string);
+  begin
+    if FReliveLog = '' then
+      Exit;
+    AssignFile(f, FReliveLog);
+    try
+      if FileExists(FReliveLog) then
+        Append(f)
+      else
+        Rewrite(f);
+      WriteLn(f, L);
+      CloseFile(f);
+    except
+    end;
+  end;
+
+begin
+  if FReliveSteps = nil then
+  begin
+    FReliveSteps := TStringList.Create;
+    sl := TStringList.Create;
+    try
+      sl.CommaText := EnvUtf8('TMK_RELANG');
+      for k := 0 to sl.Count - 1 do
+        FReliveSteps.Add(sl[k] + '|');
+      sl.CommaText := EnvUtf8('TMK_REZOOM');
+      for k := 0 to sl.Count - 1 do
+        if k < FReliveSteps.Count then
+          FReliveSteps[k] := FReliveSteps[k] + sl[k]
+        else
+          FReliveSteps.Add('|' + sl[k]);
+    finally
+      sl.Free;
+    end;
+    FReliveLog := EnvUtf8('TMK_RELIVE_LOG');
+    if FReliveLog <> '' then
+      DeleteFile(FReliveLog);
+    LogLine('start uifields=' + IfThen(CheckUiFields = '', 'ok', CheckUiFields));  {noi18n}
+    FReliveAt := GetTickCount64 + QWord(StrToIntDef(EnvUtf8('TMK_RELIVE_START'),
+      StrToIntDef(EnvUtf8('TMK_RELIVE_EVERY'), 2000) + 3000));
+    Exit;
+  end;
+  if (FReliveSteps.Count = 0) or (GetTickCount64 < FReliveAt) then
+  begin
+    if (FReliveSteps.Count = 0) and (FReliveAt > 0) and (EnvUtf8('TMK_RELIVE_QUIT') <> '') and
+      (GetTickCount64 > FReliveAt + QWord(StrToIntDef(EnvUtf8('TMK_RELIVE_QUIT'), 3000))) then
+    begin
+      FReliveAt := 0;
+      ReliveTimer.Enabled := False;
+      for m := Low(TMode) to High(TMode) do
+        if Views[m] <> nil then
+        begin
+          Views[m].StopJob;
+          Views[m].DropChanges;
+        end;
+      Close;
+    end;
+    Exit;
+  end;
+  if not CanRebuild then
+    Exit;   // hộp thoại đang mở – chờ
+  ln := FReliveSteps[0];
+  FReliveSteps.Delete(0);
+  p := Pos('|', ln);
+  lg := Copy(ln, 1, p - 1);
+  zm := Copy(ln, p + 1, MaxInt);
+  t0 := GetTickCount64;
+  I18nInit(IfThen(lg <> '', lg, CurLang));
+  TranslateLclStrings;
+  if zm <> '' then
+    UiZoom := StrToIntDef(zm, UiZoom);
+  RebuildUI;
+  rss := '';
+  {$IFDEF LINUX}
+  sl := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile('/proc/self/status');  {noi18n}
+      for k := 0 to sl.Count - 1 do
+        if Copy(sl[k], 1, 6) = 'VmRSS:' then  {noi18n}
+          rss := Trim(Copy(sl[k], 7, MaxInt));
+    except
+    end;
+  finally
+    sl.Free;
+  end;
+  {$ENDIF}
+  jobs := '';
+  for m := Low(TMode) to High(TMode) do
+    if (Views[m] <> nil) and Views[m].JobRunning then
+      jobs := jobs + MODE_NAMES[m] + ' ';
+  LogLine(Format('step lang=%s zoom=%d ms=%d rss=%s jobs=%s comps=%d uifields=%s',  {noi18n}
+    [CurLang, UiZoom, GetTickCount64 - t0, rss, IfThen(jobs = '', '-', Trim(jobs)), ComponentCount,
+    IfThen(CheckUiFields = '', 'ok', CheckUiFields)]));
+  FReliveAt := GetTickCount64 + QWord(StrToIntDef(EnvUtf8('TMK_RELIVE_EVERY'), 2000));
 end;
 
 function TMainForm.AllCanLeave: Boolean;
@@ -1558,9 +1921,21 @@ end;
 
 procedure TMainForm.SettingsClick(Sender: TObject);
 begin
-  ShowSettings(Self, SP_GENERAL, @CheckClick, @RelaunchApp);
+  FReopenSettings := False;
+  ShowSettings(Self, SP_GENERAL, @CheckClick, @SettingsLangZoom);
+  if FReopenSettings then
+  begin
+    QueueRelive;   // đổi ngôn ngữ / cỡ chữ trong Cài đặt: hộp đã đóng → dựng lại rồi mở lại Cài đặt ở ngôn ngữ / cỡ mới
+    Exit;
+  end;
   Promo.Visible := not CfgPromoHidden;
   LayoutStatus(nil);
+end;
+
+{ Cài đặt › Chung › Ngôn ngữ / Cỡ chữ vừa đổi (hộp Cài đặt tự đóng) }
+procedure TMainForm.SettingsLangZoom(Sender: TObject);
+begin
+  FReopenSettings := True;
 end;
 
 { lỗi chưa bắt: ghi DataDir/crash.log (lớp lỗi, nội dung, vị trí – có số dòng) rồi báo người dùng; không thoát app }

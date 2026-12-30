@@ -61,16 +61,24 @@ type
 
   TAudView = class(TModeView)
   private
-    Wave: TWaveView;
+    { ===== trường giao diện (BuildView tạo) – CHỈ kiểu component giữa FUi0 và FUi1 (TModeView.Relive / UiBlock) ===== }
+    FUi0: Pointer;
     FBar2: TPanel;
+    FFxMenu: TTmkPopup;
+    FFxBtn: TTmkButton;
+    FNormBtn: TTmkButton;
+    FNormMenu: TTmkPopup;
+    FSplitMenu: TTmkPopup;
+    FSplitBtn: TTmkButton;
+    FUi1: Pointer;
+    // ===== giữ qua dựng lại giao diện: dạng sóng (vùng chọn, khung nhìn, điểm tách) + đồng hồ phát =====
+    Wave: TWaveView;
     FSrc: string;           // file gốc
     FSrcOld: string;        // file đang mở trước khi Mở file mới – mở hỏng / bị Dừng thì trả lại
     FWork: string;          // bản làm việc hiện tại (WAV)
     FNext: string;          // bản đang được tạo
     FUndo: TStringList;
     FRedo: TStringList;     // làm lại (Ctrl+Y) – xóa khi có lệnh mới
-    FFxMenu: TTmkPopup;
-    FFxBtn: TTmkButton;
     FOther: string;         // file trộn / nối thêm
     FPeaksTmp: TPeaks;
     FDurTmp: Double;
@@ -84,8 +92,6 @@ type
     FBatchNorm: Integer;    // -1 = không chuẩn hóa, ngược lại chỉ số LOUD_PRESETS
     FBatchDone, FBatchFail: Integer;
     // chuẩn hóa âm lượng theo nền tảng (2 lần đo)
-    FNormBtn: TTmkButton;
-    FNormMenu: TTmkPopup;
     FLoudIdx: Integer;
     FLnSel: Boolean;
     FLnA, FLnB, FLnDur: Double;
@@ -112,8 +118,6 @@ type
     FSpFail: Integer;
     FSpCue: string;
     FSpCueSrc: string;      // file .cue đã mở (tách theo .cue) – không bao giờ ghi đè
-    FSplitMenu: TTmkPopup;
-    FSplitBtn: TTmkButton;
     procedure WaveChange(Sender: TObject);
     procedure Bar2Btn(const Cap, AIcon: string; Ev: TNotifyEvent);
     procedure Bar2Resize(Sender: TObject);
@@ -180,6 +184,11 @@ type
     procedure BatchClick(Sender: TObject);
     procedure BatchWork;
     procedure BatchDone(Ok: Boolean; const Err: string);
+  protected
+    procedure BuildView; override;
+    procedure UiBlock(out First, Last: PPointer); override;
+    procedure KeepOnRelive(L: TFPList); override;
+    procedure ReliveDone; override;
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -791,7 +800,16 @@ begin
   FBatch := TStringList.Create;
   FSpOutFiles := TStringList.Create;
   LoadPrefs;
+  FPlayTimer := TTimer.Create(Self);
+  FPlayTimer.Interval := 50;
+  FPlayTimer.Enabled := False;
+  FPlayTimer.OnTimer := @PlayTick;
+  BuildView;
+end;
 
+{ nút + hàng lệnh thứ hai + dạng sóng – dựng lại khi đổi ngôn ngữ / cỡ chữ (bản làm việc, hoàn tác, việc nền giữ nguyên) }
+procedure TAudView.BuildView;
+begin
   AddBtn(_('Mở'), 'folder-open', bkPrimary, @OpenClick);
   AddBtn(_('Phát / dừng (Space)'), 'play', bkLight, @PlayClick, True);
   AddBtn(_('Hoàn tác (Ctrl+Z)'), 'rotate-ccw', bkLight, @UndoClick, True);
@@ -828,17 +846,34 @@ begin
   Bar2Btn(_('Phóng to đoạn chọn'), 'scan-search', @ZoomSelClick);
   Bar2Btn(_('Xem cả file'), 'layout-list', @ZoomAllClick);
 
-  Wave := TWaveView.Create(Self);
+  if Wave = nil then   // dựng lại: giữ dạng sóng cũ (dữ liệu đỉnh, vùng chọn, khung nhìn, điểm tách)
+  begin
+    Wave := TWaveView.Create(Self);
+    Wave.OnChange := @WaveChange;
+  end;
   Wave.Parent := Work;
   Wave.Align := alClient;
   Wave.BorderSpacing.Around := S(12);
-  Wave.OnChange := @WaveChange;
+  SetIdleHint(_('tAud · Mở file audio / video. Kéo chuột chọn đoạn, Space phát, lăn chuột phóng to, Ctrl+Z hoàn tác.'));
+end;
 
-  FPlayTimer := TTimer.Create(Self);
-  FPlayTimer.Interval := 50;
-  FPlayTimer.Enabled := False;
-  FPlayTimer.OnTimer := @PlayTick;
-  SetStatus(_('tAud · Mở file audio / video. Kéo chuột chọn đoạn, Space phát, lăn chuột phóng to, Ctrl+Z hoàn tác.'));
+procedure TAudView.UiBlock(out First, Last: PPointer);
+begin
+  First := @FUi0;
+  Last := @FUi1;
+end;
+
+procedure TAudView.KeepOnRelive(L: TFPList);
+begin
+  L.Add(FPlayTimer);
+  L.Add(Wave);
+end;
+
+procedure TAudView.ReliveDone;
+begin
+  Wave.Invalidate;
+  if (FWork <> '') and not Busy then
+    ShowInfo;   // dòng trạng thái theo ngôn ngữ mới
 end;
 
 destructor TAudView.Destroy;
