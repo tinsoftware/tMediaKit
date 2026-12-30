@@ -8,7 +8,7 @@ export const INTRO_URL = 'https://tinsoftware.net/app/tmediakit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tmediakit';
 export const DOWNLOAD_URL = 'https://github.com/tinsoftware/tMediaKit-releases/releases/latest';
 /** ngày sửa nội dung trang công cụ gần nhất (lastmod trong sitemap) – sửa TOOLS / public/js thì đổi */
-export const TOOLS_UPD = '2026-12-29';
+export const TOOLS_UPD = '2026-12-30';
 
 /** Một thực thể Organization cho mọi trang (cùng @id với tinsoftware.net); publisher / author tham chiếu bằng @id.
  *  sameAs: chỉ các trang thật đã có trong mã (GitHub tinsoftware) – không thêm mạng xã hội khi chưa có. */
@@ -98,7 +98,7 @@ export const TOOLS = [
       steps: ['Bấm Chọn file nhạc (MP3, M4A, WAV, FLAC, OGG hoặc video).', 'Kéo chuột trên dạng sóng để chọn đoạn; ô Bắt đầu / Kết thúc để chỉnh chính xác.', 'Nghe thử đoạn chọn, chọn số giây fade vào / ra.', 'Bấm Tải đoạn đã cắt.'],
       faq: [
         ['Sao kết quả là WAV mà không phải MP3?', 'Trình duyệt mã hóa WAV nhanh và không mất chất lượng. Cần MP3, M4A, FLAC, OGG hay chuẩn hóa âm lượng, giảm ồn, cắt hàng loạt: dùng tAud trong tMediaKit bản máy tính.'],
-        ['Làm nhạc chuông iPhone?', 'Cắt đoạn dưới 30 giây, sau đó đổi sang M4R bằng tMediaKit bản máy tính hoặc ứng dụng GarageBand.'],
+        ['Làm nhạc chuông iPhone?', 'Dùng công cụ Làm nhạc chuông iPhone: chọn đoạn tối đa 30 giây, fade rồi tải thẳng file .m4r.'],
         ['File có bị tải lên mạng không?', 'Không, mọi xử lý chạy trên trình duyệt của bạn.'],
       ],
       cta: 'tAud bản máy tính: cắt / ghép, chuẩn hóa -16 LUFS, giảm ồn, đổi tốc độ / tông, lưu MP3 / M4A / FLAC, chuyển hàng loạt.',
@@ -112,7 +112,7 @@ export const TOOLS = [
       steps: ['Click Choose audio file (MP3, M4A, WAV, FLAC, OGG or a video).', 'Drag on the waveform to select; fine-tune Start / End.', 'Preview the selection and choose fade-in / fade-out seconds.', 'Click Download cut.'],
       faq: [
         ['Why WAV and not MP3?', 'Browsers encode WAV quickly and losslessly. For MP3, M4A, FLAC, OGG, loudness normalization, noise reduction or batch work use tAud in tMediaKit for desktop.'],
-        ['iPhone ringtone?', 'Cut under 30 seconds, then convert to M4R with tMediaKit for desktop or GarageBand.'],
+        ['iPhone ringtone?', 'Use the iPhone ringtone maker: pick up to 30 seconds, add fades and download an .m4r directly.'],
         ['Is my file uploaded?', 'No, everything runs in your browser.'],
       ],
       cta: 'tAud for desktop: cut / join, -16 LUFS normalization, noise reduction, speed / pitch, MP3 / M4A / FLAC export, batch conversion.',
@@ -147,6 +147,80 @@ export const TOOLS = [
         ['Are my images uploaded?', 'No, they are processed on your computer.'],
       ],
       cta: 'tPix for desktop: instant viewing, crop to ratio, color edits, HEIC / RAW / AVIF, whole-folder batches.',
+    },
+  },
+  // ---- Đổi tông + dò tông / BPM (key.js, key-core.js, key-worker.js) ----
+  {
+    slug: 'doi-tone-bai-hat', slugEn: 'change-song-key', topic: 'karaoke', icon: 'sliders-horizontal', js: 'key',
+    vi: {
+      name: 'Đổi tông bài hát',
+      title: 'Đổi tông bài hát online, dò tông & BPM, giữ tốc độ | tMediaKit',
+      desc: 'Dò tông (C, Am…) và BPM bài hát, đổi tông ±6 nửa cung mà giữ tốc độ, chỉnh nhịp 0,8–1,2×, nghe thử, tải WAV. Chạy trên trình duyệt, không tải nhạc lên.',
+      h1: 'Đổi tông bài hát online, dò tông và BPM',
+      lead: 'Mở bài hát để biết tông (VD La thứ · Am) và nhịp BPM, rồi nâng / hạ tông theo nửa cung mà tốc độ giữ nguyên. Mỗi nửa cung là một phím đàn; nữ hát bài tone nam thường +5, nam hát bài tone nữ thường −5.',
+      steps: ['Bấm Chọn bài hát (MP3, M4A, WAV, FLAC, OGG hoặc video).', 'Chờ vài giây: tông gốc và BPM hiện ở ô kết quả.', 'Kéo thanh Tông từ −6 tới +6 nửa cung (hoặc bấm Nữ hát bài nam +5 / Nam hát bài nữ −5); muốn chậm / nhanh hơn thì chọn Tốc độ.', 'Bấm Nghe thử – xem Tông mới; chưa vừa giọng thì đổi tiếp.', 'Bấm Tải WAV để lưu bản đã đổi tông.'],
+      faq: [
+        ['Nửa cung là gì, đổi bao nhiêu là vừa?', 'Nửa cung (semitone) là khoảng cách giữa hai phím đàn liền nhau, 12 nửa cung là một quãng tám. Đổi 1–3 nửa cung gần như không nhận ra; tới 5–6 nửa cung giọng ca sĩ gốc nghe rõ đã đổi. Hát thử điệp khúc: phải gào là cao quá, hạ dần từng nửa cung.'],
+        ['Tone nam và tone nữ chênh nhau bao nhiêu?', 'Giọng nữ thường cao hơn giọng nam khoảng 4–7 nửa cung, nên khi đổi bài giữa hai giọng hay thử ±5 trước (nữ hát bài nam +5, nam hát bài nữ −5) rồi chỉnh thêm 1–2 nửa cung.'],
+        ['Đổi tông có làm bài nhanh hay chậm đi không?', 'Không. Công cụ dùng phase vocoder giãn thời gian rồi đọc lại, nên cao độ đổi còn thời lượng giữ nguyên. Ô Tốc độ (0,8–1,2×) làm ngược lại: đổi nhịp mà giữ tông, tiện tập bài khó.'],
+        ['Dò tông và BPM có chính xác không?', 'Tông được ước lượng bằng cách so phổ 12 cao độ của cả bài với hồ sơ trưởng / thứ Krumhansl–Kessler – đúng với đa số bài, nhưng bài chuyển giọng có thể nhầm sang giọng song song (C ↔ Am). BPM có thể ra một nửa hoặc gấp đôi nhịp thật; khi đó công cụ ghi thêm "hoặc …".'],
+        ['Nhạc có bị tải lên mạng không?', 'Không. Giải mã, dò tông và đổi tông chạy ngay trên trình duyệt (Web Worker); file không rời khỏi máy.'],
+        ['Muốn đổi tông bản beat không lời thì sao?', 'Công cụ đổi tông cả bài, gồm cả giọng ca sĩ. Cần beat: dùng tKar trong tMediaKit bản máy tính để tách giọng AI, đổi tông rồi xuất beat hoặc video karaoke MP4.'],
+      ],
+      cta: 'tKar bản máy tính: chọn Tông ±6 ngay khi soạn karaoke, tách giọng AI lấy beat, xuất beat đúng tông hoặc video karaoke MP4.',
+    },
+    en: {
+      name: 'Change song key',
+      title: 'Change song key online, detect key & BPM, keep tempo | tMediaKit',
+      desc: 'Detect a song\'s key (C, Am…) and BPM, transpose ±6 semitones without changing speed, adjust tempo 0.8–1.2×, preview and download WAV. Runs in your browser.',
+      h1: 'Change a song\'s key online, detect key and BPM',
+      lead: 'Open a song to see its key (e.g. A minor · Am) and tempo in BPM, then shift the pitch by semitones while the speed stays the same. One semitone is one piano key; a female singer on a male-key song usually needs +5, a male singer on a female-key song −5.',
+      steps: ['Click Choose song (MP3, M4A, WAV, FLAC, OGG or a video).', 'Wait a few seconds: the original key and BPM appear in the result boxes.', 'Drag Key from −6 to +6 semitones (or click Female singer +5 / Male singer −5); pick a Speed to slow down or speed up.', 'Click Preview and check the New key; adjust until it fits your voice.', 'Click Download WAV to save the transposed song.'],
+      faq: [
+        ['What is a semitone and how much should I shift?', 'A semitone is the step between two neighboring piano keys; 12 semitones make an octave. Shifts of 1–3 semitones are barely noticeable; at 5–6 the original singer clearly sounds different. Sing the chorus: if you have to shout, lower one semitone at a time.'],
+        ['How far apart are male and female keys?', 'Female voices are usually 4–7 semitones higher than male voices, so when swapping a song between voices start with ±5 (female singer on a male song +5, male singer on a female song −5) and fine-tune by 1–2.'],
+        ['Does changing the key change the speed?', 'No. The tool time-stretches with a phase vocoder and resamples, so the pitch changes while the duration stays the same. Speed (0.8–1.2×) does the opposite: it changes tempo and keeps the key – handy for practicing.'],
+        ['How accurate are key and BPM detection?', 'The key is estimated by matching the song\'s 12-pitch-class profile against the Krumhansl–Kessler major / minor profiles – right for most songs, but songs that modulate may be read as the relative key (C ↔ Am). BPM may come out at half or double the real tempo; the tool then shows "or …".'],
+        ['Is my music uploaded?', 'No. Decoding, key detection and pitch shifting run in your browser (Web Worker); the file never leaves your computer.'],
+        ['Can I transpose an instrumental (no vocals)?', 'This tool shifts the whole song, vocals included. For a backing track use tKar in tMediaKit for desktop: AI vocal removal, key change and backing-track or karaoke MP4 export.'],
+      ],
+      cta: 'tKar for desktop: set Key ±6 while making karaoke, remove vocals with AI, export a backing track in your key or a karaoke MP4.',
+    },
+  },
+  // ---- Làm nhạc chuông iPhone .m4r (ring.js, m4r-core.js) ----
+  {
+    slug: 'tao-nhac-chuong-iphone', slugEn: 'iphone-ringtone-maker', topic: 'audio', icon: 'smartphone', js: 'ring',
+    vi: {
+      name: 'Làm nhạc chuông iPhone',
+      title: 'Tạo nhạc chuông iPhone M4R online từ MP3, miễn phí | tMediaKit',
+      desc: 'Chọn đoạn tối đa 30 giây từ MP3, M4A, WAV, thêm fade, chuẩn hóa âm lượng rồi tải nhạc chuông .m4r cho iPhone ngay trên trình duyệt. Không tải file lên.',
+      h1: 'Tạo nhạc chuông iPhone (M4R) online',
+      lead: 'Nhạc chuông iPhone là file AAC đuôi .m4r, dài tối đa 30 giây (âm báo 40 giây). Mở bài hát, công cụ tự gợi ý đoạn sôi động nhất; chỉnh đoạn, thêm fade rồi tải .m4r và chép vào iPhone.',
+      steps: ['Bấm Chọn bài hát (MP3, M4A, WAV, FLAC, OGG hoặc video).', 'Công cụ tự chọn 30 giây sôi động nhất; kéo trên dạng sóng hoặc sửa ô Bắt đầu / Kết thúc để chọn lại.', 'Chọn fade vào / ra, bật Chuẩn hóa âm lượng, nghe thử đoạn chọn.', 'Bấm Tải nhạc chuông .m4r.', 'Chép vào iPhone: Finder (Mac) hoặc Apple Devices / iTunes (Windows), kéo file vào thiết bị; hoặc lưu vào Tệp rồi nhập bằng GarageBand › Chia sẻ › Nhạc chuông.'],
+      faq: [
+        ['Nhạc chuông iPhone dài tối đa bao lâu?', 'Nhạc chuông tối đa 30 giây, âm báo (tin nhắn, lời nhắc) tối đa 40 giây. Dài hơn, iPhone không hiện file trong danh sách – nên ô Độ dài tối đa mặc định là 30 giây.'],
+        ['Cách đưa file .m4r vào iPhone?', 'Mac: cắm iPhone, mở Finder, kéo file .m4r vào iPhone ở thanh bên. Windows: mở Apple Devices (hoặc iTunes), kéo file vào thiết bị. Không có máy tính: lưu .m4r vào ứng dụng Tệp, mở GarageBand, nhập file vào một bản thu, rồi Chia sẻ › Nhạc chuông. Sau đó vào Cài đặt › Âm thanh & cảm ứng › Nhạc chuông để chọn.'],
+        ['Sao trình duyệt của tôi chỉ tải được WAV?', 'Tạo .m4r cần trình duyệt mã hóa AAC qua WebCodecs (Chrome, Edge, Opera, Safari bản mới). Firefox hiện chưa có bộ mã hóa AAC: tải WAV rồi đổi sang M4R bằng tAud của tMediaKit bản máy tính, hoặc mở trang này bằng Chrome / Edge.'],
+        ['File .m4r có khác .m4a không?', 'Cùng định dạng: âm thanh AAC trong vỏ MP4. Đuôi .m4r chỉ để iPhone / iTunes nhận là nhạc chuông – đổi tên .m4a ngắn dưới 30 giây thành .m4r cũng dùng được.'],
+        ['Nhạc có bị tải lên mạng không?', 'Không. Cắt, fade, mã hóa AAC và ghép file đều chạy ngay trên trình duyệt; file không rời khỏi máy.'],
+      ],
+      cta: 'tAud bản máy tính: cắt chính xác trên dạng sóng, chuẩn hóa -16 LUFS, giảm ồn, lưu M4A / M4R / MP3 / FLAC, làm nhạc chuông hàng loạt.',
+    },
+    en: {
+      name: 'iPhone ringtone maker',
+      title: 'iPhone ringtone maker: MP3 to M4R online, free | tMediaKit',
+      desc: 'Pick up to 30 seconds of an MP3, M4A or WAV, add fades, normalize the volume and download an .m4r iPhone ringtone right in your browser. Nothing is uploaded.',
+      h1: 'Make an iPhone ringtone (M4R) online',
+      lead: 'An iPhone ringtone is an AAC file with the .m4r extension, at most 30 seconds long (40 seconds for alert tones). Open a song, the tool suggests its most energetic part; adjust it, add fades, download the .m4r and copy it to your iPhone.',
+      steps: ['Click Choose song (MP3, M4A, WAV, FLAC, OGG or a video).', 'The tool selects the most energetic 30 seconds; drag on the waveform or edit Start / End to change it.', 'Set fade in / out, keep Normalize volume on and preview the selection.', 'Click Download ringtone .m4r.', 'Copy it to your iPhone: Finder (Mac) or Apple Devices / iTunes (Windows) – drag the file onto the device; or save it to Files and import it with GarageBand › Share › Ringtone.'],
+      faq: [
+        ['How long can an iPhone ringtone be?', 'Ringtones can be up to 30 seconds and alert tones (messages, reminders) up to 40 seconds. Longer files do not show up on the iPhone, so Max length defaults to 30 seconds.'],
+        ['How do I put the .m4r file on my iPhone?', 'Mac: connect the iPhone, open Finder and drag the .m4r onto the iPhone in the sidebar. Windows: open Apple Devices (or iTunes) and drag the file onto the device. Without a computer: save the .m4r to Files, open GarageBand, import it into a project, then Share › Ringtone. Pick it in Settings › Sounds & Haptics › Ringtone.'],
+        ['Why can my browser only download WAV?', 'Making .m4r needs AAC encoding through WebCodecs (Chrome, Edge, Opera, recent Safari). Firefox has no AAC encoder yet: download the WAV and convert it to M4R with tAud in tMediaKit for desktop, or open this page in Chrome / Edge.'],
+        ['Is .m4r different from .m4a?', 'Same format: AAC audio in an MP4 container. The .m4r extension just tells the iPhone / iTunes it is a ringtone – renaming a short .m4a (under 30 s) to .m4r also works.'],
+        ['Is my music uploaded?', 'No. Cutting, fades, AAC encoding and muxing all run in your browser; the file never leaves your computer.'],
+      ],
+      cta: 'tAud for desktop: precise waveform cutting, -16 LUFS normalization, noise reduction, M4A / M4R / MP3 / FLAC export, batch ringtones.',
     },
   },
 ];
@@ -201,6 +275,17 @@ export const UI = {
     audio: 'Chọn file nhạc', play: 'Nghe đoạn chọn', pause: 'Dừng', from: 'Bắt đầu (giây)', to: 'Kết thúc (giây)', fadeIn: 'Fade vào (giây)', fadeOut: 'Fade ra (giây)', norm: 'Tăng âm lượng tối đa',
     cut: 'Tải đoạn đã cắt (WAV)', decoding: 'Đang đọc file…', badAudio: 'Trình duyệt không đọc được file này.', dragHint: 'Kéo chuột trên dạng sóng để chọn đoạn.',
     images: 'Chọn ảnh', format: 'Định dạng', quality: 'Chất lượng', size: 'Cạnh dài tối đa', keep: 'Giữ nguyên', rotate: 'Xoay', process: 'Xử lý', dlAll: 'Tải tất cả', badImg: 'Không đọc được ảnh (HEIC cần Safari hoặc bản máy tính).',
+    // Đổi tông bài hát (key.js)
+    keyOpen: 'Chọn bài hát', keyKey: 'Tông gốc', keyNewKey: 'Tông mới', keyBpm: 'Nhịp (BPM)', keyNewBpm: 'Nhịp mới', keySemi: 'Tông (nửa cung)', keyTempo: 'Tốc độ',
+    keyUp: 'Nữ hát bài nam +5', keyDown: 'Nam hát bài nữ −5', keyReset: 'Về gốc', keyProcess: 'Đổi tông', keyPlay: 'Nghe thử', keyDl: 'Tải WAV',
+    keyNotes: 'Đô|Đô thăng|Rê|Mi giáng|Mi|Fa|Fa thăng|Sol|La giáng|La|Si giáng|Si', keyMaj: 'trưởng', keyMin: 'thứ', keyOr: 'hoặc', keyLocale: 'vi',
+    keyConf: 'độ khớp %1%', keyUnsure: 'chưa chắc – có thể là giọng song song', keyAnalyzing: 'Đang dò tông và nhịp…', keyReady: 'Chọn số nửa cung rồi bấm Nghe thử hoặc Tải WAV.',
+    keyWorking: 'Đang đổi tông… %1%', keyDone: 'Xong sau %1 giây.', keyNeed: 'Chọn bài hát trước.',
+    // Làm nhạc chuông iPhone (ring.js)
+    ringOpen: 'Chọn bài hát', ringSuggest: 'Gợi ý đoạn sôi động', ringMax: 'Độ dài tối đa', ringTone: 'Nhạc chuông – 30 giây', ringAlert: 'Âm báo – 40 giây', ringBitrate: 'Chất lượng AAC',
+    ringNorm: 'Chuẩn hóa âm lượng', ringDl: 'Tải nhạc chuông .m4r', ringDlWav: 'Tải WAV', ringOver30: 'quá 30 giây chỉ dùng được làm âm báo',
+    ringEncoding: 'Đang mã hóa AAC…', ringDone: 'Đã tạo nhạc chuông %1 giây (%2 KB).', ringFail: 'Không mã hóa được AAC:',
+    ringNoAac: 'Trình duyệt này chưa mã hóa được AAC (VD Firefox) nên chưa tạo được .m4r. Tải WAV rồi đổi sang M4R bằng tAud của tMediaKit bản máy tính, hoặc mở trang bằng Chrome / Edge / Safari mới.',
   },
   en: {
     music: 'Choose music', lyrics: 'Open lyrics', pasteLyrics: 'Paste lyrics – one sung line per line', start: 'Start syncing (Space)', stop: 'Stop syncing (Esc)',
@@ -212,6 +297,17 @@ export const UI = {
     audio: 'Choose audio file', play: 'Play selection', pause: 'Stop', from: 'Start (s)', to: 'End (s)', fadeIn: 'Fade in (s)', fadeOut: 'Fade out (s)', norm: 'Maximize volume',
     cut: 'Download cut (WAV)', decoding: 'Reading file…', badAudio: 'The browser cannot read this file.', dragHint: 'Drag on the waveform to select.',
     images: 'Choose images', format: 'Format', quality: 'Quality', size: 'Max long edge', keep: 'Original', rotate: 'Rotate', process: 'Process', dlAll: 'Download all', badImg: 'Cannot read this image (HEIC needs Safari or the desktop app).',
+    // Change song key (key.js)
+    keyOpen: 'Choose song', keyKey: 'Original key', keyNewKey: 'New key', keyBpm: 'Tempo (BPM)', keyNewBpm: 'New tempo', keySemi: 'Key (semitones)', keyTempo: 'Speed',
+    keyUp: 'Female singer +5', keyDown: 'Male singer −5', keyReset: 'Reset', keyProcess: 'Change key', keyPlay: 'Preview', keyDl: 'Download WAV',
+    keyNotes: 'C|C♯|D|E♭|E|F|F♯|G|A♭|A|B♭|B', keyMaj: 'major', keyMin: 'minor', keyOr: 'or', keyLocale: 'en',
+    keyConf: '%1% match', keyUnsure: 'unsure – may be the relative key', keyAnalyzing: 'Detecting key and tempo…', keyReady: 'Pick the semitones, then Preview or Download WAV.',
+    keyWorking: 'Changing key… %1%', keyDone: 'Done in %1 s.', keyNeed: 'Choose a song first.',
+    // iPhone ringtone maker (ring.js)
+    ringOpen: 'Choose song', ringSuggest: 'Suggest the catchiest part', ringMax: 'Max length', ringTone: 'Ringtone – 30 s', ringAlert: 'Alert tone – 40 s', ringBitrate: 'AAC quality',
+    ringNorm: 'Normalize volume', ringDl: 'Download ringtone .m4r', ringDlWav: 'Download WAV', ringOver30: 'over 30 s works only as an alert tone',
+    ringEncoding: 'Encoding AAC…', ringDone: 'Ringtone created: %1 s (%2 KB).', ringFail: 'Could not encode AAC:',
+    ringNoAac: 'This browser cannot encode AAC yet (e.g. Firefox), so it cannot make .m4r. Download WAV and convert it to M4R with tAud in tMediaKit for desktop, or open this page in Chrome / Edge / recent Safari.',
   },
 };
 
@@ -259,7 +355,9 @@ article h1{max-width:820px}.ameta{display:flex;flex-wrap:wrap;gap:10px;align-ite
 .tldr{max-width:820px}.tldr ul{margin:0;padding-left:22px}.tldr li{margin:4px 0}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}.tbl table{border-collapse:collapse;width:100%;min-width:480px;font-size:15px}.tbl th,.tbl td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.tbl thead th{background:color-mix(in srgb,var(--c) 8%,var(--card));font-weight:700}.tbl tbody th{font-weight:600}.tbl tr:last-child>*{border-bottom:0}
 .def{margin:10px 0;padding:10px 14px;border-left:3px solid var(--brand);background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:8px}.def dt{font-weight:700}.def dd{margin:2px 0 8px;color:var(--muted)}.def dd:last-child{margin-bottom:0}
-.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 22px}.gtopic h3{display:flex;gap:8px;align-items:center;font-size:17px;margin:6px 0}.gtopic h3 a{color:var(--ink);text-decoration:none}.gtopic ul{margin:0 0 8px;padding-left:20px}.gtopic li{margin:3px 0;font-size:15px}`;
+.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 22px}.gtopic h3{display:flex;gap:8px;align-items:center;font-size:17px;margin:6px 0}.gtopic h3 a{color:var(--ink);text-decoration:none}.gtopic ul{margin:0 0 8px;padding-left:20px}.gtopic li{margin:3px 0;font-size:15px}
+.kstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.kstats>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kstats small{color:var(--muted);font-size:13px}.kstats b{font:700 20px "Chakra Petch","Exo 2",sans-serif}.kstats .new{border-color:var(--c)}.kstats .new b{color:var(--c)}
+input[type=range]{width:220px;accent-color:var(--c)}output{font-weight:700;min-width:2.2em;display:inline-block;text-align:center}[hidden]{display:none!important}`;
 
 /** khung công cụ: các ô có id cố định – public/js/<tool>.js gắn xử lý */
 function toolBox(tool, u) {
@@ -297,6 +395,27 @@ function toolBox(tool, u) {
 <label class="f">${esc(u.rotate)}<select id="irt"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
 <button class="btn ok" id="ig" type="button" disabled>${ic('wand-sparkles')}<span>${esc(u.process)}</span></button><button class="btn" id="ia" type="button" disabled>${ic('download')}<span>${esc(u.dlAll)}</span></button></div>
 <p class="msg" id="im" role="status"></p><ul class="imgs" id="il"></ul>`;
+    case 'key':
+      return `<div class="row"><label class="btn pri">${ic('music')}<span>${esc(u.keyOpen)}</span><input type="file" id="tkf" accept="audio/*,video/*" hidden></label><span class="note" id="tkn"></span></div>
+<div class="kstats"><div><small>${esc(u.keyKey)}</small><b id="tkk">–</b><small id="tkkc"></small></div><div class="new"><small>${esc(u.keyNewKey)}</small><b id="tkx">–</b></div>
+<div><small>${esc(u.keyBpm)}</small><b id="tkb">–</b><small id="tkbc"></small></div><div class="new"><small>${esc(u.keyNewBpm)}</small><b id="tkbn">–</b></div></div>
+<div class="row"><label class="f">${esc(u.keySemi)}<span class="row" style="margin:0"><input type="range" id="tks" min="-6" max="6" step="1" value="0" aria-label="${esc(u.keySemi)}"><output id="tksv" for="tks">0</output></span></label>
+<label class="f">${esc(u.keyTempo)}<select id="tkt">${[0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2].map((v) => `<option value="${v}"${v === 1 ? ' selected' : ''}>×${u.keyLocale === 'vi' ? String(v).replace('.', ',') : v}</option>`).join('')}</select></label>
+<button class="btn" id="tkup" type="button">${ic('plus')}<span>${esc(u.keyUp)}</span></button><button class="btn" id="tkdown" type="button">${ic('minus')}<span>${esc(u.keyDown)}</span></button><button class="btn" id="tkzero" type="button">${ic('rotate-ccw')}<span>${esc(u.keyReset)}</span></button></div>
+<div class="row"><button class="btn pri" id="tkp" type="button">${ic('play')}<span>${esc(u.keyPlay)}</span></button><button class="btn" id="tkg" type="button" disabled>${ic('wand-sparkles')}<span>${esc(u.keyProcess)}</span></button><button class="btn ok" id="tkd" type="button" disabled>${ic('download')}<span>${esc(u.keyDl)}</span></button></div>
+<p class="msg" id="tkm" role="status"></p>`;
+    case 'ring':
+      return `<div class="row"><label class="btn pri">${ic('music')}<span>${esc(u.ringOpen)}</span><input type="file" id="rf" accept="audio/*,video/*" hidden></label><span class="note" id="rn"></span></div>
+<p class="tip" id="rno" hidden>${ic('triangle-alert')}<span>${esc(u.ringNoAac)}</span></p>
+<canvas class="wave" id="rw" width="1000" height="160"></canvas>
+<div class="row"><label class="f">${esc(u.from)}<input type="number" id="ra" min="0" step="0.1" value="0"></label><label class="f">${esc(u.to)}<input type="number" id="rb" min="0" step="0.1" value="0"></label>
+<label class="f">${esc(u.ringMax)}<select id="rmax"><option value="30" selected>${esc(u.ringTone)}</option><option value="40">${esc(u.ringAlert)}</option></select></label>
+<label class="f">${esc(u.fadeIn)}<input type="number" id="ri" min="0" max="10" step="0.5" value="0.5"></label><label class="f">${esc(u.fadeOut)}<input type="number" id="ro" min="0" max="10" step="0.5" value="2"></label>
+<label class="f">${esc(u.ringBitrate)}<select id="rbr"><option value="128000">128 kbps</option><option value="160000" selected>160 kbps</option><option value="192000">192 kbps</option></select></label>
+<label class="f"><span><input type="checkbox" id="rm" checked> ${esc(u.ringNorm)}</span></label></div>
+<div class="row"><button class="btn" id="rs" type="button">${ic('wand-sparkles')}<span>${esc(u.ringSuggest)}</span></button><button class="btn" id="rp" type="button">${ic('play')}<span>${esc(u.play)}</span></button>
+<button class="btn ok" id="rd" type="button" disabled>${ic('download')}<span>${esc(u.ringDl)}</span></button><button class="btn" id="rdw" type="button" disabled>${ic('file-audio')}<span>${esc(u.ringDlWav)}</span></button></div>
+<p class="msg" id="rmsg" role="status">${esc(u.dragHint)}</p>`;
   }
   return '';
 }

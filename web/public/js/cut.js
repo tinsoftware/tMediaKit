@@ -1,6 +1,6 @@
 // tMediaKit web – Cắt nhạc: giải mã bằng Web Audio, vẽ dạng sóng, kéo chọn đoạn, nghe thử, fade vào / ra,
 // tăng âm lượng tối đa, xuất WAV 16-bit (giữ số kênh & tần số lấy mẫu của file gốc). Không gửi file đi đâu.
-import { U, $, say, download, baseName, tstr } from './ui.js';
+import { U, $, say, download, baseName, tstr, wav } from './ui.js';
 
 const cv = $('xw'), ctx = cv.getContext('2d'), msg = $('xmsg'), inA = $('xa'), inB = $('xb'), dl = $('xd'), playBtn = $('xp');
 let buf = null, name = 'audio', peaks = [], a = 0, b = 0, drag = null, src = null, ac = null, startAt = 0;
@@ -111,20 +111,6 @@ function render() {
     for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < n; i++) d[i] *= k; }
   }
   return out;
-}
-
-/** AudioBuffer → WAV PCM 16-bit */
-function wav(ab) {
-  const ch = ab.numberOfChannels, n = ab.length, sr = ab.sampleRate, size = 44 + n * ch * 2;
-  const v = new DataView(new ArrayBuffer(size));
-  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); v.setUint32(4, size - 8, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
-  v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
-  str(36, 'data'); v.setUint32(40, n * ch * 2, true);
-  const data = []; for (let c = 0; c < ch; c++) data.push(ab.getChannelData(c));
-  let o = 44;
-  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, data[c][i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
-  return new Blob([v.buffer], { type: 'audio/wav' });
 }
 
 dl.onclick = () => { if (buf) download(wav(render()), `${name} (cut).wav`); };

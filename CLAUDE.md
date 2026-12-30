@@ -81,6 +81,9 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
   tinsoftware.net. `src/basic.js`: quản trị từ tVietCalendar › Quản trị › tMediaKit (`/api/site?id=tmk`) – chép từ tVideoAuto.
 - Công cụ: `public/js/kar.js` (làm karaoke), `conv.js` (LRC ↔ ASS), `cut.js` (cắt nhạc → WAV), `img.js` (ảnh). **`kar-core.js` là bản JS
   của `tmk_karcore.pas` – sửa định dạng ASS / LRC thì sửa cả hai** (kiểm thử so với kết quả `--kar-convert` của CLI).
+  `key.js` (đổi tông / dò tông + BPM – lõi `key-core.js`: phase vocoder khóa pha, Krumhansl–Kessler, chạy trong `key-worker.js`),
+  `ring.js` (nhạc chuông iPhone .m4r – WebCodecs AAC + bộ ghép MP4 tự viết `m4r-core.js`; không có AAC → WAV); kiểm thử `test/audio-tools.test.js`
+  (muxer thử bằng AAC ffmpeg + ffprobe, tự bỏ qua khi không có ffmpeg). Chỉ dùng mã tự viết hoặc thư viện MIT / BSD / Apache chép kèm giấy phép, không CDN.
 - SEO / AIO: `/llms.txt`, `/llms-full.txt`, `/llms-full.vi.txt` sinh từ TOOLS / TOPICS / ARTICLES (`src/llms.js`); robots.txt mời rõ các bot AI
   (`AI_BOTS` trong `basic.js`); một Organization `ORG` + `APP` (@id) trong `page.js`; mỗi bài có `answer` (25–70 từ, hiện dưới H1, JSON-LD
   `abstract`) và `takeaways` (3–4 ý), khối `{ table }` / `{ def }`; công cụ tiếng Anh ở `/en/<slugEn>`; đường dẫn lạ → 404 có khung (noindex).

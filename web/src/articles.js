@@ -260,7 +260,7 @@ export const ARTICLES = [
     },
   },
   {
-    id: 'k-key', topic: 'karaoke', icon: 'sliders-horizontal', tool: '', rel: ['k-vocal', 'a-loud'],
+    id: 'k-key', topic: 'karaoke', icon: 'sliders-horizontal', tool: 'doi-tone-bai-hat', rel: ['k-vocal', 'a-loud'],
     vi: {
       slug: 'doi-tong-bai-hat-cho-hop-giong', name: 'Đổi tông bài hát cho hợp giọng',
       title: 'Cách đổi tông bài hát cho hợp giọng mà không đổi tốc độ',
@@ -1993,7 +1993,7 @@ export const ARTICLES = [
     },
   },
   {
-    id: 'a-iphone', topic: 'audio', icon: 'smartphone', tool: 'cat-nhac', date: '2026-12-25', rel: ['a-cut', 'a-fade', 'a-loud'],
+    id: 'a-iphone', topic: 'audio', icon: 'smartphone', tool: 'tao-nhac-chuong-iphone', date: '2026-12-25', rel: ['a-cut', 'a-fade', 'a-loud'],
     vi: {
       slug: 'lam-nhac-chuong-iphone-m4r', name: 'Làm nhạc chuông iPhone',
       title: 'Làm nhạc chuông iPhone (M4R) từ bài hát yêu thích trên máy tính',
@@ -2004,7 +2004,7 @@ export const ARTICLES = [
       s: [
         ['Cắt đoạn trong tAud', { ol: ['tMediaKit › tAud › Mở bài hát.', 'Kéo chọn đoạn điệp khúc 20–30 giây, bấm Giữ đoạn chọn.', 'Chọn 0,5 giây đầu › Fade vào; 2 giây cuối › Fade ra.', 'Chuẩn hóa âm lượng để chuông đủ to.', 'Lưu thành… chọn M4A.'] }],
         ['Đổi đuôi và chép vào iPhone', ['Đổi tên file từ bai.m4a thành bai.m4r (bật hiện đuôi file trong Explorer).', 'Chép vào iPhone bằng ứng dụng Apple Devices / iTunes trên Windows (mục Âm báo), hoặc Finder trên Mac.', 'Trên iPhone: Cài đặt › Âm thanh & cảm ứng › Nhạc chuông.']],
-        ['Android thì đơn giản hơn', ['Lưu MP3, chép vào thư mục Ringtones của điện thoại, rồi chọn trong cài đặt âm thanh.', 'Trên trình duyệt: công cụ Cắt nhạc online cắt và fade, tải về WAV.']],
+        ['Android thì đơn giản hơn', ['Lưu MP3, chép vào thư mục Ringtones của điện thoại, rồi chọn trong cài đặt âm thanh.', 'Trên trình duyệt: công cụ Làm nhạc chuông iPhone online chọn đoạn 30 giây, fade, chuẩn hóa và tải thẳng file .m4r (Chrome, Edge, Safari mới); Cắt nhạc online tải WAV cho Android.']],
       ],
       faq: [['Vì sao nhạc chuông không hiện trên iPhone?', 'Thường do file dài quá 40 giây hoặc vẫn là đuôi .m4a. Cắt ngắn hơn 30 giây và đổi đúng đuôi .m4r.'], ['Dùng bài hát có bản quyền làm nhạc chuông được không?', 'Dùng cho điện thoại của riêng bạn từ bài bạn đã mua thường là hợp lý; không chia sẻ hay bán lại file đã cắt.']],
       cta: 'tAud: cắt, fade, chuẩn hóa, lưu M4A / MP3 – nhạc chuông trong 1 phút.',
@@ -2019,7 +2019,7 @@ export const ARTICLES = [
       s: [
         ['Cut it in tAud', { ol: ['tMediaKit › tAud › Open the song.', 'Select 20–30 seconds of the chorus and click Keep selection.', 'Select the first 0.5 s › Fade in; the last 2 s › Fade out.', 'Normalize loudness so the ring is loud enough.', 'Save as… choose M4A.'] }],
         ['Rename and copy to the iPhone', ['Rename song.m4a to song.m4r (turn on file extensions in Explorer).', 'Copy it with the Apple Devices / iTunes app on Windows (Tones section), or Finder on Mac.', 'On the iPhone: Settings › Sounds & Haptics › Ringtone.']],
-        ['Android is simpler', ['Save as MP3, copy to the phone’s Ringtones folder and pick it in sound settings.', 'In the browser: the online Audio cutter cuts and fades and downloads WAV.']],
+        ['Android is simpler', ['Save as MP3, copy to the phone’s Ringtones folder and pick it in sound settings.', 'In the browser: the online iPhone ringtone maker picks 30 seconds, fades, normalizes and downloads an .m4r directly (Chrome, Edge, recent Safari); the Audio cutter downloads WAV for Android.']],
       ],
       faq: [['Why does the ringtone not show up on the iPhone?', 'Usually the file is longer than 40 seconds or still ends in .m4a. Cut it under 30 seconds and use the .m4r extension.'], ['Can I use a copyrighted song as a ringtone?', 'Using a song you bought on your own phone is generally reasonable; do not share or sell the cut file.']],
       cta: 'tAud: cut, fade, normalize, save M4A / MP3 – a ringtone in a minute.',
@@ -2289,7 +2289,7 @@ export const ARTICLES = [
   },
   /* ───── Đợt 6 (25/12/2026): 12 bài – kiến thức nền + mẹo xử lý lỗi thường gặp ───── */
   {
-    id: 'k-tone', topic: 'karaoke', icon: 'sliders-horizontal', tool: '', date: '2026-12-25', rel: ['k-key', 'k-practice', 'k-vocal'],
+    id: 'k-tone', topic: 'karaoke', icon: 'sliders-horizontal', tool: 'doi-tone-bai-hat', date: '2026-12-25', rel: ['k-key', 'k-practice', 'k-vocal'],
     vi: {
       slug: 'beat-karaoke-tone-nam-tone-nu-la-gi', name: 'Beat, tone nam, tone nữ là gì',
       title: 'Beat karaoke là gì? Tone nam, tone nữ, beat chuẩn khác nhau ra sao',

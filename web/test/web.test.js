@@ -1,11 +1,13 @@
 // tMediaKit web – kiểm thử: node --test test/*.test.js (không cần mạng: basic.js tắt khi không có env.ASSETS)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import worker from '../src/worker.js';
 import { SLUGS, SITE, TOOLS, T, pathOf } from '../src/page.js';
 import { ARTICLES, TOPICS, ART_DATE, artPath, topicPath, articleById } from '../src/articles.js';
 import * as K from '../public/js/kar-core.js';
 
+const WRANGLER = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 const get = (path) => worker.fetch(new Request('https://tmediakit.tinsoftware.net' + path), {});
 const ldOf = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 const words = (x) => x.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
@@ -34,17 +36,18 @@ test('trang chủ vi / en: canonical, hreflang, liên kết mọi công cụ, n�
 });
 
 test('trang công cụ: tiêu đề riêng, HowTo, nạp đúng file JS, chữ giao diện', async () => {
-  const js = { 'lam-karaoke': 'kar', 'lrc-sang-ass': 'conv', 'cat-nhac': 'cut', 'doi-dinh-dang-anh': 'img' };
   for (const tl of TOOLS) {
     const s = tl.slug;
     assert.match(tl.slugEn, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert.ok(existsSync(new URL(`../public/js/${tl.js}.js`, import.meta.url)), tl.js);
+    assert.ok(WRANGLER.includes(`"/${s}"`), `run_worker_first thiếu /${s}`);
     for (const L of ['vi', 'en']) {
       const path = L === 'en' ? `/en/${tl.slugEn}` : `/${s}`;
       assert.equal(pathOf(L, s), path);
       const r = await get(path);
       assert.equal(r.status, 200, s);
       const h = await r.text();
-      assert.ok(h.includes(`<script type="module" src="/js/${js[s]}.js">`), s);
+      assert.ok(h.includes(`<script type="module" src="/js/${tl.js}.js">`), s);
       assert.ok(h.includes('id="tmk-ui"'), s);
       assert.ok(h.includes('"@type":"HowTo"'), s);
       assert.ok(h.includes(`<link rel="canonical" href="${SITE}${path}">`), s);
