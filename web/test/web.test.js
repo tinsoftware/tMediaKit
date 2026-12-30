@@ -44,7 +44,7 @@ test('trang công cụ: tiêu đề riêng, HowTo, nạp đúng file JS, chữ g
       const r = await get(path);
       assert.equal(r.status, 200, s);
       const h = await r.text();
-      assert.ok(h.includes(`<script type="module" src="/js/${js[s]}.js">`), s);
+      assert.ok(h.includes(`<script type="module" src="/js/${js[s] || tl.js}.js">`), s);
       assert.ok(h.includes('id="tmk-ui"'), s);
       assert.ok(h.includes('"@type":"HowTo"'), s);
       assert.ok(h.includes(`<link rel="canonical" href="${SITE}${path}">`), s);

@@ -1,0 +1,8 @@
+{
+  "_note": "ffmpeg 6.1.1 -af ebur128=peak=true:framelog=quiet trên tín hiệu của test/lufs-signals.js (ghi WAV float 32-bit). interSample: TP theo lý thuyết (sin 12 kHz biên độ 0,9 lệch pha π/4 → đỉnh mẫu −3,93 dBFS, đỉnh thật −0,92 dBTP) – ffmpeg báo −0,3 (nội suy của ffmpeg vọt lố).",
+  "sine1k": { "I": -20, "LRA": 0, "TP": -20 },
+  "pinkSteps": { "I": -22.8, "LRA": 12, "TP": -8 },
+  "gatedMix": { "I": -20.7, "LRA": 14.8, "TP": -17.8 },
+  "interSample": { "I": 2.4, "LRA": 0, "TP": -0.92, "SP": -3.93 },
+  "surround51": { "I": -21.2, "LRA": 0, "TP": 1.8 }
+}
