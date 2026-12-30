@@ -84,6 +84,7 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
   `key.js` (đổi tông / dò tông + BPM – lõi `key-core.js`: phase vocoder khóa pha, Krumhansl–Kessler, chạy trong `key-worker.js`),
   `ring.js` (nhạc chuông iPhone .m4r – WebCodecs AAC + bộ ghép MP4 tự viết `m4r-core.js`; không có AAC → WAV); kiểm thử `test/audio-tools.test.js`
   (muxer thử bằng AAC ffmpeg + ffprobe, tự bỏ qua khi không có ffmpeg). Chỉ dùng mã tự viết hoặc thư viện MIT / BSD / Apache chép kèm giấy phép, không CDN.
+- `lufs.js` (đo LUFS / True Peak / LRA – lõi `lufs-core.js` theo ITU-R BS.1770-4 / EBU Tech 3341–3342, đo trong `lufs-worker.js`; giải mã đúng tần số gốc bằng `sniffRate`; kiểm thử `test/tools2.test.js` so với ffmpeg `ebur128` – giá trị lưu ở `test/lufs-fixture.json`, có ffmpeg thì đo lại), `sub.js` (chỉnh phụ đề – lõi `sub-core.js`: SRT / VTT / ASS, dời giờ, đồng bộ 2 điểm, đổi fps, kiểm tra CPS / dòng / thời lượng / chồng lấn, tự sửa). Trang công cụ có thể có `answer` (trả lời nhanh dưới H1) và `s` (mục nội dung như bài viết – `toolSec`).
 - SEO / AIO: `/llms.txt`, `/llms-full.txt`, `/llms-full.vi.txt` sinh từ TOOLS / TOPICS / ARTICLES (`src/llms.js`); robots.txt mời rõ các bot AI
   (`AI_BOTS` trong `basic.js`); một Organization `ORG` + `APP` (@id) trong `page.js`; mỗi bài có `answer` (25–70 từ, hiện dưới H1, JSON-LD
   `abstract`) và `takeaways` (3–4 ý), khối `{ table }` / `{ def }`; công cụ tiếng Anh ở `/en/<slugEn>`; đường dẫn lạ → 404 có khung (noindex).

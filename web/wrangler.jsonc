@@ -12,7 +12,7 @@
     "run_worker_first": ["/", "/en", "/en/*", "/api/*", "/privacy", "/terms", "/sitemap.xml", "/robots.txt", "/ads.txt",
       "/llms.txt", "/llms-full.txt", "/llms-full.vi.txt",
       "/lam-karaoke", "/lrc-sang-ass", "/cat-nhac", "/doi-dinh-dang-anh", "/blog", "/blog/*",
-      "/doi-tone-bai-hat", "/tao-nhac-chuong-iphone"]
+      "/doi-tone-bai-hat", "/tao-nhac-chuong-iphone", "/do-am-luong-lufs", "/chinh-phu-de-srt"]
   },
   "observability": { "enabled": true }
 }

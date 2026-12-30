@@ -223,6 +223,155 @@ export const TOOLS = [
       cta: 'tAud for desktop: precise waveform cutting, -16 LUFS normalization, noise reduction, M4A / M4R / MP3 / FLAC export, batch ringtones.',
     },
   },
+  // ---- Đo âm lượng LUFS + Chỉnh phụ đề (answer: trả lời nhanh dưới H1 · s: mục nội dung như bài viết – toolSec) ----
+  {
+    slug: 'do-am-luong-lufs', slugEn: 'lufs-meter', topic: 'audio', icon: 'gauge', js: 'lufs',
+    vi: {
+      name: 'Đo âm lượng LUFS',
+      title: 'Đo LUFS online: Integrated, True Peak, LRA – EBU R128 | tMediaKit',
+      desc: 'Đo LUFS, True Peak, LRA theo ITU-R BS.1770 / EBU R128 trên trình duyệt, so với mức của Spotify, YouTube, Apple Music, podcast, TV. Không tải file lên.',
+      h1: 'Đo âm lượng LUFS, True Peak và LRA online',
+      answer: 'LUFS là đơn vị đo độ lớn cảm nhận theo chuẩn ITU-R BS.1770. Spotify, YouTube, TikTok đưa nhạc về khoảng −14 LUFS, Apple Music và podcast −16, truyền hình châu Âu −23. Thả file vào đây để biết Integrated, True Peak, LRA và cần tăng hay giảm bao nhiêu dB cho từng nơi đăng.',
+      lead: 'Chọn file nhạc, podcast hoặc video – công cụ đo Integrated LUFS, Short-term, Momentary, LRA, True Peak và so với mức đích của từng nền tảng. File không rời khỏi máy.',
+      steps: ['Bấm Chọn file âm thanh / video (MP3, M4A, WAV, FLAC, OGG, MP4…) hoặc kéo thả file vào khung.', 'Chờ đo xong (file dài vài phút chỉ mất vài giây, trình duyệt không bị đơ).', 'Xem Integrated, True Peak, LRA và biểu đồ âm lượng theo thời gian.', 'Đọc bảng nền tảng: cột Cần chỉnh cho biết phải tăng / giảm bao nhiêu dB; đỏ là cần limiter để đỉnh không vượt trần.'],
+      s: [
+        ['LUFS, True Peak, LRA là gì?', { def: [
+          ['Integrated (LUFS)', 'Độ lớn trung bình cả bài theo ITU-R BS.1770-4: lọc K mô phỏng tai người, khối 400 ms, bỏ đoạn lặng (cổng −70 LUFS và −10 LU). Đây là con số các nền tảng dùng để chuẩn hóa.'],
+          ['Short-term / Momentary', 'Độ lớn trong cửa sổ 3 giây / 0,4 giây – cho biết đoạn to nhất của bài.'],
+          ['LRA (LU)', 'Dải âm lượng theo EBU Tech 3342: khoảng cách giữa phân vị 10% và 95% của độ lớn short-term. Nhạc pop nén mạnh 3–6 LU, nhạc cổ điển, phim 10–20 LU.'],
+          ['True Peak (dBTP)', 'Đỉnh thật giữa các mẫu, đo bằng nội suy 4 lần. Trên −1 dBTP thì khi nền tảng nén sang AAC / Opus dễ bị méo (clipping).'],
+        ] }],
+        ['Mức âm lượng đích của từng nền tảng', { table: [
+          ['Nơi đăng', 'Mức đích', 'Đỉnh tối đa', 'Ghi chú'],
+          ['Spotify, YouTube, TikTok', '−14 LUFS', '−1 dBTP', 'To hơn thì bị giảm; nhỏ hơn thường giữ nguyên'],
+          ['Amazon Music', '−14 LUFS', '−2 dBTP', ''],
+          ['Apple Music', '−16 LUFS', '−1 dBTP', 'Sound Check'],
+          ['Podcast', '−16 LUFS', '−1 dBTP', 'Mono có thể −19 LUFS'],
+          ['Truyền hình châu Âu (EBU R128)', '−23 LUFS', '−1 dBTP', 'Dung sai ±0,5 LU (±1 LU với chương trình trực tiếp)'],
+          ['Truyền hình Mỹ (ATSC A/85)', '−24 LKFS', '−2 dBTP', 'LKFS = LUFS'],
+        ] }, { tip: 'Đừng cố đẩy thật to: nền tảng sẽ tự giảm bài to hơn mức đích, chỉ còn lại méo do nén quá tay.' }],
+        ['Kết quả đo có chuẩn không?', 'Công cụ tính đúng theo ITU-R BS.1770-4 và EBU R128 (trọng số kênh vòm 1,41, bỏ kênh LFE của 5.1). Đã kiểm thử với ffmpeg ebur128 trên tín hiệu mẫu: Integrated lệch không quá 0,2 LU, LRA không quá 1 LU. Trình duyệt có thể đổi tần số lấy mẫu khi giải mã nên True Peak có thể lệch vài phần mười dB.'],
+      ],
+      faq: [
+        ['Nhạc của tôi nên ở mức bao nhiêu LUFS?', 'Đăng Spotify, YouTube, TikTok: khoảng −14 LUFS, True Peak không quá −1 dBTP. Apple Music và podcast: −16 LUFS. Video cho truyền hình: −23 LUFS (EBU R128) hoặc −24 LKFS (Mỹ).'],
+        ['LUFS khác dB, dBFS thế nào?', 'dBFS đo biên độ tín hiệu so với mức tối đa (đỉnh); LUFS đo độ lớn cảm nhận, có lọc theo tai người và lấy trung bình theo thời gian. Hai bài cùng đỉnh 0 dBFS có thể chênh nhau 10 LUFS.'],
+        ['Đo xong làm sao chỉnh cho đúng mức?', 'Cột Cần chỉnh cho biết số dB phải tăng / giảm. tAud trong tMediaKit bản máy tính có Chuẩn hóa âm lượng theo nơi đăng: đo 2 lượt rồi chỉnh tuyến tính, giữ đỉnh dưới −1 dBTP, chạy hàng loạt.'],
+        ['File có bị tải lên mạng không?', 'Không. File được giải mã và đo ngay trên trình duyệt của bạn (Web Worker), không gửi đi đâu.'],
+        ['Vì sao Integrated là −∞?', 'File ngắn hơn 0,4 giây hoặc gần như im lặng (dưới −70 LUFS) thì không có khối nào qua cổng đo.'],
+      ],
+      cta: 'tAud bản máy tính: Chuẩn hóa âm lượng theo nơi đăng (YouTube / Spotify −14, Apple Music / Podcast −16, EBU R128 −23 LUFS, đỉnh −1 dBTP), giảm ồn, xuất MP3 / M4A / FLAC hàng loạt.',
+    },
+    en: {
+      name: 'LUFS loudness meter',
+      title: 'LUFS meter online: Integrated, True Peak, LRA | tMediaKit',
+      desc: 'Measure integrated LUFS, True Peak and LRA per ITU-R BS.1770 / EBU R128 in your browser and compare with Spotify, YouTube, Apple Music, podcast and TV targets.',
+      h1: 'Online LUFS meter: loudness, True Peak and LRA',
+      answer: 'LUFS is the unit of perceived loudness defined by ITU-R BS.1770. Spotify, YouTube and TikTok normalize to about −14 LUFS, Apple Music and podcasts to −16, European TV to −23. Drop a file here to see Integrated loudness, True Peak, LRA and the gain each platform needs.',
+      lead: 'Choose a song, podcast or video – the meter reports Integrated LUFS, Short-term, Momentary, LRA and True Peak, and compares them with each platform target. Your file never leaves your computer.',
+      steps: ['Click Choose audio / video file (MP3, M4A, WAV, FLAC, OGG, MP4…) or drop a file on the box.', 'Wait for the measurement (a few seconds for a song; the page stays responsive).', 'Read Integrated, True Peak, LRA and the loudness-over-time chart.', 'Check the platform table: Gain tells you how many dB to add or remove; red means you need a limiter to stay under the ceiling.'],
+      s: [
+        ['What are LUFS, True Peak and LRA?', { def: [
+          ['Integrated (LUFS)', 'Average loudness of the whole programme per ITU-R BS.1770-4: K-weighting that models the ear, 400 ms blocks, silence gated out (−70 LUFS absolute, −10 LU relative). Platforms normalize on this number.'],
+          ['Short-term / Momentary', 'Loudness over a 3 s / 0.4 s window – shows the loudest passages.'],
+          ['LRA (LU)', 'Loudness range per EBU Tech 3342: distance between the 10th and 95th percentile of short-term loudness. Heavily compressed pop 3–6 LU, classical and film 10–20 LU.'],
+          ['True Peak (dBTP)', 'The real inter-sample peak, measured with 4× oversampling. Above −1 dBTP, AAC / Opus encoding on the platform can clip.'],
+        ] }],
+        ['Loudness targets by platform', { table: [
+          ['Platform', 'Target', 'Peak ceiling', 'Notes'],
+          ['Spotify, YouTube, TikTok', '−14 LUFS', '−1 dBTP', 'Louder tracks are turned down; quieter ones are usually left alone'],
+          ['Amazon Music', '−14 LUFS', '−2 dBTP', ''],
+          ['Apple Music', '−16 LUFS', '−1 dBTP', 'Sound Check'],
+          ['Podcasts', '−16 LUFS', '−1 dBTP', 'Mono may use −19 LUFS'],
+          ['European TV (EBU R128)', '−23 LUFS', '−1 dBTP', '±0.5 LU tolerance (±1 LU for live)'],
+          ['US TV (ATSC A/85)', '−24 LKFS', '−2 dBTP', 'LKFS = LUFS'],
+        ] }, { tip: 'Do not chase extra loudness: platforms turn loud masters down, and only the over-compression remains.' }],
+        ['How accurate is it?', 'The meter implements ITU-R BS.1770-4 and EBU R128 (surround channels weighted 1.41, the 5.1 LFE excluded). It is tested against ffmpeg ebur128 on reference signals: Integrated within 0.2 LU, LRA within 1 LU. Browsers may resample while decoding, so True Peak can differ by a few tenths of a dB.'],
+      ],
+      faq: [
+        ['What LUFS should my music be?', 'Spotify, YouTube, TikTok: around −14 LUFS with True Peak at or below −1 dBTP. Apple Music and podcasts: −16 LUFS. Broadcast: −23 LUFS (EBU R128) or −24 LKFS (US).'],
+        ['How is LUFS different from dB or dBFS?', 'dBFS measures signal amplitude against full scale (peaks); LUFS measures perceived loudness, weighted like the ear and averaged over time. Two tracks peaking at 0 dBFS can be 10 LUFS apart.'],
+        ['How do I fix the loudness after measuring?', 'The Gain column tells you how many dB to change. tAud in tMediaKit for desktop has Normalize loudness for a platform: two-pass, linear gain, peaks kept under −1 dBTP, batch processing.'],
+        ['Is my file uploaded?', 'No. It is decoded and measured in your browser (Web Worker) and never sent anywhere.'],
+        ['Why is Integrated −∞?', 'The file is shorter than 0.4 s or nearly silent (below −70 LUFS), so no block passes the gate.'],
+      ],
+      cta: 'tAud for desktop: normalize loudness for a platform (YouTube / Spotify −14, Apple Music / podcast −16, EBU R128 −23 LUFS, −1 dBTP peak), noise reduction, batch MP3 / M4A / FLAC export.',
+    },
+  },
+  {
+    slug: 'chinh-phu-de-srt', slugEn: 'subtitle-shift-converter', topic: 'video', icon: 'captions', js: 'sub',
+    vi: {
+      name: 'Chỉnh phụ đề SRT',
+      title: 'Chỉnh giờ phụ đề SRT, đổi SRT sang VTT, ASS online | tMediaKit',
+      desc: 'Dời giờ phụ đề lệch tiếng, đồng bộ 2 điểm, đổi 23,976 ↔ 25 fps, chuyển SRT, VTT, ASS và kiểm tra CPS, độ dài dòng, chồng lấn – ngay trên trình duyệt.',
+      h1: 'Chỉnh giờ phụ đề SRT, VTT, ASS online',
+      answer: 'Phụ đề lệch đều thì dời cả file thêm hoặc bớt vài trăm mili giây; càng về sau càng lệch thì đồng bộ 2 điểm (câu đầu và câu cuối) hoặc đổi fps 23,976 ↔ 25. Công cụ còn chuyển SRT, VTT, ASS và kiểm tra tốc độ đọc, độ dài dòng, chồng lấn rồi tự sửa.',
+      lead: 'Mở hoặc dán phụ đề SRT, WebVTT, ASS / SSA: dời giờ, đồng bộ 2 điểm, đổi fps, kiểm tra lỗi theo chuẩn phụ đề phổ biến, tự sửa rồi tải về định dạng cần.',
+      steps: ['Bấm Mở phụ đề (.srt, .vtt, .ass, .ssa) hoặc dán nội dung vào ô bên trái.', 'Lệch đều: nhập số mili giây ở Dời giờ (âm = hiện sớm hơn) rồi Áp dụng; chỉ lệch từ một đoạn thì đặt Từ câu số.', 'Càng về sau càng lệch: ở Đồng bộ 2 điểm nhập giờ đúng của một câu đầu và một câu cuối, hoặc chọn đổi fps.', 'Bấm Kiểm tra để xem lỗi (CPS, dòng dài, quá ngắn, chồng lấn…), Tự sửa nếu cần.', 'Chọn SRT, VTT hoặc ASS rồi Tải phụ đề.'],
+      s: [
+        ['Phụ đề lệch: chọn cách sửa nào?', { table: [
+          ['Hiện tượng', 'Cách sửa'],
+          ['Cả phim sớm / muộn như nhau', 'Dời giờ: ± mili giây cho mọi câu'],
+          ['Đúng ở đầu, lệch từ một đoạn (bản cắt quảng cáo)', 'Dời giờ từ câu số đó trở đi'],
+          ['Lệch tăng dần theo thời gian', 'Đồng bộ 2 điểm, hoặc đổi fps 23,976 ↔ 25 (bản PAL nhanh hơn 4%)'],
+        ] }],
+        ['Tiêu chí kiểm tra chất lượng phụ đề', [
+          'Tốc độ đọc: không quá 20 ký tự / giây với người lớn, 17 với trẻ em hoặc nội dung khó (đếm cả khoảng trắng).',
+          'Mỗi dòng tối đa 42 ký tự, mỗi câu tối đa 2 dòng.',
+          'Thời lượng mỗi câu từ 0,833 giây (5/6 giây) đến 7 giây.',
+          'Giữa hai câu cách ít nhất 2 khung hình (80 ms ở 25 fps); không câu nào chồng lên câu sau.',
+          { tip: 'Tự sửa chỉ kéo dài câu khi còn chỗ trước câu sau, cắt phần chồng lấn, gộp câu trùng chữ và ngắt dòng dài ở khoảng trắng gần giữa nhất – nên xem lại trước khi dùng.' },
+        ]],
+        ['Định dạng phụ đề', { def: [
+          ['SRT', 'Phổ biến nhất: số thứ tự, giờ 00:00:01,000 --> 00:00:03,000, chữ. Hầu hết trình phát, YouTube, Facebook đọc được.'],
+          ['WebVTT (.vtt)', 'Chuẩn phụ đề của web (thẻ <track> HTML5), giờ dùng dấu chấm, có thể đặt vị trí câu.'],
+          ['ASS / SSA', 'Của Aegisub: kiểu chữ, màu, vị trí, hiệu ứng. Khi đổi sang SRT / VTT chỉ giữ nghiêng / đậm / gạch chân.'],
+        ] }],
+      ],
+      faq: [
+        ['Phụ đề càng về cuối càng lệch thì làm sao?', 'Do phụ đề làm cho bản có tốc độ khung hình khác (23,976 với 25 fps). Chọn đổi fps, hoặc dùng Đồng bộ 2 điểm: nhập giờ đúng của một câu gần đầu và một câu gần cuối, công cụ co giãn đều mọi câu ở giữa.'],
+        ['Phụ đề tiếng Việt bị lỗi font?', 'Bản web chỉ đọc UTF-8 (có hoặc không BOM) và UTF-16. File lưu bằng bảng mã cũ (Windows-1258, TCVN3, VNI) sẽ báo cảnh báo – mở bằng tMediaKit bản máy tính để đổi bảng mã, hoặc lưu lại dạng UTF-8 trong Notepad.'],
+        ['CPS là gì, nên để 17 hay 20?', 'CPS là số ký tự mỗi giây người xem phải đọc. 20 CPS hợp với phim cho người lớn, 17 CPS cho trẻ em hoặc nội dung nhiều thuật ngữ.'],
+        ['Phụ đề có bị tải lên máy chủ không?', 'Không. Mọi xử lý chạy trên trình duyệt của bạn.'],
+      ],
+      cta: 'tVid bản máy tính: tạo phụ đề tự động bằng nhận dạng giọng nói ngay trên máy, phụ đề song ngữ, sửa trên dòng thời gian, chèn cứng vào MP4.',
+    },
+    en: {
+      name: 'Subtitle shifter & converter',
+      title: 'Shift & sync subtitles, convert SRT to VTT, ASS | tMediaKit',
+      desc: 'Shift out-of-sync subtitles, two-point sync, 23.976 ↔ 25 fps, convert SRT, VTT and ASS, and check CPS, line length and overlaps – right in your browser.',
+      h1: 'Shift, sync and convert subtitles online',
+      answer: 'If subtitles are off by a constant amount, shift every cue by a few hundred milliseconds; if the drift grows over time, use two-point sync (an early and a late cue) or convert 23.976 ↔ 25 fps. The tool also converts SRT, VTT and ASS and checks reading speed, line length and overlaps, with auto-fix.',
+      lead: 'Open or paste SRT, WebVTT or ASS / SSA subtitles: shift, two-point sync, change fps, check against common subtitle guidelines, auto-fix, then download in the format you need.',
+      steps: ['Click Open subtitles (.srt, .vtt, .ass, .ssa) or paste them on the left.', 'Constant offset: enter milliseconds in Shift (negative = earlier) and Apply; to shift only from some point, set From cue.', 'Drift that grows: in Two-point sync enter the correct time of an early and a late cue, or convert fps.', 'Click Check to list issues (CPS, long lines, too short, overlaps…), then Auto-fix if needed.', 'Choose SRT, VTT or ASS and click Download subtitles.'],
+      s: [
+        ['Out of sync: which fix?', { table: [
+          ['Symptom', 'Fix'],
+          ['Everything early / late by the same amount', 'Shift: ± milliseconds for every cue'],
+          ['Correct at first, off from some point (cut version)', 'Shift from that cue onward'],
+          ['Drift grows over time', 'Two-point sync, or 23.976 ↔ 25 fps (PAL runs 4% faster)'],
+        ] }],
+        ['Subtitle quality checks', [
+          'Reading speed: at most 20 characters per second for adults, 17 for children or dense content (spaces count).',
+          'At most 42 characters per line and 2 lines per cue.',
+          'Each cue lasts between 0.833 s (5/6 s) and 7 s.',
+          'At least 2 frames between cues (80 ms at 25 fps); no cue overlaps the next.',
+          { tip: 'Auto-fix only extends cues when there is room before the next one, trims overlaps, merges duplicate cues and wraps long lines at the space nearest the middle – review before publishing.' },
+        ]],
+        ['Subtitle formats', { def: [
+          ['SRT', 'The most common: index, 00:00:01,000 --> 00:00:03,000, text. Read by almost every player, YouTube and Facebook.'],
+          ['WebVTT (.vtt)', 'The web subtitle standard (HTML5 <track>), dot before milliseconds, optional cue positioning.'],
+          ['ASS / SSA', 'Aegisub format: styles, colors, positions, effects. Converting to SRT / VTT keeps only italic / bold / underline.'],
+        ] }],
+      ],
+      faq: [
+        ['Subtitles drift more and more toward the end?', 'They were timed for a different frame rate (23.976 vs 25 fps). Convert fps, or use Two-point sync: enter the right time of a cue near the start and one near the end, and every cue in between is stretched evenly.'],
+        ['Accented characters look broken?', 'The web tool reads UTF-8 (with or without BOM) and UTF-16. Files in legacy code pages show a warning – re-save as UTF-8, or use tMediaKit for desktop, which converts Vietnamese legacy encodings.'],
+        ['What is CPS – 17 or 20?', 'Characters per second the viewer must read. 20 CPS suits adult programmes, 17 CPS children or technical content.'],
+        ['Are my subtitles uploaded?', 'No. Everything runs in your browser.'],
+      ],
+      cta: 'tVid for desktop: automatic on-device speech-to-text subtitles, bilingual subtitles, timeline editing, burn-in to MP4.',
+    },
+  },
 ];
 export const SLUGS = TOOLS.map((x) => x.slug);
 
@@ -286,6 +435,17 @@ export const UI = {
     ringNorm: 'Chuẩn hóa âm lượng', ringDl: 'Tải nhạc chuông .m4r', ringDlWav: 'Tải WAV', ringOver30: 'quá 30 giây chỉ dùng được làm âm báo',
     ringEncoding: 'Đang mã hóa AAC…', ringDone: 'Đã tạo nhạc chuông %1 giây (%2 KB).', ringFail: 'Không mã hóa được AAC:',
     ringNoAac: 'Trình duyệt này chưa mã hóa được AAC (VD Firefox) nên chưa tạo được .m4r. Tải WAV rồi đổi sang M4R bằng tAud của tMediaKit bản máy tính, hoặc mở trang bằng Chrome / Edge / Safari mới.',
+    // Đo âm lượng LUFS (lu…) · Chỉnh phụ đề (sb…)
+    luFile: 'Chọn file âm thanh / video', luWork: 'Đang đo… %1%', luDone: 'Đo xong trong %1 giây.', luShort: 'File quá ngắn (dưới 0,4 giây) hoặc im lặng – không đủ để đo Integrated.',
+    luI: 'Integrated (cả bài)', luTP: 'True Peak', luLRA: 'LRA (dải âm lượng)', luS: 'Short-term lớn nhất', luM: 'Momentary lớn nhất', luSP: 'Sample peak',
+    luPlat: 'Nơi đăng', luTarget: 'Mức đích', luGain: 'Cần chỉnh', luAfter: 'Đỉnh sau khi chỉnh', luOk: 'Đạt', luLimit: 'vượt trần %1 dBTP – cần limiter',
+    luTpWarn: 'True Peak %1 dBTP vượt −1 dBTP: dễ méo khi nền tảng nén sang AAC / Opus. Hạ âm lượng hoặc dùng limiter.', luChart: 'Âm lượng theo thời gian (short-term 3 giây)', luDrop: 'Kéo thả file vào đây',
+    sbOpen: 'Mở phụ đề', sbPaste: 'Dán phụ đề SRT, VTT hoặc ASS', sbList: 'Danh sách câu', sbOut: 'Kết quả', sbShiftH: 'Dời giờ', sbMs: 'Dời (ms, âm = sớm hơn)', sbFrom: 'Từ câu số', sbApply: 'Áp dụng',
+    sbSyncH: 'Đồng bộ 2 điểm', sbCue: 'Câu số', sbNewTime: 'Giờ đúng (hh:mm:ss,ms)', sbSync: 'Co giãn', sbFpsH: 'Đổi fps', sbFpsFrom: 'Phụ đề canh cho', sbFpsTo: 'Video thật', sbFps: 'Đổi fps',
+    sbQcH: 'Kiểm tra', sbCps: 'CPS tối đa', sbCheck: 'Kiểm tra', sbFix: 'Tự sửa', sbUndo: 'Hoàn tác', sbFormat: 'Định dạng', sbDl: 'Tải phụ đề',
+    sbInfo: '%1 câu · %2 · %3', sbBad: 'File không phải UTF-8 (có thể là bảng mã cũ) – chữ có dấu có thể lỗi. Lưu lại dạng UTF-8 hoặc mở bằng tMediaKit bản máy tính.',
+    sbNone: 'Không đọc được câu phụ đề nào.', sbOkQc: 'Không có lỗi theo tiêu chí đã chọn.', sbIssues: '%1 lỗi ở %2 câu – bấm một dòng để xem câu.', sbFixed: 'Đã sửa %1 câu.', sbBadIn: 'Số câu hoặc giờ không hợp lệ.', sbDone: 'Đã áp dụng cho %1 câu.',
+    sbQ: { empty: 'trống', order: 'sai thứ tự giờ', overlap: 'chồng câu sau %1 ms', gap: 'cách câu sau %1 ms (dưới 2 khung)', short: 'ngắn %1 ms', long: 'dài %1 ms', cps: '%1 ký tự / giây', len: 'dòng %1 ký tự', lines: '%1 dòng' },
   },
   en: {
     music: 'Choose music', lyrics: 'Open lyrics', pasteLyrics: 'Paste lyrics – one sung line per line', start: 'Start syncing (Space)', stop: 'Stop syncing (Esc)',
@@ -308,6 +468,17 @@ export const UI = {
     ringNorm: 'Normalize volume', ringDl: 'Download ringtone .m4r', ringDlWav: 'Download WAV', ringOver30: 'over 30 s works only as an alert tone',
     ringEncoding: 'Encoding AAC…', ringDone: 'Ringtone created: %1 s (%2 KB).', ringFail: 'Could not encode AAC:',
     ringNoAac: 'This browser cannot encode AAC yet (e.g. Firefox), so it cannot make .m4r. Download WAV and convert it to M4R with tAud in tMediaKit for desktop, or open this page in Chrome / Edge / recent Safari.',
+    // LUFS meter (lu…) · Subtitle tool (sb…)
+    luFile: 'Choose audio / video file', luWork: 'Measuring… %1%', luDone: 'Measured in %1 s.', luShort: 'The file is too short (under 0.4 s) or silent – no Integrated value.',
+    luI: 'Integrated', luTP: 'True Peak', luLRA: 'LRA (loudness range)', luS: 'Max short-term', luM: 'Max momentary', luSP: 'Sample peak',
+    luPlat: 'Platform', luTarget: 'Target', luGain: 'Gain', luAfter: 'Peak after gain', luOk: 'OK', luLimit: 'over %1 dBTP – needs a limiter',
+    luTpWarn: 'True Peak %1 dBTP is above −1 dBTP: platform AAC / Opus encoding may clip. Lower the level or use a limiter.', luChart: 'Loudness over time (3 s short-term)', luDrop: 'Drop a file here',
+    sbOpen: 'Open subtitles', sbPaste: 'Paste SRT, VTT or ASS subtitles', sbList: 'Cues', sbOut: 'Result', sbShiftH: 'Shift', sbMs: 'Shift (ms, negative = earlier)', sbFrom: 'From cue', sbApply: 'Apply',
+    sbSyncH: 'Two-point sync', sbCue: 'Cue', sbNewTime: 'Correct time (hh:mm:ss,ms)', sbSync: 'Stretch', sbFpsH: 'Change fps', sbFpsFrom: 'Subtitles timed for', sbFpsTo: 'Actual video', sbFps: 'Convert fps',
+    sbQcH: 'Check', sbCps: 'Max CPS', sbCheck: 'Check', sbFix: 'Auto-fix', sbUndo: 'Undo', sbFormat: 'Format', sbDl: 'Download subtitles',
+    sbInfo: '%1 cues · %2 · %3', sbBad: 'This file is not UTF-8 (probably a legacy code page) – accented letters may break. Re-save as UTF-8 or use tMediaKit for desktop.',
+    sbNone: 'No subtitle cues found.', sbOkQc: 'No issues for the selected guidelines.', sbIssues: '%1 issues in %2 cues – click a line to see the cue.', sbFixed: 'Fixed %1 cues.', sbBadIn: 'Invalid cue number or time.', sbDone: 'Applied to %1 cues.',
+    sbQ: { empty: 'empty', order: 'out of order', overlap: 'overlaps next by %1 ms', gap: '%1 ms before next (under 2 frames)', short: 'short %1 ms', long: 'long %1 ms', cps: '%1 chars / s', len: 'line of %1 chars', lines: '%1 lines' },
   },
 };
 
@@ -358,6 +529,27 @@ article h1{max-width:820px}.ameta{display:flex;flex-wrap:wrap;gap:10px;align-ite
 .gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 22px}.gtopic h3{display:flex;gap:8px;align-items:center;font-size:17px;margin:6px 0}.gtopic h3 a{color:var(--ink);text-decoration:none}.gtopic ul{margin:0 0 8px;padding-left:20px}.gtopic li{margin:3px 0;font-size:15px}
 .kstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.kstats>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kstats small{color:var(--muted);font-size:13px}.kstats b{font:700 20px "Chakra Petch","Exo 2",sans-serif}.kstats .new{border-color:var(--c)}.kstats .new b{color:var(--c)}
 input[type=range]{width:220px;accent-color:var(--c)}output{font-weight:700;min-width:2.2em;display:inline-block;text-align:center}[hidden]{display:none!important}`;
+
+/** CSS thêm cho Đo âm lượng LUFS (.stats, canvas.chart) và Chỉnh phụ đề (.grp, .issues, .cues) */
+const CSS_X = `.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}.stat small{display:block;color:var(--muted);font-size:13px}.stat b{font:700 26px "Chakra Petch","Exo 2",sans-serif;font-variant-numeric:tabular-nums}.stat.hot b{color:var(--err)}
+progress{width:100%;height:10px;accent-color:var(--c)}canvas.chart{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:10px}.tbl td.bad{color:var(--err)}.tbl td.good{color:var(--ok)}.tool.drop{outline:2px dashed var(--c);outline-offset:-6px}
+.grp{display:inline-flex;gap:6px;align-items:center;min-width:150px}.issues{margin:6px 0;padding-left:22px;max-height:220px;overflow:auto;font-size:14px}.issues li{cursor:pointer;margin:2px 0}.issues li:hover{color:var(--c)}.cues li.bad{color:var(--err)}#sr{min-height:180px;font:14px ui-monospace,Consolas,monospace}`;
+
+/** mục nội dung của trang công cụ (tt.s – cùng khối như bài viết: chữ, danh sách, { table }, { def }, { tip }) */
+function toolSec([h, ...bl]) {
+  const b = (x) => {
+    if (typeof x === 'string') return `<p>${esc(x)}</p>`;
+    if (Array.isArray(x)) return `<ul>${x.filter((y) => typeof y === 'string').map((y) => `<li>${esc(y)}</li>`).join('')}</ul>` + x.filter((y) => y && y.tip).map(b).join('');
+    if (x.tip) return `<p class="tip">${ic('info')}<span>${esc(x.tip)}</span></p>`;
+    if (x.table) {
+      const [hd, ...rows] = x.table;
+      return `<div class="tbl"><table><thead><tr>${hd.map((y) => `<th scope="col">${esc(y)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((y, i) => (i ? `<td>${esc(y)}</td>` : `<th scope="row">${esc(y)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    if (x.def) return `<dl class="def">${x.def.map(([d, y]) => `<dt>${esc(d)}</dt><dd>${esc(y)}</dd>`).join('')}</dl>`;
+    return '';
+  };
+  return `<section class="box tsec"><h2>${esc(h)}</h2>${bl.map(b).join('')}</section>`;
+}
 
 /** khung công cụ: các ô có id cố định – public/js/<tool>.js gắn xử lý */
 function toolBox(tool, u) {
@@ -416,6 +608,25 @@ function toolBox(tool, u) {
 <div class="row"><button class="btn" id="rs" type="button">${ic('wand-sparkles')}<span>${esc(u.ringSuggest)}</span></button><button class="btn" id="rp" type="button">${ic('play')}<span>${esc(u.play)}</span></button>
 <button class="btn ok" id="rd" type="button" disabled>${ic('download')}<span>${esc(u.ringDl)}</span></button><button class="btn" id="rdw" type="button" disabled>${ic('file-audio')}<span>${esc(u.ringDlWav)}</span></button></div>
 <p class="msg" id="rmsg" role="status">${esc(u.dragHint)}</p>`;
+    case 'lufs':
+      return `<div class="row"><label class="btn pri">${ic('file-audio')}<span>${esc(u.luFile)}</span><input type="file" id="lf" accept="audio/*,video/*" hidden></label><span class="note" id="ln">${esc(u.luDrop)}</span></div>
+<progress id="lp" max="1" value="0" hidden></progress><p class="msg" id="lm" role="status"></p>
+<div class="stats" id="ls"></div><p class="msg err" id="lw" hidden></p><div class="tbl" id="lt" hidden></div>
+<canvas class="chart" id="lc" width="1000" height="220" role="img" aria-label="${esc(u.luChart)}" hidden></canvas>`;
+    case 'sub': {
+      const fps = ['23.976', '24', '25', '29.97', '30'].map((x) => `<option${x === '25' ? ' selected' : ''}>${x}</option>`).join('');
+      return `<div class="row"><label class="btn pri">${ic('file-text')}<span>${esc(u.sbOpen)}</span><input type="file" id="sf" accept=".srt,.vtt,.ass,.ssa" hidden></label><span class="note" id="sn"></span></div>
+<div class="two"><textarea id="si" placeholder="${esc(u.sbPaste)}" aria-label="${esc(u.sbPaste)}"></textarea><ol class="lines cues" id="sl" aria-label="${esc(u.sbList)}"></ol></div>
+<p class="msg" id="sm" role="status"></p>
+<div class="row"><b class="grp">${ic('timer')}${esc(u.sbShiftH)}</b><label class="f">${esc(u.sbMs)}<input type="number" id="sms" step="100" value="0"></label><label class="f">${esc(u.sbFrom)}<input type="number" id="sfr" min="1" value="1"></label><button class="btn" id="ssh" type="button">${esc(u.sbApply)}</button></div>
+<div class="row"><b class="grp">${ic('sliders-horizontal')}${esc(u.sbSyncH)}</b><label class="f">${esc(u.sbCue)}<input type="number" id="sca" min="1" value="1"></label><label class="f">${esc(u.sbNewTime)}<input type="text" id="sta" inputmode="decimal" placeholder="00:00:01,000"></label>
+<label class="f">${esc(u.sbCue)}<input type="number" id="scb" min="1" value="1"></label><label class="f">${esc(u.sbNewTime)}<input type="text" id="stb" inputmode="decimal" placeholder="01:30:00,000"></label><button class="btn" id="ssy" type="button">${esc(u.sbSync)}</button></div>
+<div class="row"><b class="grp">${ic('film')}${esc(u.sbFpsH)}</b><label class="f">${esc(u.sbFpsFrom)}<select id="sp1">${fps.replace(' selected', '').replace('<option>23.976', '<option selected>23.976')}</select></label><label class="f">${esc(u.sbFpsTo)}<select id="sp2">${fps}</select></label><button class="btn" id="sfp" type="button">${esc(u.sbFps)}</button></div>
+<div class="row"><b class="grp">${ic('list-checks')}${esc(u.sbQcH)}</b><label class="f">${esc(u.sbCps)}<select id="sq"><option>17</option><option selected>20</option></select></label><button class="btn" id="sk" type="button">${ic('list-checks')}<span>${esc(u.sbCheck)}</span></button><button class="btn" id="sx" type="button">${ic('wand-sparkles')}<span>${esc(u.sbFix)}</span></button><button class="btn" id="su" type="button" disabled>${ic('rotate-ccw')}<span>${esc(u.sbUndo)}</span></button></div>
+<ul class="issues" id="sis"></ul>
+<div class="row"><label class="f">${esc(u.sbFormat)}<select id="so"><option value="srt">SRT</option><option value="vtt">WebVTT</option><option value="ass">ASS</option></select></label><button class="btn ok" id="sd" type="button" disabled>${ic('download')}<span>${esc(u.sbDl)}</span></button></div>
+<textarea id="sr" readonly placeholder="${esc(u.sbOut)}" aria-label="${esc(u.sbOut)}"></textarea>`;
+    }
   }
   return '';
 }
@@ -452,10 +663,10 @@ export function renderPage(lang, slug = '', extra = '') {
   const cards = TOOLS.map((x) => `<a class="card" href="${pathOf(t.lang, x.slug)}"${x.slug === slug ? ' aria-current="page"' : ''}><h3>${ic(x.icon)}${esc(x[t.lang].name)}</h3><p>${esc(x[t.lang].lead)}</p></a>`).join('');
   const u = UI[t.lang];
   const body = tt
-    ? `<nav class="crumb"><a href="${home}">tMediaKit</a> › <span>${esc(tt.name)}</span></nav><h1>${esc(tt.h1)}</h1><p class="lead">${esc(tt.lead)}</p><!--z:top-->
+    ? `<nav class="crumb"><a href="${home}">tMediaKit</a> › <span>${esc(tt.name)}</span></nav><h1>${esc(tt.h1)}</h1>${tt.answer ? `<p class="answer">${esc(tt.answer)}</p>` : ''}<p class="lead">${esc(tt.lead)}</p><!--z:top-->
 <section class="box tool" id="tool">${toolBox(tool, u)}</section>
 <p class="rights">${ic('shield-check')}<span>${esc(t.local)} ${esc(t.rights)}</span></p>
-<section class="box"><h2>${ic('circle-help')}${esc(t.howH)}</h2><ol class="steps">${tt.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section><!--z:mid-->`
+<section class="box"><h2>${ic('circle-help')}${esc(t.howH)}</h2><ol class="steps">${tt.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>${(tt.s || []).map(toolSec).join('')}<!--z:mid-->`
     : `<h1><span class="app"><b>t</b>MediaKit</span> • ${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p><!--z:top-->
 <section class="box"><h2>${ic('layout-grid')}${esc(t.toolsH)}</h2><div class="grid">${cards}</div></section><!--z:mid-->`;
   const cta = tt ? tt.cta : '';
@@ -496,7 +707,7 @@ ${links}<meta property="og:type" content="${ogType}"><meta property="og:site_nam
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">${fonts}
 ${ld ? `<script type="application/ld+json">${ldj(ld)}</script>` : ''}
 <script>try{var m=localStorage.getItem('tmk-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=m}catch(e){}</script>
-<style>${CSS}</style></head><body>
+<style>${CSS}${CSS_X}</style></head><body>
 <header><a class="brand" href="${home}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>MediaKit</i><small>${esc(t.sub)}</small></span></a>
 <nav class="eco-ics"><a class="eco-ic" href="${blogPath(t.lang)}" title="${esc(t.blog)}" aria-label="${esc(t.blog)}">${ic('book-open')}</a><a class="eco-ic" href="${other}" hreflang="${t.lang === 'en' ? 'vi' : 'en'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
 <main>${main}</main>
