@@ -127,3 +127,5 @@ Sắp có (theo `docs/prd.md`): `tmk_player` (mpv nhúng `--wid` + JSON IPC – 
   bằng ffmpeg rồi kiểm thời lượng. Lỗi biên dịch hiện thành annotation `::error::` (đọc được qua API không cần quyền quản trị).
 - Giao diện: thử ở **1400×1000** và **1280×620**, cỡ 90–175% (tGKIT mục 1).
 - CI: `.github/workflows/build.yml` – build Linux + Windows, chạy thử CLI, đóng gói `tMediaKit-win64.zip`.
+
+- **Ghi chú phát hành ("Có gì mới" trong app, Release, trang tinsoftware.net/app/…) chỉ ghi tính năng / sửa lỗi** (tGKIT mục 11): `scripts/release-notes.sh` chỉ lấy commit chạm `src/`, `lang/`, tệp dự án rồi qua `scripts/tkit-notes-filter.sh` (chép y nguyên từ tFolderAudit) – bỏ CI, bản dịch, tài nguyên, CLAUDE.md, tên unit / tệp, thông tin cá nhân. **Tiêu đề commit chạm mã app viết như một dòng Có gì mới** (lời người dùng); việc hạ tầng commit riêng.
