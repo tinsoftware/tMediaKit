@@ -24,16 +24,21 @@ type
 
   TKarView = class(TModeView)
   private
+    { ===== trường giao diện (BuildView tạo) – CHỈ kiểu component giữa FUi0 và FUi1 (TModeView.Relive / UiBlock) ===== }
+    FUi0: Pointer;
     Opts, RightP, EdBar: TPanel;
     Memo: TMemo;
     List: TListBox;
-    LineEd: TKarLineEdit;
     CbVocal, CbKey, CbTempo: TComboBox;
     ChkCount, ChkWordTap: TCheckBox;
     EdTitle, EdArtist: TEdit;
     LblArtist: TLabel;
     BtnBg, BtnLyrTools: TTmkButton;
     FStyleMenu, FLyrMenu: TTmkPopup;
+    FUi1: Pointer;
+    // ===== giữ qua dựng lại giao diện: trình sửa câu (chữ + mốc của câu đang sửa, dạng sóng, khung nhìn) + đồng hồ phát =====
+    LineEd: TKarLineEdit;
+    FListIdx: Integer;         // dựng lại giao diện: câu đang chọn
     FP: TKarProject;           // project (FP.Lines là lời đang làm)
     FProjFile: string;
     FMemoSync: string;
@@ -134,6 +139,13 @@ type
     function FontDir: string;
     function Ready(NeedTimed: Boolean): Boolean;
     function ProjFromView: TKarProject;
+  protected
+    procedure BuildView; override;
+    procedure UiBlock(out First, Last: PPointer); override;
+    procedure KeepOnRelive(L: TFPList); override;
+    procedure ReliveSave; override;
+    procedure ReliveSync; override;
+    procedure ReliveDone; override;
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -156,12 +168,24 @@ const
 { TKarView }
 
 constructor TKarView.Create(AOwner: TComponent; AMode: TMode);
-var
-  sp: TSplitter;
 begin
   inherited Create(AOwner, AMode);
   FP := NewKarProject;
   FBatch := TStringList.Create;
+  FPlayTimer := TTimer.Create(Self);
+  FPlayTimer.Interval := 40;
+  FPlayTimer.Enabled := False;
+  FPlayTimer.OnTimer := @PlayTick;
+  BuildView;
+  WriteOpts;
+end;
+
+{ nút + tùy chọn + ô lời + danh sách câu + trình sửa câu – dựng lại khi đổi ngôn ngữ / cỡ chữ (project, lời, hoàn tác,
+  việc nền giữ nguyên) }
+procedure TKarView.BuildView;
+var
+  sp: TSplitter;
+begin
   AddBtn(_('Mở nhạc'), 'folder-open', bkPrimary, @OpenAudioClick);
   AddBtn(_('Mở lời'), 'file-text', bkLight, @OpenLyricsClick);
   BtnLyrTools := AddBtn(_('Công cụ lời'), 'text-cursor-input', bkLight, @LyrToolsClick);
@@ -200,13 +224,37 @@ begin
   sp.Left := Memo.Left + Memo.Width + 1;
 
   BuildRight;
+  SetIdleHint(_('tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng; [Nam] [Nữ] [Song ca] cho song ca) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4'));
+end;
 
-  FPlayTimer := TTimer.Create(Self);
-  FPlayTimer.Interval := 40;
-  FPlayTimer.Enabled := False;
-  FPlayTimer.OnTimer := @PlayTick;
+procedure TKarView.UiBlock(out First, Last: PPointer);
+begin
+  First := @FUi0;
+  Last := @FUi1;
+end;
+
+procedure TKarView.KeepOnRelive(L: TFPList);
+begin
+  L.Add(FPlayTimer);
+  L.Add(LineEd);
+end;
+
+procedure TKarView.ReliveSave;
+begin
+  FListIdx := List.ItemIndex;
+end;
+
+{ project → tùy chọn; ô lời không nạp lại từ project – TUiSnap trả nguyên chữ đang gõ (kể cả phần chưa đồng bộ, FMemoSync giữ) }
+procedure TKarView.ReliveSync;
+begin
   WriteOpts;
-  SetStatus(_('tKar · 1. Mở nhạc  2. Dán lời (mỗi câu một dòng; [Nam] [Nữ] [Song ca] cho song ca) hoặc Mở lời  3. Tự canh lời / Canh bằng phím Space  4. Xuất MP4'));
+end;
+
+procedure TKarView.ReliveDone;
+begin
+  RefreshList;
+  if (FListIdx >= 0) and (FListIdx < List.Count) then
+    List.ItemIndex := FListIdx;
 end;
 
 destructor TKarView.Destroy;
@@ -352,16 +400,19 @@ begin
   RightP.BevelOuter := bvNone;
   RightP.Color := ClrBg;
 
-  // trình sửa câu (dưới)
-  LineEd := TKarLineEdit.Create(Self);
+  // trình sửa câu (dưới) – dựng lại giao diện thì giữ cái cũ (câu đang sửa, dạng sóng, khung nhìn)
+  if LineEd = nil then
+  begin
+    LineEd := TKarLineEdit.Create(Self);
+    LineEd.OnChange := @LineEdChange;
+    LineEd.OnPlayWord := @LinePlayWord;
+  end;
   LineEd.Parent := RightP;
   LineEd.Align := alBottom;
   LineEd.Height := S(150);
   LineEd.BorderSpacing.Left := S(10);
   LineEd.BorderSpacing.Right := S(10);
   LineEd.BorderSpacing.Bottom := S(10);
-  LineEd.OnChange := @LineEdChange;
-  LineEd.OnPlayWord := @LinePlayWord;
 
   EdBar := TPanel.Create(Self);
   EdBar.Parent := RightP;

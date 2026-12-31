@@ -32,11 +32,15 @@ type
 
   TPixView = class(TModeView)
   private
+    { ===== trường giao diện (BuildView tạo) – CHỈ kiểu component giữa FUi0 và FUi1 (TModeView.Relive / UiBlock) ===== }
+    FUi0: Pointer;
     Canvas_: TPaintBox;
     Side: TScrollBox;
     TbBright, TbContrast, TbSat, TbTemp, TbSharp: TTrackBar;
     CbCrop, CbSize, CbLook, CbBorder: TComboBox;
     ChkVig: TCheckBox;
+    FUi1: Pointer;
+    // ===== trạng thái – giữ nguyên khi dựng lại giao diện =====
     FPic: TPicture;
     FFiles: TStringList;
     FIdx: Integer;
@@ -81,6 +85,11 @@ type
     procedure BatchWork;
     procedure BatchDone(Ok: Boolean; const Err: string);
     procedure OpenAfterFF(Sender: TObject);
+  protected
+    procedure BuildView; override;
+    procedure UiBlock(out First, Last: PPointer); override;
+    procedure KeepOnRelive(L: TFPList); override;
+    procedure ReliveDone; override;
   public
     constructor Create(AOwner: TComponent; AMode: TMode); override;
     destructor Destroy; override;
@@ -203,7 +212,16 @@ begin
   FBatchFiles := TStringList.Create;
   FIdx := -1;
   ResetEdit;
+  FRender := TTimer.Create(Self);
+  FRender.Enabled := False;
+  FRender.Interval := 250;
+  FRender.OnTimer := @RenderTick;
+  BuildView;
+end;
 
+{ nút + bảng chỉnh bên phải + khung ảnh – dựng lại khi đổi ngôn ngữ / cỡ chữ (ảnh, chỉnh sửa FEdit, danh sách ảnh giữ nguyên) }
+procedure TPixView.BuildView;
+begin
   AddBtn(_('Mở ảnh'), 'folder-open', bkPrimary, @OpenClick);
   AddBtn(_('Ảnh trước'), 'chevron-left', bkLight, @PrevClick, True);
   AddBtn(_('Ảnh sau'), 'chevron-right', bkLight, @NextClick, True);
@@ -217,12 +235,23 @@ begin
   Canvas_.Parent := Work;
   Canvas_.Align := alClient;
   Canvas_.OnPaint := @PaintImg;
+  SetIdleHint(_('tPix · Mở ảnh hoặc kéo thả ảnh vào cửa sổ. ← → chuyển ảnh, R xoay, Ctrl+S lưu bản sao.'));
+end;
 
-  FRender := TTimer.Create(Self);
-  FRender.Enabled := False;
-  FRender.Interval := 250;
-  FRender.OnTimer := @RenderTick;
-  SetStatus(_('tPix · Mở ảnh hoặc kéo thả ảnh vào cửa sổ. ← → chuyển ảnh, R xoay, Ctrl+S lưu bản sao.'));
+procedure TPixView.UiBlock(out First, Last: PPointer);
+begin
+  First := @FUi0;
+  Last := @FUi1;
+end;
+
+procedure TPixView.KeepOnRelive(L: TFPList);
+begin
+  L.Add(FRender);
+end;
+
+procedure TPixView.ReliveDone;
+begin
+  Canvas_.Invalidate;
 end;
 
 destructor TPixView.Destroy;

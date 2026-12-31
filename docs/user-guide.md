@@ -36,7 +36,7 @@ Click one of the four cards, or **drop files / folders** into the window – the
 In a narrow window or with large text, less used buttons show only their icon – hover to see the name.
 
 **Header:** click the **tMediaKit logo / name** (top left) to open About. On the right: **version button** · **Language** (VI / EN) ·
-**Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings** (Ctrl+,).
+**Text size** (Aa, 90 – 175 %) · **Guide** (F1) · **About** · **Settings** (Ctrl+,). Language / text size changes **apply instantly**, no restart – your project (even unsaved, with its undo history) and running jobs (video, karaoke, audio export, batch images…) are kept.
 
 The **version button** is always shown; its color tells the update status:
 
@@ -48,7 +48,7 @@ The **version button** is always shown; its color tells the update status:
 | Dark · `0.4.3` | not checked yet (offline, auto-check off) | check now |
 
 **Settings** pages:
-- **General:** language, text size, app suggestions in the status bar, data folder, clear temporary files;
+- **General:** language, text size (applied instantly – Settings reopens in the new language / size), app suggestions in the status bar, data folder, clear temporary files;
 - **Tools:** status of ffmpeg, whisper.cpp, FluidSynth, Demucs;
 - **Linked apps:** open / install other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tCleanKit, tDesKit, tCamKit). Other apps open
   tMediaKit with `tMediaKit "<file>"` (right mode chosen automatically) or `tMediaKit --mode tvid|tkar|taud|tpix`;
